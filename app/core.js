@@ -31,11 +31,77 @@ function createRecord(id = uid(), parents = []) {
     protocol: project.protocol,
     project: project.id,
     process: processId,
-    extensions: project.extensions,
+    extensions: structuredClone(project.extensions),
     id,
     parents,
     events: [],
   };
+}
+
+const operations = new Map([
+  ['add', {
+    label: 'Add a capability',
+    question: 'What new capability should people have?',
+    example: 'Let volunteers filter gardens by weekend availability.',
+    relation: 'extends',
+  }],
+  ['change', {
+    label: 'Change a capability',
+    question: 'What happens today, and what should work differently?',
+    example: 'Show nearby gardens in under a second, keeping the same results.',
+    relation: 'refines',
+  }],
+  ['remove', {
+    label: 'Remove a capability',
+    question: 'What should go away, and what must still work?',
+    example: 'Remove mandatory registration. Keep the option to save a garden.',
+    relation: 'refines',
+  }],
+]);
+const validName = (s) => isText(s) && /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,99}$/.test(s);
+const validOwner = (s) => isText(s) && /^[a-zA-Z0-9][a-zA-Z0-9-]{0,38}$/.test(s);
+const validRepo = (s) => {
+  if (!isText(s)) return false;
+  const parts = s.split('/');
+  const [owner, name] = parts;
+  return parts.length === 2 && validOwner(owner) &&
+    /^[a-zA-Z0-9_.-]{1,100}$/.test(name) && !['.', '..'].includes(name);
+};
+const validSha = (s) => isText(s) && /^[a-f0-9]{40}$/.test(s);
+function validFlow(record) {
+  const f = record.flow;
+  if (!validId(record.project) || !f) return false;
+  if (f.kind === 'seed') return validName(f.name) && ['public', 'private'].includes(f.visibility);
+  return f.kind === 'branch' && validRepo(f.repo) && validSha(f.revision) &&
+    ['public', 'private', 'internal'].includes(f.visibility) && operations.has(f.change);
+}
+
+function seedProject(name, thought, visibility) {
+  const record = createRecord();
+  record.project = record.id;
+  record.flow = { kind: 'seed', name, visibility };
+  checkpoint(record, steps[0].id, { title: name, notes: thought }, 'create');
+  return validate(record);
+}
+
+function branchProject({ repo, revision, visibility, meta }, change, thought) {
+  const location = 'https://github.com/' + repo + '/tree/' + revision;
+  const record = createRecord(uid(), [{
+    id: meta.id, revision, repository: repo, relation: operations.get(change).relation, title: meta.name || repo,
+    credit: repo + ' contributors', intent: meta.intent, location,
+  }]);
+  record.project = meta.id;
+  record.extensions = structuredClone(meta.extensions);
+  record.flow = { kind: 'branch', repo, revision, visibility, change };
+  checkpoint(record, steps[0].id, { notes: thought, source: location }, 'branch');
+  return validate(record);
+}
+
+function flowLabel(record) {
+  const f = record.flow;
+  if (!f) return '';
+  return f.kind === 'seed' ? 'Seed · ' + f.name + ' · ' + f.visibility :
+    'Branch · ' + f.repo + ' · ' + operations.get(f.change).label + ' · ' + f.revision.slice(0, 8);
 }
 
 function stateOf(record, until = record.events.length) {
@@ -119,6 +185,17 @@ function reference(record, relation, location = '') {
 function derive(items, relation, thought, stage = steps[0].id) {
   const parents = items.map(({ record, location }) => reference(record, relation, location));
   const child = createRecord(uid(), parents);
+  const first = items[0].record;
+  if (items.every(({ record }) => record.project === first.project &&
+      canonical(record.flow) === canonical(first.flow)) && ['Compatible', 'Extended'].includes(compatibility(first))) {
+    child.project = first.project;
+    if (first.flow) child.flow = structuredClone(first.flow);
+    child.extensions = structuredClone(first.extensions);
+  } else {
+    // A synthesis with different destinations cannot silently choose one parent's repository.
+    child.project = child.id;
+    child.flow = { kind: 'seed', name: 'combined-' + child.id.slice(0, 8), visibility: 'private' };
+  }
   const changes = { notes: thought };
   if (items.length === 1) {
     const original = stateOf(items[0].record);
@@ -169,7 +246,8 @@ function assessment(review, entry) {
 
 function compatibility(record) {
   if (record?.format === 'open-relay-v1' || record?.format === 'branchloom-v1') return 'Legacy';
-  if (record?.protocol !== project.protocol || record.project !== project.id) return 'Unknown';
+  if (record?.protocol !== project.protocol ||
+      (record.flow ? !validFlow(record) : record.project !== project.id)) return 'Unknown';
   if (
     record.process !== processId ||
     !Array.isArray(record.extensions) ||
@@ -188,6 +266,7 @@ function validate(record) {
     !isText(record.protocol) ||
     !isText(record.process) ||
     !isText(record.project) ||
+    (record.flow !== undefined && !validFlow(record)) ||
     !Array.isArray(record.extensions) ||
     !record.extensions.every(
       (x) => x && isText(x.id) && isText(x.version) && typeof x.required === 'boolean',
@@ -202,6 +281,7 @@ function validate(record) {
         relations.includes(p.relation) &&
         isText(p.title) &&
         isText(p.intent) &&
+        (!p.repository || validRepo(p.repository)) &&
         (!p.location || isText(p.location)) &&
         (!p.credit || isText(p.credit)),
     ) ||
@@ -332,7 +412,7 @@ function agentRecord(record) {
   const current = { name: stage.name, notes: '', result: '', ...state.entries.get(stage.id) };
   const facts = Object.fromEntries(fields.filter((k) => state[k]).map((k) => [k, state[k]]));
   const other = [...state.entries].filter(([id, e]) => id !== stage.id && (e.notes || e.result));
-  return { ...facts, parents: record.parents, current, other: Object.fromEntries(other) };
+  return { ...(record.flow ? { flow: record.flow } : {}), ...facts, parents: record.parents, current, other: Object.fromEntries(other) };
 }
 
 function promptFor(record, mode) {
@@ -351,6 +431,7 @@ function promptFor(record, mode) {
     stage.name + ' · ' + mode,
     common,
     request,
+    record.flow?.kind === 'branch' ? operations.get(record.flow.change).question : '',
     data.proposal
       ? 'Compare the proposal with the prior intent. Identify who gains or loses an option.'
       : '',

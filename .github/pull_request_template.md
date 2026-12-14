@@ -1,3 +1,7 @@
+## Starting point
+
+Name the Seed or Branch, the source revision and the capability to add, change or remove.
+
 ## What should change for someone?
 
 ## How can a reviewer try it?

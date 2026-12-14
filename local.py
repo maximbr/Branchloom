@@ -1,4 +1,4 @@
-"""Run Branchloom with a local Ollama runtime. Python 3.10+."""
+"""Run Branchloom with optional GitHub CLI and agent connections. Python 3.10+."""
 from http.client import HTTPConnection, HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -7,6 +7,9 @@ import mimetypes
 import secrets
 import threading
 import time
+import subprocess
+
+import publish
 
 jobs = {}
 lock = threading.Lock()
@@ -18,7 +21,7 @@ definition = (ROOT / '.branchloom/process.js').read_text(encoding='utf-8')
 workflow = json.loads(definition.removeprefix('const workflow = ').strip().removesuffix(';'))
 RULES = {stage['name']: stage['checks'] for stage in workflow['stages']}
 ASSETS = {'/index.html', '/branchloom.svg', '/.branchloom/manifest.js', '/.branchloom/process.js',
-          '/app/style.css', '/app/workspace.js', '/app/core.js', '/app/discovery.js', '/app/agent.js'}
+          '/app/projects.js', '/app/woven-tree.webp', '/app/style.css', '/app/workspace.js', '/app/core.js', '/app/discovery.js', '/app/agent.js'}
 
 
 def ollama(endpoint, payload=None):
@@ -122,6 +125,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header('Content-Type', kind)
         self.send_header('Cache-Control', 'no-store')
+        self.send_header('X-Frame-Options', 'DENY')
+        self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('Content-Length', str(len(body)))
         self.end_headers()
         self.wfile.write(body)
@@ -130,7 +135,7 @@ class Handler(BaseHTTPRequestHandler):
         path = '/index.html' if self.path == '/' else self.path
         if self.headers.get('Host') == HOST and path in ASSETS:
             kind = 'text/javascript' if path.endswith('.js') else mimetypes.guess_type(path)[0]
-            self.send((ROOT / path[1:]).read_bytes(), kind=kind + '; charset=utf-8')
+            self.send((ROOT / path[1:]).read_bytes(), kind=kind)
         else:
             self.send({}, 404)
 
@@ -140,11 +145,20 @@ class Handler(BaseHTTPRequestHandler):
             return self.send({}, 403)
         try:
             size = int(self.headers.get('Content-Length', '0'))
-            if not 0 < size <= 256000:
+            limit = 1100000 if self.path.startswith('/github/') else 256000
+            if not 0 < size <= limit:
                 raise ValueError('Request too large or empty. Shorten the record.')
             data = json.loads(self.rfile.read(size))
             if self.path in ('/prepare', '/read', '/submit', '/collect', '/cancel'):
                 return self.send(exchange(self.path, data))
+            if self.path == '/github/list':
+                return self.send(publish.list_projects(data.get('cursor')))
+            if self.path == '/github/project':
+                return self.send(publish.read_project(data['repo']))
+            if self.path == '/github/plan':
+                return self.send(publish.plan(data['record']))
+            if self.path == '/github/publish':
+                return self.send(publish.execute(data['record'], data['plan']))
             available = models()
             if self.path == '/models':
                 return self.send({'models': available})
@@ -159,8 +173,12 @@ class Handler(BaseHTTPRequestHandler):
                 self.send({'text': ollama('chat', request)['message']['content']})
             else:
                 self.send({}, 404)
+        except subprocess.TimeoutExpired:
+            self.send({'error': 'GitHub timed out. Check your repository before retrying.'}, 504)
         except (OSError, HTTPException):
-            self.send({'error': 'Check that Ollama is running locally on port 11434, then retry.'}, 503)
+            message = ('Check your GitHub CLI connection.' if self.path.startswith('/github/') else
+                       'Check that Ollama is running locally on port 11434, then retry.')
+            self.send({'error': message}, 503)
         except (KeyError, AttributeError, TypeError, json.JSONDecodeError):
             self.send({'error': 'Invalid request or model response. Retry or change model.'}, 400)
         except ValueError as error:

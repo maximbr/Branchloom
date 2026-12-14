@@ -1,6 +1,10 @@
 # Optional agent bridge
 
-For any chat app, use **Draft** or **Review** and copy the prompt. No setup is needed.
+For any chat app, use **Draft** or **Review** and copy the prompt. No setup is needed. Check private project names, source links and notes before sharing.
+
+**Copy GitHub task** includes the full handoff and instructions to set up a Seed or Branch. Use a coding agent that can perform the requested GitHub operations. A read-only connector can help review a draft. A provider's GitHub connection belongs to that provider. The local Branchloom publisher uses your GitHub CLI session separately.
+
+Never paste tokens into handoffs or prompts. Check the repository, visibility, history and proposed files before approving publication.
 
 For local tools, run `python local.py` with Python 3.10+ and open [the workspace](http://127.0.0.1:8765). Transfer drafts between browser origins using a handoff.
 

@@ -13,11 +13,12 @@
     <script defer src="app/discovery.js"></script>
     <script defer src="app/workspace.js"></script>
     <script defer src="app/agent.js"></script>
+    <script defer src="app/projects.js"></script>
   </head>
   <body>
     <header>
       <a href="#home" class="brand"><img src="branchloom.svg" alt="" />Branchloom</a>
-      <nav><a href="#loom">Explore the Loom</a><button data-import>Open handoff</button></nav>
+      <nav><a href="#loom">The Loom</a><button data-import>Open handoff</button></nav>
     </header>
     <main>
       <noscript>Enable JavaScript to work on contributions.</noscript>
@@ -26,33 +27,33 @@
         <section class="hero">
           <div>
             <h1>Have a thought?<br /><em>Let’s build on it.</em></h1>
-            <p>
-              Make free software together. Bring an idea, a question or a fix. Your AI agent can help
-              with the code.
-            </p>
-            <form id="begin">
-              <label class="sr" for="thought">Your idea</label>
-              <textarea
-                id="thought"
-                rows="2"
-                required
-                placeholder="I wish I could…"
-                maxlength="12000"
-              ></textarea>
-              <div class="row between">
-                <small>Saved on this device</small><button class="primary">Start a branch →</button>
-              </div>
-            </form>
+            <p>Make free software with others. Bring an idea, a contribution, or your favorite AI agent.</p>
+            <div class="paths">
+              <a href="#seed">
+                <svg viewBox="0 0 32 32" aria-hidden="true">
+                  <path d="M16 28v-8c0-10 6-14 14-14 0 9-4 14-14 14ZM16 23C16 14 11 10 2 10c0 9 5 13 14 13Z"/>
+                </svg>
+                <span><strong>Seed</strong>Start a project in a new repository</span>
+              </a>
+              <a href="#branch">
+                <svg viewBox="0 0 32 32" aria-hidden="true">
+                  <circle cx="8" cy="6" r="3.5"/><circle cx="8" cy="26" r="3.5"/>
+                  <circle cx="24" cy="6" r="3.5"/><path d="M8 10v12M24 10c0 11-16 4-16 12"/>
+                </svg>
+                <span><strong>Branch</strong>Contribute to an existing project</span>
+              </a>
+            </div>
             <a id="resume" hidden></a>
           </div>
-          <img src="branchloom.svg" class="tree" alt="A tree woven from green and terracotta branches" />
+          <img src="app/woven-tree.webp" class="tree" width="1254" height="1254"
+            alt="Wooden branches and green and orange Git paths weave together to complete a living tree." />
         </section>
         <section class="invite">
           <div>
-            <h2>Pick up a thread</h2>
-            <p>Try Branchloom for five minutes on your phone. What made you pause?</p>
+            <h2>Try Branchloom on your phone</h2>
+            <p>Leave a handoff in five minutes. Tell us where you got stuck.</p>
           </div>
-          <button id="experiment">Add an observation →</button>
+          <button id="experiment">Add an observation</button>
         </section>
         <section class="intent">
           <h2>Our founding intent</h2>
@@ -60,10 +61,81 @@
           <button id="amend">Propose a change</button>
         </section>
       </div>
+      <section id="setup" hidden>
+        <nav class="row between" aria-label="Start a project">
+          <a href="#home">Home</a>
+          <div class="row"><a href="#seed">Seed</a><a href="#branch">Branch</a></div>
+        </nav>
+        <div id="seed">
+          <h2>Seed a project</h2>
+          <p>Start an independent project, even if you’re reimagining something that already exists.</p>
+          <form id="begin">
+            <label for="repo-name">New repository name</label>
+            <input id="repo-name" required maxlength="100" pattern="[a-zA-Z0-9][a-zA-Z0-9._\-]{0,99}"
+              placeholder="garden-map" autocapitalize="none" spellcheck="false"
+              title="Start with a letter or number. Use letters, numbers, periods, hyphens or underscores." />
+            <label for="thought">What should someone be able to do?</label>
+            <textarea id="thought" rows="3" required maxlength="12000"
+              placeholder="I want neighbors to find a garden where they can volunteer."></textarea>
+            <label for="visibility">Who can see the new repository?</label>
+            <select id="visibility">
+              <option value="private">Private · invited people only</option>
+              <option value="public">Public · anyone</option>
+            </select>
+            <p class="small">We’ll prepare a README, the project intent, and the Branchloom files others need to contribute.</p>
+            <button class="primary">Review seed</button>
+          </form>
+        </div>
+        <div id="branch" hidden>
+          <h2>Branch from a project</h2>
+          <p>Pick a Branchloom repository. We’ll check its process and prepare a separate branch for your contribution.</p>
+          <div id="picker">
+            <form id="lookup">
+              <label for="address">GitHub repository or account</label>
+              <div class="row">
+                <input id="address" required autocomplete="off" autocapitalize="none" spellcheck="false"
+                  placeholder="owner/repo or username" />
+                <button class="primary" id="find">Find</button>
+              </div>
+            </form>
+            <div class="row">
+              <button class="link" id="example">Use Branchloom itself</button>
+              <button class="link" id="mine" hidden>My GitHub repositories</button>
+            </div>
+            <p id="lookup-status" class="small" role="status"></p>
+            <div id="matches"></div>
+            <details id="access">
+              <summary>How does GitHub access work?</summary>
+              <p id="access-info"></p>
+            </details>
+          </div>
+          <form id="contribute" hidden>
+            <div class="selection">
+              <div class="row between"><strong id="selected-repo"></strong>
+                <button class="link" type="button" id="switch-repo">Change project</button></div>
+              <p id="baseline"></p>
+              <small id="revision"></small>
+            </div>
+            <fieldset>
+              <legend>What do you want to do?</legend>
+              <div class="operations">
+                <label><input type="radio" name="operation" value="add" checked />Add</label>
+                <label><input type="radio" name="operation" value="change" />Change</label>
+                <label><input type="radio" name="operation" value="remove" />Remove</label>
+              </div>
+            </fieldset>
+            <label id="outcome" for="change"></label>
+            <textarea id="change" rows="3" required maxlength="12000"></textarea>
+            <p class="small">We’ll use your fork or create one. If you own the project, we’ll branch there directly. The original branch stays intact.</p>
+            <button class="primary">Review branch</button>
+          </form>
+        </div>
+        <p class="small" id="setup-info"></p>
+      </section>
       <section id="loom" hidden>
         <div class="row between">
           <h2>The Loom</h2>
-          <a class="button primary" href="#home">New idea +</a>
+          <div class="row"><a class="button" href="#seed">Seed</a><a class="button primary" href="#branch">Branch</a></div>
         </div>
         <p>Explore related ideas. Select two or more to combine them.</p>
         <div class="filters">
@@ -86,6 +158,10 @@
           </select>
           <button id="scan">Scan GitHub</button>
         </div>
+        <div class="row" id="network-root">
+          <label for="scan-root">Public project</label>
+          <input id="scan-root" spellcheck="false" autocapitalize="none" />
+        </div>
         <p id="coverage" class="small" role="status"></p>
         <div id="compare" class="box" hidden></div>
         <div id="list"></div>
@@ -96,11 +172,12 @@
       </section>
       <section id="work" hidden>
         <div class="row between">
-          <a href="#loom">← The Loom</a>
+          <a href="#loom">The Loom</a>
           <div class="row">
-            <button id="fork">Branch</button><button id="handoff" class="primary">Share ↗</button>
+            <button id="fork">Vary draft</button><button id="handoff" class="primary">Share</button>
           </div>
         </div>
+        <div id="project-info" class="small"></div>
         <label class="sr" for="title">Branch title</label
         ><input id="title" class="title" placeholder="Name this branch" />
         <div class="row between">
@@ -112,7 +189,7 @@
           <div>
             <label id="question" for="notes"></label>
             <textarea rows="5" id="notes" placeholder="A sentence is enough."></textarea>
-            <button type="button" class="link agent-shortcut" id="ask">Ask your agent ↓</button>
+            <button type="button" class="link agent-shortcut" id="ask">Ask your agent</button>
             <label for="result">Result or evidence</label>
             <textarea
               rows="4"
@@ -140,6 +217,7 @@
           </div>
           <div class="box">
             <h3 id="agent-heading">Ask your agent</h3>
+            <p class="small">Optional. Check the prompt before sharing project details with your AI provider.</p>
             <div class="row"><button id="draft">Draft</button><button id="review">Review</button></div>
             <div id="assistant" hidden>
               <p class="small" id="instructions"></p>
@@ -176,19 +254,19 @@
             <p class="small" id="verdict"></p>
             <div class="row">
               <button id="complete">Mark complete</button
-              ><button class="primary" id="advance">Next →</button>
+              ><button class="primary" id="advance">Next</button>
             </div>
           </div>
         </div>
       </section>
     </main>
     <footer>
-      <a href="https://github.com/maximbr/Branchloom">GitHub ↗</a
+      <a href="https://github.com/maximbr/Branchloom">GitHub</a
       ><a href="https://github.com/maximbr/Branchloom/blob/main/CONTRIBUTING.md">How to contribute</a
       ><span id="version"></span>
     </footer>
     <input type="file" id="file" accept=".json,application/json" hidden />
-    <dialog id="modal">
+    <dialog id="modal" aria-labelledby="heading">
       <div class="row between">
         <h3 id="heading"></h3>
         <button id="close" aria-label="Close">×</button>

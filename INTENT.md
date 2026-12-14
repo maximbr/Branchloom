@@ -10,8 +10,12 @@
 | Evidence | Can they tell what was tried and what remains uncertain? |
 | Composition | Can they build on two ideas and trace both origins? |
 
+## Two ways to begin
+
+Seed gives an independent idea its own identity, even if a similar solution exists. Branch preserves the exact starting point and records what someone wants to add, change or remove. In either case a contributor can leave after one useful observation.
+
 ## The five-minute test
 
-Give a newcomer the link, a phone and their usual AI chat. Can they contribute something useful in five minutes? Give the handoff to another person. Ask what they would do next. Record elapsed time, prompts for help and what actually carried over.
+Give a newcomer the link and a phone. Try a new Seed and a Branch from an existing project separately. Let them decide whether to use their usual AI chat. Can they contribute something useful in five minutes? Give the handoff to another person. Ask what they would do next. Record elapsed time, prompts for help and what actually carried over.
 
 **Propose a change** on the home page to question the promise. Preserve the prior wording and give a case where the two versions lead to different decisions.

@@ -38,22 +38,23 @@ async function rawFile(repo, ref, file) {
   return value;
 }
 
-async function scanNetwork(progress) {
+async function scanNetwork(progress, root = project.origin) {
   const queue = new Map();
   function add(repo, ref = 'HEAD') {
-    if (/^[\w-]+\/[\w.-]+$/.test(repo) && !queue.has(repo.toLowerCase()))
+    if (validRepo(repo) && !queue.has(repo.toLowerCase()))
       queue.set(repo.toLowerCase(), { repo, ref });
   }
-  add(project.origin);
-  for (const repo of project.registered) add(repo);
+  if (!validRepo(root)) throw Error('Enter a public repository as owner/repo.');
+  add(root);
+  if (root === project.origin) for (const repo of project.registered) add(repo);
   const result = { time: now(), repos: [], items: [], errors: [] };
   for (const { repo, ref } of queue.values()) {
     progress(repo);
     const summary = { repo, branches: 0, status: 'Unknown' };
     result.repos.push(summary);
     try {
-      const meta = parseManifest(await rawFile(repo, ref, 'manifest.js'));
-      summary.status = compatibility({ ...meta, project: meta.id, events: [] });
+      const meta = projectManifest(await rawFile(repo, ref, 'manifest.js'));
+      summary.status = meta.extensions.length ? 'Extended' : 'Compatible';
       summary.intent = meta.intent;
       summary.version = meta.protocol + ' · ' + meta.process;
     } catch (error) {
@@ -132,4 +133,64 @@ function compareIntents(items) {
       ),
   );
   return [...groups[0]].filter((word) => groups.every((group) => group.has(word))).slice(0, 6);
+}
+
+// A repository can have its own project ID. Check the process independently of that ID.
+function projectManifest(source) {
+  const meta = parseManifest(source);
+  if (!validId(meta.id) || !meta.intent.trim() || (meta.name !== undefined && !isText(meta.name)) ||
+      meta.protocol !== project.protocol || meta.process !== processId ||
+      !Array.isArray(meta.extensions) ||
+      !meta.extensions.every((x) => x && isText(x.id) && isText(x.version) && x.required === false))
+    throw Error('This project requires a different Branchloom version or extension.');
+  return meta;
+}
+
+function parseAddress(raw) {
+  const value = raw.trim().replace(/^https:\/\/github\.com\//i, '').replace(/\/$/, '').replace(/\.git$/, '');
+  if (!validRepo(value) && !validOwner(value)) throw Error('Enter a GitHub username or owner/repository.');
+  return value;
+}
+
+async function publicProject(repo) {
+  if (!validRepo(repo)) throw Error('Check the repository name.');
+  const revision = (await github(repo + '/commits/HEAD')).sha;
+  if (!validSha(revision)) throw Error('Could not identify the current commit.');
+  const manifest = await rawFile(repo, revision, 'manifest.js');
+  const meta = projectManifest(manifest);
+  const process = await rawFile(repo, revision, 'process.js');
+  verifyProcess(process);
+  return { repo, revision, visibility: 'public', meta };
+}
+
+function verifyProcess(source) {
+  const match = source.trim().match(/^const workflow\s*=\s*(\{[\s\S]*\});$/);
+  if (!match || canonical(JSON.parse(match[1])) !== canonical(workflow))
+    throw Error('This project uses a different process.');
+}
+
+// Only public repositories are checked on Pages. Re-read and pin the chosen one before use.
+async function publicPage(owner, page) {
+  if (!validOwner(owner)) throw Error('Check the GitHub account name.');
+  const response = await fetch('https://api.github.com/users/' + owner +
+    '/repos?type=owner&sort=pushed&per_page=100&page=' + page,
+    { cache: 'no-store', signal: AbortSignal.timeout(12000) });
+  if (!response.ok) throw Error('GitHub ' + response.status);
+  const repos = await response.json();
+  const rows = [];
+  let gaps = 0;
+  for (let i = 0; i < repos.length; i += 4) {
+    const batch = await Promise.all(repos.slice(i, i + 4).map(async ({ full_name: repo }) => {
+      if (!validRepo(repo)) return;
+      try {
+        const manifest = await rawFile(repo, 'HEAD', 'manifest.js');
+        return { repo, manifest, visibility: 'public' };
+      } catch (error) {
+        if (/403|429/.test(error.message)) throw error;
+        if (error.message !== 'File 404') gaps++;
+      }
+    }));
+    rows.push(...batch.filter(Boolean));
+  }
+  return { rows, checked: repos.length, gaps, next: repos.length === 100 ? page + 1 : null };
 }

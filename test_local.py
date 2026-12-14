@@ -54,5 +54,51 @@ class Reviews(unittest.TestCase):
                 local.exchange('/read', token)
 
 
+class LocalWorkspace(unittest.TestCase):
+    def setUp(self):
+        from http.client import HTTPConnection
+        server = local.ThreadingHTTPServer(('127.0.0.1', 0), local.Handler)
+        self.addCleanup(server.server_close)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.shutdown)
+        self.client = HTTPConnection(*server.server_address, timeout=5)
+        self.addCleanup(self.client.close)
+
+    def test_workspace_serves_all_local_dependencies(self):
+        import re
+        self.client.request('GET', '/', headers={'Host': local.HOST})
+        page = self.client.getresponse().read().decode()
+        assets = set(re.findall(r'(?:src|href)="([^"#]+)"', page))
+        for path in assets:
+            if '://' in path:
+                continue
+            self.client.request('GET', '/' + path, headers={'Host': local.HOST})
+            response = self.client.getresponse()
+            self.assertEqual(response.status, 200, path)
+            self.assertEqual(response.read(), (local.ROOT / path).read_bytes())
+        self.assertIn('.branchloom/process.js', assets)
+        self.assertIn('.branchloom/manifest.js', assets)
+        self.assertIn('app/woven-tree.webp', assets)
+
+    def test_github_routes_are_same_origin_only_and_independent_of_ollama(self):
+        def post(path, origin, body):
+            self.client.request('POST', '/github/' + path, json.dumps(body),
+                                {'Host': local.HOST, 'Content-Type': 'application/json', 'Origin': origin})
+            reply = self.client.getresponse()
+            return reply.status, json.loads(reply.read())
+        with patch.object(local.publish, 'plan', return_value={'repo': 'ada/demo'}) as plan, \
+                patch.object(local.publish, 'execute', return_value={'url': 'link'}) as execute, \
+                patch.object(local, 'models') as models:
+            same = 'http://' + local.HOST
+            self.assertEqual(post('publish', 'https://example.org', {})[0], 403)
+            execute.assert_not_called()
+            self.assertEqual(post('plan', same, {'record': {}}), (200, {'repo': 'ada/demo'}))
+            plan.assert_called_once_with({})
+            self.assertEqual(post('publish', same, {'record': {}, 'plan': {'repo': 'ada/demo'}}),
+                             (200, {'url': 'link'}))
+            execute.assert_called_once_with({}, {'repo': 'ada/demo'})
+            models.assert_not_called()
+
+
 if __name__ == '__main__':
     unittest.main()

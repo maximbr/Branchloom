@@ -209,7 +209,7 @@ function renderStatus() {
   const hasEntry = !!(entry?.notes?.trim() || entry?.result?.trim());
   $('complete').disabled = !hasEntry;
   $('complete').textContent = state.done.has(state.stage) ? 'Reopen' : 'Mark complete';
-  $('advance').textContent = state.stage === steps.at(-1).id ? 'Share ↗' : 'Next →';
+  $('advance').textContent = state.stage === steps.at(-1).id ? 'Share' : 'Next';
   $('checks').replaceChildren();
   const review = state.reviews.get(state.stage);
   const report = review ? assessment(review, entry) : null;
@@ -242,6 +242,7 @@ function renderWork() {
   clearAgent();
   const state = stateOf(active);
   const entry = state.entries.get(state.stage);
+  renderProjectInfo(active);
   for (const key of fields) $(key).value = state[key] || '';
   $('title').placeholder = 'Name this branch (optional)';
   for (const key of textFields) $(key).value = entry?.[key] || '';
@@ -251,8 +252,8 @@ function renderWork() {
     row.append(el('summary', parent.relation + ' · ' + parent.title), el('p', parent.intent));
     if (parent.credit) row.append(el('p', parent.credit, 'small'));
     if (parent.location && /^https:\/\/github\.com\//.test(parent.location))
-      row.append(link('View source ↗', parent.location));
-    if (library.has(parent.id)) {
+      row.append(link('View source', parent.location));
+    if (!parent.repository && library.has(parent.id)) {
       const original = library.get(parent.id);
       const pin = original.events.findIndex((event) => event.id === parent.revision);
       if (pin >= 0)
@@ -266,7 +267,9 @@ function renderWork() {
     }
     $('lineage').append(row);
   }
-  $('question').textContent = stages.get(state.stage).question;
+  $('question').textContent = active.flow?.kind === 'branch' && state.stage === steps[0].id
+    ? operations.get(active.flow.change).question
+    : stages.get(state.stage).question;
   $('amendment').hidden = !(
     state.proposal ||
     state.difference ||
@@ -330,37 +333,7 @@ function share() {
     next,
     button('Copy short summary', () => copyText([...new Set(summary())].join('\n'), body)),
   );
-  const publish = el('details');
-  publish.append(
-    el('summary', 'Publish a GitHub branch'),
-    el(
-      'p',
-      'Download the handoff and run this command from the project folder with GitHub CLI signed in.',
-    ),
-  );
-  const command = 'python publish.py ' + active.id + '.json';
-  publish.append(
-    el('code', command),
-    el(
-      'p',
-      'This creates or reuses your fork and saves the history on ' + branchName(active) + '.',
-      'small',
-    ),
-    button('Copy command', () => copyText(command, body)),
-  );
-  publish.append(
-    button('Copy instructions for my agent', () =>
-      copyText(
-        'Use the attached Branchloom JSON handoff. Review the full history with me before publishing. In my GitHub account, create or reuse a fork of ' +
-          project.origin +
-          ' and publish the handoff as .branchloom/contribution.json on ' +
-          branchName(active) +
-          '. Follow publish.py in the repository. Preserve existing work. Return the branch link.',
-        body,
-      ),
-    ),
-  );
-  body.append(publish);
+  body.append(button('Review GitHub setup', () => reviewProject(active)));
 }
 async function copyText(value, container) {
   container.querySelector('.copy-status')?.remove();
@@ -386,6 +359,7 @@ function inspect(item) {
       'small',
     ),
   );
+  if (record.flow) body.append(el('p', flowLabel(record)));
   for (const field of fields.slice(1))
     if (state[field]) body.append(el('h4', field), el('p', state[field]));
   for (const [stage, entry] of state.entries) {
@@ -397,7 +371,7 @@ function inspect(item) {
   }
   for (const parent of record.parents)
     body.append(el('p', parent.relation + ' · ' + parent.title + '\n' + parent.intent));
-  for (const url of item.locations || []) body.append(link('Source on GitHub ↗', url));
+  for (const url of item.locations || []) body.append(link('Source on GitHub', url));
   body.append(
     offerDownload(record),
     button('Build on this', () => branchDialog([item])),
@@ -456,6 +430,7 @@ function renderLoom() {
         state.credit,
         state.next,
         item.repo,
+        flowLabel(record),
         ...record.parents.map((p) => p.title),
       ]
         .join(' ')
@@ -485,6 +460,7 @@ function renderLoom() {
     const stage = stages.get(state.stage)?.name || state.stage;
     const meta = [
       stage + (state.done.has(state.stage) ? ' ✓' : ''),
+      flowLabel(record),
       item.local ? 'On device' : '',
       item.repo,
       status + ' · ' + record.protocol,
@@ -520,9 +496,9 @@ function renderLoom() {
     const actions = el('div', undefined, 'row');
     actions.append(
       button('Inspect', () => inspect(item), 'link'),
-      button('Branch', () => branchDialog([item]), 'link'),
+      button('Make a variation', () => branchDialog([item]), 'link'),
     );
-    if (locations.length) actions.append(link('GitHub ↗', locations[0]));
+    if (locations.length) actions.append(link('GitHub', locations[0]));
     card.append(actions);
     $('list').append(card);
   }
@@ -532,7 +508,7 @@ function renderLoom() {
         'p',
         all.length
           ? 'No results for those filters.'
-          : 'Start an idea, open a handoff or scan public forks.',
+          : 'Seed a project, open a handoff or scan public forks.',
       ),
     );
   renderCompare();
@@ -591,20 +567,22 @@ function route() {
   clearAgent();
   $('modal').close();
   currentView = location.hash;
-  const [, page, id] = currentView.match(/^#(work|loom|home)(?:\/([a-z0-9_-]+))?$/) || [];
+  const [, page, id] = currentView.match(/^#(work|loom|home|seed|branch)(?:\/(.+))?$/) || [];
   active = page === 'work' ? library.get(id) : null;
   if (active && !['Compatible', 'Extended'].includes(compatibility(active))) {
     inspect({ record: active });
     active = null;
   }
-  const view = active ? 'work' : page === 'loom' ? 'loom' : 'home';
-  for (const name of ['work', 'loom', 'home']) $(name).hidden = name !== view;
+  const setup = page === 'seed' || page === 'branch';
+  const view = active ? 'work' : page === 'loom' ? 'loom' : setup ? 'setup' : 'home';
+  for (const name of ['work', 'loom', 'home', 'setup']) $(name).hidden = name !== view;
   if (active) {
     chosen.clear();
     $('details').open =
       !!stateOf(active).proposal || active.parents.some((p) => p.relation === 'refines');
     renderWork();
-  } else if (view === 'loom') renderLoom();
+  } else if (setup) showSetup(page, id);
+  else if (view === 'loom') renderLoom();
   else {
     const recent = [...library.values()]
       .filter((r) => ['Compatible', 'Extended'].includes(compatibility(r)))
@@ -616,6 +594,10 @@ function route() {
     }
   }
   window.scrollTo(0, 0);
+  if (active && awaitingReview === active.id) {
+    awaitingReview = null;
+    reviewProject(active);
+  }
 }
 
 async function init() {
@@ -657,15 +639,7 @@ async function init() {
   } catch {
     notify('Some drafts could not be loaded. Use a handoff file to resume.');
   }
-  $('thought').oninput = () => write('branchloom:thought', $('thought').value);
-  $('begin').onsubmit = (event) => {
-    event.preventDefault();
-    const thought = $('thought').value.trim();
-    if (!thought) return;
-    start(thought);
-    $('thought').value = '';
-    write('branchloom:thought', '');
-  };
+  initProjects();
   const founding = {
     id: 'founding',
     revision: 'v1',
@@ -739,12 +713,18 @@ async function init() {
   };
   for (const value of relations) $('relation').add(new Option(value, value));
   for (const id of ['filter', 'search', 'scope', 'relation']) $(id).oninput = renderLoom;
+  $('scan-root').value = project.origin;
   $('scan').onclick = async () => {
     $('scan').disabled = true;
     try {
-      network = await scanNetwork((repo) => ($('coverage').textContent = 'Checking ' + repo + '…'));
+      network = await scanNetwork(
+        (repo) => ($('coverage').textContent = 'Checking ' + repo + '…'),
+        parseAddress($('scan-root').value),
+      );
       chosen.clear();
       renderLoom();
+    } catch (error) {
+      $('coverage').textContent = lookupError(error);
     } finally {
       $('scan').disabled = false;
     }
