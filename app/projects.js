@@ -28,7 +28,7 @@ function showSetup(page, repo) {
   $('branch').hidden = page !== 'branch';
   if (guided) placePeek(page);
   for (const anchor of $('setup').querySelectorAll('nav a')) {
-    if (anchor.hash === '#' + page) anchor.setAttribute('aria-current', 'page');
+    if (anchor.hash === (page === 'branch' ? '#fork' : '#' + page)) anchor.setAttribute('aria-current', 'page');
     else anchor.removeAttribute('aria-current');
   }
 }
@@ -184,7 +184,7 @@ function initProjects() {
 
 function reviewProject(record) {
   const seed = record.flow?.kind === 'seed';
-  const body = modal(seed ? 'Review seed' : 'Review branch');
+  const body = modal(seed ? 'Review seed' : 'Review fork');
   const summary = el('div', undefined, 'selection');
   summary.append(
     el('strong', flowLabel(record) || project.origin),
@@ -208,7 +208,7 @@ function reviewProject(record) {
     const method = guideMode === 'off' ? 'Use the local Branchloom app to ' :
       'Use your GitHub-connected coding agent or the local Branchloom app to ';
     setup.append(el('p', method +
-      (seed ? 'create the repository.' : 'set up the fork and branch.')));
+      (seed ? 'set up your repository and branch.' : 'save your branch in your repository or fork.')));
   }
   const actions = offerDownload(record);
   body.append(actions);
@@ -279,7 +279,7 @@ async function previewGitHub(record, panel) {
         if (result.review) links.append(link('Review pull request on GitHub', result.review));
         if (result.repository) links.append(link('Open repository', result.repository));
         if (plan.visibility === 'public') {
-          const startUrl = 'https://www.branchloom.org/#branch/' + plan.origin;
+          const startUrl = 'https://www.branchloom.org/#fork/' + plan.origin;
           links.append(button('Copy invitation', () => copyText(startUrl, panel)));
         }
         panel.replaceChildren(el('p', result.message), links);

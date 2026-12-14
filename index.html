@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#faf9f3" />
+    <meta name="description" content="Start a software project or contribute an idea, design, test or working prototype. Keep your work on your GitHub branch and credit everyone who shaped it." />
     <title>Branchloom · Build software together</title>
     <link rel="icon" href="branchloom.svg" />
     <link rel="stylesheet" href="app/style.css" />
@@ -28,28 +29,85 @@
       <div id="home">
         <section class="hero">
           <div>
-            <h1>Have a thought?<br /><em>Let’s build on it.</em></h1>
-            <p id="welcome">Tell us what you want to change. Your AI guide will help you describe it, try it and check what happened.</p>
+            <h1>Build software.<br /><em>Start anywhere.</em></h1>
+            <p id="welcome">Spot a problem, sketch a fix, test an idea or write code. Publish your work on your own GitHub branch so others can build on it and credit you.</p>
             <div class="paths">
               <a href="#seed">
                 <svg viewBox="0 0 32 32" aria-hidden="true">
                   <path d="M16 28v-8c0-10 6-14 14-14 0 9-4 14-14 14ZM16 23C16 14 11 10 2 10c0 9 5 13 14 13Z"/>
                 </svg>
-                <span><strong>Seed</strong>Start a project of your own</span>
+                <span><strong>Seed</strong>Start a project in your own repository</span>
               </a>
-              <a href="#branch">
+              <a href="#fork">
                 <svg viewBox="0 0 32 32" aria-hidden="true">
                   <circle cx="8" cy="6" r="3.5"/><circle cx="8" cy="26" r="3.5"/>
                   <circle cx="24" cy="6" r="3.5"/><path d="M8 10v12M24 10c0 11-16 4-16 12"/>
                 </svg>
-                <span><strong>Branch</strong>Contribute to an existing project</span>
+                <span><strong>Fork</strong>Build on an existing project</span>
               </a>
             </div>
+            <p class="small">Start with a draft on this device. You approve each GitHub push.</p>
             <p class="small" id="device-note" role="status" hidden></p>
             <a id="resume" hidden></a>
           </div>
           <img src="app/woven-tree.webp" class="tree" width="1254" height="1254"
             alt="Wooden branches and green and orange Git paths weave together to complete a living tree." />
+        </section>
+        <section class="example" aria-labelledby="example-title">
+          <div>
+            <p class="eyebrow">Example project · Garden shifts</p>
+            <h2 id="example-title">One feature, <em>five contributors.</em></h2>
+            <p>A community garden already lists volunteer shifts. Maya asks, “I can only help on Saturdays. Which shifts still have room?”</p>
+            <div class="garden">
+              <h3>Try the prototype</h3>
+              <label><input type="checkbox" /> Open Saturdays only</label>
+              <ul>
+                <li><span>Fri 7 Jun · Plant herbs</span> 3 places</li>
+                <li><span>Sat 8 Jun · Pick peas</span> Full</li>
+                <li class="available"><span>Sat 15 Jun · Sow beans</span> 2 places</li>
+              </ul>
+            </div>
+          </div>
+          <div>
+            <h3>Prototype credits</h3>
+            <ol class="bylines">
+              <li>
+                <strong>Maya</strong> · Volunteer
+                <p>Explained why a list of dates alone didn’t help.</p>
+                <code>maya/garden · branchloom/weekends</code>
+              </li>
+              <li>
+                <strong>Jo</strong> · Designer
+                <p>Sketched a checkbox to find open Saturdays.</p>
+                <code>jo/garden · branchloom/sketch</code>
+              </li>
+              <li>
+                <strong>Sam</strong> · Developer
+                <p>Built the filter and kept the full list one tap away.</p>
+                <code>sam/garden · branchloom/filter</code>
+              </li>
+              <li>
+                <strong>Lee</strong> · First-time tester
+                <p>Found that June 8 still appeared after it filled up.</p>
+                <code>lee/garden · branchloom/full-shift</code>
+              </li>
+              <li>
+                <strong>Noor</strong> · Maintainer
+                <p>Excluded full shifts, tested the fix and published the prototype with all five credits.</p>
+                <code>noor/garden · branchloom/prototype</code>
+              </li>
+            </ol>
+          </div>
+        </section>
+        <section class="record">
+          <div>
+            <h3>Keep your work on your branch</h3>
+            <p>Each stage has two checks. Once you confirm both, push that stage to your GitHub branch. On public projects, anyone can follow the work before it’s merged.</p>
+          </div>
+          <div>
+            <h3>Loom in a working prototype</h3>
+            <p>Use <a href="#loom">The Loom</a> to compare and combine contributions. Check the source branches and publish the build with credits for everyone who shaped it, from the first question to the final fix.</p>
+          </div>
         </section>
         <section class="invite">
           <div>
@@ -67,11 +125,11 @@
       <section id="setup" hidden>
         <nav class="row between" aria-label="Start a project">
           <a href="#home">Home</a>
-          <div class="row"><a href="#seed">Seed</a><a href="#branch">Branch</a></div>
+          <div class="row"><a href="#seed">Seed</a><a href="#fork">Fork</a></div>
         </nav>
         <div id="seed">
           <h2>Seed a project</h2>
-          <p>Start an independent project, even if you’re reimagining something that already exists.</p>
+          <p>Start an independent project. Seeds are private by default. Choose Public in Project settings to let anyone follow your work.</p>
           <form id="begin">
             <label for="thought">What should someone be able to do?</label>
             <textarea id="thought" rows="3" required maxlength="12000"
@@ -94,8 +152,8 @@
           </form>
         </div>
         <div id="branch" hidden>
-          <h2>Branch from a project</h2>
-          <p>Choose the project you want to help. Paste its GitHub link or look up the person who started it.</p>
+          <h2>Fork a project</h2>
+          <p>Choose a project and a change. When you publish, your branch starts at the selected commit in your GitHub fork. If you own the project, the branch goes there directly.</p>
           <div id="picker">
             <form id="lookup">
               <label for="address">GitHub repository or account</label>
@@ -135,7 +193,7 @@
             <textarea id="change" rows="3" required maxlength="12000"></textarea>
             <p class="small">Your suggestion stays separate until someone reviews it. The original project stays intact.</p>
             <div id="branch-peek"></div>
-            <button class="primary" id="start-branch">Review branch</button>
+            <button class="primary" id="start-branch">Review fork</button>
           </form>
         </div>
         <p class="small" id="setup-info"></p>
@@ -143,9 +201,9 @@
       <section id="loom" hidden>
         <div class="row between">
           <h2>The Loom</h2>
-          <div class="row"><a class="button" href="#seed">Seed</a><a class="button primary" href="#branch">Branch</a></div>
+          <div class="row"><a class="button" href="#seed">Seed</a><a class="button primary" href="#fork">Fork</a></div>
         </div>
-        <p>Explore related ideas. Select two or more to combine them.</p>
+        <p>Select Compare on two or more contributions to combine their records and credits. You’ll integrate the files and verify the prototype separately.</p>
         <div class="filters">
           <input
             type="search"
@@ -182,7 +240,7 @@
         <div class="row between">
           <a href="#loom">The Loom</a>
           <div class="row">
-            <button id="fork">Vary draft</button><button id="handoff" class="primary">Share</button>
+            <button id="vary">Vary draft</button><button id="handoff" class="primary">Share</button>
           </div>
         </div>
         <div id="project-info" class="small"></div>
@@ -249,7 +307,8 @@
                   <label for="difference">Who gains or loses an option?</label>
                   <textarea id="difference" rows="2"></textarea>
                 </div>
-                <label for="credit">Contributors</label><input id="credit" />
+                <label for="credit">Contributors and their work</label>
+                <textarea id="credit" rows="3" placeholder="Your name or GitHub handle, what you did and a link. Include anyone missing from the source credits."></textarea>
                 <label for="source">Source or preview</label><input id="source" />
                 <label for="context">Context</label><textarea id="context" rows="3"></textarea>
                 <label for="next">Next useful step</label><textarea id="next" rows="2"></textarea>

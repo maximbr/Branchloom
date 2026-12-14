@@ -6,7 +6,7 @@ const { resolve } = require('node:path');
 const read = (file) => readFileSync(resolve(__dirname, '..', file), 'utf8');
 const files = ['.branchloom/manifest.js', '.branchloom/process.js', 'app/core.js', 'app/discovery.js'];
 const exportsList =
-  'steps,project,createRecord,checkpoint,stateOf,reference,derive,compatibility,validate,migrate,compareHistory,assessment,promptFor,parseManifest,scanNetwork,uniqueItems';
+  'steps,project,createRecord,checkpoint,stateOf,reference,derive,creditReport,compatibility,validate,migrate,compareHistory,assessment,promptFor,parseManifest,scanNetwork,uniqueItems';
 function load(fetch) {
   return new Function('fetch', files.map(read).join('\n') + '\nreturn {' + exportsList + '}')(fetch);
 }
@@ -117,4 +117,22 @@ test('discovery handles pagination, duplicate forks, nested forks and partial fa
   assert.ok(seen.some((url) => url.endsWith('page=2')));
   assert.equal(scan.errors.length, 1);
   assert.equal(mock.uniqueItems(scan.items).length, 1);
+});
+
+test('creative credits pair work with its source and flag gaps without changing the handoff', () => {
+  const idea = sample();
+  const location = 'https://github.com/ada/garden/tree/' + 'a'.repeat(40);
+  const design = app.derive([{ record: idea }], 'extends', 'A larger label');
+  app.checkpoint(design, 'design', { credit: 'Jo — label design' });
+  const trial = app.createRecord('full-shift');
+  app.checkpoint(trial, 'test', { notes: 'Shift is already full.' });
+  const build = app.derive([{ record: design, location }, { record: trial }], 'combines', 'Shift filter');
+  app.checkpoint(build, 'build', { credit: 'Sam — code\nLee — review' });
+  const before = structuredClone(build);
+  const report = app.creditReport(build);
+  assert.ok(report.includes('Sam — code\nLee — review\nbranchloom/' + build.id));
+  assert.ok(report.includes('Jo — label design, Ada'));
+  assert.ok(report.includes(design.id + ' @ ' + design.events.at(-1).id + '\n' + location));
+  assert.ok(report.includes('Credit needed\nfull-shift @ ' + trial.events[0].id));
+  assert.deepEqual(build, before);
 });

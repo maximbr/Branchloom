@@ -127,7 +127,7 @@ function showHistory() {
     if (event.review) item.append(el('p', Object.values(event.review).filter(Boolean).join('\n')));
     if (event.previousReview) item.append(el('p', event.previousReview));
     item.append(
-      button('Branch from here', () =>
+      button('Make a variation from here', () =>
         branchDialog([{ record: { ...active, events: active.events.slice(0, index + 1) } }]),
       ),
     );
@@ -201,7 +201,7 @@ function renderStatus() {
     state.done.size +
     ' of ' +
     steps.length +
-    ' complete';
+    ' complete' + (guided && confirmedForSetup(active) ? ' · Use Share to publish confirmed stages.' : '');
   $('timeline').textContent = 'History (' + active.events.length + ')';
   for (const tab of $('steps').children) {
     const id = tab.dataset.id;
@@ -232,7 +232,8 @@ function renderStatus() {
     : hasEntry
       ? whenReady
       : 'Add a note or result to complete this stage.';
-  if (state.done.has(state.stage)) $('verdict').textContent = 'Marked complete by a contributor.';
+  if (state.done.has(state.stage)) $('verdict').textContent =
+    'Complete on this device. Choose Share to review and push this stage to your GitHub branch.';
   $('summary').replaceChildren();
   for (const [id, e] of state.entries) {
     if (e.notes || e.result)
@@ -326,13 +327,22 @@ function share() {
   const evidence = recordedResults(state).find(([id]) => id === 'test')?.[1];
   const authors = credits(active, state);
   if (evidence) summary.push('Test notes · ' + evidence);
-  if (authors) summary.push('Contributors · ' + authors);
+  const report = el('details');
+  report.open = !!state.credit || state.done.has('build') || state.done.has('share') || active.parents.length > 1;
+  report.append(
+    el('summary', 'Creative credits'),
+    el('p', 'Check every source, including small fixes and ideas. Add missing names, roles and links under Intent, credits and handoff.', 'small'),
+    el('pre', creditReport(active)),
+    button('Copy credits', () => copyText(creditReport(active), report)),
+  );
   body.append(
     el('h4', titleOf(state)),
     ...summary.slice(1).filter(Boolean).map((text) => el('p', text)),
+    report,
     el('p', 'The full handoff includes all revisions, even text you removed. Check the history before sharing.'),
     offerDownload(active),
   );
+  if (authors) summary.push('Contributors · ' + authors);
   if (guided && $('answer').value.trim())
     body.append(el('p', 'Your unsent reply is still in the editor. Send it to include it in the handoff.', 'small'));
   const next = el('textarea');
@@ -352,6 +362,11 @@ function share() {
       [...new Set([...summary, next.value, 'https://www.branchloom.org/'].filter(Boolean))].join('\n'), body)),
   );
   if (!guided || guideCanShare()) {
+    if (state.done.size) body.append(el('p',
+      'Push each confirmed stage to ' + branchName(active) + '. ' +
+      (active.flow?.visibility && active.flow.visibility !== 'public'
+        ? 'This repository has restricted access.'
+        : 'Your GitHub history will be public.'), 'small'));
     body.append(button('Review GitHub setup', () => {
       if (guided && !guideCanShare()) return share();
       reviewProject(active);
@@ -594,7 +609,9 @@ function route() {
   clearAgent();
   $('modal').close();
   currentView = location.hash;
-  const [, page, id] = currentView.match(/^#(work|loom|home|seed|branch)(?:\/(.+))?$/) || [];
+  // Older invitations use #branch. The handoff format still uses kind: branch.
+  const [, routeName, id] = currentView.match(/^#(work|loom|home|seed|fork|branch)(?:\/(.+))?$/) || [];
+  const page = routeName === 'fork' ? 'branch' : routeName;
   active = page === 'work' ? library.get(id) : null;
   if (active && !['Compatible', 'Extended'].includes(compatibility(active))) {
     inspect({ record: active });
@@ -714,7 +731,7 @@ async function init() {
     update(state.done.has(state.stage) ? 'reopen' : 'complete');
   };
   $('timeline').onclick = showHistory;
-  $('fork').onclick = () => branchDialog([{ record: active }]);
+  $('vary').onclick = () => branchDialog([{ record: active }]);
   $('handoff').onclick = share;
   $('close').onclick = () => $('modal').close();
   for (const field of [...fields, ...textFields]) {
