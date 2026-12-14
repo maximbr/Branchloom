@@ -1,3 +1,5 @@
+<p align="center"><img src="branchloom.svg" alt="Branchloom woven tree" width="160"></p>
+
 # Branchloom
 
 **Have a thought? Let’s build on it.**
@@ -14,7 +16,7 @@ On the home page, choose **Propose a change** to question any part of Branchloom
 
 ## Start here
 
-Open [index.html](index.html) in a browser after downloading the repository. No installation, account or API key is required. A static web server can serve the same directory.
+[Download Branchloom](https://github.com/maximbr/Branchloom/archive/refs/heads/main.zip), unzip it and open `index.html` in your browser. No installation, account or API key is required. A static web server can serve the same directory.
 
 - **Start with an idea** and write one sentence. Pick any stage.
 - **Copy prompt** into your AI agent. Review what it will receive, including earlier notes. Give it access to source files separately when needed.
