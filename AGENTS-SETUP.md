@@ -2,7 +2,7 @@
 
 ## Online
 
-The guide is part of both Seed and Branch. A contributor needs no AI provider login. The [public site](https://www.branchloom.org/) uses the browser’s built-in [Prompt API](https://developer.chrome.com/docs/ai/prompt-api). The availability check does not download a model. If **Save draft for later** appears, use **Share** → **Download handoff** and open the draft in a supported browser or the local app. A [separate Worker deployment](hosted/README.md) can supply AI to browsers without a model.
+The guide is part of both Seed and Fork. A contributor needs no AI provider login. The [public site](https://www.branchloom.org/) uses the browser’s built-in [Prompt API](https://developer.chrome.com/docs/ai/prompt-api). The availability check does not download a model. If **Save draft for later** appears, use **Share** → **Download handoff** and open the draft in a supported browser or the local app. A [separate Worker deployment](hosted/README.md) can supply AI to browsers without a model.
 
 **Peek & Tweak** shows the next prompt and the last request for the current step. Choose plain language, an example or more detail, then choose what the guide should focus on. Only these preferences change the instructions. Leave the panel open when you confirm a step to preview the next request before sending. With the panel closed, continuing asks the next question automatically.
 
@@ -23,7 +23,7 @@ Transfer drafts between browser origins using a handoff.
 
 ## GitHub access
 
-With AI enabled, **Copy GitHub task** includes the full handoff and instructions to set up a Seed or Branch. Use a coding agent that can perform the requested GitHub operations. A read-only connector can help review a draft. A provider's GitHub connection belongs to that provider. The local Branchloom publisher uses your GitHub CLI session separately.
+With AI enabled, **Copy GitHub task** includes the full handoff and instructions to set up a Seed or Fork. Use a coding agent that can perform the requested GitHub operations. A read-only connector can help review a draft. A provider's GitHub connection belongs to that provider. The local Branchloom publisher uses your GitHub CLI session separately.
 
 Never paste tokens into handoffs or prompts. Check the repository, visibility, history and proposed files before approving publication.
 

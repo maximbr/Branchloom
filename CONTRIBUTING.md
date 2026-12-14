@@ -1,43 +1,74 @@
-# Contribute
+# Contributing to Branchloom
 
-Choose **Seed** to start independently. Choose **Branch** to work from an existing GitHub project. To contribute to Branchloom itself, choose **Use Branchloom itself** or [leave an observation](https://github.com/maximbr/Branchloom/issues/new?template=thought.md).
+Bring one useful piece of work. A question, a sketch, a translation or a failed test can move a project forward. You can stop after one stage and leave someone else a clear next step.
 
-## Make the outcome clear
+To improve Branchloom itself, [choose Fork](https://www.branchloom.org/#fork/maximbr/Branchloom) and select **Find**, or [leave an observation](https://github.com/maximbr/Branchloom/issues/new?template=thought.md).
 
-| Choice | Example | What to check |
+## Choose where the work belongs
+
+- **Seed** starts an independent project. In **Project settings**, choose a repository name and **Public** for open collaboration. The default is **Private**. On first publication the publisher creates the repository under your GitHub account.
+- **Fork** starts from an existing project. Check the intent and selected commit. Pick an operation such as **Add** a filter, **Change** the sort order or **Remove** mandatory registration. The publisher creates or reuses a GitHub fork under your account. Owners work directly in their own repository.
+
+Your contribution gets a Git branch named `branchloom/<id>`. Keep updating it for the same contribution. To try another approach, use **Make a variation** in **The Loom** or select a checkpoint in **History**. A variation gets its own ID and keeps a reference to the original.
+
+## Check your stage
+
+Both checks in the [project process](.branchloom/process.js) must be supported by your work. Here is what that looks like for a garden that already lists volunteer shifts.
+
+| Stage | First check | Second check |
 | --- | --- | --- |
-| Seed | Find a garden where I can volunteer. | A neighbor finds one open shift. |
-| Add | Filter gardens by weekend availability. | The filter excludes weekdays and handles an empty result. |
-| Change | Show the same garden list in under one second. | Compare the same query and device before and after. |
-| Remove | Stop requiring registration to browse. | Guests can browse. Existing members keep their saved gardens. |
+| Imagine | Describe a real situation. “I have to open every shift to see its day.” | Say who it affects and why. “I can only volunteer on Saturdays.” |
+| Define | Specify a visible change. “Show open Saturdays.” | Give a success and an edge case. Show the next opening, or say when none are available. |
+| Design | Connect a small experiment to the goal. Sketch a Saturday filter. | Explain a trade-off and test it. Can people still find weekday shifts? |
+| Build | Link the exact source or runnable example. | Give launch steps and what you saw when you ran it. |
+| Test | Record the version, steps, expected and actual results. | Try a full Saturday and state what remains untested. A failure is useful evidence. |
+| Share | Identify the starting point and credit everyone who helped. | Summarize evidence or gaps and give one next action. |
 
-In a supported browser, select **Start with the guide**. If you see **Save draft for later**, use **Share** → **Download handoff** and transfer it to a supported browser or the [local app](README.md#choose-how-to-work). Answer one question at a time. Open **Peek & Tweak** to adjust how the guide explains things. Expand a check to inspect the words the guide quoted. If it misunderstood, reply with a correction or use **Edit your words**. You decide whether to confirm each step.
-
-In the downloaded or local app, choose **AI settings** → **Off** or **Optional** to work manually at any stage. In either mode, record what you actually tried and what remains uncertain. If you stop early, leave a next step. To explore another checkpoint, use **History**. Local variations and comparisons leave their sources intact.
+With the guide, expand each check to see your quoted words. Correct any misunderstanding before confirming. Build and Test also require you to verify what happened. In [manual mode](README.md#choose-how-to-work), check both criteria yourself before choosing **Mark complete**.
 
 ## Set up GitHub
 
-1. Check the project intent, repository name and visibility. For Seed, open **Project settings** before starting to choose a name and visibility. New projects default to private. Choose public if anyone should be able to discover the project.
-2. In guided mode, confirm a step, then choose **Share** → **Review GitHub setup**. In manual mode, select **Review seed** or **Review branch** when starting. For a saved draft, use **Share** → **Review GitHub setup**. Read the full history, including earlier edits.
-3. In the [local app](README.md#choose-how-to-work), choose **Check GitHub destination**. Confirm the account, destination and files. On the website, use **Copy GitHub task** with a capable agent or download the JSON and run the command below from the trusted Branchloom checkout.
+**For public work, push each passing stage to your contribution branch as soon as you confirm it.** A draft or downloaded handoff alone leaves no public record.
 
-```sh
-python publish.py /path/to/handoff.json
-```
+1. Under **Intent, credits and handoff**, add your GitHub handle or preferred credit, what you did and the next step. Record relevant decisions and evidence from outside Branchloom. Add source links before confirming, since changing the source reopens earlier checks.
+2. Choose **Share → Review GitHub setup**. Inspect the full history, including earlier edits and removed text. If it contains secrets or private information, prepare a clean handoff before publishing.
+3. Verify the signed-in account, repository, visibility, branch, files and any pinned source commit. Authorize the write separately from stage confirmation.
 
-The publisher writes the handoff on the contribution branch. Seed also initializes the new repository's default branch. Branch uses the owner's repository directly or creates or reuses a personal fork. Each contribution has its own `branchloom/<id>` branch. A repeat save skips identical work and rejects conflicts. Add implementation files separately on that branch. The guide can propose code and test steps. It cannot run the code or publish it. Review the proposed pull request on GitHub, check the base and diff, and submit it when ready.
+   - In the [local app](README.md#choose-how-to-work), select **Check GitHub destination** to see the plan.
+   - On the website, use **Copy GitHub task** with a connected coding agent, or **Download handoff** and run these commands from a trusted Branchloom checkout.
 
-GitHub organization policy and your account permissions determine whether a private fork can be created. If a GitHub operation stops halfway through, inspect the destination before retrying. An existing repository with a different project ID is never adopted.
+     ```sh
+     gh auth login
+     python publish.py /path/to/handoff.json
+     ```
+
+4. Verify the new commit on GitHub. The publisher writes `.branchloom/contribution.json` with the checkpoint history and parent references. Commit and push code, sketches and tests separately on **the same branch**. Share the commit link.
+5. Repeat for each passing stage. Identical saves are skipped. If histories conflict, open the latest handoff or create a variation. Inspect the destination before retrying a partial setup.
+
+Private and internal projects keep their access restrictions. A private push is visible only to authorized people.
+
+## Loom in a prototype
+
+When you bring work together into a prototype or release, **credit every contributor**, however small their contribution.
+
+1. In **The Loom**, use **Scan GitHub** for public work and check **Repository coverage** for gaps. Select **Compare** on the records you used, then **Combine**. The new draft keeps source checkpoints and credits. Different project IDs or setup details produce a private Seed, so check the destination.
+2. Integrate the actual files on the build branch and run them. Record the runnable commit, launch steps, observed results and outstanding questions.
+3. Open **Share → Creative credits**. Check each entry against the source branches, issues, reviews and offline work. Add missing names, roles and links under **Intent, credits and handoff**. Respect how people want to be credited.
+4. Choose **Copy credits**. Include the reviewed list with the build and in the pull request. Verify the base branch and diff before submitting. Publishing a stage, opening a pull request and merging are separate actions.
+
+Each credit should answer **who, what and where**. For example, “Lee tested the filter and found a full Saturday listed as available.” Link that entry to the Test checkpoint on `lee/garden`’s `branchloom/full-shift` branch. Include ideas, design, documentation, code and integration on the same terms.
+
+Keep the project’s license and notices with the work. Branchloom itself uses the [MIT license](LICENSE).
 
 ## Change Branchloom
 
-Include an observed outcome and an open question. Preserve the founding wording when proposing a change to it. Show one situation in which the old and new promises lead to different decisions.
+Include an observed outcome and an open question. If you propose changing the founding intent, preserve the original wording and show one situation where the two promises lead to different decisions.
 
-Change stage questions, prompts and criteria in [.branchloom/process.js](.branchloom/process.js). Keep stable stage IDs. Update the process version and [manifest](.branchloom/manifest.js) together when changing the process. See [compatibility](PROTOCOL.md).
+Edit stage questions, prompts and criteria in [.branchloom/process.js](.branchloom/process.js). Keep stable stage IDs. Update the process version and [manifest](.branchloom/manifest.js) together when changing the process. See [protocol compatibility](PROTOCOL.md).
 
 ## Repository checks
 
-From the repository root, use Node 22+ and Python 3.10+ with the local app stopped. The bridge test needs port 8765.
+Use Node 22+ and Python 3.10+ at the repository root with the local app stopped. The bridge test needs port 8765.
 
 ```sh
 node --test tests/*.test.cjs
@@ -45,6 +76,6 @@ python -m unittest
 node hosted/build.mjs
 ```
 
-The [tests](tests/) use simulated model calls and GitHub writes. They check document links, the shared [public asset list](app/assets.json), the [Worker build](hosted/README.md) and the browser-to-publisher handoff. Keep generated files in `hosted/dist/` out of Git.
+The [tests](tests/) simulate model calls and GitHub writes. They check links, the [public assets](app/assets.json), [Worker build](hosted/README.md) and browser-to-publisher handoff. Keep `hosted/dist/` out of Git.
 
-Before release, exercise both paths, change a prompt preference, cancel a request and reopen [an older handoff](contributions/first-handoff.json). Verify that human confirmation and GitHub authorization remain separate. Use the [five-minute test](INTENT.md#the-five-minute-test) for usability feedback. Updating `main` publishes the static site through GitHub Pages. The Worker has a separate release process.
+Before release, exercise Seed and Fork, change a prompt preference, cancel a request and reopen [an older handoff](contributions/first-handoff.json). Verify that human confirmation and GitHub authorization remain separate. Try the [five-minute test](INTENT.md#the-five-minute-test). Updating `main` publishes the static site through GitHub Pages. The Worker has a separate release process.
