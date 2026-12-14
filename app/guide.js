@@ -6,19 +6,42 @@ let guided;
 let guideRequest;
 let guideTurn;
 let guideModel;
+let deviceUnavailable = false;
 const guideSettings = () => ({ style: $('guide-style').value, lens: $('guide-lens').value });
 
 // Online mode is a property of the build. A stored preference, URL or handoff cannot disable it.
 function selectGuideMode(local, deployment, preference) {
-  if (!local) return deployment === 'hosted' ? 'hosted' : 'browser';
+  if (deployment === 'hosted') return 'hosted';
+  if (!local) return 'browser';
   return ['off', 'tools', 'browser', 'ollama'].includes(preference) ? preference : 'tools';
+}
+
+// Checking availability does not create a session or start a model download.
+async function browserAvailability() {
+  try {
+    return await globalThis.LanguageModel?.availability() || 'unavailable';
+  } catch {
+    return 'unavailable';
+  }
+}
+
+async function checkDevice() {
+  if (await browserAvailability() !== 'unavailable') return;
+  deviceUnavailable = true;
+  const message = 'This browser can save a draft, but it can’t run the AI guide.';
+  $('device-note').hidden = false;
+  $('device-note').textContent = message;
+  $('guide-privacy').textContent = message + ' Use Share to download your handoff and open it in a supported browser or the local app. ';
+  if (offlineWorkspace) $('guide-privacy').append('You can change AI settings below.');
+  else $('guide-privacy').append(link('Download Branchloom', downloadUrl));
+  $('start-seed').textContent = $('start-branch').textContent = 'Save draft for later';
 }
 
 function initGuide() {
   guideMode = selectGuideMode(offlineWorkspace, document.documentElement.dataset.guide, read('branchloom:ai'));
   guideModel = read('branchloom:guide-model');
   guided = ['browser', 'hosted', 'ollama'].includes(guideMode);
-  $('offline-options').hidden = !offlineWorkspace;
+  $('offline-options').hidden = !offlineWorkspace || guideMode === 'hosted';
   $('offline-options').onclick = offlineOptions;
   $('manual').hidden = guided;
   $('guide').hidden = !guided;
@@ -39,6 +62,7 @@ function initGuide() {
     hosted: 'Your replies and current contribution go to Cloudflare Workers AI when you ask or continue. Leave out private details.',
     ollama: 'Your contribution goes to the selected Ollama model on this computer.',
   }[guideMode];
+  if (guideMode === 'browser') checkDevice();
   $('guide-details').append($('details'), $('summary').parentElement);
   $('edit-words').append($('notes'));
   $('guide-details').append($('title').previousElementSibling, $('title'));
@@ -208,16 +232,12 @@ function preferencesChanged() {
 }
 
 function confirmedForSetup(record) {
-  // A newly opened next step or an edit to the handoff's next action doesn't
-  // invalidate a confirmed contribution. New evidence needs a fresh review.
+  // Follow the same metadata exclusions as the checkpoint replay.
   const event = record.events.findLast((e) => e.kind !== 'visit' &&
-    !(e.kind === 'edit' && Object.keys(e.changes).every((key) => key === 'next')));
+    !(e.kind === 'edit' && !changesEvidence(e.changes)));
   if (event?.kind !== 'complete' || !event.guide) return false;
   const { stage } = event;
-  if (['build', 'test'].includes(stage) && event.guide.observed !== true) return false;
-  const state = stateOf(record);
-  const review = state.reviews.get(stage);
-  return !!review?.proposal && assessment(review, { notes: state.entries.get(stage).notes }).ready;
+  return stateOf(record).confirmed.has(stage);
 }
 
 function guideCanShare() {
@@ -262,12 +282,14 @@ function showGuide() {
   const entry = state.entries.get(state.stage);
   if (entry?.notes) $('your-words').append(el('strong', 'Your words'), el('p', entry.notes));
   if (entry?.result) $('your-words').append(el('strong', 'Saved result'), el('p', entry.result));
-  const approved = state.reviews.get(state.stage)?.proposal;
-  if (state.done.has(state.stage) && approved)
+  const approved = state.confirmed.get(state.stage);
+  if (approved)
     $('your-words').append(el('strong', 'Confirmed proposal'), el('p', approved));
   $('guide-reply').replaceChildren(el('p', entry?.notes
     ? 'I can review what you’ve shared and help you decide what to try next.'
     : 'Tell me what you know so far, or ask me to suggest a starting point.'));
+  if (deviceUnavailable)
+    $('guide-reply').textContent = 'The guide needs a compatible browser. You can edit your words and download this draft with Share.';
   $('guide-evidence').replaceChildren();
   $('guide-question').textContent = $('question').textContent;
   $('answer').value = read(answerKey()) || '';
@@ -303,9 +325,9 @@ function displayTurn(reply, input) {
 async function guideResponse(mode, input, messages, signal) {
   if (mode === 'browser') {
     const model = globalThis.LanguageModel;
-    const availability = model && await model.availability();
-    if (!availability || availability === 'unavailable')
-      throw Error('This browser has no compatible on-device AI. Your draft is safe. You can download it from Share and resume in a supported browser or the local app.');
+    const availability = await browserAvailability();
+    if (availability === 'unavailable')
+      throw Error('This browser can’t run the AI guide. Use Share to download your handoff.');
     if (availability !== 'available') guideStatus('Preparing the browser model. The first download can take a few minutes.');
     const session = await model.create({
       initialPrompts: [messages[0]], signal,
@@ -400,7 +422,7 @@ function acceptGuideTurn(record, turn, observed) {
   const review = { quote1, quote2, gap, action, proposal };
   if (!assessment(review, { notes: entry?.notes }).ready) return false;
   // Replacing a previously confirmed proposal also reopens dependent steps.
-  if (state.done.has(id) && state.reviews.get(id)?.proposal !== proposal)
+  if (state.done.has(id) && (!state.confirmed.has(id) || canonical(state.reviews.get(id)) !== canonical(review)))
     checkpoint(record, id, {}, 'reopen');
   if (id === steps.at(-1).id && !state.next) checkpoint(record, id, { next: action });
   checkpoint(record, id, {}, 'review', { review });

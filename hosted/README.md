@@ -2,7 +2,7 @@
 
 Use the Worker build for people on phones and browsers without a built-in model. The site and `POST /api/guide` share one origin. The browser never needs a provider key. The default model is set in [wrangler.toml](wrangler.toml) and must support [structured responses](https://developers.cloudflare.com/workers-ai/features/json-mode/).
 
-The repository root also works as a static site on GitHub Pages. Its online guide uses the [browser Prompt API](https://developer.chrome.com/docs/ai/prompt-api). Check device support before choosing this route. A static host cannot run the Worker. Both builds require a guide response to progress online. Local file and companion users can select their own [AI settings](../AGENTS-SETUP.md).
+The public [Branchloom site](https://www.branchloom.org/) serves the repository root on GitHub Pages. Merging into `main` does not deploy this Worker. Its online guide uses the [browser Prompt API](https://developer.chrome.com/docs/ai/prompt-api). Check device support before choosing this route. A static host cannot run the Worker. Both builds require a guide response to progress online. Local file and companion users can select their own [AI settings](../AGENTS-SETUP.md).
 
 ## Build and test
 
@@ -14,7 +14,7 @@ python -m unittest
 node hosted/build.mjs
 ```
 
-The build places the public files in `hosted/dist/site`, alongside the Worker and its shared prompt builder in `hosted/dist`. Build again after changing the app, workflow or guide. Tests use simulated model calls. A static preview of this directory alone has no guide endpoint.
+The build replaces the generated site directory using the same [asset list](../app/assets.json) as the Python companion. It places the public files in `hosted/dist/site`, alongside the Worker and its shared prompt builder in `hosted/dist`. Build again after changing the app, workflow or guide. Tests use simulated model calls. A static preview of this directory alone has no guide endpoint.
 
 ## Deploy to a separate review URL
 

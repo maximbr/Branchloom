@@ -17,7 +17,7 @@ Check the default branch for `.branchloom/manifest.js`. A directory alone is ins
 
 **Seed** sets `project` to the new contribution ID and starts without parents. Its flow carries `kind: seed`, `name` and `visibility`. Initialization writes a README, the manifest with the actual GitHub origin, and the process file on the default branch. The full record travels on its own contribution branch.
 
-**Branch** carries `kind: branch`, `repo`, `revision`, `visibility` and `change` (`add`, `change` or `remove`). The repository becomes a parent with its baseline intent. Add uses the existing `extends` relationship. Change and remove use `refines` with the precise operation in `flow.change`. A local variation inherits its target. Combining different destinations prepares a private seed with all parents.
+**Branch** carries `kind: branch`, `repo`, `revision`, `visibility` and `change` (`add`, `change` or `remove`). The repository becomes a parent with its baseline intent. Add uses the existing `extends` relationship. Change and remove use `refines` with the precise operation in `flow.change`. A local variation of a compatible record inherits its target. Combining records with different project IDs or setup metadata prepares a private Seed with all parents.
 
 ## Exchange
 
@@ -27,16 +27,18 @@ Replay events in array order. An edit checkpoints on field change or page exit. 
 
 Guided work uses the same events. An edit can include `guideQuestion` alongside the contributor's own notes. A review can carry a separate `proposal` string. A guided completion records `guide.style`, `guide.lens` and `guide.observed`. Older handoffs need none of these fields. Build and Test require the contributor to attest to observations. The guide cannot create checkpoints, run code or authorize GitHub access.
 
-A current guided proposal needs both exact quotes from this step's notes, an empty gap, a next action and human confirmation. Previous suggestions, other steps and imported results supply context only. Changing the contribution invalidates affected confirmations. The app uses confirmed Define wording when no explicit intent is present. It can use confirmed Test notes as evidence when there is no separate result. These records document decisions. They do not authenticate the author or prove a claim.
+A current guided proposal needs both exact quotes from this step's notes, an empty gap, a next action and human confirmation. Previous suggestions, other steps and imported results supply context only. Changing the contribution invalidates affected confirmations. The app uses confirmed Define wording when no explicit intent is present. It can use confirmed Build and Test notes when there is no separate result for the step. The review link includes the starting point, outcome, steps, evidence, next action and credits. The full record retains the original words. These records document decisions. They do not authenticate the author or prove a claim.
 
 The [guide contract](app/guide-contract.js) generates system instructions from the installed workflow and named preferences. Project data stays in a separate user message. The hosted endpoint reconstructs the prompt and checks its digest against the browser preview. This detects version drift. Only the current contribution and conversation context enter the guide, while exported handoffs retain historical edits.
+
+### Import and compatibility
 
 Identical histories collapse. A longer history can advance its prefix. Divergent imports create a separate local branch. Legacy v1 records retain the original alongside their migration. Unknown optional extensions travel with the record. Different processes and unknown required extensions are inspectable. Unsupported structures are rejected.
 
 ## Discovery and publication
 
 - **Branch** pages through an account's public repositories or accepts a direct URL. **My GitHub repositories** uses a fixed, paginated GraphQL query through the local user's GitHub CLI. It checks default-branch manifests, including permitted private repositories. Only the chosen project's data enters a draft.
-- **The Loom** scans public `branchloom/` branches under the entered repository and reachable forks. The built-in project also scans locally registered repositories. Each branch carries `.branchloom/contribution.json`. Reads use commit IDs. Missing, deleted, private or rate-limited sources can leave gaps.
-- **Publish** verifies the reviewed account, destination, visibility and record again. Updates compare the entire history prefix and use non-forced ref updates. The review link prepares a pull request. Submission and merging remain human decisions.
+- **The Loom** scans public `branchloom/` branches under the entered repository and reachable forks. The built-in project also scans repositories registered in its local manifest. Each branch carries `.branchloom/contribution.json`. Reads use commit IDs. Missing, deleted, private or rate-limited sources can leave gaps.
+- **Publish** verifies the reviewed account, destination, visibility and record again. Updates compare the entire history prefix and use non-forced ref updates. The review link opens a comparison with proposed pull request text. Submission and merging remain human decisions.
 
 [Records](app/core.js) · [Discovery](app/discovery.js) · [Project setup](app/projects.js) · [Publisher](publish.py)

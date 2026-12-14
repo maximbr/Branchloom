@@ -45,6 +45,7 @@
                 <span><strong>Branch</strong>Contribute to an existing project</span>
               </a>
             </div>
+            <p class="small" id="device-note" role="status" hidden></p>
             <a id="resume" hidden></a>
           </div>
           <img src="app/woven-tree.webp" class="tree" width="1254" height="1254"
@@ -52,8 +53,8 @@
         </section>
         <section class="invite">
           <div>
-            <h2>Try Branchloom on your phone</h2>
-            <p>Leave a handoff in five minutes. Tell us where you got stuck.</p>
+            <h2>Can you pass on an idea in five minutes?</h2>
+            <p>Try it on your phone. Tell us where you got stuck.</p>
           </div>
           <button id="experiment">Add an observation</button>
         </section>
@@ -185,8 +186,8 @@
           </div>
         </div>
         <div id="project-info" class="small"></div>
-        <label class="sr" for="title">Branch title</label
-        ><input id="title" class="title" placeholder="Name this branch" />
+        <label class="sr" for="title">Working title</label>
+        <input id="title" class="title" placeholder="Name this branch" />
         <div class="row between">
           <small id="status" role="status"></small><button id="timeline" class="link">History</button>
         </div>
@@ -226,83 +227,83 @@
             </aside>
           </div>
         </div>
-        <div id="manual">
-        <nav id="steps" aria-label="Contribution stages"></nav>
-        <div class="columns">
-          <div>
-            <label id="question" for="notes"></label>
-            <textarea rows="5" id="notes" placeholder="A sentence is enough."></textarea>
-            <button type="button" class="link agent-shortcut" id="ask">Ask your agent</button>
-            <label for="result">Result or evidence</label>
-            <textarea
-              rows="4"
-              id="result"
-              placeholder="Paste a draft, describe a test or link a preview."
-            ></textarea>
-            <details id="details">
-              <summary>Intent, credits and handoff</summary>
-              <label for="intent">Intended outcome</label><textarea id="intent" rows="2"></textarea>
-              <div id="amendment" hidden>
-                <label for="proposal">Proposed change</label
-                ><textarea id="proposal" rows="2"></textarea>
-                <label for="difference">Who gains or loses an option?</label
-                ><textarea id="difference" rows="2"></textarea>
-              </div>
-              <label for="credit">Contributors</label><input id="credit" />
-              <label for="source">Source or preview</label><input id="source" />
-              <label for="context">Context</label><textarea id="context" rows="3"></textarea>
-              <label for="next">Next useful step</label><textarea id="next" rows="2"></textarea>
-            </details>
-            <details>
-              <summary>All stage notes</summary>
-              <div id="summary"></div>
-            </details>
-          </div>
-          <div class="box">
-            <div id="agent-tools">
-            <h3 id="agent-heading">Ask your agent</h3>
-            <p class="small">Optional. Check the prompt before sharing project details with your AI provider.</p>
-            <div class="row"><button id="draft">Draft</button><button id="review">Review</button></div>
-            <div id="assistant" hidden>
-              <p class="small" id="instructions"></p>
+        <div id="manual" hidden>
+          <nav id="steps" aria-label="Contribution stages"></nav>
+          <div class="columns">
+            <div>
+              <label id="question" for="notes"></label>
+              <textarea rows="5" id="notes" placeholder="A sentence is enough."></textarea>
+              <button type="button" class="link agent-shortcut" id="ask">Ask your agent</button>
+              <label for="result">Result or evidence</label>
+              <textarea
+                rows="4"
+                id="result"
+                placeholder="Paste a draft, describe a test or link a preview."
+              ></textarea>
+              <details id="details">
+                <summary>Intent, credits and handoff</summary>
+                <label for="intent">Intended outcome</label><textarea id="intent" rows="2"></textarea>
+                <div id="amendment" hidden>
+                  <label for="proposal">Proposed change</label>
+                  <textarea id="proposal" rows="2"></textarea>
+                  <label for="difference">Who gains or loses an option?</label>
+                  <textarea id="difference" rows="2"></textarea>
+                </div>
+                <label for="credit">Contributors</label><input id="credit" />
+                <label for="source">Source or preview</label><input id="source" />
+                <label for="context">Context</label><textarea id="context" rows="3"></textarea>
+                <label for="next">Next useful step</label><textarea id="next" rows="2"></textarea>
+              </details>
               <details>
-                <summary>See prompt</summary>
-                <textarea readonly rows="7" id="prompt" aria-label="Agent prompt"></textarea>
+                <summary>All stage notes</summary>
+                <div id="summary"></div>
               </details>
-              <button id="copy">Copy prompt</button>
-              <details id="bridge" hidden>
-                <summary>Use a connected agent</summary>
-                <select id="provider" aria-label="Agent">
-                  <option value="local">Ollama</option>
-                  <option>Codex</option>
-                  <option>Claude Code</option>
-                  <option>Google Antigravity</option>
-                </select>
-                <div id="models">
-                  <button id="refresh">Find models</button
-                  ><select id="model" aria-label="Local model"></select>
-                </div>
-                <button id="request">Send to agent</button>
-                <div id="waiting" hidden>
-                  <button id="collect">Get reply</button><button id="cancel">Cancel</button>
-                </div>
-              </details>
-              <p id="task" class="small" role="status"></p>
-              <label for="reply">Agent reply</label><textarea rows="4" id="reply"></textarea>
-              <button id="apply" class="primary">Add result</button>
             </div>
-            <p id="feedback" role="status"></p>
-            <hr />
-            </div>
-            <h3>Ready to pass on?</h3>
-            <div id="checks"></div>
-            <p class="small" id="verdict"></p>
-            <div class="row">
-              <button id="complete">Mark complete</button
-              ><button class="primary" id="advance">Next</button>
+            <div class="box">
+              <div id="agent-tools">
+                <h3 id="agent-heading">Ask your agent</h3>
+                <p class="small">Optional. Check the prompt before sharing project details with your AI provider.</p>
+                <div class="row"><button id="draft">Draft</button><button id="review">Review</button></div>
+                <div id="assistant" hidden>
+                  <p class="small" id="instructions"></p>
+                  <details>
+                    <summary>See prompt</summary>
+                    <textarea readonly rows="7" id="prompt" aria-label="Agent prompt"></textarea>
+                  </details>
+                  <button id="copy">Copy prompt</button>
+                  <details id="bridge" hidden>
+                    <summary>Use a connected agent</summary>
+                    <select id="provider" aria-label="Agent">
+                      <option value="local">Ollama</option>
+                      <option>Codex</option>
+                      <option>Claude Code</option>
+                      <option>Google Antigravity</option>
+                    </select>
+                    <div id="models">
+                      <button id="refresh">Find models</button>
+                      <select id="model" aria-label="Local model"></select>
+                    </div>
+                    <button id="request">Send to agent</button>
+                    <div id="waiting" hidden>
+                      <button id="collect">Get reply</button><button id="cancel">Cancel</button>
+                    </div>
+                  </details>
+                  <p id="task" class="small" role="status"></p>
+                  <label for="reply">Agent reply</label><textarea rows="4" id="reply"></textarea>
+                  <button id="apply" class="primary">Add result</button>
+                </div>
+                <p id="feedback" role="status"></p>
+                <hr />
+              </div>
+              <h3>Ready to pass on?</h3>
+              <div id="checks"></div>
+              <p class="small" id="verdict"></p>
+              <div class="row">
+                <button id="complete">Mark complete</button>
+                <button class="primary" id="advance">Next</button>
+              </div>
             </div>
           </div>
-        </div>
         </div>
       </section>
       <div id="peek-panel" hidden>
@@ -337,9 +338,9 @@
       </div>
     </main>
     <footer>
-      <a href="https://github.com/maximbr/Branchloom">GitHub</a
-      ><a href="https://github.com/maximbr/Branchloom/blob/main/CONTRIBUTING.md">How to contribute</a
-      ><button class="link" id="offline-options" hidden>AI settings</button><span id="version"></span>
+      <a href="https://github.com/maximbr/Branchloom">GitHub</a>
+      <a href="https://github.com/maximbr/Branchloom/blob/main/CONTRIBUTING.md">How to contribute</a>
+      <button class="link" id="offline-options" hidden>AI settings</button><span id="version"></span>
     </footer>
     <input type="file" id="file" accept=".json,application/json" hidden />
     <dialog id="modal" aria-labelledby="heading">

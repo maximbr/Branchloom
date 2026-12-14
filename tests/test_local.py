@@ -3,7 +3,6 @@ import subprocess
 import sys
 import threading
 import unittest
-from pathlib import Path
 from unittest.mock import patch
 
 import local
@@ -41,7 +40,7 @@ class Reviews(unittest.TestCase):
                      ('tools/call', {'name': 'return_' + mode, 'arguments': {**token, **answer}})]
             lines = [json.dumps(dict(jsonrpc='2.0', id=i, method=m, params=p))
                      for i, (m, p) in enumerate(calls)]
-            output = subprocess.check_output([sys.executable, str(Path(__file__).with_name('relay_mcp.py'))],
+            output = subprocess.check_output([sys.executable, str(local.ROOT / 'relay_mcp.py')],
                                              input='\n'.join(lines)+'\n', text=True, timeout=15)
             replies = [json.loads(line)['result'] for line in output.splitlines()]
             self.assertEqual(len(replies[1]['tools']), 3)

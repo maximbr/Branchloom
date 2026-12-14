@@ -169,7 +169,7 @@ function branchDialog(items) {
     : 'What would you like to try?';
   input.setAttribute('aria-label', input.placeholder);
   const create = button(
-    combining ? 'Create combined branch' : 'Create branch',
+    combining ? 'Combine drafts' : 'Create variation',
     () => {
       if (!input.value.trim()) {
         input.focus();
@@ -189,7 +189,7 @@ function agentRecordForComparison(record) {
     title: titleOf(state),
     intent: aim(state),
     next: state.next,
-    results: [...state.entries].map(([stage, e]) => [stage, e.result]).filter(([, result]) => result),
+    results: recordedResults(state),
   };
 }
 function renderStatus() {
@@ -240,8 +240,8 @@ function renderStatus() {
         el('h4', stages.get(id).name),
         el('p', [e.notes, e.result].filter(Boolean).join('\n')),
       );
-    const proposal = state.reviews.get(id)?.proposal;
-    if (state.done.has(id) && proposal) $('summary').append(el('p', 'Confirmed proposal · ' + proposal));
+    const proposal = state.confirmed.get(id);
+    if (proposal) $('summary').append(el('p', 'Confirmed proposal · ' + proposal));
   }
 }
 function renderWork() {
@@ -251,7 +251,7 @@ function renderWork() {
   const entry = state.entries.get(state.stage);
   renderProjectInfo(active);
   for (const key of fields) $(key).value = state[key] || '';
-  $('title').placeholder = 'Name this branch (optional)';
+  $('title').placeholder = 'Name this draft (optional)';
   for (const key of textFields) $(key).value = entry?.[key] || '';
   $('lineage').replaceChildren();
   for (const parent of active.parents) {
@@ -320,12 +320,13 @@ function share() {
   commitEdit();
   const body = modal('Pass it on');
   const state = stateOf(active);
-  const handoff = state.done.has('share') && state.reviews.get('share')?.proposal;
+  const handoff = state.confirmed.get('share');
   const outcome = handoff || aim(state);
   const summary = [titleOf(state), outcome];
-  if (guided && !handoff && state.done.has('test') && state.reviews.get('test')?.proposal)
-    summary.push('Test notes · ' + state.entries.get('test').notes);
-  if (guided && state.credit) summary.push('Contributors · ' + state.credit);
+  const evidence = recordedResults(state).find(([id]) => id === 'test')?.[1];
+  const authors = credits(active, state);
+  if (evidence) summary.push('Test notes · ' + evidence);
+  if (authors) summary.push('Contributors · ' + authors);
   body.append(
     el('h4', titleOf(state)),
     ...summary.slice(1).filter(Boolean).map((text) => el('p', text)),
@@ -392,9 +393,10 @@ function inspect(item) {
         el('h4', stages.get(stage)?.name || stage),
         el('p', [entry.notes, entry.result].filter(Boolean).join('\n')),
       );
+    if (state.confirmed.has(stage)) body.append(el('p', 'Confirmed proposal · ' + state.confirmed.get(stage)));
   }
   for (const parent of record.parents)
-    body.append(el('p', parent.relation + ' · ' + parent.title + '\n' + parent.intent));
+    body.append(el('p', [parent.relation + ' · ' + parent.title, parent.intent, parent.credit].filter(Boolean).join('\n')));
   for (const url of item.locations || []) body.append(link('Source on GitHub', url));
   body.append(
     offerDownload(record),
@@ -621,8 +623,9 @@ function route() {
   window.scrollTo(0, 0);
   if (active && awaitingReview === active.id) {
     awaitingReview = null;
-    if (guided) askGuide();
-    else reviewProject(active);
+    if (!guided) reviewProject(active);
+    else if (deviceUnavailable) guideStatus('Your draft is saved here. Choose Share to download a handoff.');
+    else askGuide();
   }
 }
 

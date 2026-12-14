@@ -2,7 +2,7 @@
 
 ## Online
 
-The guide is part of both Seed and Branch. A contributor needs no AI provider login. The [hosted build](hosted/README.md) uses Workers AI. An unmodified static deployment uses the browser's built-in Prompt API where available. An unavailable model leaves the draft open to retry or download.
+The guide is part of both Seed and Branch. A contributor needs no AI provider login. The [public site](https://www.branchloom.org/) uses the browser’s built-in [Prompt API](https://developer.chrome.com/docs/ai/prompt-api). The availability check does not download a model. If **Save draft for later** appears, use **Share** → **Download handoff** and open the draft in a supported browser or the local app. A [separate Worker deployment](hosted/README.md) can supply AI to browsers without a model.
 
 **Peek & Tweak** shows the next prompt and the last request for the current step. Choose plain language, an example or more detail, then choose what the guide should focus on. Only these preferences change the instructions. Leave the panel open when you confirm a step to preview the next request before sending. With the panel closed, continuing asks the next question automatically.
 
@@ -23,13 +23,13 @@ Transfer drafts between browser origins using a handoff.
 
 ## GitHub access
 
-**Copy GitHub task** includes the full handoff and instructions to set up a Seed or Branch. Use a coding agent that can perform the requested GitHub operations. A read-only connector can help review a draft. A provider's GitHub connection belongs to that provider. The local Branchloom publisher uses your GitHub CLI session separately.
+With AI enabled, **Copy GitHub task** includes the full handoff and instructions to set up a Seed or Branch. Use a coding agent that can perform the requested GitHub operations. A read-only connector can help review a draft. A provider's GitHub connection belongs to that provider. The local Branchloom publisher uses your GitHub CLI session separately.
 
 Never paste tokens into handoffs or prompts. Check the repository, visibility, history and proposed files before approving publication.
 
 ## Ollama
 
-Install a local model with structured output support. For offline use, set `OLLAMA_NO_CLOUD=1` on the Ollama service and restart it. For continuous guidance, choose **Guided · local Ollama model** in **AI settings**. For optional help, choose **Draft** or **Review** → **Use a connected agent** → **Find models**. The bridge uses port 11434 and sends text only.
+Install a local model with structured output support. For offline use, set `OLLAMA_NO_CLOUD=1` on the Ollama service and restart it. For continuous guidance, choose **Guided · local Ollama model** in **AI settings**. For optional help, choose **Draft** or **Review** → **Use a connected agent** → **Find models**. The companion listens on 127.0.0.1 at port 8765. It contacts Ollama locally on port 11434.
 
 ## Signed-in agents in optional mode
 

@@ -10,7 +10,7 @@ const sources = ['.branchloom/manifest.js', '.branchloom/process.js', 'app/core.
   'app/guide-contract.js', 'app/projects.js', 'app/guide.js'];
 const api = new Function('location', sources.map(read).join('\n') +
   '\nreturn { steps, checkpoint, seedProject, branchProject, project, guideContract, selectGuideMode,' +
-  ' guideInput, acceptGuideTurn, confirmedForSetup, aim, stateOf, latest, validate, agentRecord, migrate, guideResponse }')(
+  ' guideInput, acceptGuideTurn, confirmedForSetup, browserAvailability, recordedResults, derive, aim, stateOf, latest, validate, agentRecord, migrate, guideResponse }')(
     { protocol: 'https:', origin: 'https://www.branchloom.org' },
   );
 const { guideContract: contract } = api;
@@ -29,10 +29,30 @@ function turn(record) {
 test('online is guided regardless of offline preferences', () => {
   for (const mode of ['off', 'tools', 'browser', 'ollama']) {
     assert.equal(api.selectGuideMode(false, 'hosted', mode), 'hosted');
+    assert.equal(api.selectGuideMode(true, 'hosted', mode), 'hosted');
     assert.equal(api.selectGuideMode(false, 'browser', mode), 'browser');
     assert.equal(api.selectGuideMode(true, '', mode), mode);
   }
   assert.equal(api.selectGuideMode(true, '', 'unknown'), 'tools');
+});
+
+test('device checks detect unsupported browsers without creating a session or changing the draft', async () => {
+  const previous = globalThis.LanguageModel;
+  const record = seed();
+  const original = structuredClone(record);
+  let calls = 0;
+  try {
+    for (const availability of [undefined, async () => 'unavailable', async () => { throw Error('Blocked'); }]) {
+      globalThis.LanguageModel = { availability, create: () => { calls++; } };
+      assert.equal(await api.browserAvailability(), 'unavailable');
+      const input = inputOf(record);
+      await assert.rejects(api.guideResponse('browser', input, contract.build(input)), /Share/);
+    }
+    assert.equal(calls, 0);
+    assert.deepEqual(record, original);
+  } finally {
+    globalThis.LanguageModel = previous;
+  }
 });
 
 test('preferences change the exact prompt but never the checks, schema, data or stage', () => {
@@ -107,7 +127,7 @@ test('GitHub setup needs a confirmation, survives reopening, and closes again on
   const proposal = turn(record);
   assert.equal(api.confirmedForSetup(record), false);
   assert.ok(api.acceptGuideTurn(record, proposal, false));
-  api.checkpoint(record, 'define', { next: 'Try it next week.' });
+  api.checkpoint(record, 'define', { next: 'Try it next week.', title: 'Weekend gardens', credit: 'Ada' });
   assert.ok(api.confirmedForSetup(api.validate(structuredClone(record))));
   api.checkpoint(record, 'define', { notes: 'Try on Saturday.' });
   assert.equal(api.confirmedForSetup(record), false);
@@ -154,6 +174,43 @@ test('replacing an earlier approved proposal reopens its dependent steps', () =>
   assert.ok(api.acceptGuideTurn(record, revision, false));
   assert.deepEqual([...api.stateOf(record).done], ['imagine']);
   assert.ok(api.confirmedForSetup(record));
+});
+
+test('guided evidence survives a variation and matches the Python GitHub review until reopened', () => {
+  const record = api.branchProject({ repo: 'green/garden', revision: 'b'.repeat(40),
+    visibility: 'public', meta: api.project }, 'add', 'Show Saturday shifts.');
+  for (const step of api.steps.slice(0, 5)) {
+    api.checkpoint(record, step.id, { notes: step.name + ' on Saturday.', credit: 'Ada' });
+    const next = turn(record);
+    next.reply.proposal = step.name + ' suggestion.';
+    api.acceptGuideTurn(record, next, true);
+  }
+  function review() {
+    return execFileSync('python', ['-c', [
+      'import json, publish, sys',
+      'from urllib.parse import parse_qs, urlsplit',
+      'record = json.load(sys.stdin)',
+      'publish.validate(record)',
+      'current = dict(repo="green/garden", origin="green/garden", branch="branchloom/demo")',
+      'url = publish.result(record, current, "main", "")["review"]',
+      'print(parse_qs(urlsplit(url).query)["body"][0])',
+    ].join('\n')], { cwd: root, input: JSON.stringify(record), encoding: 'utf8' });
+  }
+  const child = api.derive([{ record }], 'tests', 'Try on Sunday');
+  const body = review();
+  assert.equal(child.parents[0].credit, 'Ada, green/garden contributors');
+  assert.ok(body.includes(child.parents[0].credit));
+  assert.ok(body.includes(api.aim(api.stateOf(record))));
+  assert.ok(body.includes('Define suggestion.'));
+  assert.ok(!body.includes('Test suggestion.'));
+  assert.equal(api.recordedResults(api.stateOf(record)).length, 2);
+  for (const [, text] of api.recordedResults(api.stateOf(record))) assert.ok(body.includes(text));
+  api.checkpoint(record, 'define', { notes: 'Show Sunday instead.' });
+  assert.deepEqual(api.recordedResults(api.stateOf(record)), []);
+  const revised = review();
+  assert.ok(revised.includes('Show Sunday instead.'));
+  assert.ok(!revised.includes('Test on Saturday.'));
+  assert.ok(!revised.includes('Define suggestion.'));
 });
 
 test('legacy and external handoffs can enter the guide without sharing removed text or the whole history', async () => {

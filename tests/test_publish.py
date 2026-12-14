@@ -31,10 +31,12 @@ class Publishing(unittest.TestCase):
         events = self.record['events']
         events.extend([
             dict(stage='define', kind='edit', changes={'notes': 'A nearby garden.'}),
-            dict(stage='define', kind='review', review={'proposal': 'Show an available shift.'}),
+            dict(stage='define', kind='review', review=dict(
+                proposal='Show an available shift.', action='Check it.', gap='', quote1='nearby', quote2='garden')),
             dict(stage='define', kind='complete', guide={'observed': False}),
             dict(stage='test', kind='edit', changes={'notes': 'Tuesday was missing.'}),
-            dict(stage='test', kind='review', review={'proposal': 'A model suggestion.'}),
+            dict(stage='test', kind='review', review=dict(
+                proposal='A model suggestion.', action='Try again.', gap='', quote1='Tuesday', quote2='missing')),
         ])
         self.assertIn('Show an available shift.', body())
         self.assertNotIn('Tuesday was missing.', body())

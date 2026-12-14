@@ -1,15 +1,23 @@
 ## Starting point
 
-Name the Seed or Branch, the source revision and the capability to add, change or remove.
+Name the Seed or Branch. For a Branch, include the source revision and what you want to add, change or remove.
 
-## What should change for someone?
+## Intended outcome
 
-## How can a reviewer try it?
+What should change for someone? If you are revising the founding intent, include both wordings and a case where they lead to different decisions.
 
-## What happened when you tried it?
+## How to try it
 
-## Credits and open questions
+Link the handoff or source and describe the steps a reviewer can follow.
 
-## How does this affect our founding intent?
+## Evidence
 
-Link the handoff or include its useful parts. If the purpose changes, show both wordings and a case where they lead to different decisions.
+What did you expect and what happened? Include an unusual case and any remaining uncertainty.
+
+## Next step
+
+What can the next contributor do?
+
+## Credits
+
+Who contributed, and what prior work did you build on?

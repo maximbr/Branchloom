@@ -1,7 +1,6 @@
 """Run Branchloom with optional GitHub CLI and agent connections. Python 3.10+."""
 from http.client import HTTPConnection, HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
 import json
 import mimetypes
 import secrets
@@ -16,12 +15,11 @@ lock = threading.Lock()
 
 ADDRESS = ('127.0.0.1', 8765)
 HOST = '%s:%s' % ADDRESS
-ROOT = Path(__file__).resolve().parent
-definition = (ROOT / '.branchloom/process.js').read_text(encoding='utf-8')
-workflow = json.loads(definition.removeprefix('const workflow = ').strip().removesuffix(';'))
-RULES = {stage['name']: stage['checks'] for stage in workflow['stages']}
-ASSETS = {'/index.html', '/branchloom.svg', '/.branchloom/manifest.js', '/.branchloom/process.js',
-          '/app/guide.js', '/app/guide-contract.js', '/app/projects.js', '/app/woven-tree.webp', '/app/style.css', '/app/workspace.js', '/app/core.js', '/app/discovery.js', '/app/agent.js'}
+ROOT = publish.ROOT
+RULES = {stage['name']: stage['checks'] for stage in publish.WORKFLOW['stages']}
+ASSETS = {'/index.html'} | {
+    '/' + path for path in json.loads((ROOT / 'app/assets.json').read_text(encoding='utf-8'))
+}
 
 
 def ollama(endpoint, payload=None):

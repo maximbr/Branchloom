@@ -2,6 +2,7 @@
 
 // Only the loopback companion can use the user's GitHub CLI session.
 const companion = location.origin === 'http://127.0.0.1:8765';
+const downloadUrl = 'https://github.com/maximbr/Branchloom/archive/refs/heads/main.zip';
 let selection;
 let awaitingReview;
 let lookupVersion = 0;
@@ -132,7 +133,7 @@ function initProjects() {
   $('access-info').textContent = companion
     ? 'My GitHub repositories uses your signed-in GitHub CLI session, including accessible private projects. We check the manifest on each default branch. Your selection is saved with the draft.'
     : 'Search a public account or paste a public repository URL. To include private projects and write directly, run gh auth login, then python local.py in the downloaded Branchloom folder and open the local workspace.';
-  if (!companion) $('access').append(link('Get Branchloom', 'https://github.com/maximbr/Branchloom/archive/refs/heads/main.zip'));
+  if (!companion) $('access').append(link('Get Branchloom', downloadUrl));
   $('lookup').onsubmit = (event) => {
     event.preventDefault();
     findProjects();
@@ -197,10 +198,10 @@ function reviewProject(record) {
     el('pre', JSON.stringify(record, null, 2)),
   );
   const setup = el('div');
-  const offline = button('Continue in workspace', () => $('modal').close(), 'link');
+  const resume = button('Continue in workspace', () => $('modal').close(), 'link');
   body.append(summary, history,
     el('p', 'The handoff includes earlier edits and removed text. Review it before sharing.', 'small'),
-    setup, offline);
+    setup, resume);
   if (companion) {
     setup.append(button('Check GitHub destination', () => previewGitHub(record, setup), 'primary'));
   } else {
@@ -227,7 +228,7 @@ function reviewProject(record) {
   );
   if (!companion) instructions.append(
     el('p', 'For in-browser setup, run python local.py and open this handoff at http://127.0.0.1:8765.'),
-    link('Download Branchloom', 'https://github.com/maximbr/Branchloom/archive/refs/heads/main.zip'),
+    link('Download Branchloom', downloadUrl),
   );
   body.append(instructions);
 }

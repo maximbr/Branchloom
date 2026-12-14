@@ -104,8 +104,14 @@ function flowLabel(record) {
     'Branch · ' + f.repo + ' · ' + operations.get(f.change).label + ' · ' + f.revision.slice(0, 8);
 }
 
+function changesEvidence(changes) {
+  return Object.keys(changes).some((key) => !['title', 'credit', 'next'].includes(key));
+}
+
 function stateOf(record, until = record.events.length) {
-  const state = { stage: steps[0].id, entries: new Map(), done: new Set(), reviews: new Map() };
+  const state = {
+    stage: steps[0].id, entries: new Map(), done: new Set(), reviews: new Map(), confirmed: new Map(),
+  };
   for (const event of record.events.slice(0, until)) {
     const { stage, changes = {} } = event;
     state.stage = stage;
@@ -115,19 +121,25 @@ function stateOf(record, until = record.events.length) {
       if (fields.includes(field)) state[field] = value;
       if (textFields.includes(field)) entry[field] = value;
     }
-    if (
-      Object.keys(changes).some((key) => !['title', 'credit', 'next'].includes(key)) ||
-      event.kind === 'reopen'
-    ) {
+    if (changesEvidence(changes) || event.kind === 'reopen') {
       const global = ['intent', 'context', 'proposal', 'difference', 'source'].some((k) => k in changes);
       const start = global ? 0 : steps.findIndex((s) => s.id === stage);
       for (const step of steps.slice(Math.max(0, start))) {
         state.done.delete(step.id);
         state.reviews.delete(step.id);
+        state.confirmed.delete(step.id);
       }
     }
-    if (event.kind === 'complete') state.done.add(stage);
     if (event.kind === 'review') state.reviews.set(stage, event.review);
+    if (event.kind === 'complete') {
+      state.done.add(stage);
+      // A later draft or manual review must never become an approved AI proposal.
+      const review = state.reviews.get(stage);
+      if (event.guide && review?.proposal?.trim() &&
+          (!['build', 'test'].includes(stage) || event.guide.observed === true) &&
+          assessment(review, { notes: entry.notes }).ready)
+        state.confirmed.set(stage, review.proposal);
+    }
   }
   return state;
 }
@@ -156,7 +168,7 @@ function checkpoint(record, stage, values = {}, kind = 'edit', extra = {}) {
 function aim(state) {
   return (
     state.intent ||
-    (state.done.has('define') && state.reviews.get('define')?.proposal) ||
+    state.confirmed.get('define') ||
     state.entries.get('define')?.notes ||
     state.entries.get('imagine')?.notes ||
     [...state.entries.values()].find((entry) => entry.notes)?.notes ||
@@ -170,6 +182,16 @@ function titleOf(state) {
   return title.split('\n')[0].slice(0, 90);
 }
 
+function recordedResults(state) {
+  return [...state.entries].map(([id, entry]) => [
+    id, entry.result || (state.confirmed.has(id) && ['build', 'test'].includes(id) ? entry.notes : ''),
+  ]).filter(([, text]) => text);
+}
+
+function credits(record, state) {
+  return [...new Set([state.credit, ...record.parents.map((parent) => parent.credit)].filter(Boolean))].join(', ');
+}
+
 function reference(record, relation, location = '') {
   const state = stateOf(record);
   return {
@@ -178,7 +200,7 @@ function reference(record, relation, location = '') {
     relation,
     title: titleOf(state),
     intent: aim(state),
-    credit: state.credit || '',
+    credit: credits(record, state),
     location,
   };
 }
@@ -201,9 +223,9 @@ function derive(items, relation, thought, stage = steps[0].id) {
   if (items.length === 1) {
     const original = stateOf(items[0].record);
     changes.context = [...original.entries]
-      .map(([id, entry]) =>
-        [stages.get(id)?.name || id, entry.notes, entry.result].filter(Boolean).join('\n'),
-      )
+      .map(([id, entry]) => [
+        stages.get(id)?.name || id, entry.notes, entry.result, original.confirmed.get(id),
+      ].filter(Boolean).join('\n'))
       .join('\n\n');
     if (original.context) changes.context = [original.context, changes.context].join('\n\n');
     if (original.proposal)
@@ -214,7 +236,7 @@ function derive(items, relation, thought, stage = steps[0].id) {
     changes.context = items
       .map(({ record }) => {
         const state = stateOf(record);
-        const evidence = [...state.entries.values()].map((entry) => entry.result).filter(Boolean);
+        const evidence = recordedResults(state).map(([, text]) => text);
         return [titleOf(state), state.source, ...evidence, state.next].filter(Boolean).join('\n');
       })
       .join('\n\n');
@@ -416,13 +438,10 @@ function agentRecord(record) {
   const current = { name: stage.name, notes: '', result: '', ...state.entries.get(stage.id) };
   const facts = Object.fromEntries(fields.filter((k) => state[k]).map((k) => [k, state[k]]));
   const other = [...state.entries].filter(([id, e]) => id !== stage.id && (e.notes || e.result));
-  const proposals = [...state.reviews]
-    .filter(([id, review]) => state.done.has(id) && review.proposal)
-    .map(([id, review]) => [id, review.proposal]);
   return {
     ...(record.flow ? { flow: record.flow } : {}),
     ...facts, parents: record.parents, current, other: Object.fromEntries(other),
-    ...(proposals.length ? { confirmedProposals: Object.fromEntries(proposals) } : {}),
+    ...(state.confirmed.size ? { confirmedProposals: Object.fromEntries(state.confirmed) } : {}),
   };
 }
 

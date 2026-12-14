@@ -1,0 +1,14 @@
+[
+  "branchloom.svg",
+  ".branchloom/manifest.js",
+  ".branchloom/process.js",
+  "app/style.css",
+  "app/woven-tree.webp",
+  "app/core.js",
+  "app/discovery.js",
+  "app/workspace.js",
+  "app/agent.js",
+  "app/projects.js",
+  "app/guide-contract.js",
+  "app/guide.js"
+]

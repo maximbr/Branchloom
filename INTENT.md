@@ -1,8 +1,8 @@
 # Why Branchloom exists
 
-[Our founding promise](.branchloom/manifest.js) applies to Branchloom itself. The process, prompts, application and promise can all be revised.
+Our [founding intent](.branchloom/manifest.js) is that anyone can take a software idea as far as they want, then leave it so others can understand, try, extend or combine it. This applies to Branchloom itself.
 
-| Principle | Test |
+| Principle | What to check |
 | --- | --- |
 | Intent | Can someone explain the outcome in their own words? |
 | Freedom | Can they explore an alternative independently? |
@@ -12,12 +12,19 @@
 
 ## Two ways to begin
 
-Seed gives an independent idea its own identity, even if a similar solution exists. Branch preserves the exact starting point and records what someone wants to add, change or remove. In either case a contributor can leave after one useful observation.
+Seed gives an independent idea its own identity, even if a similar solution exists. Branch preserves the starting repository and revision and records what someone wants to add, change or remove. Either path can end with a useful draft.
+
+Online, the guide helps people express their intent, choose an experiment and describe the outcome. Contributors decide whether the wording and observations are accurate. A downloaded copy keeps the same handoff usable with AI turned off.
 
 ## The five-minute test
 
-Give a newcomer the link and a phone. Try a new Seed and a Branch from an existing project separately. Use the online guide. Can they give a concrete example, correct a misunderstanding and leave a useful contribution in five minutes without knowing Git or writing a prompt? Can they tell their own observation from an AI suggestion? Try changing the guide’s focus in **Peek & Tweak**. The same evidence should still be required. Give the handoff to another person. Ask what they would do next. Record elapsed time, prompts for help and what actually carried over.
+This is a usability goal. Record the device, browser and guide used for each attempt.
 
-Repeat with a downloaded copy and AI turned off. Verify that the same words, credit, open questions and confirmed outcomes survive the handoff.
+1. Give a newcomer a link and a phone. For the full guided test, use a [Worker deployment](hosted/README.md) or a browser with a compatible model. On an unsupported device, test saving a draft and transferring it instead.
+2. Try a Seed and a Branch separately. Can the person give a concrete example, correct a misunderstanding and pass on useful work in five minutes without knowing Git or writing a prompt?
+3. Switch the focus in **Peek & Tweak**. Check that the same evidence is still required. Can the contributor distinguish an observation from a suggestion?
+4. Give the handoff to someone who missed the conversation. Ask what they would do next. Repeat with AI off. Record elapsed time, requests for help and what carried over.
 
-**Propose a change** on the home page to question the promise. Preserve the prior wording and give a case where the two versions lead to different decisions.
+## Revising the promise
+
+Use **Propose a change** on the home page. Preserve the previous wording and show a case where the two versions lead to different decisions. The [founding handoff](contributions/founding.json) and [first exercise](contributions/first-handoff.json) are historical v1 records retained for compatibility testing.

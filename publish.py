@@ -213,48 +213,46 @@ def unchanged_or_conflict(previous, record):
 
 
 def current_fields(record):
-    fields = {}
+    """Replay the same edits, confirmations and reopenings as stateOf in app/core.js."""
+    fields, reviews = {}, {}
+    stages = [step['id'] for step in WORKFLOW['stages']]
     for event in record['events']:
-        for field, value in event.get('changes', {}).items():
-            key = (event['stage'], field) if field in ('notes', 'result') else field
+        stage, kind = event.get('stage'), event.get('kind')
+        changes = event.get('changes', {})
+        for field, value in changes.items():
+            key = (stage, field) if field in ('notes', 'result') else field
             fields[key] = value
+
+        if kind == 'reopen' or set(changes) - {'title', 'credit', 'next'}:
+            global_edit = set(changes) & {'intent', 'context', 'source', 'proposal', 'difference'}
+            start = 0 if global_edit or stage not in stages else stages.index(stage)
+            for affected in stages[start:]:
+                fields.pop((affected, 'confirmed'), None)
+                reviews.pop(affected, None)
+
+        if kind == 'review':
+            reviews[stage] = event.get('review')
+        if kind != 'complete':
+            continue
+        guide, review = event.get('guide'), reviews.get(stage)
+        if not isinstance(guide, dict) or not isinstance(review, dict):
+            continue
+        if stage in ('build', 'test') and guide.get('observed') is not True:
+            continue
+        notes = fields.get((stage, 'notes'), '')
+        keys = ('proposal', 'gap', 'action', 'quote1', 'quote2')
+        if (all(isinstance(review.get(key), str) for key in keys) and
+                review['proposal'].strip() and review['action'].strip() and not review['gap'].strip() and
+                all(review[q].strip() and review[q].strip() in notes for q in ('quote1', 'quote2'))):
+            fields[(stage, 'confirmed')] = review['proposal']
     return fields
 
 
-def confirmed_review(record, stage):
-    """Find the current guided proposal without reviving a superseded review."""
-    stages = [item['id'] for item in WORKFLOW['stages']]
-    earlier = stages[:stages.index(stage) + 1]
-    confirmed = False
-    for event in reversed(record['events']):
-        changes = event.get('changes', {})
-        current = event.get('stage')
-        kind = event.get('kind')
-        if any(key in changes for key in ('intent', 'context', 'source', 'proposal', 'difference')):
-            break
-        if current in earlier and (kind == 'reopen' or 'notes' in changes or 'result' in changes):
-            break
-        if current != stage:
-            continue
-        if kind == 'complete':
-            guide = event.get('guide')
-            if not isinstance(guide, dict) or (stage == 'test' and guide.get('observed') is not True):
-                break
-            confirmed = True
-        if kind == 'review':
-            review = event.get('review')
-            proposal = review.get('proposal') if isinstance(review, dict) else None
-            return proposal if confirmed and isinstance(proposal, str) else ''
-    return ''
-
-
-def outcome(record):
-    fields = current_fields(record)
-    if not fields.get('intent', '').strip():
-        confirmed = confirmed_review(record, 'define')
-        if confirmed:
-            return confirmed
-    for key in ('intent', ('define', 'notes'), ('imagine', 'notes'), 'title'):
+def outcome(record, fields=None):
+    if fields is None:
+        fields = current_fields(record)
+    notes = [key for key in fields if isinstance(key, tuple) and key[1] == 'notes']
+    for key in ('intent', ('define', 'confirmed'), ('define', 'notes'), ('imagine', 'notes'), *notes, 'title'):
         if fields.get(key, '').strip():
             return fields[key].strip()
     return record['id']
@@ -396,16 +394,27 @@ def result(record, current, default, message):
     if repo.lower() != origin.lower():
         default = api('repos/' + origin)['default_branch']
     flow = record.get('flow', {})
-    title = flow.get('change', 'Contribution').capitalize() + ' · ' + outcome(record).split('\n')[0][:80]
     fields = current_fields(record)
-    evidence = fields.get(('test', 'result'))
-    if not evidence and confirmed_review(record, 'test'):
-        evidence = fields.get(('test', 'notes'))
-    evidence = evidence or 'Describe what you tried and observed.'
-    body = ('## Intended outcome\n' + outcome(record)[:400] +
-            '\n\n## Evidence\n' + evidence[:400] +
-            '\n\n## Next step\n' + fields.get('next', '')[:200] +
-            '\n\n## Credits\n' + fields.get('credit', '')[:200])
+    intent = outcome(record, fields)
+    title = flow.get('change', 'Contribution').capitalize() + ' · ' + intent.splitlines()[0][:80]
+    source = f"Seed · {repo}" if flow.get('kind') == 'seed' else f"Branch · {origin}"
+    if flow.get('revision'):
+        source += f" @ {flow['revision']} · {flow['change']}"
+    credits = [fields.get('credit'), *(p.get('credit') for p in record['parents'] if isinstance(p, dict))]
+
+    def observed(stage):
+        return (fields.get((stage, 'result')) or
+                (fields.get((stage, 'notes')) if fields.get((stage, 'confirmed')) else ''))
+
+    sections = [
+        ('Starting point', source),
+        ('Intended outcome', intent[:400]),
+        ('How to try it', (observed('build') or fields.get('source') or 'Add the steps to try this change.')[:300]),
+        ('Evidence', (observed('test') or 'Describe what you tried and observed.')[:400]),
+        ('Next step', fields.get('next', '')[:200]),
+        ('Credits', ', '.join(dict.fromkeys(c for c in credits if isinstance(c, str) and c))[:300]),
+    ]
+    body = '\n\n'.join(f'## {heading}\n\n{text}' for heading, text in sections)
     query = urlencode({'quick_pull': '1', 'title': title, 'body': body})
     compare = branch if repo.lower() == origin.lower() else current['user'] + ':' + branch
     review = f'https://github.com/{origin}/compare/{quote(default, safe="")}...{compare}?{query}'
