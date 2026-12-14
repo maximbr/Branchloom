@@ -1,18 +1,37 @@
-# Optional agent bridge
+# The guide and local AI settings
 
-For any chat app, use **Draft** or **Review** and copy the prompt. No setup is needed. Check private project names, source links and notes before sharing.
+## Online
+
+The guide is part of both Seed and Branch. A contributor needs no AI provider login. The [hosted build](hosted/README.md) uses Workers AI. An unmodified static deployment uses the browser's built-in Prompt API where available. An unavailable model leaves the draft open to retry or download.
+
+**Peek & Tweak** shows the next prompt and the last request for the current step. Choose plain language, an example or more detail, then choose what the guide should focus on. Only these preferences change the instructions. Leave the panel open when you confirm a step to preview the next request before sending. With the panel closed, continuing asks the next question automatically.
+
+The guide sees the current contribution, including notes, context, source links and credits when present. Inspect the preview before sending private information. Simply opening a handoff does not contact a model.
+
+## Offline
+
+Open the downloaded `index.html` or run `python local.py` with Python 3.10+ and open [the local workspace](http://127.0.0.1:8765). Choose **AI settings** in the footer. The choice is saved in that browser and applies after reload.
+
+| Setting | What it does |
+| --- | --- |
+| Off | Edit and complete steps yourself. No AI requests or agent controls. |
+| Optional (default) | Use **Draft** or **Review** when you choose. Copy the prompt to a chat or use a local connection. |
+| Guided with browser AI | Use the same guided steps on supported devices. A model download may be needed first. |
+| Guided with Ollama | Use the Python companion to choose an installed local model. |
+
+Transfer drafts between browser origins using a handoff.
+
+## GitHub access
 
 **Copy GitHub task** includes the full handoff and instructions to set up a Seed or Branch. Use a coding agent that can perform the requested GitHub operations. A read-only connector can help review a draft. A provider's GitHub connection belongs to that provider. The local Branchloom publisher uses your GitHub CLI session separately.
 
 Never paste tokens into handoffs or prompts. Check the repository, visibility, history and proposed files before approving publication.
 
-For local tools, run `python local.py` with Python 3.10+ and open [the workspace](http://127.0.0.1:8765). Transfer drafts between browser origins using a handoff.
-
 ## Ollama
 
-Install a local model with structured output support. For offline use, set `OLLAMA_NO_CLOUD=1` on the Ollama service and restart it. In a stage, choose **Draft** or **Review** → **Use a connected agent** → **Find models**. The bridge uses port 11434 and sends text only.
+Install a local model with structured output support. For offline use, set `OLLAMA_NO_CLOUD=1` on the Ollama service and restart it. For continuous guidance, choose **Guided · local Ollama model** in **AI settings**. For optional help, choose **Draft** or **Review** → **Use a connected agent** → **Find models**. The bridge uses port 11434 and sends text only.
 
-## Signed-in agents
+## Signed-in agents in optional mode
 
 Choose one client. Replace the path with the absolute script path. Run the client and bridge on the same machine.
 

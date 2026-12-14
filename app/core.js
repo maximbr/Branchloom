@@ -156,6 +156,7 @@ function checkpoint(record, stage, values = {}, kind = 'edit', extra = {}) {
 function aim(state) {
   return (
     state.intent ||
+    (state.done.has('define') && state.reviews.get('define')?.proposal) ||
     state.entries.get('define')?.notes ||
     state.entries.get('imagine')?.notes ||
     [...state.entries.values()].find((entry) => entry.notes)?.notes ||
@@ -226,6 +227,7 @@ function validReview(value) {
   return (
     value &&
     ['quote1', 'quote2', 'gap', 'action'].every((k) => isText(value[k])) &&
+    (value.proposal === undefined || isText(value.proposal)) &&
     !!value.action.trim()
   );
 }
@@ -310,6 +312,8 @@ function validate(record) {
         'draft',
       ].includes(e.kind) ||
       !e.changes ||
+      (e.guideQuestion !== undefined && (!isText(e.guideQuestion) || e.guideQuestion.length > 420)) ||
+      (e.guide !== undefined && (!isText(e.guide?.style) || !isText(e.guide?.lens) || typeof e.guide?.observed !== 'boolean')) ||
       !Object.entries(e.changes).every(
         ([key, value]) => [...fields, ...textFields].includes(key) && isText(value),
       ) ||
@@ -412,7 +416,14 @@ function agentRecord(record) {
   const current = { name: stage.name, notes: '', result: '', ...state.entries.get(stage.id) };
   const facts = Object.fromEntries(fields.filter((k) => state[k]).map((k) => [k, state[k]]));
   const other = [...state.entries].filter(([id, e]) => id !== stage.id && (e.notes || e.result));
-  return { ...(record.flow ? { flow: record.flow } : {}), ...facts, parents: record.parents, current, other: Object.fromEntries(other) };
+  const proposals = [...state.reviews]
+    .filter(([id, review]) => state.done.has(id) && review.proposal)
+    .map(([id, review]) => [id, review.proposal]);
+  return {
+    ...(record.flow ? { flow: record.flow } : {}),
+    ...facts, parents: record.parents, current, other: Object.fromEntries(other),
+    ...(proposals.length ? { confirmedProposals: Object.fromEntries(proposals) } : {}),
+  };
 }
 
 function promptFor(record, mode) {

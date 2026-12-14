@@ -21,7 +21,7 @@ definition = (ROOT / '.branchloom/process.js').read_text(encoding='utf-8')
 workflow = json.loads(definition.removeprefix('const workflow = ').strip().removesuffix(';'))
 RULES = {stage['name']: stage['checks'] for stage in workflow['stages']}
 ASSETS = {'/index.html', '/branchloom.svg', '/.branchloom/manifest.js', '/.branchloom/process.js',
-          '/app/projects.js', '/app/woven-tree.webp', '/app/style.css', '/app/workspace.js', '/app/core.js', '/app/discovery.js', '/app/agent.js'}
+          '/app/guide.js', '/app/guide-contract.js', '/app/projects.js', '/app/woven-tree.webp', '/app/style.css', '/app/workspace.js', '/app/core.js', '/app/discovery.js', '/app/agent.js'}
 
 
 def ollama(endpoint, payload=None):
@@ -164,7 +164,15 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send({'models': available})
             if data['model'] not in available:
                 raise ValueError('Select an installed local model.')
-            if self.path == '/review':
+            if self.path == '/guide':
+                messages = data['messages']
+                if ([item['role'] for item in messages] != ['system', 'user'] or
+                        not all(isinstance(item['content'], str) for item in messages)):
+                    raise ValueError('Expected two guide messages.')
+                request = {'model': data['model'], 'stream': False, 'format': data['schema'],
+                           'messages': messages, 'options': {'temperature': 0.2, 'num_predict': 1200}}
+                self.send(json.loads(ollama('chat', request)['message']['content']))
+            elif self.path == '/review':
                 record = data['record']
                 self.send(review(record['current']['name'], record, data['model']))
             elif self.path == '/draft':

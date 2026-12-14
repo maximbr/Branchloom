@@ -64,6 +64,28 @@ class LocalWorkspace(unittest.TestCase):
         self.client = HTTPConnection(*server.server_address, timeout=5)
         self.addCleanup(self.client.close)
 
+    def test_guide_uses_only_the_selected_installed_model_and_preview(self):
+        def post(data, origin='http://' + local.HOST):
+            self.client.request('POST', '/guide', json.dumps(data),
+                                {'Host': local.HOST, 'Content-Type': 'application/json', 'Origin': origin})
+            reply = self.client.getresponse()
+            return reply.status, json.loads(reply.read())
+
+        messages = [{'role': 'system', 'content': 'Fixed guide'}, {'role': 'user', 'content': 'A garden'}]
+        payload = dict(model='installed', messages=messages, schema={'type': 'object'})
+        response = dict(proposal='One shift', question='When?', quote1='garden', quote2='',
+                        gap='Time', action='Choose a shift.')
+        with patch.object(local, 'models', return_value=['installed']), \
+                patch.object(local, 'ollama', return_value={'message': {'content': json.dumps(response)}}) as run:
+            self.assertEqual(post(payload, 'https://example.org')[0], 403)
+            self.assertEqual(post({**payload, 'model': 'unknown'})[0], 400)
+            self.assertEqual(post({**payload, 'messages': messages[::-1]})[0], 400)
+            run.assert_not_called()
+            self.assertEqual(post(payload), (200, response))
+            run.assert_called_once_with('chat', dict(model='installed', stream=False, messages=messages,
+                                                    format=payload['schema'],
+                                                    options={'temperature': 0.2, 'num_predict': 1200}))
+
     def test_workspace_serves_all_local_dependencies(self):
         import re
         self.client.request('GET', '/', headers={'Host': local.HOST})

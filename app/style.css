@@ -654,3 +654,148 @@ dialog .row {
 @media (max-width: 700px) {
   #lookup input::placeholder { font-size: 0.88rem; }
 }
+
+/* One guided conversation, with the original words kept in reach. */
+#guide {
+  scroll-margin-top: 14px;
+}
+#journey {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  padding: 0;
+  margin: 18px 0 26px;
+}
+#journey li {
+  color: var(--muted);
+  font-size: 0.93rem;
+  border-top: 3px solid var(--rule);
+  padding: 10px 0 4px;
+}
+#journey button.link {
+  min-height: 0;
+  font-size: inherit;
+}
+#journey li[aria-current] {
+  border-color: var(--clay);
+  color: var(--clay);
+  font-weight: 700;
+}
+.guide-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(275px, 1fr);
+  align-items: start;
+  gap: clamp(24px, 5vw, 68px);
+}
+.guide-card {
+  padding: clamp(20px, 3vw, 34px);
+  border-radius: 24px;
+  background: var(--wash);
+}
+.guide-name {
+  font-weight: 650;
+}
+.guide-name img {
+  width: 32px;
+  height: 32px;
+}
+#guide-reply p,
+#your-words p {
+  white-space: pre-wrap;
+}
+#guide-reply p {
+  line-height: 1.6;
+  margin: 1em 0;
+}
+#guide-evidence details {
+  border: 0;
+  margin: 0;
+  padding: 6px 0;
+  font-size: 0.9rem;
+}
+#guide-evidence summary {
+  color: var(--pine);
+}
+#guide-question {
+  font: 1.55rem/1.25 Georgia, serif;
+  letter-spacing: -0.025em;
+  margin: 20px 0 14px;
+}
+#guide-form .row {
+  margin-top: 14px;
+}
+#observed-label {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 0.94rem;
+  font-weight: 500;
+}
+#observed {
+  flex: none;
+  margin: 3px 0 0;
+}
+.guide-notes {
+  padding-top: 8px;
+}
+.guide-notes h3 {
+  font: 1.55rem Georgia, serif;
+  letter-spacing: -0.035em;
+  margin-bottom: 16px;
+}
+#your-words strong {
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+#your-words p {
+  margin-top: 0.35em;
+  max-height: 16rem;
+  overflow: auto;
+}
+#guide-privacy {
+  margin-top: 16px;
+}
+#peek-panel .tweaks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.tweaks label {
+  margin: 0;
+  font-size: 0.9rem;
+}
+.tweaks select {
+  font-weight: 400;
+}
+#peek-panel pre {
+  max-height: 26rem;
+  overflow: auto;
+  padding: 14px;
+  margin: 6px 0;
+  background: #fffefa;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.84rem;
+}
+@media (max-width: 760px) {
+  .guide-layout,
+  #peek-panel .tweaks {
+    grid-template-columns: 1fr;
+  }
+  #journey {
+    grid-template-columns: repeat(3, 1fr);
+    margin: 10px 0 20px;
+  }
+  #journey li {
+    padding: 6px 0;
+  }
+  #guide-question {
+    font-size: 1.35rem;
+  }
+  #guide-form .row {
+    flex-wrap: wrap-reverse;
+  }
+}

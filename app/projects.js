@@ -25,6 +25,7 @@ function showSetup(page, repo) {
   }
   $('seed').hidden = page !== 'seed';
   $('branch').hidden = page !== 'branch';
+  if (guided) placePeek(page);
   for (const anchor of $('setup').querySelectorAll('nav a')) {
     if (anchor.hash === '#' + page) anchor.setAttribute('aria-current', 'page');
     else anchor.removeAttribute('aria-current');
@@ -65,6 +66,7 @@ async function selectProject(repo, signedIn) {
     $('picker').hidden = true;
     $('contribute').hidden = false;
     $('lookup-status').textContent = '';
+    if (guided) refreshPeek();
     $('contribute').elements.operation[0].focus();
   } catch (error) {
     if (version === lookupVersion) $('lookup-status').textContent = lookupError(error);
@@ -162,17 +164,19 @@ function initProjects() {
     input.reportValidity();
     return false;
   }
+  $('repo-name').oninvalid = () => { $('seed-options').open = true; };
   $('begin').onsubmit = (event) => {
     event.preventDefault();
     if (!filled($('thought'))) return;
-    submitProject(seedProject($('repo-name').value, $('thought').value.trim(), $('visibility').value));
-    $('begin').reset();
+    submitProject(seedFromForm());
+    $('thought').value = $('repo-name').value = '';
+    $('visibility').value = 'private';
     write('branchloom:thought', '');
   };
   $('contribute').onsubmit = (event) => {
     event.preventDefault();
     if (!selection || !filled($('change'))) return;
-    submitProject(branchProject(selection, operation.value, $('change').value.trim()));
+    submitProject(branchFromForm());
     $('change').value = '';
   };
 }
@@ -200,13 +204,19 @@ function reviewProject(record) {
   if (companion) {
     setup.append(button('Check GitHub destination', () => previewGitHub(record, setup), 'primary'));
   } else {
-    setup.append(el('p', 'Use your GitHub-connected coding agent or the local Branchloom app to ' +
+    const method = guideMode === 'off' ? 'Use the local Branchloom app to ' :
+      'Use your GitHub-connected coding agent or the local Branchloom app to ';
+    setup.append(el('p', method +
       (seed ? 'create the repository.' : 'set up the fork and branch.')));
   }
-  const task = el('details');
-  task.append(el('summary', 'Preview agent task and handoff'), el('pre', agentSetup(record)));
   const actions = offerDownload(record);
-  actions.append(button('Copy GitHub task', () => copyText(agentSetup(record), setup)));
+  body.append(actions);
+  if (guideMode !== 'off') {
+    const task = el('details');
+    task.append(el('summary', 'Preview agent task and handoff'), el('pre', agentSetup(record)));
+    actions.append(button('Copy GitHub task', () => copyText(agentSetup(record), setup)));
+    body.append(el('p', 'Copy GitHub task includes the full handoff. Paste it into a coding agent with access to the destination.', 'small'), task);
+  }
   const instructions = el('details');
   const command = 'python publish.py ' + record.id + '.json';
   instructions.append(
@@ -219,7 +229,7 @@ function reviewProject(record) {
     el('p', 'For in-browser setup, run python local.py and open this handoff at http://127.0.0.1:8765.'),
     link('Download Branchloom', 'https://github.com/maximbr/Branchloom/archive/refs/heads/main.zip'),
   );
-  body.append(actions, el('p', 'Copy GitHub task includes the full handoff. Paste it into a coding agent with access to the destination.', 'small'), task, instructions);
+  body.append(instructions);
 }
 
 function agentSetup(record) {
@@ -284,4 +294,14 @@ async function previewGitHub(record, panel) {
     panel.replaceChildren(el('p', error.message, 'small'),
       button('Check again', () => previewGitHub(record, panel)));
   }
+}
+
+function seedFromForm() {
+  const thought = $('thought').value.trim();
+  const slug = thought.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 42).replace(/^-|-$/g, '');
+  return seedProject($('repo-name').value || slug || 'my-project', thought, $('visibility').value);
+}
+
+function branchFromForm() {
+  return branchProject(selection, $('contribute').elements.operation.value, $('change').value.trim());
 }

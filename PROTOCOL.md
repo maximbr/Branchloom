@@ -23,6 +23,14 @@ Check the default branch for `.branchloom/manifest.js`. A directory alone is ins
 
 Replay events in array order. An edit checkpoints on field change or page exit. Revisiting a stage moves the cursor. Completion is an explicit human decision. Changed evidence reopens affected work. Reviews need exact excerpts from the current stage and a next action. Matching text establishes provenance only.
 
+### Guided checkpoints
+
+Guided work uses the same events. An edit can include `guideQuestion` alongside the contributor's own notes. A review can carry a separate `proposal` string. A guided completion records `guide.style`, `guide.lens` and `guide.observed`. Older handoffs need none of these fields. Build and Test require the contributor to attest to observations. The guide cannot create checkpoints, run code or authorize GitHub access.
+
+A current guided proposal needs both exact quotes from this step's notes, an empty gap, a next action and human confirmation. Previous suggestions, other steps and imported results supply context only. Changing the contribution invalidates affected confirmations. The app uses confirmed Define wording when no explicit intent is present. It can use confirmed Test notes as evidence when there is no separate result. These records document decisions. They do not authenticate the author or prove a claim.
+
+The [guide contract](app/guide-contract.js) generates system instructions from the installed workflow and named preferences. Project data stays in a separate user message. The hosted endpoint reconstructs the prompt and checks its digest against the browser preview. This detects version drift. Only the current contribution and conversation context enter the guide, while exported handoffs retain historical edits.
+
 Identical histories collapse. A longer history can advance its prefix. Divergent imports create a separate local branch. Legacy v1 records retain the original alongside their migration. Unknown optional extensions travel with the record. Different processes and unknown required extensions are inspectable. Unsupported structures are rejected.
 
 ## Discovery and publication

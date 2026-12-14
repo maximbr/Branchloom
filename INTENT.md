@@ -16,6 +16,8 @@ Seed gives an independent idea its own identity, even if a similar solution exis
 
 ## The five-minute test
 
-Give a newcomer the link and a phone. Try a new Seed and a Branch from an existing project separately. Let them decide whether to use their usual AI chat. Can they contribute something useful in five minutes? Give the handoff to another person. Ask what they would do next. Record elapsed time, prompts for help and what actually carried over.
+Give a newcomer the link and a phone. Try a new Seed and a Branch from an existing project separately. Use the online guide. Can they give a concrete example, correct a misunderstanding and leave a useful contribution in five minutes without knowing Git or writing a prompt? Can they tell their own observation from an AI suggestion? Try changing the guide’s focus in **Peek & Tweak**. The same evidence should still be required. Give the handoff to another person. Ask what they would do next. Record elapsed time, prompts for help and what actually carried over.
+
+Repeat with a downloaded copy and AI turned off. Verify that the same words, credit, open questions and confirmed outcomes survive the handoff.
 
 **Propose a change** on the home page to question the promise. Preserve the prior wording and give a case where the two versions lead to different decisions.

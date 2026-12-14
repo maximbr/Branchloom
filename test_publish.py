@@ -2,6 +2,7 @@ import base64
 import json
 import unittest
 from unittest.mock import patch
+from urllib.parse import parse_qs, urlsplit
 
 import publish
 
@@ -19,6 +20,30 @@ class Publishing(unittest.TestCase):
                                                        'full_name': 'person/repo'}) as api:
             self.assertEqual(publish.workspace('author/repo', 'person'), 'person/repo')
             self.assertEqual(api.call_count, 1)
+
+    def test_review_link_keeps_confirmed_outcome_and_observations_separate(self):
+        current = dict(repo='my/garden', origin='my/garden', branch='branchloom/demo')
+
+        def body():
+            link = publish.result(self.record, current, 'main', '')['review']
+            return parse_qs(urlsplit(link).query)['body'][0]
+
+        events = self.record['events']
+        events.extend([
+            dict(stage='define', kind='edit', changes={'notes': 'A nearby garden.'}),
+            dict(stage='define', kind='review', review={'proposal': 'Show an available shift.'}),
+            dict(stage='define', kind='complete', guide={'observed': False}),
+            dict(stage='test', kind='edit', changes={'notes': 'Tuesday was missing.'}),
+            dict(stage='test', kind='review', review={'proposal': 'A model suggestion.'}),
+        ])
+        self.assertIn('Show an available shift.', body())
+        self.assertNotIn('Tuesday was missing.', body())
+        events.append(dict(stage='test', kind='complete', guide={'observed': True}))
+        self.assertIn('Tuesday was missing.', body())
+        self.assertNotIn('A model suggestion.', body())
+        events.append(dict(stage='define', kind='edit', changes={'notes': 'Show all gardens.'}))
+        self.assertNotIn('Tuesday was missing.', body())
+        self.assertNotIn('Show an available shift.', body())
 
     def test_repeat_and_conflict(self):
         self.assertTrue(publish.unchanged_or_conflict(self.record, self.record))

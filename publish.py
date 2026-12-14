@@ -221,8 +221,39 @@ def current_fields(record):
     return fields
 
 
+def confirmed_review(record, stage):
+    """Find the current guided proposal without reviving a superseded review."""
+    stages = [item['id'] for item in WORKFLOW['stages']]
+    earlier = stages[:stages.index(stage) + 1]
+    confirmed = False
+    for event in reversed(record['events']):
+        changes = event.get('changes', {})
+        current = event.get('stage')
+        kind = event.get('kind')
+        if any(key in changes for key in ('intent', 'context', 'source', 'proposal', 'difference')):
+            break
+        if current in earlier and (kind == 'reopen' or 'notes' in changes or 'result' in changes):
+            break
+        if current != stage:
+            continue
+        if kind == 'complete':
+            guide = event.get('guide')
+            if not isinstance(guide, dict) or (stage == 'test' and guide.get('observed') is not True):
+                break
+            confirmed = True
+        if kind == 'review':
+            review = event.get('review')
+            proposal = review.get('proposal') if isinstance(review, dict) else None
+            return proposal if confirmed and isinstance(proposal, str) else ''
+    return ''
+
+
 def outcome(record):
     fields = current_fields(record)
+    if not fields.get('intent', '').strip():
+        confirmed = confirmed_review(record, 'define')
+        if confirmed:
+            return confirmed
     for key in ('intent', ('define', 'notes'), ('imagine', 'notes'), 'title'):
         if fields.get(key, '').strip():
             return fields[key].strip()
@@ -367,7 +398,10 @@ def result(record, current, default, message):
     flow = record.get('flow', {})
     title = flow.get('change', 'Contribution').capitalize() + ' · ' + outcome(record).split('\n')[0][:80]
     fields = current_fields(record)
-    evidence = fields.get(('test', 'result')) or 'Describe what you tried and observed.'
+    evidence = fields.get(('test', 'result'))
+    if not evidence and confirmed_review(record, 'test'):
+        evidence = fields.get(('test', 'notes'))
+    evidence = evidence or 'Describe what you tried and observed.'
     body = ('## Intended outcome\n' + outcome(record)[:400] +
             '\n\n## Evidence\n' + evidence[:400] +
             '\n\n## Next step\n' + fields.get('next', '')[:200] +
