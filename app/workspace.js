@@ -93,12 +93,24 @@ function openRecord(record) {
   $('modal').close();
   saveRecord(record);
   location.hash = 'work/' + record.id;
-  if (currentView === location.hash) renderWork();
+  if (currentView === location.hash) {
+    active = record;
+    renderWork();
+  }
 }
 function start(thought, stage = steps[0].id, values = {}, parents = [], id = uid()) {
   const record = createRecord(id, parents);
   checkpoint(record, stage, { notes: thought, ...values }, parents.length ? 'branch' : 'create');
-  openRecord(record);
+  const existing = [...library.values()].find(
+    (candidate) =>
+      candidate.events.length === 1 &&
+      candidate.process === processId &&
+      candidate.protocol === project.protocol &&
+      latest(candidate).stage === stage &&
+      canonical(candidate.parents) === canonical(parents) &&
+      canonical(latest(candidate).changes) === canonical(latest(record).changes),
+  );
+  openRecord(existing || record);
 }
 function showHistory() {
   commitEdit();
@@ -558,11 +570,11 @@ async function importFile(raw) {
   }
   commitEdit();
   const stored = read(storagePrefix + record.id);
-  const existing = stored ? validate(JSON.parse(stored)) : library.get(record.id);
+  const existing = stored && !temporary ? validate(JSON.parse(stored)) : library.get(record.id);
   const match = compareHistory(existing, record);
   if (match === 'diverged') {
     const separate = structuredClone(record);
-    separate.id = await fingerprint([record.id, latest(record).id, record.events]);
+    separate.id = await fingerprint(record);
     separate.parents = [...record.parents, reference(record, 'alternative')];
     openRecord(library.get(separate.id) || separate);
     notify('Independent edits found. Both versions are in the Loom.');
@@ -686,8 +698,8 @@ async function init() {
     );
   $('advance').onclick = () => {
     const index = steps.findIndex((s) => s.id === latest(active).stage);
-    if (index === steps.length - 1) share();
-    else update('visit', {}, steps[index + 1].id);
+    if (index === steps.length - 1) return share();
+    update('visit', {}, steps[index + 1].id);
     $('steps').scrollIntoView({ block: 'start' });
   };
   $('complete').onclick = () => {

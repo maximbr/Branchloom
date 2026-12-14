@@ -254,6 +254,15 @@ function canonical(value) {
 
 async function fingerprint(value) {
   const bytes = new TextEncoder().encode(canonical(value));
+  // Web Crypto is unavailable on plain HTTP while Pages provisions TLS.
+  // This fallback is a local lookup key only. History comparison checks the content.
+  if (!crypto.subtle) {
+    let hash = 0x6c62272e07bb014262b821756295c58dn;
+    for (const byte of bytes) {
+      hash = BigInt.asUintN(128, (hash ^ BigInt(byte)) * 0x1000000000000000000013bn);
+    }
+    return hash.toString(16).padStart(32, '0');
+  }
   const digest = await crypto.subtle.digest('SHA-256', bytes);
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0'))
     .join('')
