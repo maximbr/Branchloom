@@ -1,26 +1,24 @@
 """Run Branchloom with a local Ollama runtime. Python 3.10+."""
 from http.client import HTTPConnection, HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 import json
+import mimetypes
 import secrets
 import threading
 import time
 
 jobs = {}
 lock = threading.Lock()
-from pathlib import Path
 
 ADDRESS = ('127.0.0.1', 8765)
 HOST = '%s:%s' % ADDRESS
 ROOT = Path(__file__).resolve().parent
-RULES = {
-    'Imagine': ['A concrete situation or example', 'A person and a need or opportunity'],
-    'Define': ['An observable change from the baseline', 'A success example and an edge case with expected results'],
-    'Design': ['A proposed approach linked to the intent', 'A trade-off and a way to try the approach'],
-    'Build': ['A source location or runnable artifact', 'Launch steps and a recorded run with an observed result'],
-    'Test': ['An expected and an actual result for the original case', 'An edge case, evidence and remaining uncertainty'],
-    'Share': ['An accessible starting point and credit', 'What is known and a concrete next step'],
-}
+definition = (ROOT / '.branchloom/process.js').read_text(encoding='utf-8')
+workflow = json.loads(definition.removeprefix('const workflow = ').strip().removesuffix(';'))
+RULES = {stage['name']: stage['checks'] for stage in workflow['stages']}
+ASSETS = {'/index.html', '/branchloom.svg', '/.branchloom/manifest.js', '/.branchloom/process.js',
+          '/app/style.css', '/app/workspace.js', '/app/core.js', '/app/discovery.js', '/app/agent.js'}
 
 
 def ollama(endpoint, payload=None):
@@ -129,8 +127,10 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
-        if self.headers.get('Host') == HOST and self.path in ('/', '/index.html'):
-            self.send((ROOT / 'index.html').read_bytes(), kind='text/html; charset=utf-8')
+        path = '/index.html' if self.path == '/' else self.path
+        if self.headers.get('Host') == HOST and path in ASSETS:
+            kind = 'text/javascript' if path.endswith('.js') else mimetypes.guess_type(path)[0]
+            self.send((ROOT / path[1:]).read_bytes(), kind=kind + '; charset=utf-8')
         else:
             self.send({}, 404)
 
