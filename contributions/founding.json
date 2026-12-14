@@ -1,0 +1,39 @@
+{
+  "format": "branchloom-v1",
+  "title": "Branchloom • Founding intent v1",
+  "stage": 4,
+  "context": "Branchloom contributors. See INTENT.md and index.html in the founding repository. This is a proposed baseline. Human usability is still unverified.",
+  "next": "Give the handoff to someone who missed the discussion. Ask them to make one useful change and hand it to a third person. Record where help was needed.",
+  "entries": [
+    {
+      "name": "Imagine",
+      "notes": "“People who are interested motivated by creativity and taste/experience take each part as far as they can from idea to running code.”",
+      "result": "A person notices an opportunity and leaves after one sentence. Another person can investigate and a third can try the result."
+    },
+    {
+      "name": "Define",
+      "notes": "Anyone should be able to take an idea for free software as far as they want, then leave it so someone else can understand the aim, try what exists, and carry it further.",
+      "result": "A newcomer can explain the aim, try what exists or identify a gap, and pass on a useful change without access to the original conversation."
+    },
+    {
+      "name": "Design",
+      "notes": "Let people use an AI agent of their choice and leave at any stage.",
+      "result": "Try six optional stages and one portable record. Compare with a shorter process if the structure gets in the way."
+    },
+    {
+      "name": "Build",
+      "notes": "Make this process usable on Branchloom itself.",
+      "result": "Open index.html, read Our founding intent, then open the founding record or propose a change. Save a handoff to share your work."
+    },
+    {
+      "name": "Test",
+      "notes": "Try resuming with a different person and agent. Where do they need the original author?",
+      "result": "Software checks cover record loading, stage changes and prompt context. Whether a newcomer can do this independently is still open."
+    },
+    {
+      "name": "Share",
+      "notes": "Keep the reason for each choice and credit the people who contributed.",
+      "result": "Share the exported handoff with the relevant source or preview. Record the next person’s observations before deciding which process to keep."
+    }
+  ]
+}

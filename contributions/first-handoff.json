@@ -1,0 +1,15 @@
+{
+  "format": "branchloom-v1",
+  "title": "Can a newcomer pick up my idea?",
+  "context": "Branchloom, first contributor exercise. Use the workspace you have open. No coding required.",
+  "next": "Ask a newcomer to open this file. Record the first thing they try and anything they find confusing.",
+  "stage": 4,
+  "entries": [
+    {"name":"Imagine","notes":"I want to give someone a half-finished idea and let them continue without calling me.","result":"A newcomer receives the app and this file, without the original conversation."},
+    {"name":"Define","notes":"They should be able to explain the aim and find one next step on their own.","result":"Proposed check: ask them to describe what they think the task is, then save one observation for the next person."},
+    {"name":"Design","notes":"Try a portable file that opens at the stage where the previous person stopped.","result":"Keep the original thought available for review."},
+    {"name":"Build","notes":"Use index.html in this repository.","result":"Open the page and choose Open a handoff. Select this file."},
+    {"name":"Test","notes":"What did you think you were being asked to do when you opened this file?","result":""},
+    {"name":"Share","notes":"","result":""}
+  ]
+}
