@@ -1,6 +1,6 @@
 # Hosting the AI guide
 
-For the invite-only GitHub integration, see the [Copilot mobile pilot](COPILOT.md). It uses one GitHub account for Copilot and confirmed repository changes and runs on a separate service.
+For the invite-only GitHub integration, see the [Copilot mobile pilot](COPILOT.md). It uses one GitHub account for Copilot and confirmed repository changes and runs on a separate service. The [Render Free pilot](COPILOT.md#render-free-pilot) serves the test interface and API together without changing GitHub Pages.
 
 ## Cloudflare Workers AI
 

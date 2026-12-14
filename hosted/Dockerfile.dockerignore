@@ -9,4 +9,5 @@
 !hosted/verify.mjs
 !hosted/copilot_guide.py
 !hosted/pilot.py
+!hosted/preview.py
 !hosted/requirements.txt

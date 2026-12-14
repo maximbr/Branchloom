@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 from http import HTTPStatus
 import json
 import os
+from pathlib import Path
 import re
 import secrets
 import threading
@@ -17,7 +18,7 @@ from . import copilot_guide
 SITE = 'https://www.branchloom.org'
 GITHUB = 'https://api.github.com/'
 TOKEN_URL = 'https://github.com/login/oauth/access_token'
-ROUTES = {'/auth/login', '/auth/logout', '/api/guide', '/github/list', '/github/project',
+ROUTES = {'/auth/login', '/auth/logout', '/auth/session', '/api/guide', '/github/list', '/github/project',
           '/github/plan', '/github/publish'}
 
 
@@ -66,12 +67,14 @@ def github(token):
 class Session:
     token: str = field(repr=False)
     user_id: int
+    login: str
     expires: float
     review: tuple | None = None
 
 
 class Pilot:
-    def __init__(self, client, secret, invited):
+    def __init__(self, client, secret, invited, site=SITE):
+        self.site = site
         self.client = client
         self.secret = secret
         self.invited = frozenset(invited)
@@ -98,7 +101,7 @@ class Pilot:
         self.limit(self.logins, 30)
         result = request_json(TOKEN_URL, 'POST', {
             'client_id': self.client, 'client_secret': self.secret,
-            'code': code, 'code_verifier': verifier, 'redirect_uri': SITE + '/'})
+            'code': code, 'code_verifier': verifier, 'redirect_uri': self.site + '/'})
         token = result.get('access_token')
         if not token:
             raise Problem(401, 'GitHub did not accept the sign-in. Try again.')
@@ -108,7 +111,7 @@ class Pilot:
         key = secrets.token_urlsafe(32)
         ttl = min(3600, int(result.get('expires_in', 3600)))
         with self.lock:
-            self.sessions[key] = Session(token, user['id'], time.monotonic() + ttl)
+            self.sessions[key] = Session(token, user['id'], user['login'], time.monotonic() + ttl)
         return {'login': user['login'], 'session': key, 'ttl': ttl}
 
     def ask(self, session, data):
@@ -166,6 +169,8 @@ class Pilot:
             return self.login(data)
         if not session:
             raise Problem(401, 'Sign in again with GitHub.')
+        if path == '/auth/session':
+            return {'login': session.login}
         if path == '/api/guide':
             return self.ask(session, data)
         binding = publish.transport.set(github(session.token))
@@ -180,7 +185,7 @@ class Pilot:
             return (200, {'ready': True}) if self.client and self.secret and self.invited else (503, {'ready': False})
         if path not in ROUTES:
             raise Problem(404, 'Unknown endpoint.')
-        if env.get('HTTP_ORIGIN') != SITE:
+        if env.get('HTTP_ORIGIN') != self.site:
             raise Problem(403, 'Open Branchloom to continue.')
         if method == 'OPTIONS':
             return 204, None
@@ -200,8 +205,8 @@ class Pilot:
     def __call__(self, env, start_response):
         headers = [('Cache-Control', 'no-store'), ('Content-Type', 'application/json'),
                    ('X-Content-Type-Options', 'nosniff'), ('Vary', 'Origin')]
-        if env.get('HTTP_ORIGIN') == SITE:
-            headers.extend([('Access-Control-Allow-Origin', SITE), ('Access-Control-Allow-Methods', 'POST'),
+        if env.get('HTTP_ORIGIN') == self.site:
+            headers.extend([('Access-Control-Allow-Origin', self.site), ('Access-Control-Allow-Methods', 'POST'),
                             ('Access-Control-Allow-Headers', 'Authorization, Content-Type')])
         try:
             status, result = self.handle(env)
@@ -215,6 +220,18 @@ class Pilot:
         return [b'' if status == 204 else json.dumps(result).encode()]
 
 
-# The initial allowlist contains only maximbr. Changes require an operator restart.
-app = Pilot(os.getenv('GITHUB_CLIENT_ID'), os.getenv('GITHUB_CLIENT_SECRET'),
-            [int(value) for value in os.getenv('PILOT_GITHUB_IDS', '8150602').split(',') if value.strip()])
+def create_app():
+    # The initial allowlist contains only maximbr. Changes require an operator restart.
+    invited = [int(value) for value in os.getenv('PILOT_GITHUB_IDS', '8150602').split(',') if value.strip()]
+    client = os.getenv('GITHUB_CLIENT_ID', '').strip()
+    if os.getenv('PILOT_RENDER_PREVIEW') == '1':
+        from .preview import Preview
+
+        # Use a mounted Render secret file so the secret isn't a Docker build argument.
+        path = Path('/etc/secrets/GITHUB_CLIENT_SECRET')
+        secret = path.read_text(encoding='utf-8').strip() if path.is_file() else ''
+        return Preview(Pilot(client, secret, invited, os.environ['RENDER_EXTERNAL_URL']))
+    return Pilot(client, os.getenv('GITHUB_CLIENT_SECRET'), invited)
+
+
+app = create_app()

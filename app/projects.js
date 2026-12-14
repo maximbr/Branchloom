@@ -127,7 +127,7 @@ function submitProject(record) {
 
 function initProjects() {
   $('mine').hidden = !githubConnected();
-  $('setup-info').textContent = 'Review saves a draft here. ' + (companion
+  $('setup-info').textContent = 'Review saves a draft here. ' + (companion || pilotEnabled
     ? 'You’ll confirm the GitHub account and destination before any changes.'
     : 'For GitHub changes, use a connected coding agent or the local Branchloom app.');
   $('access-info').textContent = companion

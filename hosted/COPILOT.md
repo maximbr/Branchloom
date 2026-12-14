@@ -1,6 +1,6 @@
 # GitHub Copilot mobile pilot
 
-This integration ships **disabled**. The public site continues to use its browser guide until the two settings in [index.html](../index.html) are filled in and the site is released. This pilot does not require Cloudflare. GitHub Pages can keep serving the static app at [www.branchloom.org](https://www.branchloom.org/).
+The integration on GitHub Pages ships **disabled**. The [standalone Render pilot](#render-free-pilot) uses its own address and can run independently. The public site continues to use its browser guide until the two settings in [index.html](../index.html) are filled in and the site is released. This pilot does not require Cloudflare. GitHub Pages can keep serving the static app at [www.branchloom.org](https://www.branchloom.org/).
 
 ## How it works
 
@@ -10,7 +10,21 @@ One GitHub sign-in connects the contributor to their own [Copilot subscription](
 - **Branch** lists accessible projects with a matching manifest. Selecting one verifies the process and pins a commit. Choose Add, Change or Remove, then confirm the outcome. Review the destination before creating or reusing a personal fork and writing the contribution branch. Owners branch directly.
 - Both paths write the handoff. The guide can suggest code and tests. It has no execution tools. The contributor follows the comparison link to review and submit a pull request on GitHub.
 
-## Configure when ready
+## Render Free pilot
+
+[Deploy this branch to Render](https://render.com/deploy?repo=https://github.com/maximbr/Branchloom/tree/work/copilot-pilot) using the [Blueprint](../render.yaml). This creates one Docker web service on the Free plan in Frankfurt. Check the selected branch, plan and workspace first. Leave automatic deploys and preview environments off. No database, disk, Cloudflare account or change to the production site is needed.
+
+1. When the service starts, open the assigned HTTPS address. The setup page shows the exact callback. `/live` reports that the service is running. `/health` returns 503 until the GitHub settings are in place.
+2. In the private GitHub App, register the **exact Render URL with a trailing slash** as a redirect URI. Disable wildcard matching. The app needs Repository creation and Contents with read and write access for the publishing test. Keep installation separate from sign-in and restrict access to test repositories.
+3. In Render → Environment, set `GITHUB_CLIENT_ID` to the public client ID. Under **Secret Files** create `GITHUB_CLIENT_SECRET` containing only a newly generated GitHub App client secret. The service reads it from `/etc/secrets/GITHUB_CLIENT_SECRET`. Do not put the secret in the Blueprint, a Docker build argument, Git, or chat.
+4. Save the changes and deploy. Check that `/health` returns 200, then open the Render URL on a phone. Sign in as the invited tester. Only GitHub account ID `8150602` is invited initially. The browser connects only to the same Render origin for the pilot API. The original site, local app and Worker are unchanged.
+5. Test sign-in and sign-out first. Install the app on selected test repositories before testing writes. Use the [mobile checks](#mobile-acceptance-test) only for destinations you want to change.
+
+[Render Free](https://render.com/docs/free) sleeps after 15 idle minutes. Waking can take about a minute. A restart clears server sessions and pending reviews. Sign in again and review any destination afresh. Drafts stay in the same browser and origin. Use a handoff to transfer work between the pilot and the public site. Free hours, bandwidth and build minutes are shared across the workspace. Check limits before adding services. Copilot use counts against the signed-in account.
+
+To retire a preview, remove its callback from GitHub **before** releasing the Render address. Delete its client secret from GitHub, revoke the test grant, and remove the service. Keep the public site settings empty unless separately releasing a Pages integration.
+
+## Separate API for GitHub Pages
 
 1. As **maximbr**, [open the prefilled GitHub App registration](https://github.com/settings/apps/new?name=Branchloom%20Pilot&url=https%3A%2F%2Fwww.branchloom.org%2F&callback_urls%5B%5D=https%3A%2F%2Fwww.branchloom.org%2F&public=false&webhook_active=false&request_oauth_on_install=false&repository_creation=write&contents=write). Choose an available name. Verify the homepage and callback are both `https://www.branchloom.org/` including the final slash. Keep the app private to the owner. Leave webhooks and automatic authorization on installation off.
 2. Check [repository permissions](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/choosing-permissions-for-a-github-app). Select **Repository creation** and **Contents** with read and write access. Metadata is read-only. No administration, workflow, organization Copilot billing, or pull request write access is needed. Install on the test account and select only test repositories. Include any existing project you own that you want to branch from. Newly created repositories receive app access.

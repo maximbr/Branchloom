@@ -3,8 +3,11 @@
 // Only the deployed site can opt in. A link, handoff or saved preference cannot
 // choose a server, and the Worker build and local workspaces stay independent.
 const pilotConfig = document.documentElement.dataset;
-const pilotEnabled = location.origin === 'https://www.branchloom.org' &&
-  pilotConfig.guide === 'browser' && !!pilotConfig.copilotApi;
+const previewPilot = pilotConfig.guide === 'pilot' &&
+  /^https:\/\/[a-z0-9-]+\.onrender\.com$/.test(location.origin) &&
+  pilotConfig.copilotApi === location.origin;
+const pilotEnabled = previewPilot || (location.origin === 'https://www.branchloom.org' &&
+  pilotConfig.guide === 'browser' && !!pilotConfig.copilotApi);
 const pendingLogin = 'branchloom:oauth';
 const sessionKey = 'branchloom:pilot';
 let pilotAccount;
@@ -46,6 +49,8 @@ async function pilotPost(path, body, signal) {
     forgetAccount('Sign in again to continue. Your draft is saved here.');
     throw Error('Sign in again at the top of the page.');
   }
+  if (!response.headers.get('content-type')?.startsWith('application/json'))
+    throw Error('The guide is unavailable. If you requested a write, check GitHub before retrying.');
   const result = await response.json();
   if (!response.ok) throw Error(result.error || 'GitHub could not complete this request.');
   return result;
@@ -83,6 +88,23 @@ async function finishLogin(params) {
   pilotAccount = account;
 }
 
+async function resumeLogin() {
+  const saved = JSON.parse(sessionStorage.getItem(sessionKey));
+  if (!saved?.session || !(saved.expires > Date.now())) {
+    sessionStorage.removeItem(sessionKey);
+    return;
+  }
+  // The free host can restart before this tab's session expires.
+  pilotAccount = { session: saved.session };
+  try {
+    const { login } = await pilotPost('/auth/session', {});
+    pilotAccount.login = login;
+  } catch (error) {
+    pilotAccount = null;
+    throw error;
+  }
+}
+
 async function initPilot() {
   if (!pilotEnabled) return;
   $('pilot').hidden = false;
@@ -116,9 +138,7 @@ async function initPilot() {
       $('pilot-note').textContent = 'Checking your GitHub invitation…';
       await finishLogin(params);
     } else {
-      const saved = JSON.parse(sessionStorage.getItem(sessionKey));
-      if (saved?.expires > Date.now()) pilotAccount = saved;
-      else sessionStorage.removeItem(sessionKey);
+      await resumeLogin();
     }
     showAccount();
   } catch (error) {

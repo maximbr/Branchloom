@@ -18,14 +18,17 @@ function tab(origin = site, api = service, guide = 'browser') {
   const location = { origin, hash: '#branch/ada/garden', assign: url => location.url = new URL(url) };
   const document = { documentElement: { dataset: { guide, copilotApi: api, githubClient: 'client' } } };
   const history = { replaceState: (_, __, url) => history.url = url };
+  let reply = () => Response.json({ session: 'opaque', login: 'ada', ttl: 3600 });
+  document.body = { classList: { toggle() {} } };
+  const element = () => ({ classList: { toggle() {} } });
   async function fetch(url, options) {
     requests.push({ url, ...options });
-    return Response.json({ session: 'opaque', login: 'ada', ttl: 3600 });
+    return reply();
   }
-  const flow = new Function('location', 'sessionStorage', 'document', 'history', 'fetch', 'uid',
-    script + '\nreturn {pilotEnabled, beginLogin, finishLogin, pilotPost};')(
-    location, sessionStorage, document, history, fetch, () => 'nonce');
-  return { ...flow, location, history, requests, values };
+  const flow = new Function('location', 'sessionStorage', 'document', 'history', 'fetch', 'uid', '$',
+    script + '\nreturn {pilotEnabled, beginLogin, finishLogin, pilotPost, resumeLogin, account: () => pilotAccount};')(
+    location, sessionStorage, document, history, fetch, () => 'nonce', element);
+  return { ...flow, location, history, requests, values, respond: fn => reply = fn };
 }
 
 test('only a configured Pages build can use the pilot', async () => {
@@ -73,4 +76,29 @@ test('an unexpected state clears the URL and never redeems the code', async () =
   assert.equal(client.history.url, '/');
   assert.equal(client.values.size, 0);
   assert.equal(client.requests.length, 0);
+});
+
+test('the Render preview only contacts its own HTTPS origin', async () => {
+  const origin = 'https://branchloom-pilot-test.onrender.com';
+  for (const page of [tab(origin, service, 'pilot'), tab(origin, origin, 'browser'),
+    tab(service, service, 'pilot'), tab(origin, origin, 'hosted')]) {
+    assert.equal(page.pilotEnabled, false);
+  }
+  const page = tab(origin, origin, 'pilot');
+  assert.equal(page.pilotEnabled, true);
+  await page.beginLogin();
+  const query = page.location.url.searchParams;
+  assert.equal(query.get('redirect_uri'), origin + '/');
+  await page.finishLogin(new URLSearchParams({ code: 'demo', state: query.get('state') }));
+  assert.equal(page.requests[0].url, origin + '/auth/login');
+  await page.resumeLogin();
+  assert.equal(page.requests[1].url, origin + '/auth/session');
+  assert.equal(page.requests[1].headers.Authorization, 'Bearer opaque');
+  assert.equal(page.account().login, 'ada');
+  page.respond(() => Response.json({ error: 'Expired' }, { status: 401 }));
+  await assert.rejects(page.resumeLogin(), /Sign in again/);
+  assert.equal(page.values.has('branchloom:pilot'), false);
+  assert.equal(page.account(), null);
+  await assert.rejects(page.pilotPost('/github/publish', {}), /Sign in/);
+  assert.equal(page.requests.length, 3);
 });

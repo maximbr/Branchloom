@@ -1,4 +1,4 @@
-# Build from the repository root. The pilot is an API only. GitHub Pages serves www.
+# Build from the repository root. The optional Render preview leaves www on Pages.
 FROM node:24-bookworm-slim AS checks
 WORKDIR /srv
 COPY .branchloom/ .branchloom/
@@ -15,8 +15,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends libstdc++6 liba
 COPY hosted/requirements.txt /srv/
 RUN pip install --no-cache-dir -r requirements.txt
 COPY --from=checks /srv/hosted/dist/*.mjs hosted/dist/
+COPY --from=checks /srv/hosted/dist/site/ hosted/dist/site/
 COPY --from=checks /srv/.branchloom/ .branchloom/
-COPY hosted/verify.mjs hosted/copilot_guide.py hosted/pilot.py hosted/
+COPY hosted/verify.mjs hosted/copilot_guide.py hosted/pilot.py hosted/preview.py hosted/
 COPY publish.py ./
 USER pilot
 ENV HOME=/home/pilot PORT=8080

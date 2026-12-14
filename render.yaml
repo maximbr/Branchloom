@@ -1,0 +1,16 @@
+# The separate pilot uses the Blueprint's branch. Keep auto-deploys off.
+services:
+  - type: web
+    name: branchloom-pilot
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./hosted/Dockerfile
+    dockerContext: .
+    autoDeployTrigger: "off"
+    healthCheckPath: /live
+    envVars:
+      - key: PILOT_GITHUB_IDS
+        value: "8150602"
+      - key: PILOT_RENDER_PREVIEW
+        value: "1"
