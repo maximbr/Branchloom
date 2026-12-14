@@ -8,6 +8,7 @@
   "app/discovery.js",
   "app/workspace.js",
   "app/agent.js",
+  "app/pilot.js",
   "app/projects.js",
   "app/guide-contract.js",
   "app/guide.js"

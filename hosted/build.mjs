@@ -21,3 +21,8 @@ writeFileSync(resolve(site, 'index.html'), read('index.html')
 writeFileSync(resolve(output, 'contract.mjs'),
   [read('.branchloom/process.js'), read('app/guide-contract.js'), 'export { guideContract };'].join('\n'));
 copyFileSync(resolve(root, 'hosted/worker.mjs'), resolve(output, 'worker.mjs'));
+// Reuse the browser handoff rules for hosted GitHub previews and writes.
+writeFileSync(resolve(output, 'checks.mjs'), [
+  read('.branchloom/manifest.js'), read('.branchloom/process.js'), read('app/core.js'),
+  'export { validate, compatibility, confirmedForSetup };',
+].join('\n'));

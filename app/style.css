@@ -803,3 +803,14 @@ dialog .row {
     flex-wrap: wrap-reverse;
   }
 }
+
+#pilot {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rule);
+}
+#pilot > div { flex: 1 1 17rem; }
+#pilot-note { margin: 0.15rem 0 0; }
+.pilot-guest #begin,
+.pilot-guest #picker,
+.pilot-guest #contribute,
+.pilot-guest #setup-info { display: none; }

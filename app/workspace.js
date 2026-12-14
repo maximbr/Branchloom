@@ -668,6 +668,7 @@ async function init() {
   } catch {
     notify('Some drafts could not be loaded. Use a handoff file to resume.');
   }
+  await initPilot();
   initProjects();
   initGuide();
   const founding = {

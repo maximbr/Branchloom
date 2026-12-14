@@ -1,9 +1,10 @@
 <!doctype html>
-<html lang="en" data-guide="browser">
+<html lang="en" data-guide="browser" data-copilot-api="" data-github-client="">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#faf9f3" />
+    <meta name="referrer" content="no-referrer" />
     <title>Branchloom · Build software together</title>
     <link rel="icon" href="branchloom.svg" />
     <link rel="stylesheet" href="app/style.css" />
@@ -13,6 +14,7 @@
     <script defer src="app/discovery.js"></script>
     <script defer src="app/workspace.js"></script>
     <script defer src="app/agent.js"></script>
+    <script defer src="app/pilot.js"></script>
     <script defer src="app/projects.js"></script>
     <script defer src="app/guide-contract.js"></script>
     <script defer src="app/guide.js"></script>
@@ -25,6 +27,13 @@
     <main>
       <noscript>Enable JavaScript to work on contributions.</noscript>
       <p id="notice" role="status" hidden></p>
+      <div id="pilot" class="row between" hidden>
+        <div>
+          <strong id="pilot-user">GitHub Copilot pilot</strong>
+          <p class="small" id="pilot-note" role="status"></p>
+        </div>
+        <button id="pilot-login" class="primary">Sign in with GitHub</button>
+      </div>
       <div id="home">
         <section class="hero">
           <div>

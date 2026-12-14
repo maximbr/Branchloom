@@ -19,7 +19,7 @@ In the downloaded or local app, choose **AI settings** → **Off** or **Optional
 
 1. Check the project intent, repository name and visibility. For Seed, open **Project settings** before starting to choose a name and visibility. New projects default to private. Choose public if anyone should be able to discover the project.
 2. In guided mode, confirm a step, then choose **Share** → **Review GitHub setup**. In manual mode, select **Review seed** or **Review branch** when starting. For a saved draft, use **Share** → **Review GitHub setup**. Read the full history, including earlier edits.
-3. In the [local app](README.md#choose-how-to-work), choose **Check GitHub destination**. Confirm the account, destination and files. On the website, use **Copy GitHub task** with a capable agent or download the JSON and run the command below from the trusted Branchloom checkout.
+3. In the [local app](README.md#choose-how-to-work) or the configured [Copilot mobile pilot](hosted/COPILOT.md), choose **Check GitHub destination**. Confirm the account, destination and files. On the public site without the pilot, use **Copy GitHub task** with a capable agent or download the JSON and run the command below from the trusted Branchloom checkout.
 
 ```sh
 python publish.py /path/to/handoff.json
@@ -47,4 +47,4 @@ node hosted/build.mjs
 
 The [tests](tests/) use simulated model calls and GitHub writes. They check document links, the shared [public asset list](app/assets.json), the [Worker build](hosted/README.md) and the browser-to-publisher handoff. Keep generated files in `hosted/dist/` out of Git.
 
-Before release, exercise both paths, change a prompt preference, cancel a request and reopen [an older handoff](contributions/first-handoff.json). Verify that human confirmation and GitHub authorization remain separate. Use the [five-minute test](INTENT.md#the-five-minute-test) for usability feedback. Updating `main` publishes the static site through GitHub Pages. The Worker has a separate release process.
+Before release, exercise both paths, change a prompt preference, cancel a request and reopen [an older handoff](contributions/first-handoff.json). Verify that human confirmation and GitHub authorization remain separate. Use the [five-minute test](INTENT.md#the-five-minute-test) for usability feedback. Updating `main` publishes the static site through GitHub Pages. The Worker and Copilot API each have a separate release process.

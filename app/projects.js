@@ -84,7 +84,7 @@ async function findProjects(signedIn = false) {
   let gaps = 0;
   try {
     const address = signedIn ? null : parseAddress($('address').value);
-    if (address?.includes('/')) return await selectProject(address, companion);
+    if (address?.includes('/')) return await selectProject(address, githubConnected());
     setBusy(true);
     let cursor = signedIn ? null : 1;
     const seen = new Set();
@@ -126,20 +126,23 @@ function submitProject(record) {
 }
 
 function initProjects() {
-  $('mine').hidden = !companion;
+  $('mine').hidden = !githubConnected();
   $('setup-info').textContent = 'Review saves a draft here. ' + (companion
     ? 'You’ll confirm the GitHub account and destination before any changes.'
     : 'For GitHub changes, use a connected coding agent or the local Branchloom app.');
   $('access-info').textContent = companion
     ? 'My GitHub repositories uses your signed-in GitHub CLI session, including accessible private projects. We check the manifest on each default branch. Your selection is saved with the draft.'
     : 'Search a public account or paste a public repository URL. To include private projects and write directly, run gh auth login, then python local.py in the downloaded Branchloom folder and open the local workspace.';
-  if (!companion) $('access').append(link('Get Branchloom', downloadUrl));
+  if (pilotEnabled) {
+    $('access-info').textContent = 'My GitHub repositories checks the projects you have granted Branchloom access to. You can also paste a public project link. The selected project and your drafts stay on this device after sign-out.';
+    $('access').append(link('Manage access on GitHub', 'https://github.com/settings/installations'));
+  } else if (!companion) $('access').append(link('Get Branchloom', downloadUrl));
   $('lookup').onsubmit = (event) => {
     event.preventDefault();
     findProjects();
   };
   $('mine').onclick = () => findProjects(true);
-  $('example').onclick = () => selectProject(project.origin, false);
+  $('example').onclick = () => selectProject(project.origin, githubConnected());
   $('switch-repo').onclick = () => {
     $('contribute').hidden = true;
     $('picker').hidden = false;
@@ -202,8 +205,10 @@ function reviewProject(record) {
   body.append(summary, history,
     el('p', 'The handoff includes earlier edits and removed text. Review it before sharing.', 'small'),
     setup, resume);
-  if (companion) {
+  if (githubConnected()) {
     setup.append(button('Check GitHub destination', () => previewGitHub(record, setup), 'primary'));
+  } else if (pilotEnabled) {
+    setup.append(el('p', 'Sign in with GitHub at the top of the page to review the destination.'));
   } else {
     const method = guideMode === 'off' ? 'Use the local Branchloom app to ' :
       'Use your GitHub-connected coding agent or the local Branchloom app to ';
@@ -226,7 +231,7 @@ function reviewProject(record) {
     el('code', command),
     button('Copy command', () => copyText(command, instructions)),
   );
-  if (!companion) instructions.append(
+  if (!companion && !pilotEnabled) instructions.append(
     el('p', 'For in-browser setup, run python local.py and open this handoff at http://127.0.0.1:8765.'),
     link('Download Branchloom', downloadUrl),
   );
@@ -271,7 +276,7 @@ async function previewGitHub(record, panel) {
       try {
         if (compareHistory(record, snapshot) !== 'same' || active !== record)
           throw Error('The draft changed. Check it again before publishing.');
-        const result = await post('/github/publish', { record: snapshot, plan });
+        const result = await post('/github/publish', { record: snapshot, plan, confirmed: true });
         write('branchloom:published:' + record.id, plan.repo);
         if (active === record) renderProjectInfo(record);
         const links = el('div', undefined, 'row');
@@ -292,6 +297,10 @@ async function previewGitHub(record, panel) {
     failed(error);
   }
   function failed(error) {
+    if (pilotEnabled && !pilotAccount) {
+      panel.replaceChildren(el('p', 'Close this review and sign in again at the top of the page.'));
+      return;
+    }
     panel.replaceChildren(el('p', error.message, 'small'),
       button('Check again', () => previewGitHub(record, panel)));
   }

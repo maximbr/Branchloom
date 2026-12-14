@@ -169,7 +169,7 @@ function verifyProcess(source) {
     throw Error('This project uses a different process.');
 }
 
-// Only public repositories are checked on Pages. Re-read and pin the chosen one before use.
+// Account-name search checks public repositories. Re-read and pin the chosen one before use.
 async function publicPage(owner, page) {
   if (!validOwner(owner)) throw Error('Check the GitHub account name.');
   const response = await fetch('https://api.github.com/users/' + owner +

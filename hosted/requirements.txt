@@ -1,0 +1,2 @@
+gunicorn==27.0.1
+microsoft-copilot-sdk==2.0.12

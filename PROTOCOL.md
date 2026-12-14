@@ -37,7 +37,7 @@ Identical histories collapse. A longer history can advance its prefix. Divergent
 
 ## Discovery and publication
 
-- **Branch** pages through an account's public repositories or accepts a direct URL. **My GitHub repositories** uses a fixed, paginated GraphQL query through the local user's GitHub CLI. It checks default-branch manifests, including permitted private repositories. Only the chosen project's data enters a draft.
+- **Branch** pages through an account's public repositories or accepts a direct URL. **My GitHub repositories** uses a fixed, paginated GraphQL query through the local user's GitHub CLI or the [Copilot pilot](hosted/COPILOT.md) with the tester’s GitHub App user token. It checks default-branch manifests, including permitted private repositories. Only the chosen project's data enters a draft.
 - **The Loom** scans public `branchloom/` branches under the entered repository and reachable forks. The built-in project also scans repositories registered in its local manifest. Each branch carries `.branchloom/contribution.json`. Reads use commit IDs. Missing, deleted, private or rate-limited sources can leave gaps.
 - **Publish** verifies the reviewed account, destination, visibility and record again. Updates compare the entire history prefix and use non-forced ref updates. The review link opens a comparison with proposed pull request text. Submission and merging remain human decisions.
 

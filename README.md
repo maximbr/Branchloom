@@ -32,6 +32,7 @@ Online, the AI guide asks one question at a time. **Peek & Tweak** lets you insp
 | [www.branchloom.org](https://www.branchloom.org/) on GitHub Pages | Required to progress. Uses the browser’s on-device model. If unavailable, save a draft and transfer it to another device. | Look up public projects. Use a GitHub-connected coding agent or the local app for writes. |
 | [Downloaded copy](https://github.com/maximbr/Branchloom/archive/refs/heads/main.zip) | Unzip and open `index.html`. In **AI settings**, choose Off, Optional (default) or guided browser AI. | File exchange works offline. GitHub needs a connection. |
 | [Local app](http://127.0.0.1:8765/) | Run `python local.py` with Python 3.10+. Also supports guided Ollama and optional connected agents. | Sign in with `gh auth login` to find accessible private projects and approve GitHub actions. |
+| [Copilot mobile pilot](hosted/COPILOT.md) · disabled until configured | Invited testers sign in with GitHub and use their own Copilot allowance. | Select accessible projects, review a destination and approve writes on a phone. |
 | [Separate Worker deployment](hosted/README.md) | Required to progress. Sends the current contribution to Cloudflare Workers AI. Works without a browser model or personal AI account. | Same public lookup and handoff options as GitHub Pages. |
 
 ## Pass it on

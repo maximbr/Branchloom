@@ -20,7 +20,7 @@ Online, the guide helps people express their intent, choose an experiment and de
 
 This is a usability goal. Record the device, browser and guide used for each attempt.
 
-1. Give a newcomer a link and a phone. For the full guided test, use a [Worker deployment](hosted/README.md) or a browser with a compatible model. On an unsupported device, test saving a draft and transferring it instead.
+1. Give a newcomer a link and a phone. For the full guided test, use a configured [Copilot pilot](hosted/COPILOT.md), a [Worker deployment](hosted/README.md) or a browser with a compatible model. On an unsupported device, test saving a draft and transferring it instead.
 2. Try a Seed and a Branch separately. Can the person give a concrete example, correct a misunderstanding and pass on useful work in five minutes without knowing Git or writing a prompt?
 3. Switch the focus in **Peek & Tweak**. Check that the same evidence is still required. Can the contributor distinguish an observation from a suggestion?
 4. Give the handoff to someone who missed the conversation. Ask what they would do next. Repeat with AI off. Record elapsed time, requests for help and what carried over.

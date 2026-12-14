@@ -54,6 +54,7 @@ function applyReply() {
   }
 }
 async function post(path, data) {
+  if (pilotEnabled && path.startsWith('/github/')) return pilotPost(path, data);
   const response = await fetch(path, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

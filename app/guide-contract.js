@@ -1,6 +1,6 @@
 'use strict';
 
-// Shared by the website and the Worker. The stage definition is always the one shipped
+// Shared by the website, Copilot service and Worker. The stage definition is always the one shipped
 // with this release. Only named preferences can change the generated instructions.
 const guideContract = (() => {
   const styles = {

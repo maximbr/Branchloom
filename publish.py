@@ -3,6 +3,7 @@ import argparse
 import base64
 import hashlib
 import json
+from contextvars import ContextVar
 from pathlib import Path
 import re
 import subprocess
@@ -30,7 +31,15 @@ MANIFEST = definition((ROOT / MANIFEST_FILE).read_text(encoding='utf-8'), 'proje
 WORKFLOW = definition(PROCESS, 'workflow')
 
 
+# The hosted service binds one transport to the current request only.
+# Local CLI callers and unrelated threads never see the hosted user's token.
+transport = ContextVar('github_transport', default=None)
+
+
 def api(path, method='GET', body=None, missing=False):
+    request = transport.get()
+    if request is not None:
+        return request(path, method, body, missing)
     args = ['gh', 'api', '--hostname', 'github.com', '--method', method, path]
     if body is not None:
         args.extend(['--input', '-'])
@@ -330,7 +339,7 @@ def seed_files(record, repo):
             'intent': intent, 'registered': [], 'extensions': record['extensions']}
     invitation = (f'Open [Branchloom](https://www.branchloom.org/#branch/{repo}) and choose Find.'
                   if record['flow']['visibility'] == 'public' else
-                  f'In the [local Branchloom app](https://github.com/maximbr/Branchloom#choose-how-to-work), '
+                  f'In [Branchloom](https://github.com/maximbr/Branchloom#choose-how-to-work) with GitHub connected, '
                   f'choose Branch and enter `{repo}`.')
     readme = (f'# {name}\n\n{intent}\n\n## Contribute\n\n{invitation} '
               'Describe what to add, change or remove. Include a test and what you observed.\n')
