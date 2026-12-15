@@ -1,0 +1,78 @@
+import unittest
+from unittest.mock import patch
+
+from automation import review, smoke
+from hosted import preview
+from tests.test_preview import get, SITE
+from hosted.pilot import Pilot
+from publish import ROOT
+
+SHA = 'a' * 40
+TEMPLATE = (ROOT / '.github/pull_request_template.md').read_text()
+BODY = '\n'.join('## ' + key + '\nAn observed change.' for key in review.sections(TEMPLATE))
+BODY += '\nAda tested navigation https://github.com/ada/demo/pull/4'
+
+
+class ReviewTests(unittest.TestCase):
+    def test_classification(self):
+        for status, path, level in [
+                ('M', 'README.md', 'low'), ('M', 'app/theme.css', 'medium'),
+                ('D', 'DESIGN.md', 'high'), ('A', 'docs/guide.md', 'high'),
+                ('M', 'app/pilot.js', 'high'), ('M', '.github/workflows/ci.yml', 'high'),
+                ('M', 'render.yaml', 'high'), ('M', 'unclassified', 'high')]:
+            self.assertEqual(review.risk([('M', 'README.md'), (status, path)]), level)
+
+    def test_incomplete_and_placeholder_bodies(self):
+        self.assertIn('Ada', review.check_body(BODY, TEMPLATE))
+        for body in (None, TEMPLATE, BODY.split('https:')[0], BODY.replace('## credits', '## other'),
+                     BODY.split('## credits')[0] + '## credits\n<!-- Ada tested https://github.com/a/b/pull/1 -->'):
+            with self.assertRaises(ValueError):
+                review.check_body(body, TEMPLATE)
+
+    def test_source_credits(self):
+        old = dict(id='fork', parents=[dict(id='source', revision=SHA, credit='Ada tested navigation')])
+        review.check_handoff(old, old, BODY)
+        for after, byline in [(old, 'Ben'), (None, BODY), (dict(id='fork', parents=[]), BODY)]:
+            with self.assertRaises(ValueError):
+                review.check_handoff(old, after, byline)
+
+
+class SmokeTests(unittest.TestCase):
+    def setUp(self):
+        import subprocess
+        subprocess.run(["node", "hosted/build.mjs"], cwd=ROOT, check=True)
+        self.read = lambda path: (ROOT / path).read_bytes()
+        self.site = preview.Preview(Pilot('public-id', 'secret', [1], SITE))
+        self.responses = {}
+        with patch.dict('os.environ', RENDER_GIT_COMMIT=SHA):
+            for path in ('/live', '/health', '/', '/app/style.css', '/app/explorer.js', '/app/pilot.js'):
+                status, headers, data = get(self.site, path)
+                self.assertEqual(status, 200)
+                self.responses[smoke.PILOT + path] = data.replace(SITE.encode(), smoke.PILOT.encode()), headers
+                if path not in ('/live', '/health'):
+                    self.responses[smoke.PAGES + path] = self.read(path[1:] or 'index.html'), {}
+
+    def run_check(self, baseline=False):
+        smoke.check(SHA, baseline, self.read, lambda url, rev: self.responses[url])
+
+    def test_both_hosts_and_cold_rollout(self):
+        self.run_check()
+        self.responses[smoke.PILOT + '/live'][1].clear()
+        self.run_check(True)
+        with self.assertRaises(ValueError):
+            self.run_check()
+
+    def test_failures(self):
+        for url, data in [
+                (smoke.PILOT + '/health', b'{"ready":false}'),
+                (smoke.PAGES + '/', self.responses[smoke.PILOT + '/'][0]),
+                (smoke.PILOT + '/', self.read('index.html')),
+                (smoke.PAGES + '/app/explorer.js', b'old')]:
+            with patch.dict(self.responses, {url: (data, {})}), self.assertRaises(ValueError):
+                self.run_check()
+        with patch.dict('os.environ', RENDER_GIT_COMMIT='invalid'):
+            self.assertNotIn('X-Branchloom-Revision', get(self.site, '/live')[1])
+
+
+if __name__ == '__main__':
+    unittest.main()
