@@ -1,0 +1,54 @@
+/* The shared palette, type, artwork and layout knobs for every view. */
+:root {
+  --paper: #fcf6e9;
+  --ink: #102d1b;
+  --pine: #133e22;
+  --muted: #455d4c;
+  --rule: #a8b09b;
+  --wash: #eef0d9;
+  --clay: #af370d;
+  --peach: #f8e7d3;
+  --night: #0d3522;
+  --mint: #93efcc;
+  --violet: #c1b9ff;
+  --apricot: #ffcc89;
+  --highlight: #ffc14d;
+  --display: Georgia, 'Times New Roman', serif;
+  --body: 'Trebuchet MS', Arial, sans-serif;
+  --page-width: 1460px;
+  --page-margin: 3%;
+  --radius: 9px;
+  --task-width: 56%;
+  --artwork: url('field-guide.webp');
+  font-family: var(--body);
+}
+header, main, footer { width: min(var(--page-width), 100% - 2 * var(--page-margin)); }
+h1, h2, h3, .title, .brand, header nav, .eyebrow, .more, .starts a.button,
+#task-project, .view-switch button, .depth-bar, .depth-bar button.link, .task-row .button {
+  font-family: var(--display);
+  font-weight: bold;
+  letter-spacing: -.033em;
+}
+h1 { font-size: clamp(2rem, 4.6vw, 4.3rem); }
+.eyebrow { letter-spacing: .115em; font-size: clamp(.74rem, 1.22vw, 1.1rem); margin: 0 0 .5em; }
+button, .button { border-radius: var(--radius); gap: .42em; }
+header { padding: .55rem 0; border-color: var(--ink); }
+.brand { font-size: clamp(1.6rem, 3.85vw, 3.6rem); line-height: 1; }
+.brand img { width: 1.12em; }
+header nav { gap: 3.8vw; font-size: clamp(1.1rem, 1.93vw, 1.8rem); letter-spacing: -.015em; }
+header nav a { padding: .3em 0; border-bottom: 4px solid transparent; }
+header nav a[aria-current] { border-color: var(--clay); }
+.join { font-size: clamp(.84rem, 1.36vw, 1.2rem); padding: .55em 1em; }
+header a:hover { text-decoration: none; }
+header nav a:hover { color: var(--clay); }
+@media (max-width: 780px) {
+  :root { --page-margin: 4%; }
+  header { gap: 4px; padding-bottom: 0; }
+  header nav { order: 3; width: 100%; justify-content: space-between; gap: 4px; font-size: 1.04rem; }
+  .join { padding: .5em .75em; min-height: 40px; }
+  .join .external { display: none; }
+}
+@media (max-width: 375px) {
+  .brand { font-size: 1.32rem; gap: 3px; }
+  .join { font-size: .78rem; padding: .4em .6em; }
+}

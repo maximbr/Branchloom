@@ -144,6 +144,15 @@ function stateOf(record, until = record.events.length) {
   return state;
 }
 
+function confirmedForSetup(record) {
+  // Follow the same metadata exclusions as the checkpoint replay.
+  const event = record.events.findLast((e) => e.kind !== 'visit' &&
+    !(e.kind === 'edit' && !changesEvidence(e.changes)));
+  if (event?.kind !== 'complete' || !event.guide) return false;
+  const { stage } = event;
+  return stateOf(record).confirmed.has(stage);
+}
+
 // Checkpoints contain only changes. A repeated save leaves the revision intact.
 function checkpoint(record, stage, values = {}, kind = 'edit', extra = {}) {
   const state = stateOf(record);

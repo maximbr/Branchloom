@@ -1,0 +1,13 @@
+*
+!app/
+!.branchloom/
+!index.html
+!branchloom.svg
+!publish.py
+!hosted/build.mjs
+!hosted/worker.mjs
+!hosted/verify.mjs
+!hosted/copilot_guide.py
+!hosted/pilot.py
+!hosted/preview.py
+!hosted/requirements.txt

@@ -6,7 +6,13 @@
 
 [Open Explorer](https://www.branchloom.org/) · [How it works](https://www.branchloom.org/#learn) · [How to contribute](CONTRIBUTING.md) · [Download for offline use](https://github.com/maximbr/Branchloom/archive/refs/heads/main.zip)
 
+## Make this app your own
+
+Open `index.html` in a local checkout. In the footer, choose **Customize this view with AI**, select a feature and describe your change. Copy the request to a coding assistant with the checkout open. Reload to see the result. You can also change the [content and layout](app/design.js) or [theme](app/theme.css) directly. The [design guide](DESIGN.md) maps each feature to its files.
+
 ## Explore and join
+
+**Open tasks** offers suggested ways to participate. Filter by project or choose Ideas, Design, Code or Testing. Garden Shifts is an interactive example. Its five illustrated contributors teach the workflow. Select **Map** on a public or local record to see its actual sources and checkpoints in The Loom. Use **Compare contributions** to combine records.
 
 Search public contributions by branch, person or goal. Filter by current stage and open a record to see the evidence and next step. Choose the repository name to explore another public project. **On this device** shows local drafts.
 
@@ -48,6 +54,7 @@ In [The Loom](https://www.branchloom.org/#loom), compare the contributions and c
 | [Website](https://www.branchloom.org/) | The on-device AI guide asks one question at a time. Look up public projects and use a connected agent or local app to publish. If the guide is unavailable, download your draft and continue elsewhere. |
 | [Downloaded copy](https://github.com/maximbr/Branchloom/archive/refs/heads/main.zip) | Unzip and open `index.html`. Choose Off, Optional or guided browser AI in **AI settings**. Draft and exchange files offline. |
 | [Local app](http://127.0.0.1:8765/) | Run `python local.py` with Python 3.10+. Sign in with `gh auth login` for private project lookup and reviewed GitHub writes. Also supports Ollama and connected agents. |
+| [Copilot mobile pilot](hosted/COPILOT.md) | Invited testers sign in with GitHub and use their own Copilot allowance. Review each repository or fork and separately approve each write. |
 | [Separate Worker deployment](hosted/README.md) | Uses Cloudflare Workers AI for guided work. GitHub access works as on the website. |
 
 **Share → Download handoff** saves the full history, including earlier edits and removed text. Inspect it before sharing. Use **Open handoff** to resume on another device.

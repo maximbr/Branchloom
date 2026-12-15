@@ -1,0 +1,237 @@
+"""Single-process WSGI service for the invite-only Branchloom pilot."""
+from collections import deque
+from dataclasses import dataclass, field
+from http import HTTPStatus
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import threading
+import time
+from urllib.error import HTTPError, URLError
+from urllib.request import build_opener, HTTPRedirectHandler, Request
+
+import publish
+from . import copilot_guide
+
+SITE = 'https://www.branchloom.org'
+GITHUB = 'https://api.github.com/'
+TOKEN_URL = 'https://github.com/login/oauth/access_token'
+ROUTES = {'/auth/login', '/auth/logout', '/auth/session', '/api/guide', '/github/list', '/github/project',
+          '/github/plan', '/github/publish'}
+
+
+class Problem(Exception):
+    def __init__(self, status, message):
+        super().__init__(message)
+        self.status = status
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        return None
+
+
+def request_json(url, method, body, token=None, missing=False):
+    headers = {'User-Agent': 'Branchloom', 'Accept': 'application/json', 'Content-Type': 'application/json'}
+    if token:
+        headers['Authorization'] = 'Bearer ' + token
+    data = json.dumps(body).encode() if body is not None else None
+    request = Request(url, data=data, headers=headers, method=method)
+    try:
+        with build_opener(NoRedirect).open(request, timeout=15) as response:
+            return json.load(response)
+    except HTTPError as exc:
+        if missing and exc.code == 404:
+            return None
+        if exc.code == 401:
+            raise Problem(401, 'Sign in again with GitHub.') from None
+        if exc.code in (403, 404):
+            raise Problem(exc.code, 'GitHub could not access this project. Check the name, app installation and repository permissions.') from None
+        if exc.code == 422:
+            raise Problem(422, 'GitHub rejected the change. Check the destination and any existing work before retrying.') from None
+        raise Problem(502, 'GitHub could not complete the request. Inspect the destination before retrying.') from None
+    except (URLError, TimeoutError, OSError, ValueError):
+        raise Problem(502, 'GitHub did not respond as expected. Check GitHub before retrying.') from None
+
+
+def github(token):
+    # Every path comes from the fixed publisher operations, never a client-supplied URL.
+    def send(path, method='GET', body=None, missing=False):
+        return request_json(GITHUB + path, method, body, token, missing)
+    return send
+
+
+@dataclass
+class Session:
+    token: str = field(repr=False)
+    user_id: int
+    login: str
+    expires: float
+    review: tuple | None = None
+
+
+class Pilot:
+    def __init__(self, client, secret, invited, site=SITE):
+        self.site = site
+        self.client = client
+        self.secret = secret
+        self.invited = frozenset(invited)
+        self.sessions = {}
+        self.lock = threading.Lock()
+        self.guide = threading.BoundedSemaphore(1)
+        self.logins = deque()
+        self.turns = {user: deque() for user in self.invited}
+
+    def limit(self, queue, maximum):
+        with self.lock:
+            now = time.monotonic()
+            while queue and queue[0] < now - 60:
+                queue.popleft()
+            if len(queue) >= maximum:
+                raise Problem(429, 'The guide is busy. Try again in a minute.')
+            queue.append(now)
+
+    def login(self, data):
+        code, verifier = data.get('code'), data.get('verifier')
+        if not (isinstance(code, str) and re.fullmatch(r'[A-Za-z0-9_-]{1,256}', code)
+                and isinstance(verifier, str) and re.fullmatch(r'[A-Za-z0-9_-]{43}', verifier)):
+            raise Problem(400, 'Sign in again with GitHub.')
+        self.limit(self.logins, 30)
+        result = request_json(TOKEN_URL, 'POST', {
+            'client_id': self.client, 'client_secret': self.secret,
+            'code': code, 'code_verifier': verifier, 'redirect_uri': self.site + '/'})
+        token = result.get('access_token')
+        if not token:
+            raise Problem(401, 'GitHub did not accept the sign-in. Try again.')
+        user = github(token)('user')
+        if user['id'] not in self.invited:
+            raise Problem(403, 'This GitHub account isn’t invited to the pilot.')
+        key = secrets.token_urlsafe(32)
+        ttl = min(3600, int(result.get('expires_in', 3600)))
+        with self.lock:
+            self.sessions[key] = Session(token, user['id'], user['login'], time.monotonic() + ttl)
+        return {'login': user['login'], 'session': key, 'ttl': ttl}
+
+    def ask(self, session, data):
+        if not self.guide.acquire(blocking=False):
+            raise Problem(429, 'The guide is answering another question. Try again shortly.')
+        try:
+            self.limit(self.turns[session.user_id], 12)
+            prompt = copilot_guide.verify('prompt', data)
+            if prompt.get('stale'):
+                raise Problem(409, 'The guide was updated. Reload to see the current prompt.')
+            try:
+                return copilot_guide.reply(session.token, prompt, data['input']['notes'])
+            except Exception:
+                # SDK errors and provider responses may contain project or account details.
+                raise Problem(502, 'Copilot could not return a usable answer. Check Copilot access and usage, then try again.') from None
+        finally:
+            self.guide.release()
+
+    def repository(self, path, data, session):
+        if path == '/github/list':
+            return publish.list_projects(data.get('cursor'))
+        if path == '/github/project':
+            return publish.read_project(data['repo'])
+
+        record = data['record']
+        if not copilot_guide.verify('record', record):
+            raise Problem(400, 'Confirm the current outcome with the guide first.')
+        if path == '/github/plan':
+            plan = publish.plan(record)
+            ticket = secrets.token_urlsafe(24)
+            with self.lock:
+                session.review = (time.monotonic() + 300, ticket, plan)
+            return {**plan, 'ticket': ticket}
+        if path != '/github/publish' or data.get('confirmed') is not True:
+            raise Problem(400, 'Review and confirm the GitHub change.')
+        with self.lock:
+            review, session.review = session.review, None
+        if not review or review[0] <= time.monotonic() or data.get('plan') != {**review[2], 'ticket': review[1]}:
+            raise Problem(409, 'Check the destination again, then confirm the new review.')
+        # execute recalculates the plan, including author, destination, visibility and record digest.
+        return publish.execute(record, review[2])
+
+    def post(self, path, auth, data):
+        if not self.client or not self.secret or not self.invited:
+            raise Problem(503, 'The guide has not been configured.')
+        with self.lock:
+            now = time.monotonic()
+            self.sessions = {k: v for k, v in self.sessions.items() if v.expires > now}
+            key = auth[7:] if auth.startswith('Bearer ') else ''
+            session = self.sessions.get(key)
+            if path == '/auth/logout':
+                self.sessions.pop(key, None)
+                return {}
+        if path == '/auth/login':
+            return self.login(data)
+        if not session:
+            raise Problem(401, 'Sign in again with GitHub.')
+        if path == '/auth/session':
+            return {'login': session.login}
+        if path == '/api/guide':
+            return self.ask(session, data)
+        binding = publish.transport.set(github(session.token))
+        try:
+            return self.repository(path, data, session)
+        finally:
+            publish.transport.reset(binding)
+
+    def handle(self, env):
+        path, method = env['PATH_INFO'], env['REQUEST_METHOD']
+        if path == '/health' and method == 'GET':
+            return (200, {'ready': True}) if self.client and self.secret and self.invited else (503, {'ready': False})
+        if path not in ROUTES:
+            raise Problem(404, 'Unknown endpoint.')
+        if env.get('HTTP_ORIGIN') != self.site:
+            raise Problem(403, 'Open Branchloom to continue.')
+        if method == 'OPTIONS':
+            return 204, None
+        if method != 'POST':
+            raise Problem(405, 'Use POST.')
+        if env.get('CONTENT_TYPE', '').split(';')[0] != 'application/json':
+            raise Problem(415, 'Use JSON.')
+        limit = 1100000 if path in ('/github/plan', '/github/publish') else 120000
+        size = int(env.get('CONTENT_LENGTH') or 0)
+        if not 0 < size <= limit:
+            raise Problem(413, 'Check the size of this request.')
+        data = json.loads(env['wsgi.input'].read(size))
+        if not isinstance(data, dict):
+            raise Problem(400, 'Check the request.')
+        return 200, self.post(path, env.get('HTTP_AUTHORIZATION', ''), data)
+
+    def __call__(self, env, start_response):
+        headers = [('Cache-Control', 'no-store'), ('Content-Type', 'application/json'),
+                   ('X-Content-Type-Options', 'nosniff'), ('Vary', 'Origin')]
+        if env.get('HTTP_ORIGIN') == self.site:
+            headers.extend([('Access-Control-Allow-Origin', self.site), ('Access-Control-Allow-Methods', 'POST'),
+                            ('Access-Control-Allow-Headers', 'Authorization, Content-Type')])
+        try:
+            status, result = self.handle(env)
+        except Problem as exc:
+            status, result = exc.status, {'error': str(exc)}
+        except (TypeError, ValueError, AttributeError, KeyError, RecursionError):
+            status, result = 400, {'error': 'Check the project, contribution and destination. Review again if anything changed.'}
+        except Exception:
+            status, result = 500, {'error': 'The guide is unavailable. Check GitHub before retrying a publish.'}
+        start_response(f'{status} {HTTPStatus(status).phrase}', headers)
+        return [b'' if status == 204 else json.dumps(result).encode()]
+
+
+def create_app():
+    # The initial allowlist contains only maximbr. Changes require an operator restart.
+    invited = [int(value) for value in os.getenv('PILOT_GITHUB_IDS', '8150602').split(',') if value.strip()]
+    client = os.getenv('GITHUB_CLIENT_ID', '').strip()
+    if os.getenv('PILOT_RENDER_PREVIEW') == '1':
+        from .preview import Preview
+
+        # Use a mounted Render secret file so the secret isn't a Docker build argument.
+        path = Path('/etc/secrets/GITHUB_CLIENT_SECRET')
+        secret = path.read_text(encoding='utf-8').strip() if path.is_file() else ''
+        return Preview(Pilot(client, secret, invited, os.environ['RENDER_EXTERNAL_URL']))
+    return Pilot(client, os.getenv('GITHUB_CLIENT_SECRET'), invited)
+
+
+app = create_app()

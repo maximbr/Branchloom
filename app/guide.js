@@ -11,6 +11,7 @@ const guideSettings = () => ({ style: $('guide-style').value, lens: $('guide-len
 
 // Online mode is a property of the build. A stored preference, URL or handoff cannot disable it.
 function selectGuideMode(local, deployment, preference) {
+  if (!local && deployment === 'copilot') return 'copilot';
   if (deployment === 'hosted') return 'hosted';
   if (!local) return 'browser';
   return ['off', 'tools', 'browser', 'ollama'].includes(preference) ? preference : 'tools';
@@ -38,9 +39,9 @@ async function checkDevice() {
 }
 
 function initGuide() {
-  guideMode = selectGuideMode(offlineWorkspace, document.documentElement.dataset.guide, read('branchloom:ai'));
+  guideMode = selectGuideMode(offlineWorkspace, pilotEnabled ? 'copilot' : document.documentElement.dataset.guide, read('branchloom:ai'));
   guideModel = read('branchloom:guide-model');
-  guided = ['browser', 'hosted', 'ollama'].includes(guideMode);
+  guided = ['browser', 'hosted', 'copilot', 'ollama'].includes(guideMode);
   $('offline-options').hidden = !offlineWorkspace || guideMode === 'hosted';
   $('offline-options').onclick = offlineOptions;
   $('manual').hidden = guided;
@@ -58,6 +59,7 @@ function initGuide() {
   $('setup-info').textContent = 'Saved on this device. You decide when to share or make changes on GitHub.';
   $('guide-privacy').textContent = {
     browser: 'Your browser’s AI reads this contribution on your device. A compatible browser and a model download may be needed.',
+    copilot: 'Asking or continuing sends your current contribution to GitHub Copilot and uses your Copilot allowance. Leave out secrets. GitHub changes require a separate confirmation.',
     hosted: 'Your replies and current contribution go to Cloudflare Workers AI when you ask or continue. Leave out private details.',
     ollama: 'Your contribution goes to the selected Ollama model on this computer.',
   }[guideMode];
@@ -230,15 +232,6 @@ function preferencesChanged() {
   return guideTurn && canonical(guideTurn.settings) !== canonical(guideSettings());
 }
 
-function confirmedForSetup(record) {
-  // Follow the same metadata exclusions as the checkpoint replay.
-  const event = record.events.findLast((e) => e.kind !== 'visit' &&
-    !(e.kind === 'edit' && !changesEvidence(e.changes)));
-  if (event?.kind !== 'complete' || !event.guide) return false;
-  const { stage } = event;
-  return stateOf(record).confirmed.has(stage);
-}
-
 function guideCanShare() {
   return active && !dirty && !$('answer').value.trim() && confirmedForSetup(active);
 }
@@ -348,6 +341,7 @@ async function guideResponse(mode, input, messages, signal) {
   const body = local
     ? { model: guideModel, messages, schema: guideContract.schema }
     : { input, digest: await guideContract.digest(messages) };
+  if (mode === 'copilot') return pilotPost('/api/guide', body, signal);
   const response = await fetch(local ? '/guide' : '/api/guide', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body), signal, cache: 'no-store', redirect: 'error',
@@ -360,6 +354,11 @@ async function guideResponse(mode, input, messages, signal) {
 
 async function askGuide() {
   if (!guided || !active || guideRequest) return;
+  if (guideMode === 'copilot' && !pilotAccount) {
+    guideStatus('Sign in with GitHub at the top of the page to ask Copilot. Your draft stays here.');
+    $('pilot-login').focus();
+    return;
+  }
   commitEdit();
   let input, messages;
   try {
@@ -396,7 +395,7 @@ async function askGuide() {
     guideStatus();
   } catch (error) {
     if (guideRequest !== controller) return;
-    const known = /^(This browser|The guide|Check the selected)/.test(error.message);
+    const known = /^(This browser|The guide|Check the selected|Sign in|Copilot|GitHub)/.test(error.message);
     guideStatus((known ? error.message : 'I couldn’t get a usable reply. Try again.') +
       ' Your words are saved here. No step was confirmed.');
   } finally {

@@ -34,7 +34,7 @@ With the guide, expand each check to see your quoted words. Correct any misunder
 2. Choose **Share → Review GitHub setup**. Inspect the full history, including earlier edits and removed text. If it contains secrets or private information, prepare a clean handoff before publishing.
 3. Verify the signed-in account, repository, visibility, branch, files and any pinned source commit. Authorize the write separately from stage confirmation.
 
-   - In the [local app](README.md#choose-how-to-work), select **Check GitHub destination** to see the plan.
+   - In the [local app](README.md#choose-how-to-work) or the [Copilot pilot](hosted/COPILOT.md), select **Check GitHub destination** to see the plan.
    - On the website, use **Copy GitHub task** with a connected coding agent, or **Download handoff** and run these commands from a trusted Branchloom checkout.
 
      ```sh
@@ -78,4 +78,4 @@ node hosted/build.mjs
 
 The [tests](tests/) simulate model calls and GitHub writes. They check links, the [public assets](app/assets.json), [Worker build](hosted/README.md) and browser-to-publisher handoff. Keep `hosted/dist/` out of Git.
 
-Before release, exercise Seed and Fork, change a prompt preference, cancel a request and reopen [an older handoff](contributions/first-handoff.json). Verify that human confirmation and GitHub authorization remain separate. Try the [five-minute test](INTENT.md#the-five-minute-test). Updating `main` publishes the static site through GitHub Pages. The Worker has a separate release process.
+Before release, exercise Seed and Fork, change a prompt preference, cancel a request and reopen [an older handoff](contributions/first-handoff.json). Verify that human confirmation and GitHub authorization remain separate. Try the [five-minute test](INTENT.md#the-five-minute-test). Updating `main` publishes the static site through GitHub Pages. The [Render pilot](hosted/COPILOT.md#shared-release-branch) builds the same branch with its own runtime settings. The Worker has a separate release process.

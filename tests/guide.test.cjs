@@ -28,6 +28,8 @@ function turn(record) {
 
 test('online is guided regardless of offline preferences', () => {
   for (const mode of ['off', 'tools', 'browser', 'ollama']) {
+    assert.equal(api.selectGuideMode(false, 'copilot', mode), 'copilot');
+    assert.equal(api.selectGuideMode(true, 'copilot', mode), mode);
     assert.equal(api.selectGuideMode(false, 'hosted', mode), 'hosted');
     assert.equal(api.selectGuideMode(true, 'hosted', mode), 'hosted');
     assert.equal(api.selectGuideMode(false, 'browser', mode), 'browser');

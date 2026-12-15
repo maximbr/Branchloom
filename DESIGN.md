@@ -1,0 +1,52 @@
+# Customize Branchloom in a checkout
+
+Open [index.html](index.html) in a browser. Save an edit and reload. There is no package install, build, API key or sign-in for local UI changes. For the local companion run `python local.py` and visit [localhost](http://127.0.0.1:8765/). Drafts and preferences belong to each browser origin.
+
+## Ask a coding assistant
+
+In a local copy, choose **Customize this view with AI** in the footer. Pick any feature, write your request, check the preview and copy it into a coding assistant with this repository open. The button prepares text locally. It includes your request, a feature label, source paths and testing instructions. It never sends a message or adds data from drafts. Review the resulting diff before committing.
+
+Try asking for one visible outcome at a time.
+
+- “Show my device drafts before the task board. Keep public branches searchable. Check the layout at 390 pixels.”
+- “Add a Documentation task that opens the Branchloom Fork flow. Reuse the pencil icon and give it a one-sentence hint.”
+- “In The Loom, show the selected checkpoint’s timestamp at Workflow depth. Keep raw JSON at Protocol depth.”
+
+## Quick edits
+
+Change [design.js](app/design.js) for the order and content of the homepage. The following are alternative properties inside the existing `design` object.
+
+```js
+headline: ['What would ', 'you', ' change?'],
+defaultRole: 'Ideas',
+home: ['records', 'opportunities'],
+columns: ['tasks'],
+```
+
+The middle phrase is emphasized. The last line hides the map preview. Use `['preview', 'tasks']` to put the map first. Reordering moves the actual elements, including keyboard navigation. Keep at least one role. Each task needs a project, title, hint, installed stage ID and either an internal hash link or the existing `experiment` action. The task list is curated in the checkout. The records below it use real GitHub data and local drafts.
+
+In [theme.css](app/theme.css), try changing `--clay`, `--display`, `--page-width` or `--task-width`. The [artwork](app/field-guide.webp) contains only the illustration and portraits. Its upper 1536 × 600 area supplies the hero. The five 288-pixel portraits use the centers in `people`. Adjust their map coordinates there and change the paths in `threads`. The screens, words, buttons and map connections are HTML, CSS and SVG.
+
+## Find a feature
+
+| Change | Starting point |
+| --- | --- |
+| App shell, static wording, chapter order and icons | [index.html](index.html) including the templates at the top |
+| Home sections, tasks and local edit prompt | [field-guide.js](app/field-guide.js) and [design.js](app/design.js) |
+| Layout and mobile breakpoints | [field-guide.css](app/field-guide.css), [explorer.css](app/explorer.css), [style.css](app/style.css) |
+| Search, filters, cards and GitHub scanning | [explorer.js](app/explorer.js), [discovery.js](app/discovery.js) |
+| Story, filter demo and shared slider | [learn.js](app/learn.js) and [design.js](app/design.js) |
+| Example diagram, actual record timeline and inspector | [maps.js](app/maps.js) |
+| Routing, editor, compare, history, credit and share | [workspace.js](app/workspace.js), [core.js](app/core.js) |
+| Seed, Fork and repository review | [projects.js](app/projects.js), [publish.py](publish.py) |
+| AI preferences, prompts and agent exchange | [guide.js](app/guide.js), [guide-contract.js](app/guide-contract.js), [agent.js](app/agent.js) |
+| Invite-only Copilot runtime | [pilot.js](app/pilot.js) and [deployment guide](hosted/COPILOT.md) |
+| Stage questions, evidence and checks | [process.js](.branchloom/process.js) and [compatibility rules](PROTOCOL.md) |
+
+For cumulative learning chapters use `data-min="1"` for Workflow or `data-min="2"` for Protocol. For dynamic content use `workflow-info` and `protocol-info`. The shared slider changes detail in place. Garden Shifts is illustrative. For a real record preserve parent references, event order and credit. Treat all remote and imported values as text. Keep UI preferences out of the handoff schema.
+
+## Verify a change
+
+Keep [assets.json](app/assets.json) in sync with the scripts, styles and preloads in the entry page. Use relative URLs and deferred scripts so opening a downloaded copy works offline. Keep presentation data local to the checkout. Never load executable customization from scanned projects.
+
+Run the [repository checks](CONTRIBUTING.md#repository-checks). Try the same task at phone and desktop widths, switch detail levels, follow a contributor into The Loom, then open a real record and verify its sources. Reopen [the legacy handoff](contributions/first-handoff.json). Verify the public build has no pilot sign-in and a local checkout offers the customization button. Deployments use [the shared release branch](hosted/COPILOT.md#shared-release-branch).

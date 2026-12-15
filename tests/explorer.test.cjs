@@ -113,3 +113,39 @@ test('non-main defaults, duplicate checkpoints and missing or unreadable handoff
   assert.equal(partial.items.length, 1);
   assert.match(partial.errors[0], /trunk.*403/);
 });
+
+function viewModel() {
+  return new Function([...scripts, 'app/design.js', 'app/maps.js'].map(read).join('\n') +
+    '\nreturn { design, people, stages, garden, storyNotes, recordTimeline, threadPath, snapshots };')();
+}
+
+test('checkout settings refer to real sections, icons, tasks and installed stages', () => {
+  const { design, people, garden, storyNotes, stages, threadPath } = viewModel();
+  const page = read('index.html');
+  for (const id of [...design.home, ...design.columns]) assert.ok(page.includes('id="' + id + '"'));
+  assert.ok(design.roles.some(role => role.label === design.defaultRole));
+  assert.ok(stages.has(design.defaultStage));
+  for (const role of design.roles) {
+    assert.ok(page.includes('id="art-' + role.icon + '"'));
+    for (const task of role.tasks) {
+      assert.ok(stages.has(task.stage));
+      if (task.href) assert.match(task.href, /^#(seed|fork|loom|learn)(\/|$)/);
+      else assert.equal(task.action, 'experiment');
+    }
+  }
+  for (const person of people) assert.ok(garden[person.stage] && storyNotes[person.stage]);
+  for (const route of Object.values(design.threads)) assert.doesNotMatch(threadPath(route), /undefined|NaN/);
+  const route = ['imagine', 'test', 'share'];
+  const path = threadPath(route);
+  people.find(p => p.stage === 'test').x += 5;
+  assert.notEqual(threadPath(route), path);
+});
+
+test('real maps retain every source and checkpoint in order and do not mutate the record', () => {
+  const { recordTimeline, snapshots } = viewModel();
+  for (const { record } of snapshots) {
+    const before = structuredClone(record);
+    assert.deepEqual(recordTimeline(record).map(entry => entry.data), [...before.parents, ...before.events]);
+    assert.deepEqual(record, before);
+  }
+});

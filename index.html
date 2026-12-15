@@ -1,28 +1,50 @@
 <!doctype html>
-<html lang="en" data-guide="browser">
+<html lang="en" data-guide="browser" data-copilot-api="" data-github-client="">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#faf9f3" />
+    <meta name="theme-color" content="#fcf6e9" />
+    <meta name="referrer" content="no-referrer" />
     <meta name="description" content="Explore an experiment in social free software. Contribute an idea, design, test or working prototype. Keep your work on your GitHub branch and credit everyone who shaped it." />
     <title>Branchloom Explorer · An experiment in social free software</title>
     <link rel="icon" href="branchloom.svg" />
     <link rel="stylesheet" href="app/style.css" />
     <link rel="stylesheet" href="app/explorer.css" />
+    <link rel="stylesheet" href="app/theme.css" />
+    <link rel="stylesheet" href="app/field-guide.css" />
+    <link rel="preload" href="app/field-guide.webp" as="image" />
     <script defer src=".branchloom/manifest.js"></script>
     <script defer src=".branchloom/process.js"></script>
     <script defer src="app/core.js"></script>
     <script defer src="app/discovery.js"></script>
     <script defer src="app/workspace.js"></script>
     <script defer src="app/agent.js"></script>
+    <script defer src="app/pilot.js"></script>
     <script defer src="app/projects.js"></script>
     <script defer src="app/guide-contract.js"></script>
     <script defer src="app/guide.js"></script>
     <script defer src="app/snapshots.js"></script>
     <script defer src="app/explorer.js"></script>
+    <script defer src="app/design.js"></script>
     <script defer src="app/learn.js"></script>
+    <script defer src="app/maps.js"></script>
+    <script defer src="app/field-guide.js"></script>
   </head>
   <body>
+    <template id="art-idea"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17c0-4-4-4-4-9a7 7 0 1 1 14 0c0 5-4 5-4 9ZM10 21h4"/></svg></template>
+    <template id="art-pencil"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 21 5-1L21 7l-4-4L4 16zm11-15 4 4M4 16l4 4"/></svg></template>
+    <template id="art-code"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 7-5 5 5 5m12-10 5 5-5 5M14 3l-4 18"/></svg></template>
+    <template id="art-check"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 12 6 6L21 5"/></svg></template>
+    <template id="art-plant"><span class="task-art plant" aria-hidden="true"></span></template>
+    <template id="art-phone">
+      <svg class="task-art" viewBox="0 0 110 90" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+        <g transform="rotate(12 55 45)">
+          <rect x="32" y="6" width="46" height="78" rx="7" fill="currentColor"/>
+          <rect x="35" y="10" width="40" height="70" rx="5" fill="var(--paper)"/>
+          <path d="M49 14h12M50 76h10M43 33l6 6 14-14M43 51h24m-24 6h18m-18 6h22M15 20l8 7m-14 7 11 2m66 27 9 6m-6-17 12 1"/>
+        </g>
+      </svg>
+    </template>
     <header>
       <a href="#home" class="brand"><img src="branchloom.svg" alt="" />Branchloom</a>
       <nav aria-label="Main">
@@ -30,39 +52,67 @@
         <a id="nav-learn" href="#learn">How it works</a>
         <a id="nav-loom" href="#loom">The Loom</a>
       </nav>
-      <button data-import title="Open handoff"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5q0 2 2 2h12q2 0 2-2v-5"/></svg>Open handoff</button>
+      <a class="button primary join" title="Suggest an idea or observation in a public GitHub issue" href="https://github.com/maximbr/Branchloom/issues/new?template=thought.md" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 16 16" aria-hidden="true" width="19" height="19" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8a8.01 8.01 0 0 0 5.47 7.6c.4.07.55-.18.55-.39v-1.49c-2.23.49-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.71 1.22 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.96 0-.87.31-1.59.82-2.15-.08-.2-.35-1.02.08-2.12 0 0 .67-.22 2.2.82a7.7 7.7 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.43 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.08-1.87 3.75-3.66 3.95.29.25.55.74.55 1.49v2.32c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg>
+        Join on GitHub <svg class="external icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+      </a>
     </header>
     <main>
       <noscript>Enable JavaScript to explore contributions.</noscript>
       <p id="notice" role="status" hidden></p>
-      <div id="home">
-        <section class="hero">
-          <div>
-            <h1>An experiment in<br /><em>social free software.</em></h1>
-            <p>Share an idea on GitHub, sketch a fix, test it or write code. Anyone can pick up the work and give you credit.</p>
-            <div class="row">
-              <a class="button primary join" title="Suggest an idea or observation in a public GitHub issue" href="https://github.com/maximbr/Branchloom/issues/new?template=thought.md" target="_blank" rel="noopener noreferrer">
-                <svg viewBox="0 0 16 16" aria-hidden="true" width="19" height="19" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8a8.01 8.01 0 0 0 5.47 7.6c.4.07.55-.18.55-.39v-1.49c-2.23.49-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.71 1.22 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.96 0-.87.31-1.59.82-2.15-.08-.2-.35-1.02.08-2.12 0 0 .67-.22 2.2.82a7.7 7.7 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.43 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.08-1.87 3.75-3.66 3.95.29.25.55.74.55 1.49v2.32c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg>
-                Join on GitHub <svg class="external icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
-              </a>
-              <a class="button more" href="#learn">Learn more <span aria-hidden="true">→</span></a>
-            </div>
-          </div>
-          <div class="tree" role="group" aria-label="Explore four ways to contribute">
-            <img src="app/woven-tree.webp" width="1254" height="1254" alt="Living branches weave together with Git commits." />
-            <a href="#learn/imagine"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17c0-4-4-4-4-9a7 7 0 1 1 14 0c0 5-4 5-4 9ZM10 21h4"/></svg>Idea</a>
-            <a href="#learn/design"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 21 5-1L21 7l-4-4L4 16zm11-15 4 4M4 16l4 4"/></svg>Design</a>
-            <a href="#learn/build"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 7-5 5 5 5m12-10 5 5-5 5M14 3l-4 18"/></svg>Code</a>
-            <a href="#learn/test"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Test</a>
-          </div>
-        </section>
-        <section class="explorer" aria-labelledby="explorer-title">
-          <div class="row between">
-            <h2 id="explorer-title">Branchloom Explorer</h2>
-            <div class="row starts">
+      <div id="pilot" class="row between" hidden>
+        <div>
+          <strong id="pilot-user">GitHub Copilot pilot</strong>
+          <p class="small" id="pilot-note" role="status"></p>
+        </div>
+        <button id="pilot-login" class="primary">Sign in with GitHub</button>
+      </div>
+      <section id="welcome" class="hero" hidden>
+        <div>
+          <p class="eyebrow" id="tagline"></p>
+          <h1 id="welcome-title"></h1>
+          <p id="invitation"></p>
+          <a class="more" href="#learn">See how it works →</a>
+        </div>
+        <div class="weaving" role="img" aria-label="Three hands weave Git branches into a flowering bean plant"></div>
+      </section>
+      <div class="depth-bar" id="toolbar" hidden>
+          <div class="row starts">
               <a class="button" href="#seed"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path id="seed-mark" d="M12 22v-6C12 7 17 4 23 4c0 7-4 11-11 11ZM12 18C12 10 7 8 1 8c0 7 4 10 11 10Z"/></svg>Seed a project</a>
               <a class="button" href="#fork"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><g id="fork-mark"><circle cx="5" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="18" cy="5" r="3"/><path d="M5 8v8m13-8c0 7-13 2-13 8"/></g></svg>Fork a project</a>
             </div>
+          <div id="crumb"><a href="#home">← Explorer</a> <span id="crumb-name"></span></div>
+          <label for="depth">Technical detail</label>
+          <div class="depth-control">
+            <input type="range" min="0" max="2" step="1" id="depth" value="0" />
+            <div class="row between">
+              <button type="button" class="link" data-depth="0">Overview</button>
+              <button type="button" class="link" data-depth="1">Workflow</button>
+              <button type="button" class="link" data-depth="2">Protocol</button>
+            </div>
+          </div>
+        </div>
+      <div id="home">
+        <section id="opportunities" aria-labelledby="tasks-title">
+          <div id="tasks">
+            <div class="row between">
+              <h2 id="tasks-title">Open tasks</h2>
+              <select id="task-project" aria-label="Filter tasks by project"><option value="">All projects</option></select>
+            </div>
+            <div id="roles" role="group" aria-label="Ways to contribute"></div>
+            <div id="task-list" aria-live="polite"></div>
+          </div>
+          <aside id="preview" class="map-paper">
+            <p class="eyebrow">Garden Shifts · Example</p>
+            <h3>One question. Five contributors.</h3>
+            <div id="mini-map"></div>
+            <a id="open-map" href="#loom/test">Explore The Loom →</a>
+          </aside>
+        </section>
+        <section class="explorer" id="records" aria-labelledby="explorer-title">
+          <div class="row between">
+            <h2 id="explorer-title">Branchloom Explorer</h2>
+            <button data-import title="Open handoff"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5q0 2 2 2h12q2 0 2-2v-5"/></svg>Open handoff</button>
           </div>
           <div class="explore-tools">
             <div class="row" role="group" aria-label="Explore contributions">
@@ -99,41 +149,34 @@
           <div id="results"></div>
           <div class="row between explore-foot">
             <p class="small" id="result-count" role="status"></p>
-            <a href="#loom">Compare in The Loom →</a>
+            <a href="#loom/records">Compare in The Loom →</a>
           </div>
         </section>
       </div>
       <div id="learn" hidden>
-        <div class="depth-bar">
-          <a href="#home">← Explorer</a>
-          <label for="depth">Technical detail</label>
-          <div class="depth-control">
-            <input type="range" min="0" max="2" step="1" id="depth" value="0" />
-            <div class="row between">
-              <button type="button" class="link" data-depth="0">Overview</button>
-              <button type="button" class="link" data-depth="1">Workflow</button>
-              <button type="button" class="link" data-depth="2">Protocol</button>
-            </div>
-          </div>
-        </div>
-        <section class="learn-intro">
-          <p class="eyebrow">The experiment</p>
-          <h1>Who gets to <em>make software?</em></h1>
-          <p>Free software gives you the freedom to run, study, change and share it. Branchloom asks whether a volunteer who spots a problem can shape the result as directly as the person who writes the fix.</p>
-          <div class="level-summary" role="status">
-            <p class="small" id="depth-summary"></p>
-            <button class="link" id="jump-detail"></button>
-          </div>
-        </section>
         <section class="chapter" id="story">
-          <p class="eyebrow">01 &nbsp; / &nbsp; Try an example</p>
-          <h2>One feature, <em>five contributors.</em></h2>
-          <p>Follow a community garden’s Saturday filter from a question to a working prototype. Choose a stage to see who helped.</p>
+          <p class="eyebrow">How it works &nbsp; / &nbsp; Garden Shifts</p>
+          <h1>One question. <em>Five contributors.</em></h1>
+          <p>Maya wants to volunteer. Which Saturdays still have room?</p>
+          <div id="portraits" role="group" aria-label="Choose a contributor"></div>
+          <div class="story-panel">
+            <div aria-live="polite">
+              <p class="eyebrow" id="story-person"></p>
+              <h3 id="story-action"></h3>
+              <p id="story-summary"></p>
+              <a id="story-link" href="#loom">View the handoff in The Loom →</a>
+            </div>
+            <div id="comparison" hidden>
+              <div>Expected<span>✓ Jun 15</span></div>
+              <div>Observed<span class="warning">! Jun 8</span><span>✓ Jun 15</span></div>
+            </div>
+            <button id="next-person" class="primary"></button>
+          </div>
           <div id="story-stages" role="group" aria-label="Garden example stages"></div>
           <div class="example">
-            <div aria-live="polite">
-              <h3 id="story-person"></h3>
-              <p id="story-action"></p>
+            <div>
+              <h3>Try it yourself</h3>
+              <p>Turn on the Saturday filter. Replay the first build and compare the shifts after Noor’s fix.</p>
               <div data-min="1">
                 <code id="story-branch"></code>
                 <h4>Two checks for <span id="story-stage"></span></h4>
@@ -159,6 +202,15 @@
               <p class="small">Illustrative event for the selected stage. An edit alone leaves both checks open.</p>
             </div>
             <pre id="story-event" tabindex="0"></pre>
+          </div>
+        </section>
+        <section class="learn-intro">
+          <p class="eyebrow">01 &nbsp; / &nbsp; The experiment</p>
+          <h2>Who gets to <em>make software?</em></h2>
+          <p>Free software gives you the freedom to run, study, change and share it. Branchloom asks whether a volunteer who spots a problem can shape the result as directly as the person who writes the fix.</p>
+          <div class="level-summary" role="status">
+            <p class="small" id="depth-summary"></p>
+            <button class="link" id="jump-detail"></button>
           </div>
         </section>
         <section class="chapter">
@@ -355,8 +407,32 @@
         <p class="small" id="setup-info"></p>
       </section>
       <section id="loom" hidden>
+        <div class="row between" id="loom-header">
+          <h1 id="map-title">Find an open Saturday</h1>
+          <div class="view-switch" role="group" aria-label="Contribution view">
+            <button id="view-map">Map</button><button id="view-list">List</button>
+          </div>
+        </div>
+        <div id="map-view">
+          <div id="map-list" hidden></div>
+          <div class="map-paper">
+            <p class="eyebrow" id="map-caption">Contribution map · Example</p>
+            <div class="map-scroll"><div id="full-map"></div></div>
+            <div id="zoom" class="row">
+              <button aria-label="Zoom out" id="zoom-out">−</button>
+              <button aria-label="Zoom in" id="zoom-in">+</button>
+              <button id="zoom-reset">Fit</button>
+            </div>
+          </div>
+          <aside id="inspector" aria-live="polite"></aside>
+        </div>
+        <div class="row between" id="map-tools">
+          <select id="map-source" aria-label="Contribution to map"></select>
+          <a href="#loom/records" id="to-records">Compare contributions ↓</a>
+        </div>
+        <div id="loom-records">
         <div class="row between">
-          <h2>The Loom</h2>
+          <h2>Compare contributions</h2>
           <div class="row"><a class="button" href="#seed">Seed</a><a class="button primary" href="#fork">Fork</a></div>
         </div>
         <p>Select Compare on two or more contributions to combine their records and credits. You’ll integrate the files and verify the prototype separately.</p>
@@ -391,6 +467,7 @@
           <summary>Repository coverage</summary>
           <div id="repos"></div>
         </details>
+        </div>
       </section>
       <section id="work" hidden>
         <div class="row between">
@@ -553,6 +630,7 @@
       </div>
     </main>
     <footer>
+      <button id="customize" class="link" hidden>Customize this view with AI</button>
       <a href="https://github.com/maximbr/Branchloom">GitHub</a>
       <a href="https://github.com/maximbr/Branchloom/blob/main/CONTRIBUTING.md">How to contribute</a>
       <button class="link" id="offline-options" hidden>AI settings</button><span id="version"></span>

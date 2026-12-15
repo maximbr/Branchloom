@@ -117,12 +117,12 @@ test('the browser can branch from the exact seed files emitted by the publisher'
 
 test('new and legacy invitations open the same Fork setup without writing to GitHub', () => {
   const setup = { querySelectorAll: () => [] };
-  const elements = { setup, modal: { close() {} }, matches: { replaceChildren() {} } };
+  const elements = { setup, toolbar: { querySelector: () => ({}) }, modal: { close() {} }, matches: { replaceChildren() {} } };
   const location = { origin: 'file://' };
   const win = { addEventListener() {}, scrollTo() {} };
-  const doc = { getElementById: (id) => elements[id] ??= {} };
+  const doc = { body: { dataset: {} }, getElementById: (id) => elements[id] ??= {} };
   const route = new Function('location', 'window', 'document',
-    [...scripts, 'app/workspace.js'].map(read).join('\n') +
+    [...scripts, 'app/workspace.js', 'app/field-guide.js'].map(read).join('\n') +
     '\nconst guided = false; function clearAgent() {} function resetGuide() {} return route;'
   )(location, win, doc);
   for (const path of ['fork', 'branch']) {

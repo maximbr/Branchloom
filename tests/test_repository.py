@@ -16,7 +16,7 @@ def headings(markdown):
 
 class RepositoryTests(unittest.TestCase):
     def test_document_links_and_headings(self):
-        docs = [*ROOT.glob('*.md'), *ROOT.glob('.github/**/*.md'), ROOT / 'hosted/README.md']
+        docs = [*ROOT.glob('*.md'), *ROOT.glob('.github/**/*.md'), *ROOT.glob('hosted/*.md')]
         for doc in docs:
             content = doc.read_text(encoding='utf-8')
             targets = re.findall(r'\]\(([^)]+)\)|<img[^>]+src="([^"]+)"', content)
