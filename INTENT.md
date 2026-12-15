@@ -33,4 +33,4 @@ This is a usability goal. Record the device, browser and guide used for each att
 
 ## Revising the promise
 
-Use **Propose a change** on the home page. Preserve the previous wording and show a case where the two versions lead to different decisions. The [founding handoff](contributions/founding.json) and [first exercise](contributions/first-handoff.json) are historical v1 records retained for compatibility testing.
+Use **Propose a change** under **How it works**. Preserve the previous wording and show a case where the two versions lead to different decisions. The [founding handoff](contributions/founding.json) and [first exercise](contributions/first-handoff.json) are historical v1 records retained for compatibility testing.

@@ -2,9 +2,17 @@
 
 # Branchloom
 
-Build software together, one contribution at a time. You can describe a problem, sketch a screen, write code or try a prototype on your phone. Leave enough for the next person to pick up your work and give you credit.
+**Branchloom is an experiment in social free software.** Can someone who spots a problem shape the result as directly as the person who writes the fix? You can describe a problem, sketch a screen, write code or try a prototype on your phone. Leave enough for the next person to pick up your work and give you credit.
 
-[Open Branchloom](https://www.branchloom.org/) · [How to contribute](CONTRIBUTING.md) · [Download for offline use](https://github.com/maximbr/Branchloom/archive/refs/heads/main.zip)
+[Open Explorer](https://www.branchloom.org/) · [How it works](https://www.branchloom.org/#learn) · [How to contribute](CONTRIBUTING.md) · [Download for offline use](https://github.com/maximbr/Branchloom/archive/refs/heads/main.zip)
+
+## Explore and join
+
+Search public contributions by branch, person or goal. Filter by current stage and open a record to see the evidence and next step. Choose the repository name to explore another public project. **On this device** shows local drafts.
+
+The static site shows two pinned handoffs immediately, then checks the project’s branches directly on GitHub over HTTPS. Refresh to include public forks. The downloaded copy starts offline. **Join on GitHub** opens a public observation form. GitHub handles sign-in and you decide whether to post. Browsing and learning require no account, AI model or Branchloom server.
+
+In **How it works**, follow five people improving a garden calendar. The slider moves from **Overview** to **Workflow** (branches and checks) to **Protocol** (flow diagrams, events and full example handoffs). The setting stays on this device.
 
 ## Seed or Fork
 

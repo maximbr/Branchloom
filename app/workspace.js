@@ -452,7 +452,7 @@ function renderLoom() {
   const query = $('search').value.trim().toLowerCase();
   $('list').replaceChildren();
   const local = [...library.values()].map((record) => ({ record, local: true }));
-  const all = uniqueItems([...local, ...(network?.items || [])]);
+  const all = uniqueItems([...local, ...(network?.items ?? snapshots)]);
   all.sort((a, b) => Date.parse(latest(b.record).at) - Date.parse(latest(a.record).at));
   for (const item of all) {
     const { record, locations } = item;
@@ -556,6 +556,7 @@ function renderLoom() {
   $('repos').replaceChildren();
   if (network) {
     $('coverage').textContent =
+      (network.rootOnly ? 'Project branches only. Scan GitHub to include forks. ' : '') +
       network.repos.length +
       ' repositories checked · ' +
       network.errors.length +
@@ -575,7 +576,7 @@ function renderLoom() {
     for (const error of network.errors) $('repos').append(el('p', error, 'small'));
   } else
     $('coverage').textContent =
-      'Scan public forks to see published work. Local drafts stay on your device.';
+      'Showing bundled snapshots and local drafts. Scan GitHub to check public branches and forks.';
 }
 
 async function importFile(raw) {
@@ -610,7 +611,7 @@ function route() {
   $('modal').close();
   currentView = location.hash;
   // Older invitations use #branch. The handoff format still uses kind: branch.
-  const [, routeName, id] = currentView.match(/^#(work|loom|home|seed|fork|branch)(?:\/(.+))?$/) || [];
+  const [, routeName, id] = currentView.match(/^#(work|loom|home|learn|seed|fork|branch)(?:\/(.+))?$/) || [];
   const page = routeName === 'fork' ? 'branch' : routeName;
   active = page === 'work' ? library.get(id) : null;
   if (active && !['Compatible', 'Extended'].includes(compatibility(active))) {
@@ -618,8 +619,8 @@ function route() {
     active = null;
   }
   const setup = page === 'seed' || page === 'branch';
-  const view = active ? 'work' : page === 'loom' ? 'loom' : setup ? 'setup' : 'home';
-  for (const name of ['work', 'loom', 'home', 'setup']) $(name).hidden = name !== view;
+  const view = active ? 'work' : ['loom', 'learn'].includes(page) ? page : setup ? 'setup' : 'home';
+  for (const name of ['work', 'loom', 'home', 'learn', 'setup']) $(name).hidden = name !== view;
   if (active) {
     chosen.clear();
     $('details').open =
@@ -627,17 +628,14 @@ function route() {
     renderWork();
   } else if (setup) showSetup(page, id);
   else if (view === 'loom') renderLoom();
-  else {
-    const recent = [...library.values()]
-      .filter((r) => ['Compatible', 'Extended'].includes(compatibility(r)))
-      .sort((a, b) => Date.parse(latest(b).at) - Date.parse(latest(a).at))[0];
-    $('resume').hidden = !recent;
-    if (recent) {
-      $('resume').textContent = 'Continue · ' + titleOf(stateOf(recent));
-      $('resume').href = '#work/' + recent.id;
-    }
-  }
-  window.scrollTo(0, 0);
+  else if (view === 'home') openExplorer();
+  $('nav-explore').ariaCurrent = view === 'home' ? 'page' : null;
+  $('nav-learn').ariaCurrent = view === 'learn' ? 'page' : null;
+  $('nav-loom').ariaCurrent = view === 'loom' ? 'page' : null;
+  if (view === 'learn' && stages.has(id)) {
+    showStage(stages.get(id));
+    $('story').scrollIntoView();
+  } else window.scrollTo(0, 0);
   if (active && awaitingReview === active.id) {
     awaitingReview = null;
     if (!guided) reviewProject(active);
@@ -766,22 +764,8 @@ async function init() {
   };
   for (const value of relations) $('relation').add(new Option(value, value));
   for (const id of ['filter', 'search', 'scope', 'relation']) $(id).oninput = renderLoom;
-  $('scan-root').value = project.origin;
-  $('scan').onclick = async () => {
-    $('scan').disabled = true;
-    try {
-      network = await scanNetwork(
-        (repo) => ($('coverage').textContent = 'Checking ' + repo + '…'),
-        parseAddress($('scan-root').value),
-      );
-      chosen.clear();
-      renderLoom();
-    } catch (error) {
-      $('coverage').textContent = lookupError(error);
-    } finally {
-      $('scan').disabled = false;
-    }
-  };
+  initExplorer();
+  initLearn();
   window.addEventListener('storage', (event) => {
     if (!event.key?.startsWith(storagePrefix) || !event.newValue) return;
     try {
@@ -796,6 +780,7 @@ async function init() {
         renderWork();
       }
       if (!$('loom').hidden) renderLoom();
+      if (!$('home').hidden) renderExplorer();
     } catch {
       notify('Another tab saved an unreadable record.');
     }

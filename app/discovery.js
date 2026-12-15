@@ -38,7 +38,7 @@ async function rawFile(repo, ref, file) {
   return value;
 }
 
-async function scanNetwork(progress, root = project.origin) {
+async function scanNetwork(progress, root = project.origin, rootOnly = false) {
   const queue = new Map();
   function add(repo, ref = 'HEAD') {
     if (validRepo(repo) && !queue.has(repo.toLowerCase()))
@@ -46,8 +46,8 @@ async function scanNetwork(progress, root = project.origin) {
   }
   if (!validRepo(root)) throw Error('Enter a public repository as owner/repo.');
   add(root);
-  if (root === project.origin) for (const repo of project.registered) add(repo);
-  const result = { time: now(), repos: [], items: [], errors: [] };
+  if (!rootOnly && root === project.origin) for (const repo of project.registered) add(repo);
+  const result = { time: now(), rootOnly, repos: [], items: [], errors: [] };
   for (const { repo, ref } of queue.values()) {
     progress(repo);
     const summary = { repo, branches: 0, status: 'Unknown' };
@@ -80,7 +80,7 @@ async function scanNetwork(progress, root = project.origin) {
           result.errors.push(repo + ' ' + branch.name + ' · ' + error.message);
         }
       });
-      await pagesOf(repo, 'forks', (fork) => add(fork.full_name, fork.default_branch));
+      if (!rootOnly) await pagesOf(repo, 'forks', (fork) => add(fork.full_name, fork.default_branch));
     } catch (error) {
       result.errors.push(repo + ' · ' + error.message);
       if (/403|429/.test(error.message)) break;

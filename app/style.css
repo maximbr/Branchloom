@@ -198,32 +198,6 @@ label {
 section {
   padding: 42px 0 64px;
 }
-.hero {
-  display: grid;
-  grid-template-columns: 1fr 1.06fr;
-  gap: 3%;
-  align-items: center;
-  padding: 46px 0 58px;
-}
-.hero #welcome {
-  max-width: 460px;
-  color: var(--muted);
-  font-size: 1.1rem;
-  margin: 22px 0 28px;
-}
-.hero .small {
-  max-width: 465px;
-  margin: 14px 0 0;
-}
-.tree {
-  width: 100%;
-  height: auto;
-  justify-self: center;
-}
-.paths {
-  max-width: 465px;
-  border-top: 1px solid var(--rule);
-}
 .paths a {
   display: flex;
   align-items: center;
@@ -261,16 +235,6 @@ section {
   color: var(--clay);
   background: var(--peach);
 }
-.example,
-.record {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(28px, 7vw, 96px);
-  border-top: 1px solid var(--rule);
-}
-.example {
-  padding: 56px 0;
-}
 .eyebrow {
   margin: 0 0 18px;
   color: var(--clay);
@@ -279,11 +243,7 @@ section {
   letter-spacing: 0.09em;
   text-transform: uppercase;
 }
-.example h2 em {
-  display: block;
-}
 .garden {
-  margin-top: 30px;
   padding: 24px 28px;
   background: var(--wash);
   border-radius: 20px;
@@ -320,6 +280,13 @@ section {
 .garden:has(:checked) li:not(.available) {
   display: none;
 }
+.garden.first-build:has(:checked) li.full {
+  display: flex;
+  color: var(--clay);
+  background: var(--peach);
+}
+#replay { font-size: .85rem; text-align: left; }
+#test-outcome { margin: 0; }
 .bylines {
   padding: 16px 0 0 6px;
 }
@@ -354,13 +321,6 @@ section {
 .bylines code {
   color: var(--pine);
   font-size: 0.8rem;
-}
-.record p {
-  margin-bottom: 0;
-}
-.record a {
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 #setup {
   max-width: 640px;
@@ -622,16 +582,8 @@ dialog .row {
   overflow-wrap: anywhere;
 }
 @media (max-width: 850px) {
-  .example,
-  .record {
-    grid-template-columns: 1fr;
-    padding: 36px 0;
-  }
   .columns {
     gap: 18px;
-  }
-  .hero {
-    gap: 2%;
   }
   .filters {
     grid-template-columns: 1fr 1fr;
@@ -671,22 +623,11 @@ dialog .row {
   h1 {
     font-size: clamp(32px, 10.4vw, 64px);
   }
-  .hero,
   .columns {
     display: flex;
     flex-direction: column;
     gap: 20px;
     align-items: stretch;
-  }
-  .hero {
-    padding: 36px 0 20px;
-  }
-  .hero #welcome {
-    margin: 16px 0 20px;
-  }
-  .tree {
-    width: min(78%, 330px);
-    margin: auto;
   }
   .invite,
   .box,
@@ -737,7 +678,6 @@ dialog .row {
   .brand img { width: 27px; }
   header nav { font-size: 0.81rem; gap: 8px; }
   header button { padding: 6px; }
-  .hero { gap: 28px; }
   .paths a { font-size: 0.9rem; }
   .paths strong { font-size: 1.55rem; }
 }
