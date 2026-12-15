@@ -79,3 +79,35 @@ node hosted/build.mjs
 The [tests](tests/) simulate model calls and GitHub writes. They check links, the [public assets](app/assets.json), [Worker build](hosted/README.md) and browser-to-publisher handoff. Keep `hosted/dist/` out of Git.
 
 Before release, exercise Seed and Fork, change a prompt preference, cancel a request and reopen [an older handoff](contributions/first-handoff.json). Verify that human confirmation and GitHub authorization remain separate. Try the [five-minute test](INTENT.md#the-five-minute-test). Updating `main` publishes the static site through GitHub Pages. The [Render pilot](hosted/COPILOT.md#shared-release-branch) builds the same branch with its own runtime settings. The Worker has a separate release process.
+
+## Reviewing a pull request
+
+Use the [PR template](.github/pull_request_template.md). Complete every section.
+Under **Credits**, name each contributor and their role, and link a GitHub
+branch, commit, PR, issue or handoff. For example, “Branchloom contributors
+built the [Explorer](https://github.com/maximbr/Branchloom/pull/2).”
+When changing a handoff include its parent credits verbatim. Check the names
+and sources yourself. The check verifies structure and recorded parent credits,
+not authorship, link availability or unrecorded work.
+
+Read **Contribution review** in the Actions summary. Only small prose edits
+to existing README.md, DESIGN.md or docs Markdown files qualify for low risk
+(up to three files and 60 added plus removed lines). App CSS and WebP edits
+raise risk to medium. Everything else, including new files, deletions and CI
+changes, defaults to high. Review the actual diff even for low risk.
+[AI review guidance](.github/copilot-instructions.md) supplements human review.
+
+Maintainers should require **Repository checks** and **Contribution review**
+on up-to-date PRs to main. Enable GitHub auto-merge individually only after a
+maintainer reviews a low-risk diff. Recheck after every push. Medium and high
+risk changes need a manual merge decision. Classification does not grant write
+access or enforce who clicks Merge. Never run PR code with release credentials.
+
+**Production smoke** reads the existing sites for same-repository PRs using
+the base revision. After a push to main it retries for deployment, compares the
+Render revision, liveness and readiness, and checks each host's HTML and key
+assets. The baseline accepts a missing revision header during rollout. A push
+requires it. This check is separate from merge requirements. On failure,
+inspect both deployment histories for the expected SHA, then retry the failed
+deployment or revert via PR. Run it manually on main from Actions to recheck.
+The Worker remains separate.

@@ -1,6 +1,7 @@
 """Serve the pilot and its API together without releasing the GitHub Pages site."""
 from html import escape
 import mimetypes
+import os
 from pathlib import Path
 import re
 from urllib.parse import urlencode
@@ -63,7 +64,11 @@ class Preview:
             kind = mimetypes.guess_type(path)[0] or 'application/octet-stream'
         else:
             return self.api(env, start_response)
-        start_response('200 OK', [
+        headers = []
+        revision = os.getenv('RENDER_GIT_COMMIT', '')
+        if path == '/live' and re.fullmatch('[0-9a-f]{40}', revision):
+            headers.append(('X-Branchloom-Revision', revision))
+        start_response('200 OK', headers + [
             ('Content-Type', kind), ('Content-Length', str(len(content))),
             ('Cache-Control', 'no-store'), ('Referrer-Policy', 'strict-origin'),
             ('X-Content-Type-Options', 'nosniff'), ('Content-Security-Policy', POLICY),

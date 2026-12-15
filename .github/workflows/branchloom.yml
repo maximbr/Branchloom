@@ -1,0 +1,80 @@
+name: Branchloom
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: branchloom-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Repository checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - run: node --test tests/*.test.cjs
+      - run: python -m unittest
+      - run: node hosted/build.mjs
+
+  contribution:
+    name: Contribution review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Classify the diff and check attribution
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          # Use the base policy once it exists. Bootstrap only on the first policy PR.
+          if git cat-file -e "$BASE:automation/review.py" 2>/dev/null; then
+            git show "$BASE:automation/review.py" > "$RUNNER_TEMP/review.py"
+            python3 -I "$RUNNER_TEMP/review.py"
+          else
+            python3 -I automation/review.py
+          fi
+
+  smoke:
+    name: Production smoke
+    if: >-
+      github.repository == 'maximbr/Branchloom' &&
+      (github.ref == 'refs/heads/main' ||
+       (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Compare production with the published branch
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ -n "$BASE" ]; then
+            python3 -I automation/smoke.py --baseline "$BASE"
+          else
+            python3 -I automation/smoke.py "$GITHUB_SHA"
+          fi
