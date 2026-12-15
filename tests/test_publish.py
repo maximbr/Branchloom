@@ -78,3 +78,23 @@ class Publishing(unittest.TestCase):
         self.assertEqual(len(writes),3)
         self.assertEqual(writes[-1]['ref'],'refs/heads/branchloom/demo')
         self.assertEqual(writes[0]['tree'][0]['path'],publish.FILE)
+
+    def test_credit_preview_keeps_names_whole_and_links_the_published_commit(self):
+        current = dict(repo='my/garden', origin='my/garden', branch='branchloom/demo')
+        pin = 'd' * 40
+
+        def body():
+            link = publish.result(self.record, current, 'main', '', pin)['review']
+            return parse_qs(urlsplit(link).query)['body'][0]
+
+        self.record['parents'] = [dict(credit='Lee — full shift test')]
+        self.assertIn('Add your name', body())
+        self.assertIn('Lee — full shift test', body())
+        names = ', '.join(f'Person {i}' for i in range(40))
+        self.record['events'][0]['changes'] = dict(credit=names)
+        self.assertIn(names + ', Lee — full shift test', body())
+        self.record['events'][0]['changes']['credit'] = names * 8
+        long_preview = body()
+        self.assertIn('Copy credits', long_preview)
+        self.assertIn(f'https://github.com/my/garden/blob/{pin}/{publish.FILE}', long_preview)
+        self.assertNotIn('Person 0', long_preview)

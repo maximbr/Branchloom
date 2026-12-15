@@ -1,45 +1,55 @@
-<p align="center"><img src="app/woven-tree.webp" alt="Living branches interwoven with Git commits" width="220"></p>
+<p align="center"><img src="app/woven-tree.webp" alt="Branches woven together with Git commits" width="180"></p>
 
 # Branchloom
 
-Describe what someone should be able to do. Branchloom helps you turn that idea into a change someone can try, check and build on. You can stop after one useful observation and pass it on.
+**Branchloom is an experiment in social free software.** Can someone who spots a problem shape the result as directly as the person who writes the fix? You can describe a problem, sketch a screen, write code or try a prototype on your phone. Leave enough for the next person to pick up your work and give you credit.
 
-[Open Branchloom](https://www.branchloom.org/) · [Download for offline use](https://github.com/maximbr/Branchloom/archive/refs/heads/main.zip)
+[Open Explorer](https://www.branchloom.org/) · [How it works](https://www.branchloom.org/#learn) · [How to contribute](CONTRIBUTING.md) · [Download for offline use](https://github.com/maximbr/Branchloom/archive/refs/heads/main.zip)
 
-## Choose a starting point
+## Explore and join
 
-| Path | Start here when you want to… | After you approve GitHub setup |
-| --- | --- | --- |
-| [Seed](https://www.branchloom.org/#seed) | Start independently, even if a similar solution exists | Create a repository with a README, project intent, process and first contribution branch. The default visibility is private. |
-| [Branch](https://www.branchloom.org/#branch) | Add, change or remove a capability in a compatible project | Create a contribution branch from the selected commit, using a fork when needed. Review the changes before submitting a pull request. |
+Search public contributions by branch, person or goal. Filter by current stage and open a record to see the evidence and next step. Choose the repository name to explore another public project. **On this device** shows local drafts.
 
-Both paths begin with a draft on your device. Starting a draft makes no changes on GitHub.
+The static site shows two pinned handoffs immediately, then checks the project’s branches directly on GitHub over HTTPS. Refresh to include public forks. The downloaded copy starts offline. **Join on GitHub** opens a public observation form. GitHub handles sign-in and you decide whether to post. Browsing and learning require no account, AI model or Branchloom server.
 
-## From intent to outcome
+In **How it works**, follow five people improving a garden calendar. The slider moves from **Overview** to **Workflow** (branches and checks) to **Protocol** (flow diagrams, events and full example handoffs). The setting stays on this device.
 
-“I only have Saturday mornings free and I want to find a garden shift.” The guide might ask what should happen when all the shifts are taken. “Show the next available Saturday” gives someone a concrete test.
+## Seed or Fork
 
-1. **Imagine and Define** who needs the change and what success looks like.
-2. **Design and Build** a small experiment. Record how to try it and what ran.
-3. **Test and Share** the result, including failures, open questions and a next step.
+**Your GitHub account is your identity for publishing. Git history is the project record.** Branchloom helps you prepare a contribution. You review the account, destination, files and visibility before you publish.
 
-Online, the AI guide asks one question at a time. **Peek & Tweak** lets you inspect the prompts and change the explanation or focus. Each step keeps its two checks. Open each check to see which of your words the guide used. Correct the proposal or confirm it yourself. Build and Test also ask you to verify what actually happened.
+| Start | What happens when you approve publication |
+| --- | --- |
+| [Seed](https://www.branchloom.org/#seed) an independent project | Create a repository under your account. Its default branch gets a README, the founding intent and the process. Your first contribution gets its own branch. |
+| [Fork](https://www.branchloom.org/#fork) an existing project | Choose a compatible repository and what to add, change or remove. Start from that exact commit in your personal GitHub fork. If you own the project, use a new branch in it directly. |
+
+A **fork** is your copy of the repository on GitHub. A **branch** is one line of work inside it. Each contribution has its own `branchloom/<id>` branch. Keep its notes, decisions, tests and implementation together there.
+
+## Publish each stage that passes
+
+**Imagine → Define → Design → Build → Test → Share.** You can contribute at any stage. A clear observation can be ready before anyone writes code.
+
+Check both [criteria for the stage](CONTRIBUTING.md#check-your-stage) and confirm the evidence yourself. For public work, **push every passing stage to your contribution branch**. Each commit is a public record others can cite, even before a pull request or merge. Use **Share → Review GitHub setup** to [publish the handoff](CONTRIBUTING.md#set-up-github). Commit source files separately on the same branch.
+
+Confirming a stage saves it locally. Each GitHub write needs your approval. Seeds default to private, so choose **Public** in **Project settings** for an open project. Private work stays within its existing permissions.
+
+## Loom in a prototype
+
+A volunteer asks, “I can only help on Saturdays. Which shifts have room?” A designer sketches a filter. A developer builds it. A first-time tester spots a full Saturday listed as available. The maintainer fixes it and verifies the result.
+
+In [The Loom](https://www.branchloom.org/#loom), compare the contributions and combine the ones you used. When you bring them together into working software, **publish the prototype with its creative credits**. Name everyone who shaped the result, describe what they contributed and link their work. The person who asked the question belongs alongside the person who wrote the code.
+
+**Share → Creative credits** lists recorded credits and source checkpoints. The person sharing the build [checks for omissions](CONTRIBUTING.md#loom-in-a-prototype) and links the runnable version. Credits tell the story of who made it. The [MIT license](LICENSE) covers reuse of Branchloom itself.
 
 ## Choose how to work
 
-| Where | AI guidance | GitHub access |
-| --- | --- | --- |
-| [www.branchloom.org](https://www.branchloom.org/) on GitHub Pages | Required to progress. Uses the browser’s on-device model. If unavailable, save a draft and transfer it to another device. | Look up public projects. Use a GitHub-connected coding agent or the local app for writes. |
-| [Downloaded copy](https://github.com/maximbr/Branchloom/archive/refs/heads/main.zip) | Unzip and open `index.html`. In **AI settings**, choose Off, Optional (default) or guided browser AI. | File exchange works offline. GitHub needs a connection. |
-| [Local app](http://127.0.0.1:8765/) | Run `python local.py` with Python 3.10+. Also supports guided Ollama and optional connected agents. | Sign in with `gh auth login` to find accessible private projects and approve GitHub actions. |
-| [Separate Worker deployment](hosted/README.md) | Required to progress. Sends the current contribution to Cloudflare Workers AI. Works without a browser model or personal AI account. | Same public lookup and handoff options as GitHub Pages. |
+| Where | Guidance and GitHub access |
+| --- | --- |
+| [Website](https://www.branchloom.org/) | The on-device AI guide asks one question at a time. Look up public projects and use a connected agent or local app to publish. If the guide is unavailable, download your draft and continue elsewhere. |
+| [Downloaded copy](https://github.com/maximbr/Branchloom/archive/refs/heads/main.zip) | Unzip and open `index.html`. Choose Off, Optional or guided browser AI in **AI settings**. Draft and exchange files offline. |
+| [Local app](http://127.0.0.1:8765/) | Run `python local.py` with Python 3.10+. Sign in with `gh auth login` for private project lookup and reviewed GitHub writes. Also supports Ollama and connected agents. |
+| [Separate Worker deployment](hosted/README.md) | Uses Cloudflare Workers AI for guided work. GitHub access works as on the website. |
 
-## Pass it on
+**Share → Download handoff** saves the full history, including earlier edits and removed text. Inspect it before sharing. Use **Open handoff** to resume on another device.
 
-Use **Share** → **Download handoff** at any point. Read the history first. It includes previous edits and removed text. Unsent replies stay in the editor. Use **Open handoff** on another device or in another workspace.
-
-**The Loom** shows local drafts and can scan a public project and its forks. Compare drafts, make a variation or combine contributions while keeping the original authors’ credit.
-
-To publish from guided mode, confirm a step and choose **Share** → **Review GitHub setup**. Follow the [GitHub instructions](CONTRIBUTING.md#set-up-github) to review the account, files and destination.
-
-[Founding intent](INTENT.md) · [Contribute](CONTRIBUTING.md) · [AI settings](AGENTS-SETUP.md) · [Protocol](PROTOCOL.md) · [MIT license](LICENSE)
+[Founding intent](INTENT.md) · [AI settings](AGENTS-SETUP.md) · [Protocol](PROTOCOL.md) · [Develop Branchloom](CONTRIBUTING.md#change-branchloom)

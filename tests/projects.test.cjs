@@ -114,3 +114,27 @@ test('the browser can branch from the exact seed files emitted by the publisher'
   assert.equal(meta.intent, 'Find an open garden.');
   assert.equal(app.branchProject({ ...source, meta }, 'add', 'List times').project, record.project);
 });
+
+test('new and legacy invitations open the same Fork setup without writing to GitHub', () => {
+  const setup = { querySelectorAll: () => [] };
+  const elements = { setup, modal: { close() {} }, matches: { replaceChildren() {} } };
+  const location = { origin: 'file://' };
+  const win = { addEventListener() {}, scrollTo() {} };
+  const doc = { getElementById: (id) => elements[id] ??= {} };
+  const route = new Function('location', 'window', 'document',
+    [...scripts, 'app/workspace.js'].map(read).join('\n') +
+    '\nconst guided = false; function clearAgent() {} function resetGuide() {} return route;'
+  )(location, win, doc);
+  for (const path of ['fork', 'branch']) {
+    location.hash = '#seed';
+    route();
+    assert.equal(elements.seed.hidden, false);
+    location.hash = '#' + path + '/green/garden';
+    elements.address = {};
+    route();
+    assert.equal(elements.setup.hidden, false);
+    assert.equal(elements.branch.hidden, false);
+    assert.equal(elements.address.value, 'green/garden');
+    assert.equal(elements.contribute.hidden, true);
+  }
+});

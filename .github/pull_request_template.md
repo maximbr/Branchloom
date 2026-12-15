@@ -1,6 +1,6 @@
 ## Starting point
 
-Name the Seed or Branch. For a Branch, include the source revision and what you want to add, change or remove.
+Name the Seed or Fork. For a Fork, include the source revision and what you want to add, change or remove.
 
 ## Intended outcome
 
@@ -20,4 +20,4 @@ What can the next contributor do?
 
 ## Credits
 
-Who contributed, and what prior work did you build on?
+Credit every contributor, including ideas, design, testing, code and integration. Give each person’s role and link their branch, commit or checkpoint. For a prototype, check the source handoffs for anyone missing.

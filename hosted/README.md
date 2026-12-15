@@ -29,7 +29,7 @@ This publishes the configured Worker and assets to Cloudflare. Keep the producti
 
 ## Review before rollout
 
-- Check Seed and all three Branch operations on a phone. Confirm the guide asks about the intended outcome, preserves corrections and asks for one missing detail at a time.
+- Check Seed and all three Fork operations on a phone. Confirm the guide asks about the intended outcome, preserves corrections and asks for one missing detail at a time.
 - Inspect **Peek & Tweak**. Change a preference, send and compare the last prompt. Ensure the contributor sees the provider notice before sending. Requests contain project text and can include names and source links. Avoid private data. The Worker sets no-store responses and does not log prompts in application code. Review the provider's data policies separately.
 - Verify that unsupported evidence, a provider failure or a cancelled request leaves a recoverable draft. Try a failure in Test. A failed experiment with an honest observation can still be valuable.
 - Confirm that an AI reply alone cannot advance a step or publish to GitHub. The Worker has no GitHub credentials or execution tools. Use the [existing GitHub workflow](../CONTRIBUTING.md#set-up-github) for writes.
