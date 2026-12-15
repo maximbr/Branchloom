@@ -10,9 +10,15 @@ One GitHub sign-in connects the contributor to their own [Copilot subscription](
 - **Fork** lists accessible projects with a matching manifest. Selecting one verifies the process and pins a commit. Choose Add, Change or Remove, then confirm the outcome. Review the destination before creating or reusing a personal fork and writing the contribution branch. Owners branch directly.
 - Both paths write the handoff. The guide can suggest code and tests. It has no execution tools. The contributor follows the comparison link to review and submit a pull request on GitHub.
 
+## Shared release branch
+
+GitHub Pages and the Render pilot use `main`. Merge reviewed changes there once. Pages serves the browser version with both Copilot settings empty. Render builds the same files and injects its own origin and public client ID at runtime. The secret stays in Render.
+
+For an existing Render service, first merge the Dockerfile, app and [Blueprint](../render.yaml) into `main`. Then point the existing Blueprint at `main` and sync it. If the service is managed directly, set its linked branch to `main` and Auto-Deploy to On Commit. Keep the same service, callback, environment and secret file. Confirm the Render deploy revision matches the head of `main`, check `/live` and `/health`, and verify that only the pilot offers Copilot sign-in. A failure on one host can leave it on an older release. Check both hosts after a rollback or retry.
+
 ## Render Free pilot
 
-[Deploy this branch to Render](https://render.com/deploy?repo=https://github.com/maximbr/Branchloom/tree/work/copilot-pilot) using the [Blueprint](../render.yaml). This creates one Docker web service on the Free plan in Frankfurt. Check the selected branch, plan and workspace first. Leave automatic deploys and preview environments off. No database, disk, Cloudflare account or change to the production site is needed.
+[Deploy main to Render](https://render.com/deploy?repo=https://github.com/maximbr/Branchloom/tree/main) using the [Blueprint](../render.yaml). This creates one Docker web service on the Free plan in Frankfurt. Check the selected branch, plan and workspace first. Use `main` for the Blueprint and service. Keep preview environments off. No database, disk, Cloudflare account or change to the production site is needed.
 
 1. When the service starts, open the assigned HTTPS address. The setup page shows the exact callback. `/live` reports that the service is running. `/health` returns 503 until the GitHub settings are in place.
 2. In the private GitHub App, register the **exact Render URL with a trailing slash** as a redirect URI. Disable wildcard matching. The app needs Repository creation and Contents with read and write access for the publishing test. Keep installation separate from sign-in and restrict access to test repositories.

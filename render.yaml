@@ -1,4 +1,4 @@
-# The separate pilot uses the Blueprint's branch. Keep auto-deploys off.
+# Deploy the same reviewed branch as GitHub Pages.
 services:
   - type: web
     name: branchloom-pilot
@@ -7,7 +7,8 @@ services:
     region: frankfurt
     dockerfilePath: ./hosted/Dockerfile
     dockerContext: .
-    autoDeployTrigger: "off"
+    branch: main
+    autoDeployTrigger: commit
     healthCheckPath: /live
     envVars:
       - key: PILOT_GITHUB_IDS

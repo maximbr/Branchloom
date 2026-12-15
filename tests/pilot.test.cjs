@@ -102,3 +102,12 @@ test('the Render preview only contacts its own HTTPS origin', async () => {
   await assert.rejects(page.pilotPost('/github/publish', {}), /Sign in/);
   assert.equal(page.requests.length, 3);
 });
+
+test('the Render pilot follows main and Pages stays client-only', () => {
+  const read = path => readFileSync(resolve(__dirname, '..', path), 'utf8');
+  const service = read('render.yaml');
+  assert.match(service, /^    branch: main$/m);
+  assert.match(service, /^    autoDeployTrigger: commit$/m);
+  assert.match(service, /^    dockerfilePath: \.\/hosted\/Dockerfile$/m);
+  assert.match(read('index.html'), /data-guide="browser" data-copilot-api="" data-github-client=""/);
+});

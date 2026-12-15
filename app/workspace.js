@@ -453,6 +453,7 @@ function renderLoom() {
   $('list').replaceChildren();
   const local = [...library.values()].map((record) => ({ record, local: true }));
   const all = uniqueItems([...local, ...(network?.items ?? snapshots)]);
+  updateMapSources(all);
   all.sort((a, b) => Date.parse(latest(b.record).at) - Date.parse(latest(a.record).at));
   for (const item of all) {
     const { record, locations } = item;
@@ -621,6 +622,7 @@ function route() {
   const setup = page === 'seed' || page === 'branch';
   const view = active ? 'work' : ['loom', 'learn'].includes(page) ? page : setup ? 'setup' : 'home';
   for (const name of ['work', 'loom', 'home', 'learn', 'setup']) $(name).hidden = name !== view;
+  showFieldGuide(view, id);
   if (active) {
     chosen.clear();
     $('details').open =
@@ -634,7 +636,9 @@ function route() {
   $('nav-loom').ariaCurrent = view === 'loom' ? 'page' : null;
   if (view === 'learn' && stages.has(id)) {
     showStage(stages.get(id));
-    $('story').scrollIntoView();
+    window.scrollTo(0, 0);
+  } else if (view === 'loom' && id === 'records') {
+    $('loom-records').scrollIntoView();
   } else window.scrollTo(0, 0);
   if (active && awaitingReview === active.id) {
     awaitingReview = null;
@@ -766,6 +770,7 @@ async function init() {
   for (const value of relations) $('relation').add(new Option(value, value));
   for (const id of ['filter', 'search', 'scope', 'relation']) $(id).oninput = renderLoom;
   initExplorer();
+  initFieldGuide();
   initLearn();
   window.addEventListener('storage', (event) => {
     if (!event.key?.startsWith(storagePrefix) || !event.newValue) return;

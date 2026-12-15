@@ -78,4 +78,4 @@ node hosted/build.mjs
 
 The [tests](tests/) simulate model calls and GitHub writes. They check links, the [public assets](app/assets.json), [Worker build](hosted/README.md) and browser-to-publisher handoff. Keep `hosted/dist/` out of Git.
 
-Before release, exercise Seed and Fork, change a prompt preference, cancel a request and reopen [an older handoff](contributions/first-handoff.json). Verify that human confirmation and GitHub authorization remain separate. Try the [five-minute test](INTENT.md#the-five-minute-test). Updating `main` publishes the static site through GitHub Pages. The Worker and Copilot pilot each have a separate release process.
+Before release, exercise Seed and Fork, change a prompt preference, cancel a request and reopen [an older handoff](contributions/first-handoff.json). Verify that human confirmation and GitHub authorization remain separate. Try the [five-minute test](INTENT.md#the-five-minute-test). Updating `main` publishes the static site through GitHub Pages. The [Render pilot](hosted/COPILOT.md#shared-release-branch) builds the same branch with its own runtime settings. The Worker has a separate release process.

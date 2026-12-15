@@ -32,6 +32,8 @@ function explorerCard(item, state) {
   card.append(top, title);
   const description = aim(state);
   if (description !== titleOf(state)) card.append(el('p', description));
+  card.append(el('small', state.next || stages.get(state.stage)?.question, 'workflow-info'),
+    el('code', record.protocol + ' · ' + record.id + ' @ ' + latest(record).id, 'protocol-info'));
   const bottom = el('div', undefined, 'row between');
   if (locations.length) {
     const source = link(item.onDefault ? item.branch + ' · ' + record.id : item.branch || branchName(record), locations[0]);
@@ -39,6 +41,10 @@ function explorerCard(item, state) {
     source.prepend($('branch-icon').content.cloneNode(true));
     bottom.append(source);
   } else bottom.append(el('span', flowLabel(record) || 'On this device'));
+  bottom.append(button('Map', () => {
+    selectRecordMap(item);
+    location.hash = 'loom';
+  }, 'link'));
   bottom.append(button('Inspect →', () => inspect(item), 'link'));
   card.append(bottom);
   return card;

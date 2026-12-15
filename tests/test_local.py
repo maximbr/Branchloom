@@ -99,7 +99,7 @@ class LocalWorkspace(unittest.TestCase):
             self.assertEqual(response.read(), (local.ROOT / path).read_bytes())
         self.assertIn('.branchloom/process.js', assets)
         self.assertIn('.branchloom/manifest.js', assets)
-        self.assertIn('app/woven-tree.webp', assets)
+        self.assertIn('app/field-guide.webp', assets)
 
     def test_github_routes_are_same_origin_only_and_independent_of_ollama(self):
         def post(path, origin, body):

@@ -15,11 +15,22 @@ function gardenBranch(name, branch) {
 }
 
 function showStage(stage) {
+  selectExample(stage.id);
+  // A direct link should reload the same step after a change in-place.
+  const page = document.body.dataset.view;
+  if (['learn', 'loom'].includes(page) && location.hash !== '#' + page + '/' + stage.id)
+    history.replaceState(null, '', '#' + page + '/' + stage.id);
   const [name, role, branch, words] = garden[stage.id];
   for (const tab of $('story-stages').children)
     tab.setAttribute('aria-pressed', String(tab.dataset.stage === stage.id));
   $('story-person').textContent = name + ' · ' + role;
-  $('story-action').textContent = words;
+  $('story-action').textContent = stage.id === 'test' ? '“June 8 is full, but it still shows up.”' : words;
+  $('story-summary').textContent = storyNotes[stage.id];
+  $('comparison').hidden = stage.id !== 'test';
+  $('story-link').href = '#loom/' + stage.id;
+  const next = steps[(steps.indexOf(stage) + 1) % steps.length];
+  $('next-person').textContent = 'Next: ' + garden[next.id][0] + ' · ' + next.name + ' →';
+  $('next-person').onclick = () => showStage(next);
   $('story-branch').textContent = gardenBranch(name, branch);
   $('story-stage').textContent = stage.name;
   $('story-checks').replaceChildren(...stage.checks.map((check) => el('li', check)));
@@ -41,12 +52,12 @@ function showExampleRecord() {
 }
 
 function setDepth(level, preserve = true) {
-  const guide = $('learn');
-  const bar = guide.querySelector('.depth-bar');
+  const guide = document.querySelector('main');
+  const bar = $('toolbar');
   // Hold the reader's place when earlier chapters grow or shrink above the viewport.
   const top = bar.getBoundingClientRect().bottom;
-  const anchor = preserve && [...guide.querySelectorAll('section, h3, h4, .paths, .garden, .bylines li')]
-    .filter((node) => node.getClientRects().length && node.getBoundingClientRect().top <= top + 32 &&
+  const anchor = preserve && bar.getBoundingClientRect().top <= 0 && [...guide.querySelectorAll('section, h3, h4, .paths, .garden, .bylines li')]
+    .filter((node) => node.getClientRects().length && node.getBoundingClientRect().top <= top + 52 &&
       Number(node.closest('[data-min]')?.dataset.min || 0) <= level).at(-1);
   const before = anchor && anchor.getBoundingClientRect().top;
   const [summary, action, target] = [
@@ -62,6 +73,7 @@ function setDepth(level, preserve = true) {
     $(target).scrollIntoView();
   };
   $('depth').value = level;
+  document.documentElement.dataset.depth = level;
   for (const choice of guide.querySelectorAll('[data-depth]')) {
     const selected = Number(choice.dataset.depth) === level;
     choice.setAttribute('aria-pressed', String(selected));
@@ -105,7 +117,7 @@ function initLearn() {
     }
     authors.get(name).append(el('p', stage.name + ' · ' + words));
   }
-  showStage(steps[0]);
+  showStage(stages.get(design.defaultStage));
   $('record-example').onchange = showExampleRecord;
   showExampleRecord();
   const { parents } = derive(snapshots, 'combines', 'Compare the two handoffs on a phone.');
@@ -114,6 +126,6 @@ function initLearn() {
   const saved = Number(read('branchloom:detail'));
   setDepth([0, 1, 2].includes(saved) ? saved : 0, false);
   $('depth').oninput = () => setDepth(Number($('depth').value));
-  for (const choice of $('learn').querySelectorAll('[data-depth]'))
+  for (const choice of $('toolbar').querySelectorAll('[data-depth]'))
     choice.onclick = () => setDepth(Number(choice.dataset.depth));
 }

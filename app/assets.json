@@ -1,9 +1,12 @@
 [
   "branchloom.svg",
+  "app/style.css",
+  "app/explorer.css",
+  "app/theme.css",
+  "app/field-guide.css",
+  "app/field-guide.webp",
   ".branchloom/manifest.js",
   ".branchloom/process.js",
-  "app/style.css",
-  "app/woven-tree.webp",
   "app/core.js",
   "app/discovery.js",
   "app/workspace.js",
@@ -12,8 +15,10 @@
   "app/projects.js",
   "app/guide-contract.js",
   "app/guide.js",
-  "app/explorer.css",
   "app/snapshots.js",
   "app/explorer.js",
-  "app/learn.js"
+  "app/design.js",
+  "app/learn.js",
+  "app/maps.js",
+  "app/field-guide.js"
 ]
