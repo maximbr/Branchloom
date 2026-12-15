@@ -74,12 +74,12 @@ test('initial GitHub reads only the project, using public GETs and pinned branch
   ]);
 });
 
-test('the story covers every installed stage and Join opens the repository observation form', () => {
+test('the story covers every installed stage and Join opens the project repository', () => {
   const { garden, steps, project } = load();
   assert.deepEqual(Object.keys(garden), steps.map(stage => stage.id));
   assert.equal(new Set(Object.values(garden).map(([name]) => name)).size, 5);
   const join = read('index.html').match(/<a [^>]*class="button primary join"[^>]*href="([^"]+)"/);
-  assert.equal(join[1], 'https://github.com/' + project.origin + '/issues/new?template=thought.md');
+  assert.equal(join[1], 'https://github.com/' + project.origin);
   assert.ok(read('.github/ISSUE_TEMPLATE/thought.md').includes('observation'));
 });
 
