@@ -59,6 +59,11 @@ class PreviewTests(unittest.TestCase):
         self.assertEqual(get(app, '/', 'HEAD')[2], b'')
         html = body.decode()
         self.assertIn('data-guide="pilot"', html)
+        self.assertIn('Branchloom Explorer', html)
+        self.assertIn('id="pilot-login"', html)
+        self.assertIn('id="depth"', html)
+        for path in ('/app/explorer.js', '/app/learn.js', '/app/snapshots.js', '/app/pilot.js'):
+            self.assertIn(path, app.assets)
         self.assertIn('name="referrer" content="strict-origin"', html)
         self.assertIn(f'data-copilot-api="{SITE}"', html)
         self.assertIn('data-github-client="public-id"', html)

@@ -48,7 +48,6 @@ function initGuide() {
   $('guide').hidden = !guided;
   $('agent-tools').hidden = $('ask').hidden = guideMode === 'off';
   if (!guided) {
-    $('welcome').textContent = 'Make free software together. Start a project or build on someone’s idea.';
     if (guideMode === 'off' && !companion)
       $('setup-info').textContent = 'Review saves a draft here. Use the local app or GitHub CLI to publish.';
     return;

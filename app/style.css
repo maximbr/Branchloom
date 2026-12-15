@@ -86,7 +86,7 @@ h2,
   font-weight: 400;
 }
 h1 {
-  font-size: clamp(44px, 6.3vw, 86px);
+  font-size: clamp(37px, 5.15vw, 66px);
 }
 h2,
 .title {
@@ -198,32 +198,6 @@ label {
 section {
   padding: 42px 0 64px;
 }
-.hero {
-  display: grid;
-  grid-template-columns: 1fr 1.06fr;
-  gap: 3%;
-  align-items: center;
-  padding: 46px 0 58px;
-}
-.hero #welcome {
-  max-width: 460px;
-  color: var(--muted);
-  font-size: 1.1rem;
-  margin: 22px 0 28px;
-}
-#device-note {
-  max-width: 465px;
-  margin: 14px 0 0;
-}
-.tree {
-  width: 100%;
-  height: auto;
-  justify-self: center;
-}
-.paths {
-  max-width: 465px;
-  border-top: 1px solid var(--rule);
-}
 .paths a {
   display: flex;
   align-items: center;
@@ -260,6 +234,93 @@ section {
 .paths a:last-child svg {
   color: var(--clay);
   background: var(--peach);
+}
+.eyebrow {
+  margin: 0 0 18px;
+  color: var(--clay);
+  font-weight: 700;
+  font-size: 0.78rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.garden {
+  padding: 24px 28px;
+  background: var(--wash);
+  border-radius: 20px;
+}
+.garden label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+  margin: 6px 0;
+}
+.garden ul,
+.bylines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.garden ul {
+  min-height: 9em;
+}
+.garden li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-height: 3em;
+  border-top: 1px solid #cad8c5;
+  font-weight: 600;
+}
+.garden li span {
+  font-weight: 400;
+}
+.garden:has(:checked) li:not(.available) {
+  display: none;
+}
+.garden.first-build:has(:checked) li.full {
+  display: flex;
+  color: var(--clay);
+  background: var(--peach);
+}
+#replay { font-size: .85rem; text-align: left; }
+#test-outcome { margin: 0; }
+.bylines {
+  padding: 16px 0 0 6px;
+}
+.bylines li {
+  position: relative;
+  padding: 0 0 22px 26px;
+  border-left: 2px solid var(--rule);
+}
+.bylines li:last-child {
+  padding-bottom: 0;
+  border-color: transparent;
+}
+.bylines li::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  top: 6px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--pine);
+  border-radius: 50%;
+  background: var(--paper);
+}
+.bylines li:last-child::before {
+  background: var(--clay);
+  border-color: var(--clay);
+}
+.bylines p {
+  margin: 2px 0;
+  color: var(--muted);
+}
+.bylines code {
+  color: var(--pine);
+  font-size: 0.8rem;
 }
 #setup {
   max-width: 640px;
@@ -524,9 +585,6 @@ dialog .row {
   .columns {
     gap: 18px;
   }
-  .hero {
-    gap: 2%;
-  }
   .filters {
     grid-template-columns: 1fr 1fr;
   }
@@ -563,29 +621,22 @@ dialog .row {
     font-size: 0.8rem;
   }
   h1 {
-    font-size: clamp(39px, 11.8vw, 68px);
+    font-size: clamp(32px, 10.4vw, 64px);
   }
-  .hero,
   .columns {
     display: flex;
     flex-direction: column;
     gap: 20px;
     align-items: stretch;
   }
-  .hero {
-    padding: 36px 0 20px;
-  }
-  .hero #welcome {
-    margin: 16px 0 20px;
-  }
-  .tree {
-    width: min(78%, 330px);
-    margin: auto;
-  }
   .invite,
   .box,
+  .garden,
   dialog {
     padding: 18px;
+  }
+  .garden ul {
+    font-size: 0.89rem;
   }
   section,
   .intent {
@@ -627,7 +678,6 @@ dialog .row {
   .brand img { width: 27px; }
   header nav { font-size: 0.81rem; gap: 8px; }
   header button { padding: 6px; }
-  .hero { gap: 28px; }
   .paths a { font-size: 0.9rem; }
   .paths strong { font-size: 1.55rem; }
 }

@@ -11,5 +11,9 @@
   "app/pilot.js",
   "app/projects.js",
   "app/guide-contract.js",
-  "app/guide.js"
+  "app/guide.js",
+  "app/explorer.css",
+  "app/snapshots.js",
+  "app/explorer.js",
+  "app/learn.js"
 ]

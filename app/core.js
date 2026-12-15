@@ -101,7 +101,7 @@ function flowLabel(record) {
   const f = record.flow;
   if (!f) return '';
   return f.kind === 'seed' ? 'Seed · ' + f.name + ' · ' + f.visibility :
-    'Branch · ' + f.repo + ' · ' + operations.get(f.change).label + ' · ' + f.revision.slice(0, 8);
+    'Fork · ' + f.repo + ' · ' + operations.get(f.change).label + ' · ' + f.revision.slice(0, 8);
 }
 
 function changesEvidence(changes) {
@@ -199,6 +199,20 @@ function recordedResults(state) {
 
 function credits(record, state) {
   return [...new Set([state.credit, ...record.parents.map((parent) => parent.credit)].filter(Boolean))].join(', ');
+}
+
+// Keep sources distinct even when several checkpoints credit the same person.
+function creditReport(record) {
+  const state = stateOf(record);
+  const byline = (value) => (isText(value) && value.trim()) || 'Credit needed';
+  const entries = [[titleOf(state), byline(state.credit), branchName(record)]];
+  for (const parent of record.parents) {
+    entries.push([
+      parent.title, byline(parent.credit),
+      (parent.repository || parent.id) + ' @ ' + parent.revision, parent.location,
+    ]);
+  }
+  return entries.map((entry) => entry.filter(Boolean).join('\n')).join('\n\n');
 }
 
 function reference(record, relation, location = '') {

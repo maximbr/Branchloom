@@ -5,9 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#faf9f3" />
     <meta name="referrer" content="no-referrer" />
-    <title>Branchloom · Build software together</title>
+    <meta name="description" content="Explore an experiment in social free software. Contribute an idea, design, test or working prototype. Keep your work on your GitHub branch and credit everyone who shaped it." />
+    <title>Branchloom Explorer · An experiment in social free software</title>
     <link rel="icon" href="branchloom.svg" />
     <link rel="stylesheet" href="app/style.css" />
+    <link rel="stylesheet" href="app/explorer.css" />
     <script defer src=".branchloom/manifest.js"></script>
     <script defer src=".branchloom/process.js"></script>
     <script defer src="app/core.js"></script>
@@ -18,14 +20,22 @@
     <script defer src="app/projects.js"></script>
     <script defer src="app/guide-contract.js"></script>
     <script defer src="app/guide.js"></script>
+    <script defer src="app/snapshots.js"></script>
+    <script defer src="app/explorer.js"></script>
+    <script defer src="app/learn.js"></script>
   </head>
   <body>
     <header>
       <a href="#home" class="brand"><img src="branchloom.svg" alt="" />Branchloom</a>
-      <nav><a href="#loom">The Loom</a><button data-import>Open handoff</button></nav>
+      <nav aria-label="Main">
+        <a id="nav-explore" href="#home">Explorer</a>
+        <a id="nav-learn" href="#learn">How it works</a>
+        <a id="nav-loom" href="#loom">The Loom</a>
+      </nav>
+      <button data-import title="Open handoff"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5q0 2 2 2h12q2 0 2-2v-5"/></svg>Open handoff</button>
     </header>
     <main>
-      <noscript>Enable JavaScript to work on contributions.</noscript>
+      <noscript>Enable JavaScript to explore contributions.</noscript>
       <p id="notice" role="status" hidden></p>
       <div id="pilot" class="row between" hidden>
         <div>
@@ -37,35 +47,238 @@
       <div id="home">
         <section class="hero">
           <div>
-            <h1>Have a thought?<br /><em>Let’s build on it.</em></h1>
-            <p id="welcome">Tell us what you want to change. Your AI guide will help you describe it, try it and check what happened.</p>
-            <div class="paths">
-              <a href="#seed">
-                <svg viewBox="0 0 32 32" aria-hidden="true">
-                  <path d="M16 28v-8c0-10 6-14 14-14 0 9-4 14-14 14ZM16 23C16 14 11 10 2 10c0 9 5 13 14 13Z"/>
-                </svg>
-                <span><strong>Seed</strong>Start a project of your own</span>
+            <h1>An experiment in<br /><em>social free software.</em></h1>
+            <p>Share an idea on GitHub, sketch a fix, test it or write code. Anyone can pick up the work and give you credit.</p>
+            <div class="row">
+              <a class="button primary join" title="Suggest an idea or observation in a public GitHub issue" href="https://github.com/maximbr/Branchloom/issues/new?template=thought.md" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 16 16" aria-hidden="true" width="19" height="19" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8a8.01 8.01 0 0 0 5.47 7.6c.4.07.55-.18.55-.39v-1.49c-2.23.49-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.71 1.22 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.96 0-.87.31-1.59.82-2.15-.08-.2-.35-1.02.08-2.12 0 0 .67-.22 2.2.82a7.7 7.7 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.43 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.08-1.87 3.75-3.66 3.95.29.25.55.74.55 1.49v2.32c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg>
+                Join on GitHub <svg class="external icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
               </a>
-              <a href="#branch">
-                <svg viewBox="0 0 32 32" aria-hidden="true">
-                  <circle cx="8" cy="6" r="3.5"/><circle cx="8" cy="26" r="3.5"/>
-                  <circle cx="24" cy="6" r="3.5"/><path d="M8 10v12M24 10c0 11-16 4-16 12"/>
-                </svg>
-                <span><strong>Branch</strong>Contribute to an existing project</span>
-              </a>
+              <a class="button more" href="#learn">Learn more <span aria-hidden="true">→</span></a>
             </div>
-            <p class="small" id="device-note" role="status" hidden></p>
-            <a id="resume" hidden></a>
           </div>
-          <img src="app/woven-tree.webp" class="tree" width="1254" height="1254"
-            alt="Wooden branches and green and orange Git paths weave together to complete a living tree." />
+          <div class="tree" role="group" aria-label="Explore four ways to contribute">
+            <img src="app/woven-tree.webp" width="1254" height="1254" alt="Living branches weave together with Git commits." />
+            <a href="#learn/imagine"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17c0-4-4-4-4-9a7 7 0 1 1 14 0c0 5-4 5-4 9ZM10 21h4"/></svg>Idea</a>
+            <a href="#learn/design"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 21 5-1L21 7l-4-4L4 16zm11-15 4 4M4 16l4 4"/></svg>Design</a>
+            <a href="#learn/build"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 7-5 5 5 5m12-10 5 5-5 5M14 3l-4 18"/></svg>Code</a>
+            <a href="#learn/test"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Test</a>
+          </div>
+        </section>
+        <section class="explorer" aria-labelledby="explorer-title">
+          <div class="row between">
+            <h2 id="explorer-title">Branchloom Explorer</h2>
+            <div class="row starts">
+              <a class="button" href="#seed"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path id="seed-mark" d="M12 22v-6C12 7 17 4 23 4c0 7-4 11-11 11ZM12 18C12 10 7 8 1 8c0 7 4 10 11 10Z"/></svg>Seed a project</a>
+              <a class="button" href="#fork"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><g id="fork-mark"><circle cx="5" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="18" cy="5" r="3"/><path d="M5 8v8m13-8c0 7-13 2-13 8"/></g></svg>Fork a project</a>
+            </div>
+          </div>
+          <div class="explore-tools">
+            <div class="row" role="group" aria-label="Explore contributions">
+              <button id="public-work" aria-pressed="true">Public branches</button>
+              <button id="my-work" aria-pressed="false">On this device</button>
+            </div>
+            <div class="query">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+              <input id="explore-query" type="search" placeholder="Search branches" aria-label="Search contributions in Explorer" />
+            </div>
+            <select id="explore-stage" aria-label="Filter by current stage"><option value="">All stages</option></select>
+          </div>
+          <div id="public-tools" class="row">
+            <button id="choose-repo" class="link" aria-expanded="false" aria-controls="explore-project">
+              <span id="source-repo"></span><span aria-hidden="true">⌄</span><span class="sr">Change project</span>
+            </button>
+            <button id="reload-project" class="link" aria-label="Refresh from GitHub" title="Refresh from GitHub">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4v6h-6M3 20v-6h6M4 9a9 9 0 0 1 16-2l1 3M3 14l1 3a9 9 0 0 0 16-2"/></svg>
+            </button>
+            <span id="explore-status" class="small" role="status"></span>
+          </div>
+          <form id="explore-project" class="row" hidden>
+            <label for="explore-repo">Public GitHub project</label>
+            <input required id="explore-repo" spellcheck="false" autocapitalize="none" placeholder="owner/repository" />
+            <button class="primary">Explore</button>
+            <button type="button" class="link" id="explore-default">Use Branchloom</button>
+          </form>
+          <a id="resume" hidden></a>
+          <template id="branch-icon">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M6 3v12m12-6q0 9-9 9"/>
+            </svg>
+          </template>
+          <div id="results"></div>
+          <div class="row between explore-foot">
+            <p class="small" id="result-count" role="status"></p>
+            <a href="#loom">Compare in The Loom →</a>
+          </div>
+        </section>
+      </div>
+      <div id="learn" hidden>
+        <div class="depth-bar">
+          <a href="#home">← Explorer</a>
+          <label for="depth">Technical detail</label>
+          <div class="depth-control">
+            <input type="range" min="0" max="2" step="1" id="depth" value="0" />
+            <div class="row between">
+              <button type="button" class="link" data-depth="0">Overview</button>
+              <button type="button" class="link" data-depth="1">Workflow</button>
+              <button type="button" class="link" data-depth="2">Protocol</button>
+            </div>
+          </div>
+        </div>
+        <section class="learn-intro">
+          <p class="eyebrow">The experiment</p>
+          <h1>Who gets to <em>make software?</em></h1>
+          <p>Free software gives you the freedom to run, study, change and share it. Branchloom asks whether a volunteer who spots a problem can shape the result as directly as the person who writes the fix.</p>
+          <div class="level-summary" role="status">
+            <p class="small" id="depth-summary"></p>
+            <button class="link" id="jump-detail"></button>
+          </div>
+        </section>
+        <section class="chapter" id="story">
+          <p class="eyebrow">01 &nbsp; / &nbsp; Try an example</p>
+          <h2>One feature, <em>five contributors.</em></h2>
+          <p>Follow a community garden’s Saturday filter from a question to a working prototype. Choose a stage to see who helped.</p>
+          <div id="story-stages" role="group" aria-label="Garden example stages"></div>
+          <div class="example">
+            <div aria-live="polite">
+              <h3 id="story-person"></h3>
+              <p id="story-action"></p>
+              <div data-min="1">
+                <code id="story-branch"></code>
+                <h4>Two checks for <span id="story-stage"></span></h4>
+                <ul id="story-checks"></ul>
+              </div>
+            </div>
+            <div class="garden">
+              <h3>Try the Saturday filter</h3>
+              <label><input type="checkbox" id="saturdays" /> Open Saturdays only</label>
+              <ul>
+                <li><span>Fri 7 Jun · Plant herbs</span> 3 places</li>
+                <li class="full"><span>Sat 8 Jun · Pick peas</span> Full</li>
+                <li class="available"><span>Sat 15 Jun · Sow beans</span> 2 places</li>
+              </ul>
+              <button id="replay" class="link">Replay Lee’s test on the first build</button>
+              <p class="small" role="status" id="test-outcome"></p>
+            </div>
+          </div>
+          <div data-min="2" class="details-grid">
+            <div>
+              <h3>Inside the checkpoint</h3>
+              <p>Each edit records the fields that changed. Replay <code>events</code> in order to rebuild the draft. An edit to evidence reopens the affected stages. The earlier words stay in the history.</p>
+              <p class="small">Illustrative event for the selected stage. An edit alone leaves both checks open.</p>
+            </div>
+            <pre id="story-event" tabindex="0"></pre>
+          </div>
+        </section>
+        <section class="chapter">
+          <p class="eyebrow">02 &nbsp; / &nbsp; Start a contribution</p>
+          <h2>Where will your idea live?</h2>
+          <p>Choose a starting point. Your first draft stays on this device. Your GitHub account is the identity you publish under.</p>
+          <div class="paths">
+            <a href="#seed">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#seed-mark"/></svg>
+              <span><strong>Seed →</strong>Give a new idea its own project.</span>
+            </a>
+            <a href="#fork">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#fork-mark"/></svg>
+              <span><strong>Fork →</strong>Add, change or remove something in an existing project.</span>
+            </a>
+          </div>
+          <div data-min="1" class="details-grid">
+            <p>A Seed starts independently, even when a similar project exists. Choose Public for open collaboration. The default is Private.</p>
+            <p>A Fork starts from a specific Git commit. Work in your GitHub fork, or directly in your repository if you own it. The original stays intact.</p>
+          </div>
+          <div data-min="2">
+            <div class="flow" id="setup-flow" role="group" aria-label="Seed and Fork setup flow">
+              <div class="lanes">
+                <div><strong>Seed</strong><span>Choose name and visibility</span><span>New project ID · no parents</span></div>
+                <div><strong>Fork</strong><span>Pin commit · verify manifest and process</span><span>Keep project ID · record parent and operation</span></div>
+              </div>
+              <div class="junction"></div>
+              <strong>Local draft → check a stage → authorize publication</strong>
+              <div class="junction split"></div>
+              <div class="lanes">
+                <div><span>Initialize your repository with README, manifest and process</span></div>
+                <div><span>Use your repository or fork at the pinned commit</span></div>
+              </div>
+              <div class="junction"></div>
+              <strong>Push <code>.branchloom/contribution.json</code> to <code>branchloom/&lt;id&gt;</code></strong>
+            </div>
+            <div class="details-grid">
+              <div>
+                <h3>A handoff you can inspect</h3>
+                <p>Switch between a sample Seed and a Fork from Branchloom’s public history. The format calls a Fork <code>branch</code>. Its <code>flow.revision</code> pins the Git commit, while a variation’s parent pins a checkpoint.</p>
+                <label for="record-example">Example record</label>
+                <select id="record-example">
+                  <option value="fork">Fork · contributor credits</option>
+                  <option value="seed">Seed · garden shifts</option>
+                </select>
+                <p class="small" id="record-source"></p>
+              </div>
+              <pre id="record-data" tabindex="0" aria-label="Full example handoff JSON"></pre>
+            </div>
+          </div>
+        </section>
+        <section class="chapter">
+          <p class="eyebrow">03 &nbsp; / &nbsp; Leave a public record</p>
+          <h2>When can someone pick it up?</h2>
+          <p>Each stage has two checks. You decide when the evidence meets both. On an open project, push each passing stage to your branch. Someone else can try it as soon as that commit is public, even before a merge.</p>
+          <div data-min="1" class="details-grid">
+            <div>
+              <h3>Confirm here</h3>
+              <p>The guide asks a question and quotes your words. Correct anything it misunderstood. For Build and Test, confirm what actually happened. You can also download the draft and pass it on unfinished.</p>
+            </div>
+            <div>
+              <h3>Publish separately</h3>
+              <p>Use Share → Review GitHub setup with a connected agent or the local app. Check the account, destination, visibility and history, including deleted text. Approve the push and check the commit link. Push code and tests separately to that same branch.</p>
+            </div>
+          </div>
+          <div data-min="2" class="flow" role="group" aria-label="Stage review, publication and integration flow">
+            <strong>Stage notes → review both checks</strong>
+            <div class="junction split"></div>
+            <div class="lanes">
+              <div><strong>Gap or incorrect quote</strong><span>Revise notes ↺ review again</span></div>
+              <div><strong>Both checks pass</strong><span>Human confirms → local checkpoint</span></div>
+            </div>
+            <div class="down"></div>
+            <strong>Review the destination and authorize the push</strong>
+            <div class="junction split"></div>
+            <div class="lanes">
+              <div><strong>History diverged</strong><span>Stop · reopen the latest handoff or vary it</span></div>
+              <div><strong>New or extended history</strong><span>Push commit → verify on GitHub</span></div>
+            </div>
+            <div class="down"></div>
+            <strong>Repeat for each stage · open a pull request when ready → review → merge</strong>
+          </div>
+          <h3>Who gets credit?</h3>
+          <p>In <a href="#loom">The Loom</a>, compare contributions and combine their records. Integrate the actual files and test the result. Publish the prototype with everyone’s name, role and source, from Maya’s first question to Noor’s fix.</p>
+          <div data-min="1">
+            <h4>Garden shifts · illustrative credits</h4>
+            <ol class="bylines" id="bylines"></ol>
+          </div>
+          <div data-min="2" class="details-grid">
+            <div>
+              <h3>Two sources, one handoff</h3>
+              <p>Combine pins both source checkpoints in <code>parents</code>. Matching projects and setup can keep their target. Different targets create a private Seed. Review the inherited credits for omissions.</p>
+              <div class="flow" role="group" aria-label="Combining two contributions with different setup">
+                <div class="lanes" id="source-lanes"></div>
+                <div class="junction"></div>
+                <strong>Different setup → private Seed with both credits</strong>
+              </div>
+              <p class="small">Example parents from the two public snapshots in Explorer.</p>
+            </div>
+            <pre id="combined-data" tabindex="0" aria-label="Combined parent references"></pre>
+          </div>
         </section>
         <section class="invite">
           <div>
-            <h2>Can you pass on an idea in five minutes?</h2>
-            <p>Try it on your phone. Tell us where you got stuck.</p>
+            <h2>Try the experiment</h2>
+            <p>Can someone continue your idea after five minutes on a phone? Try a local draft or share a public observation on GitHub. You review it before posting.</p>
           </div>
-          <button id="experiment">Add an observation</button>
+          <div class="row">
+            <button id="experiment">Add an observation</button>
+            <a class="button primary" id="learn-join" target="_blank" rel="noopener noreferrer">Join on GitHub</a>
+          </div>
         </section>
         <section class="intent">
           <h2>Our founding intent</h2>
@@ -76,11 +289,11 @@
       <section id="setup" hidden>
         <nav class="row between" aria-label="Start a project">
           <a href="#home">Home</a>
-          <div class="row"><a href="#seed">Seed</a><a href="#branch">Branch</a></div>
+          <div class="row"><a href="#seed">Seed</a><a href="#fork">Fork</a></div>
         </nav>
         <div id="seed">
           <h2>Seed a project</h2>
-          <p>Start an independent project, even if you’re reimagining something that already exists.</p>
+          <p>Start an independent project. Seeds are private by default. Choose Public in Project settings to let anyone follow your work.</p>
           <form id="begin">
             <label for="thought">What should someone be able to do?</label>
             <textarea id="thought" rows="3" required maxlength="12000"
@@ -103,8 +316,8 @@
           </form>
         </div>
         <div id="branch" hidden>
-          <h2>Branch from a project</h2>
-          <p>Choose the project you want to help. Paste its GitHub link or look up the person who started it.</p>
+          <h2>Fork a project</h2>
+          <p>Choose a project and a change. When you publish, your branch starts at the selected commit in your GitHub fork. If you own the project, the branch goes there directly.</p>
           <div id="picker">
             <form id="lookup">
               <label for="address">GitHub repository or account</label>
@@ -144,17 +357,18 @@
             <textarea id="change" rows="3" required maxlength="12000"></textarea>
             <p class="small">Your suggestion stays separate until someone reviews it. The original project stays intact.</p>
             <div id="branch-peek"></div>
-            <button class="primary" id="start-branch">Review branch</button>
+            <button class="primary" id="start-branch">Review fork</button>
           </form>
         </div>
+        <p class="small" id="device-note" role="status" hidden></p>
         <p class="small" id="setup-info"></p>
       </section>
       <section id="loom" hidden>
         <div class="row between">
           <h2>The Loom</h2>
-          <div class="row"><a class="button" href="#seed">Seed</a><a class="button primary" href="#branch">Branch</a></div>
+          <div class="row"><a class="button" href="#seed">Seed</a><a class="button primary" href="#fork">Fork</a></div>
         </div>
-        <p>Explore related ideas. Select two or more to combine them.</p>
+        <p>Select Compare on two or more contributions to combine their records and credits. You’ll integrate the files and verify the prototype separately.</p>
         <div class="filters">
           <input
             type="search"
@@ -191,7 +405,7 @@
         <div class="row between">
           <a href="#loom">The Loom</a>
           <div class="row">
-            <button id="fork">Vary draft</button><button id="handoff" class="primary">Share</button>
+            <button id="vary">Vary draft</button><button id="handoff" class="primary">Share</button>
           </div>
         </div>
         <div id="project-info" class="small"></div>
@@ -258,7 +472,8 @@
                   <label for="difference">Who gains or loses an option?</label>
                   <textarea id="difference" rows="2"></textarea>
                 </div>
-                <label for="credit">Contributors</label><input id="credit" />
+                <label for="credit">Contributors and their work</label>
+                <textarea id="credit" rows="3" placeholder="Your name or GitHub handle, what you did and a link. Include anyone missing from the source credits."></textarea>
                 <label for="source">Source or preview</label><input id="source" />
                 <label for="context">Context</label><textarea id="context" rows="3"></textarea>
                 <label for="next">Next useful step</label><textarea id="next" rows="2"></textarea>

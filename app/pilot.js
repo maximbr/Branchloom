@@ -22,7 +22,7 @@ function showAccount(message) {
   $('pilot-user').textContent = user ? '@' + user + ' · GitHub Copilot' : 'GitHub Copilot pilot';
   $('pilot-note').textContent = message || (user
     ? 'Each reply uses your Copilot allowance. You approve GitHub changes separately.'
-    : 'Invited testers can use their own Copilot account for Seed and Branch. Your drafts stay on this device.');
+    : 'Invited testers can use their own Copilot account for Seed and Fork. Your drafts stay on this device.');
   $('pilot-login').textContent = user ? 'Sign out' : 'Sign in with GitHub';
   $('pilot-login').classList.toggle('primary', !user);
   $('pilot-login').disabled = false;

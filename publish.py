@@ -337,12 +337,13 @@ def seed_files(record, repo):
     intent = outcome(record)
     meta = {**MANIFEST, 'id': record['project'], 'name': name, 'origin': repo,
             'intent': intent, 'registered': [], 'extensions': record['extensions']}
-    invitation = (f'Open [Branchloom](https://www.branchloom.org/#branch/{repo}) and choose Find.'
+    invitation = (f'Open [Branchloom](https://www.branchloom.org/#fork/{repo}) and choose Find.'
                   if record['flow']['visibility'] == 'public' else
                   f'In [Branchloom](https://github.com/maximbr/Branchloom#choose-how-to-work) with GitHub connected, '
-                  f'choose Branch and enter `{repo}`.')
+                  f'choose Fork and enter `{repo}`.')
     readme = (f'# {name}\n\n{intent}\n\n## Contribute\n\n{invitation} '
-              'Describe what to add, change or remove. Include a test and what you observed.\n')
+              'Describe what to add, change or remove. Record your evidence and credits. '
+              'Push each confirmed stage to your contribution branch under your GitHub account.\n')
     return {'README.md': readme, MANIFEST_FILE: 'const project = ' + serialize(meta).strip() + ';\n',
             PROCESS_FILE: PROCESS}
 
@@ -391,14 +392,14 @@ def execute(record, approved):
         if not entry:
             raise ValueError('Existing branch has no handoff. Choose a fresh branch.')
         if unchanged_or_conflict(json.loads(entry), record):
-            return result(record, current, default, 'Already up to date.')
+            return result(record, current, default, 'Already up to date.', parent)
     elif create != 'seed':
         parent = flow.get('revision') or head(repo, default)
-    write_files(repo, parent, {FILE: serialize(record)}, branch, 'Record ' + branch, not ref)
-    return result(record, current, default, 'Saved on ' + repo + ' · ' + branch)
+    commit = write_files(repo, parent, {FILE: serialize(record)}, branch, 'Record ' + branch, not ref)
+    return result(record, current, default, 'Saved on ' + repo + ' · ' + branch, commit)
 
 
-def result(record, current, default, message):
+def result(record, current, default, message, commit=None):
     repo, origin, branch = (current[k] for k in ('repo', 'origin', 'branch'))
     if repo.lower() != origin.lower():
         default = api('repos/' + origin)['default_branch']
@@ -406,10 +407,17 @@ def result(record, current, default, message):
     fields = current_fields(record)
     intent = outcome(record, fields)
     title = flow.get('change', 'Contribution').capitalize() + ' · ' + intent.splitlines()[0][:80]
-    source = f"Seed · {repo}" if flow.get('kind') == 'seed' else f"Branch · {origin}"
+    source = f"Seed · {repo}" if flow.get('kind') == 'seed' else f"Fork · {origin}"
     if flow.get('revision'):
         source += f" @ {flow['revision']} · {flow['change']}"
     credits = [fields.get('credit'), *(p.get('credit') for p in record['parents'] if isinstance(p, dict))]
+    byline = ', '.join(dict.fromkeys(c.strip() for c in credits if isinstance(c, str) and c.strip()))
+    handoff = f'https://github.com/{repo}/blob/{commit or branch}/{FILE}'
+    # A long list can exceed the compare URL budget. Never cut off a contributor's name.
+    if len(quote(byline)) > 1500:
+        byline = 'Use Share → Creative credits → Copy credits to add the full list before submitting.'
+    elif not isinstance(credits[0], str) or not credits[0].strip():
+        byline = 'Add your name and contribution before submitting.\n\n' + byline
 
     def observed(stage):
         return (fields.get((stage, 'result')) or
@@ -421,7 +429,7 @@ def result(record, current, default, message):
         ('How to try it', (observed('build') or fields.get('source') or 'Add the steps to try this change.')[:300]),
         ('Evidence', (observed('test') or 'Describe what you tried and observed.')[:400]),
         ('Next step', fields.get('next', '')[:200]),
-        ('Credits', ', '.join(dict.fromkeys(c for c in credits if isinstance(c, str) and c))[:300]),
+        ('Credits', byline.strip() + f'\n\n[Full handoff and source credits]({handoff})'),
     ]
     body = '\n\n'.join(f'## {heading}\n\n{text}' for heading, text in sections)
     query = urlencode({'quick_pull': '1', 'title': title, 'body': body})

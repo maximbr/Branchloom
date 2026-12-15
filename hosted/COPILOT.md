@@ -7,7 +7,7 @@ The integration on GitHub Pages ships **disabled**. The [standalone Render pilot
 One GitHub sign-in connects the contributor to their own [Copilot subscription](https://docs.github.com/en/copilot/how-tos/copilot-sdk/setup/github-oauth). The same GitHub identity owns the new repository or fork. The tester needs Copilot access that allows the SDK and permission to install the GitHub App. An organization may limit either. Installing the app grants repository access. The author still confirms each proposed write in Branchloom.
 
 - **Seed** saves a draft locally. After confirming a guided step, review the full history and approve creation of a private or public personal repository, its starter files and a contribution branch.
-- **Branch** lists accessible projects with a matching manifest. Selecting one verifies the process and pins a commit. Choose Add, Change or Remove, then confirm the outcome. Review the destination before creating or reusing a personal fork and writing the contribution branch. Owners branch directly.
+- **Fork** lists accessible projects with a matching manifest. Selecting one verifies the process and pins a commit. Choose Add, Change or Remove, then confirm the outcome. Review the destination before creating or reusing a personal fork and writing the contribution branch. Owners branch directly.
 - Both paths write the handoff. The guide can suggest code and tests. It has no execution tools. The contributor follows the comparison link to review and submit a pull request on GitHub.
 
 ## Render Free pilot
@@ -60,5 +60,5 @@ Run the [automated checks](../CONTRIBUTING.md#repository-checks) first. They sim
 
 1. On a phone, open Seed and sign in. Check that GitHub returns to Seed. Enter a short idea. Open Peek & Tweak and change the style. Check a quote, correct the guide and confirm one step. Inspect the proposed private repository through **Share** → **Review GitHub setup** → **Check GitHub destination**. Back out once and verify no repository was created.
 2. Approve an unused test name. Open the repository and check the README, manifest, process and contribution branch. Repeat an identical save and verify no duplicate commit.
-3. Open Branch and choose **My GitHub repositories**. Select the new Seed. Try a change and check that the approved branch starts at the chosen commit. For a real fork, repeat against a compatible public test project owned by someone else who permits test contributions. Check the comparison link and leave submission to the author.
+3. Open Fork and choose **My GitHub repositories**. Select the new Seed. Try a change and check that the approved branch starts at the chosen commit. For a real fork, repeat against a compatible public test project owned by someone else who permits test contributions. Check the comparison link and leave submission to the author.
 4. Stop a request, reopen a downloaded handoff and sign out. Verify that restarting the guide or publishing requires sign-in. Confirm an uninvited identity cannot use either endpoint.
