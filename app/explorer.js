@@ -9,7 +9,7 @@ function explorerItems(items, query, stage) {
   return uniqueItems(items).map((item) => ({ item, state: stateOf(item.record) }))
     .filter(({ item, state }) => (!stage || state.stage === stage) &&
       [titleOf(state), aim(state), state.next, credits(item.record, state), item.repo,
-        item.branch || branchName(item.record), flowLabel(item.record), stages.get(state.stage)?.name]
+        item.branch, branchName(item.record), flowLabel(item.record), stages.get(state.stage)?.name]
         .join(' ').toLowerCase().includes(term))
     .sort((a, b) => Date.parse(latest(b.item.record).at) - Date.parse(latest(a.item.record).at));
 }
@@ -34,7 +34,7 @@ function explorerCard(item, state) {
   if (description !== titleOf(state)) card.append(el('p', description));
   const bottom = el('div', undefined, 'row between');
   if (locations.length) {
-    const source = link(item.branch || branchName(record), locations[0]);
+    const source = link(item.onDefault ? item.branch + ' · ' + record.id : item.branch || branchName(record), locations[0]);
     source.title = item.repo;
     source.prepend($('branch-icon').content.cloneNode(true));
     bottom.append(source);

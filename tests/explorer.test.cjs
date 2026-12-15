@@ -51,7 +51,8 @@ test('initial GitHub reads only the project, using public GETs and pinned branch
     assert.ok(!url.includes('private-idea'));
     return {
       ok: true,
-      json: async () => [{ name: 'main' }, { name: app.snapshots[0].branch, commit: { sha } }],
+      json: async () => url.endsWith('/Branchloom') ? { default_branch: 'main' } :
+        [{ name: 'main', commit: { sha } }, { name: 'work/other' }],
       text: async () => url.endsWith('manifest.js') ? read('.branchloom/manifest.js') :
         JSON.stringify(app.snapshots[0].record),
     };
@@ -60,9 +61,14 @@ test('initial GitHub reads only the project, using public GETs and pinned branch
   const result = await app.scanNetwork(() => {}, app.project.origin, true);
   assert.equal(result.rootOnly, true);
   assert.equal(result.items.length, 1);
+  assert.equal(result.repos[0].branches, 1);
+  assert.equal(result.items[0].branch, 'main');
+  assert.equal(result.items[0].onDefault, true);
+  assert.equal(app.explorerItems(result.items, 'branchloom/contributor-credits', '').length, 1);
   assert.ok(result.items[0].location.endsWith('/tree/' + sha));
   assert.deepEqual(calls, [
-    'https://raw.githubusercontent.com/maximbr/Branchloom/HEAD/.branchloom/manifest.js',
+    'https://api.github.com/repos/maximbr/Branchloom',
+    'https://raw.githubusercontent.com/maximbr/Branchloom/main/.branchloom/manifest.js',
     'https://api.github.com/repos/maximbr/Branchloom/branches?per_page=100&page=1',
     'https://raw.githubusercontent.com/maximbr/Branchloom/' + sha + '/.branchloom/contribution.json',
   ]);
@@ -75,4 +81,35 @@ test('the story covers every installed stage and Join opens the repository obser
   const join = read('index.html').match(/<a [^>]*class="button primary join"[^>]*href="([^"]+)"/);
   assert.equal(join[1], 'https://github.com/' + project.origin + '/issues/new?template=thought.md');
   assert.ok(read('.github/ISSUE_TEMPLATE/thought.md').includes('observation'));
+});
+
+test('non-main defaults, duplicate checkpoints and missing or unreadable handoffs', async () => {
+  const sha = 'a'.repeat(40);
+  const tip = 'b'.repeat(40);
+  let status = 200;
+  const app = load(async url => {
+    if (url.endsWith('/Branchloom')) return Response.json({ default_branch: 'trunk' });
+    if (url.includes('/branches?')) return Response.json([
+      { name: 'trunk', commit: { sha } },
+      { name: 'branchloom/contributor-credits', commit: { sha: tip } },
+    ]);
+    if (url.endsWith('manifest.js')) return new Response(read('.branchloom/manifest.js'));
+    if (url.includes(sha) && status !== 200) return new Response('', { status });
+    return Response.json(app.snapshots[0].record);
+  });
+  const scan = () => app.scanNetwork(() => {}, app.project.origin, true);
+  const same = await scan();
+  assert.deepEqual(same.errors, []);
+  const rows = app.explorerItems(same.items, '', '');
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].item.locations.length, 2);
+  status = 404;
+  const starter = await scan();
+  assert.equal(starter.items.length, 1);
+  assert.equal(starter.repos[0].branches, 1);
+  assert.deepEqual(starter.errors, []);
+  status = 403;
+  const partial = await scan();
+  assert.equal(partial.items.length, 1);
+  assert.match(partial.errors[0], /trunk.*403/);
 });

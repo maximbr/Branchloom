@@ -40,20 +40,28 @@ async function rawFile(repo, ref, file) {
 
 async function scanNetwork(progress, root = project.origin, rootOnly = false) {
   const queue = new Map();
-  function add(repo, ref = 'HEAD') {
+  function add(repo, defaultBranch) {
     if (validRepo(repo) && !queue.has(repo.toLowerCase()))
-      queue.set(repo.toLowerCase(), { repo, ref });
+      queue.set(repo.toLowerCase(), { repo, defaultBranch });
   }
   if (!validRepo(root)) throw Error('Enter a public repository as owner/repo.');
   add(root);
   if (!rootOnly && root === project.origin) for (const repo of project.registered) add(repo);
   const result = { time: now(), rootOnly, repos: [], items: [], errors: [] };
-  for (const { repo, ref } of queue.values()) {
+  for (const { repo, defaultBranch } of queue.values()) {
     progress(repo);
     const summary = { repo, branches: 0, status: 'Unknown' };
     result.repos.push(summary);
+    // A merged handoff may outlive its contribution branch. Fork listings already
+    // supply the default branch name. Resolve it for roots instead of assuming main.
+    let primary = defaultBranch;
     try {
-      const meta = projectManifest(await rawFile(repo, ref, 'manifest.js'));
+      primary ||= (await github(repo)).default_branch;
+    } catch (error) {
+      result.errors.push(repo + ' default branch · ' + error.message);
+    }
+    try {
+      const meta = projectManifest(await rawFile(repo, primary || 'HEAD', 'manifest.js'));
       summary.status = meta.extensions.length ? 'Extended' : 'Compatible';
       summary.intent = meta.intent;
       summary.version = meta.protocol + ' · ' + meta.process;
@@ -62,21 +70,27 @@ async function scanNetwork(progress, root = project.origin, rootOnly = false) {
     }
     try {
       await pagesOf(repo, 'branches', async (branch) => {
-        if (!branch.name.startsWith('branchloom/')) return;
-        summary.branches++;
+        const contribution = branch.name.startsWith('branchloom/');
+        if (!contribution && branch.name !== primary) return;
+        if (contribution) summary.branches++;
         try {
           const sha = branch.commit.sha;
+          if (!validSha(sha)) throw Error('Missing branch commit.');
           const raw = JSON.parse(await rawFile(repo, sha, 'contribution.json'));
           const legacy = compatibility(raw) === 'Legacy';
           const record = legacy ? await migrate(raw) : validate(raw);
+          if (!contribution) summary.branches++;
           result.items.push({
             record,
             repo,
             branch: branch.name,
+            onDefault: !contribution,
             location: 'https://github.com/' + repo + '/tree/' + sha,
             legacy,
           });
         } catch (error) {
+          // A new project's default branch may only contain a manifest and process.
+          if (!contribution && error.message === 'File 404') return;
           result.errors.push(repo + ' ' + branch.name + ' · ' + error.message);
         }
       });

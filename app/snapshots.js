@@ -7,7 +7,7 @@ const snapshots = [
   {
     "repo": "maximbr/Branchloom",
     "branch": "branchloom/contributor-credits",
-    "location": "https://github.com/maximbr/Branchloom/tree/ce3eb250ccfcce954a8cbff063185ba4ae1fe72c",
+    "location": "https://github.com/maximbr/Branchloom/tree/b78cf18ca4607aa64d481984239600282c08eb4c",
     "record": {
       "protocol": "2.0.0",
       "project": "branchloom",
@@ -89,6 +89,60 @@ const snapshots = [
           "changes": {
             "notes": "Review the working example and attribution report on this branch. Credits are based on recorded work and require a human check for omissions.",
             "next": "Ask a first-time visitor to find an open Saturday, identify whose report changed the filter and explain when their own contribution becomes public."
+          }
+        },
+        {
+          "id": "explorer-define",
+          "at": "2026-12-15T05:44:35.508Z",
+          "kind": "edit",
+          "stage": "define",
+          "changes": {
+            "title": "Explore the work behind a Saturday shift",
+            "intent": "Follow a volunteer’s question through a test and a working fix. Find the people, Git branches and records behind the result.",
+            "notes": "A visitor should be able to explore real work and learn without creating an account, then sign in on GitHub to offer an observation. If GitHub is unavailable, the visitor should still be able to try the example and inspect clearly labeled snapshots.",
+            "credit": "maximbr — social free software experiment, Explorer-first design, public stage history, credit for every role and the technical detail slider.\nCodex — documentation, example, Explorer, learning controls, implementation and checks.",
+            "context": "Follow-up to the contributor credits handoff on PR #1. Timestamps mark when the review notes were assembled. The garden story and its names are illustrative."
+          }
+        },
+        {
+          "id": "explorer-design",
+          "at": "2026-12-15T05:44:35.509Z",
+          "kind": "edit",
+          "stage": "design",
+          "changes": {
+            "notes": "Keep the existing garden story in one place. Let visitors replay the first build and the fix while increasing the detail from people to checks to Git flows and handoffs.",
+            "result": "Start with the two pinned handoffs for fast offline reading. Label the snapshots and refresh from GitHub on HTTPS. A repository scan and an on-device search stay separate. Confirm that changing detail does not lose the current chapter."
+          }
+        },
+        {
+          "id": "explorer-build",
+          "at": "2026-12-15T05:44:35.510Z",
+          "kind": "edit",
+          "stage": "build",
+          "changes": {
+            "source": "https://github.com/maximbr/Branchloom/tree/08a258bda82651df19eb583471845762f82cbe0c",
+            "notes": "Open index.html, search the public branches, then choose Learn more. Try the Saturday filter, replay the first build and return to the fix. Switch to Protocol and compare the Seed and Fork JSON.",
+            "result": "The static site opened directly in Chromium. Both public records could be inspected offline. The live read of maximbr/Branchloom returned both contribution branches and the Fork form pinned the selected commit."
+          }
+        },
+        {
+          "id": "explorer-test",
+          "at": "2026-12-15T05:44:35.511Z",
+          "kind": "edit",
+          "stage": "test",
+          "changes": {
+            "notes": "Check the original filter against the fix, failed GitHub reads, mobile navigation, stage changes, history replay and explicit publication.",
+            "result": "33 Node tests and 21 Python tests passed. Worker build passed. Chromium checks covered 320–1920 CSS pixels. The first build showed June 8 and 15. The fix kept only June 15. The slider preserved the chapter and stored the level. Reopening the legacy handoff twice kept a single copy. Tested cancellation with a simulated model and fallback with a simulated 403. The signed-out GitHub link redirected to login with the observation form as its destination. No signed-in posting, real AI run, physical phone or timed newcomer trial."
+          }
+        },
+        {
+          "id": "explorer-share",
+          "at": "2026-12-15T05:44:35.512Z",
+          "kind": "edit",
+          "stage": "share",
+          "changes": {
+            "notes": "Explorer opens on public contributions. GitHub signs people in when they choose to offer an observation. The learning examples do not create drafts. A public observation and a stage commit are separate actions.",
+            "next": "Ask a newcomer on a phone to reproduce Lee’s finding, name the person who fixed it and locate the corresponding Test checkpoint without help."
           }
         }
       ],
