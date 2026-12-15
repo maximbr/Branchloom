@@ -16,7 +16,7 @@ Open `index.html` in a local checkout. In the footer, choose **Customize this vi
 
 Search public contributions by branch, person or goal. Filter by current stage and open a record to see the evidence and next step. Choose the repository name to explore another public project. **On this device** shows local drafts.
 
-The static site shows two pinned handoffs immediately, then checks the project’s branches directly on GitHub over HTTPS. Refresh to include public forks. The downloaded copy starts offline. **Join on GitHub** opens a public observation form. GitHub handles sign-in and you decide whether to post. Browsing and learning require no account, AI model or Branchloom server.
+The static site shows two pinned handoffs immediately, then checks the project’s branches directly on GitHub over HTTPS. Refresh to include public forks. The downloaded copy starts offline. **Join on GitHub** opens the [Branchloom repository](https://github.com/maximbr/Branchloom). Browsing and learning require no account, AI model or Branchloom server.
 
 In **How it works**, follow five people improving a garden calendar. The slider moves from **Overview** to **Workflow** (branches and checks) to **Protocol** (flow diagrams, events and full example handoffs). The setting stays on this device.
 
