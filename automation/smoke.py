@@ -24,17 +24,17 @@ def get(url, revision):
         return response.read(2_000_000), response.headers
 
 
-def check(revision, baseline, read, fetch=get):
+def check(revision, read, fetch=get):
     live, headers = fetch(PILOT + '/live', revision)
     if json.loads(live).get('live') is not True:
         raise ValueError('Pilot is not live')
     deployed = headers.get('X-Branchloom-Revision')
-    if deployed != revision and (deployed or not baseline):
+    if deployed != revision:
         raise ValueError('Pilot revision does not match main')
     health = json.loads(fetch(PILOT + '/health', revision)[0])
     if health.get('ready') is not True:
         raise ValueError('Pilot is not ready')
-    if not baseline and health.get('access') != 'copilot':
+    if health.get('access') != 'copilot':
         raise ValueError('Render must allow all GitHub users with Copilot access')
     html = read('index.html')
     if b'data-guide="browser" data-copilot-api="" data-github-client=""' not in html:
@@ -58,7 +58,6 @@ def check(revision, baseline, read, fetch=get):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('revision')
-    parser.add_argument('--baseline', action='store_true', help='PR check against already published main')
     args = parser.parse_args()
     if not re.fullmatch('[0-9a-f]{40}', args.revision):
         parser.error('Expected a full Git commit SHA')
@@ -66,10 +65,10 @@ def main():
     def read(path):
         return subprocess.check_output(['git', 'show', args.revision + ':' + path])
 
-    deadline = time.monotonic() + (120 if args.baseline else 720)
+    deadline = time.monotonic() + 720
     while True:
         try:
-            check(args.revision, args.baseline, read)
+            check(args.revision, read)
             print('Pages and pilot checks passed for', args.revision)
             return
         except (ValueError, URLError, OSError) as exc:

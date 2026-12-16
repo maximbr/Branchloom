@@ -53,20 +53,20 @@ class SmokeTests(unittest.TestCase):
                 if path not in ('/live', '/health'):
                     self.responses[smoke.PAGES + path] = self.read(path[1:] or 'index.html'), {}
 
-    def run_check(self, baseline=False):
-        smoke.check(SHA, baseline, self.read, lambda url, rev: self.responses[url])
+    def run_check(self):
+        smoke.check(SHA, self.read, lambda url, rev: self.responses[url])
 
-    def test_both_hosts_and_cold_rollout(self):
+    def test_both_hosts_require_exact_release(self):
         self.run_check()
-        self.responses[smoke.PILOT + '/live'][1].clear()
-        self.run_check(True)
-        with self.assertRaises(ValueError):
-            self.run_check()
+        for revision in (None, 'b' * 40):
+            headers = {} if not revision else {'X-Branchloom-Revision': revision}
+            with patch.dict(self.responses, {smoke.PILOT + '/live': (b'{"live":true}', headers)}):
+                with self.assertRaisesRegex(ValueError, 'revision'):
+                    self.run_check()
 
     def test_access_policy_after_release(self):
         for data in (b'{"ready":true}', b'{"ready":true,"access":"invited"}'):
             with patch.dict(self.responses, {smoke.PILOT + '/health': (data, {})}):
-                self.run_check(True)
                 with self.assertRaisesRegex(ValueError, 'Copilot access'):
                     self.run_check()
 
