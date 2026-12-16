@@ -3,143 +3,181 @@
   "project": "branchloom",
   "process": "collaborative-creation@1.0.0",
   "extensions": [],
-  "id": "contributor-credits",
+  "id": "806fab257d3266fd5cf933a550841779",
   "parents": [
     {
-      "id": "branchloom",
-      "revision": "3d70ad0806c7943d90552c17209d04e6a2155023",
-      "repository": "maximbr/Branchloom",
-      "relation": "refines",
-      "title": "Branchloom",
-      "credit": "maximbr/Branchloom contributors",
-      "intent": "Anyone can take a software idea as far as they want, then leave it so others can understand, try, extend or combine it.",
-      "location": "https://github.com/maximbr/Branchloom/tree/3d70ad0806c7943d90552c17209d04e6a2155023"
+      "id": "field-guide",
+      "revision": "f75a0b7c085abf45f193e3054c259a70",
+      "relation": "extends",
+      "title": "Explore, learn and customize Branchloom",
+      "intent": "Connect a task to its contributors and make the interface easy to edit in an offline checkout.",
+      "credit": "Max Braitmaiere proposed the experience, selected the combined design and requested one release branch. Codex implemented and tested it with AI-generated artwork. Branchloom contributors built the Explorer and invite-only pilot., maximbr/Branchloom contributors, maximbr — social free software experiment, Explorer-first design, public stage history, credit for every role and the technical detail slider.\nCodex — documentation, example, Explorer, learning controls, implementation and checks., maximbr/Branchloom contributors",
+      "location": "https://github.com/maximbr/Branchloom/tree/775a578123dc895101974f41bcd155b870f35947"
     }
   ],
   "events": [
     {
-      "id": "aa2b13224b01919bae154e0401c0d205",
-      "at": "2026-12-14T14:21:44.911Z",
+      "id": "ed2c70711a10672a2722625678e1e758",
+      "at": "2026-12-16T11:23:43.055Z",
       "kind": "branch",
       "stage": "imagine",
       "changes": {
-        "notes": "A volunteer who reports a problem and a developer who fixes it both need a way to see their work in the finished prototype.",
-        "source": "https://github.com/maximbr/Branchloom/tree/3d70ad0806c7943d90552c17209d04e6a2155023",
-        "title": "From a Saturday shift to five creative credits",
-        "context": "Retrospective handoff for review. Times indicate when the record was assembled. The garden and its contributors are illustrative.",
-        "credit": "maximbr — product direction and the public contribution model.\nCodex — documentation, example, implementation and checks."
+        "notes": "A loom interface allowing to continuously pull in suggested code from any public repository that matches the users current goal. Allow evaluation and AI recommendations of how to best integrate, merge and or splice the multiple sources / branches",
+        "context": "Imagine\nA newcomer needs a concrete way to contribute. A person working in a checkout should be able to ask an AI assistant to adapt any feature and see the result after reloading.\n\nDesign\nUse one shared slider across Explorer, the illustrated Garden Shifts story and The Loom. Keep the example distinct from scanned contributions. Real maps show documented sources and checkpoints. Share one checkout between Pages and Render while keeping their runtime settings separate.\n\nBuild\nOpen index.html locally. Try Testing, follow Lee into The Loom, then use Customize this view with AI in the footer. Edit app/design.js or app/theme.css and reload. The pilot and Pages share a release branch.\n\nTest\nCheck viewport widths from 320 to 1920, change detail, compare records, reopen a legacy handoff, change settings in a second local copy and exercise both deployment modes with simulated services.\n41 JavaScript and 30 Python tests passed. Worker build passed. Chromium preserved the story selection, showed the revised local layout and handled a simulated GitHub denial and guide cancellation. Only the simulated Render version offered pilot sign-in. No live sign-in, write, physical phone trial or Render switch was performed.",
+        "source": "https://github.com/maximbr/Branchloom/tree/5d56de186f5984b144a95ebae1c66bc9a2da4176",
+        "next": "After review and merge, link the existing Render service and Blueprint to main. Verify its revision and health alongside Pages. Can a newcomer customize a task on their own?"
       }
     },
     {
-      "id": "e15f637ab38f2f46ee4cbc2abda10fd2",
-      "at": "2026-12-14T14:21:44.913Z",
+      "id": "8afc754015baabde30038229307acb3a",
+      "at": "2026-12-16T11:26:06.918Z",
+      "kind": "edit",
+      "stage": "imagine",
+      "changes": {
+        "notes": "A loom interface allowing to continuously pull in suggested code from any public repository that matches the users current goal. Allow evaluation and AI recommendations of how to best integrate, merge and or splice the multiple sources / branches\n\nA visually rich and practical experience to pull and evaluate existing public code components/snippets on the higher level based on maturity, quality and reliability - taking into context the expected project stage (private prototype vs a shared public published product)"
+      }
+    },
+    {
+      "id": "beb41a20fc0c6595e363e99ef35f51b7",
+      "at": "2026-12-16T11:27:55.375Z",
+      "kind": "edit",
+      "stage": "imagine",
+      "changes": {
+        "notes": "A loom interface allowing to continuously pull in suggested code from any public repository that matches the users current goal. Allow evaluation and AI recommendations of how to best integrate, merge and or splice the multiple sources / branches\n\nA visually rich and practical experience to pull and evaluate existing public code components/snippets on the higher level based on maturity, quality and reliability - taking into context the expected project stage (private prototype vs a shared public published product)\n\nA non technical person trying to solve a need. The flow should guide them through the various nuances of their personal goal and the best possible engineering approach to date"
+      },
+      "guideQuestion": "Who would use this first, and what are they trying to build?"
+    },
+    {
+      "id": "c3d52ebc637d60f489009c7207c9e50e",
+      "at": "2026-12-16T11:28:48.793Z",
+      "kind": "edit",
+      "stage": "imagine",
+      "changes": {
+        "notes": "A loom interface allowing to continuously pull in suggested code from any public repository that matches the users current goal. Allow evaluation and AI recommendations of how to best integrate, merge and or splice the multiple sources / branches\n\nA visually rich and practical experience to pull and evaluate existing public code components/snippets on the higher level based on maturity, quality and reliability - taking into context the expected project stage (private prototype vs a shared public published product)\n\nA non technical person trying to solve a need. The flow should guide them through the various nuances of their personal goal and the best possible engineering approach to date\n\nNot knowing whether what they want is possible or impossible, already exists partially or in another form"
+      },
+      "guideQuestion": "What’s one everyday problem they want to solve?"
+    },
+    {
+      "id": "19c3166df70c7dbc44218969b223459d",
+      "at": "2026-12-16T11:33:00.850Z",
+      "kind": "edit",
+      "stage": "imagine",
+      "changes": {
+        "notes": "A loom interface allowing to continuously pull in suggested code from any public repository that matches the users current goal. Allow evaluation and AI recommendations of how to best integrate, merge and or splice the multiple sources / branches\n\nA visually rich and practical experience to pull and evaluate existing public code components/snippets on the higher level based on maturity, quality and reliability - taking into context the expected project stage (private prototype vs a shared public published product)\n\nA non technical person trying to solve a need. The flow should guide them through the various nuances of their personal goal and the best possible engineering approach to date\n\nNot knowing whether what they want is possible or impossible, already exists partially or in another form\n\nFor example I want to ease any parent that would like to volunteer in their kids school. See what’s upcoming and signup for a one time spot or weekly slots\n\nMaybe there are already pretty decent solutions, how can I decide which ones to pull into my Loom?"
+      },
+      "guideQuestion": "What’s one moment when you wished you could solve something, but weren’t sure whether code could help?"
+    },
+    {
+      "id": "a85b6c38a713d5d9cc4e39d2e9527405",
+      "at": "2026-12-16T11:33:29.304Z",
+      "kind": "review",
+      "stage": "imagine",
+      "changes": {},
+      "review": {
+        "quote1": "For example I want to ease any parent that would like to volunteer in their kids school. See what’s upcoming and signup for a one time spot or weekly slots",
+        "quote2": "A non technical person trying to solve a need",
+        "gap": "",
+        "action": "Start with one parent task, such as finding and signing up for a weekly volunteer slot.",
+        "proposal": "Help a parent find a dependable way to see school volunteer opportunities and sign up for a one-time or weekly slot. The Loom could help compare existing tools before suggesting what to bring into their project."
+      }
+    },
+    {
+      "id": "587ec740a35d227f5db59b27619e751d",
+      "at": "2026-12-16T11:33:29.304Z",
+      "kind": "complete",
+      "stage": "imagine",
+      "changes": {},
+      "guide": {
+        "style": "plain",
+        "lens": "people",
+        "observed": false
+      }
+    },
+    {
+      "id": "24ab7093920d570511c61d8ad880ab93",
+      "at": "2026-12-16T11:33:29.304Z",
+      "kind": "visit",
+      "stage": "define",
+      "changes": {}
+    },
+    {
+      "id": "00df7b533ed9dcc6681cee45f6524904",
+      "at": "2026-12-16T11:34:50.243Z",
       "kind": "edit",
       "stage": "define",
       "changes": {
-        "intent": "A newcomer can choose Seed or Fork, find the branch for a confirmed stage and trace each source used in a prototype.",
-        "notes": "Show the work of a first-time tester alongside a maintainer. Preserve old invitations and point to the full record when a credit list is too long for a review link."
-      }
+        "notes": "Yes that should be done with AI strictly within the contribution guidelines"
+      },
+      "guideQuestion": "Can a newcomer successfully customize a task on their own without help from a contributor?"
     },
     {
-      "id": "901f8375caff7b4c0695aefd58be9242",
-      "at": "2026-12-14T14:21:44.913Z",
-      "kind": "edit",
-      "stage": "design",
-      "changes": {
-        "notes": "Use one garden feature to connect a question, sketch, implementation, test and release. Show the example branch for each. Keep the GitHub write separate from human confirmation.",
-        "result": "Choose a small filter the reader can try. Check whether hiding a full Saturday makes the effect of the test visible."
-      }
-    },
-    {
-      "id": "f30933ceb3b468d125e59ba65881504a",
-      "at": "2026-12-14T14:21:44.913Z",
-      "kind": "edit",
-      "stage": "build",
-      "changes": {
-        "source": "https://github.com/maximbr/Branchloom/tree/0fa8ff1f02bb63fb4369a229fe23e16cdde13134",
-        "notes": "Open index.html and select Open Saturdays only. Compare two contributions in The Loom, combine them and open Share to inspect Creative credits.",
-        "result": "The Worker build completed. Running the app logic on sample records produced separate source entries, a missing credit prompt and a link to the saved handoff in the pull request preview."
-      }
-    },
-    {
-      "id": "6c9f281ce7a4fecfe2ec08b5ca681c5c",
-      "at": "2026-12-14T14:21:44.913Z",
-      "kind": "edit",
-      "stage": "test",
-      "changes": {
-        "notes": "Check the two entry paths, old links, inherited credits, a missing credit and a long list. Confirm that publishing still requires separate approval.",
-        "result": "29 Node tests and 21 Python tests passed. The old #branch and new #fork links open the same setup in the routing test. Legacy handoffs reopened. The publisher fixture kept the handoff link pinned on first save, repeat and update. Browser layout and a timed human trial are still unverified."
-      }
-    },
-    {
-      "id": "ac7a487b2cc7056e0bb1c7eade498e27",
-      "at": "2026-12-14T14:21:44.913Z",
-      "kind": "edit",
-      "stage": "share",
-      "changes": {
-        "notes": "Review the working example and attribution report on this branch. Credits are based on recorded work and require a human check for omissions.",
-        "next": "Ask a first-time visitor to find an open Saturday, identify whose report changed the filter and explain when their own contribution becomes public."
-      }
-    },
-    {
-      "id": "explorer-define",
-      "at": "2026-12-15T05:44:35.508Z",
+      "id": "ecc3e47d835ed96d9f246d685db1ecd2",
+      "at": "2026-12-16T11:35:26.971Z",
       "kind": "edit",
       "stage": "define",
       "changes": {
-        "title": "Explore the work behind a Saturday shift",
-        "intent": "Follow a volunteer’s question through a test and a working fix. Find the people, Git branches and records behind the result.",
-        "notes": "A visitor should be able to explore real work and learn without creating an account, then sign in on GitHub to offer an observation. If GitHub is unavailable, the visitor should still be able to try the example and inspect clearly labeled snapshots.",
-        "credit": "maximbr — social free software experiment, Explorer-first design, public stage history, credit for every role and the technical detail slider.\nCodex — documentation, example, Explorer, learning controls, implementation and checks.",
-        "context": "Follow-up to the contributor credits handoff on PR #1. Timestamps mark when the review notes were assembled. The garden story and its names are illustrative."
+        "notes": "Yes that should be done with AI strictly within the contribution guidelines\n\nYes"
+      },
+      "guideQuestion": "If a request conflicts with the contribution guidelines, should AI explain why and suggest a compliant alternative?"
+    },
+    {
+      "id": "81477bdd92b1a89bc81c9cbb69a29ca1",
+      "at": "2026-12-16T11:55:36.290Z",
+      "kind": "edit",
+      "stage": "define",
+      "changes": {
+        "notes": "Yes that should be done with AI strictly within the contribution guidelines\n\nYes\n\nI want an actual AI guided visual experience for the loom itself"
+      },
+      "guideQuestion": "Is this the change you want?"
+    },
+    {
+      "id": "97e79a5ce9b1d5ae370a84626fb6df19",
+      "at": "2026-12-16T11:59:06.366Z",
+      "kind": "edit",
+      "stage": "define",
+      "changes": {
+        "notes": "Yes that should be done with AI strictly within the contribution guidelines\n\nYes\n\nI want an actual AI guided visual experience for the loom itself\n\nIt should present the preview in a cascade of information, starting with a clear explanation and preview images, scrolling deeper runs through technical changes and finally the code. So full transparency of the process is curated to cater the most basic user"
+      },
+      "guideQuestion": "What should the guide show first: a change preview, comparisons of existing code, or both?"
+    },
+    {
+      "id": "a69d9ea8042536354344b362dd421d48",
+      "at": "2026-12-16T11:59:42.052Z",
+      "kind": "review",
+      "stage": "define",
+      "changes": {},
+      "review": {
+        "quote1": "It should present the preview in a cascade of information, starting with a clear explanation and preview images, scrolling deeper runs through technical changes and finally the code.",
+        "quote2": "Yes that should be done with AI strictly within the contribution guidelines",
+        "gap": "",
+        "action": "Use one newcomer task to shape the guided preview from explanation through code.",
+        "proposal": "Before, a newcomer may need help understanding how a task would change. After, the Loom uses AI to guide them through a clear explanation and preview images, then reveals technical changes and code as they explore. Success: they customize a task, review each layer, and see the permitted change after reloading. Edge case: a request outside the contribution guidelines gets a compliant alternative and makes no change. Preserve the existing contribution guidelines."
       }
     },
     {
-      "id": "explorer-design",
-      "at": "2026-12-15T05:44:35.509Z",
-      "kind": "edit",
+      "id": "bf1d4c69394d446bf2df59b6a8f6d5ba",
+      "at": "2026-12-16T11:59:42.052Z",
+      "kind": "complete",
+      "stage": "define",
+      "changes": {},
+      "guide": {
+        "style": "plain",
+        "lens": "people",
+        "observed": false
+      }
+    },
+    {
+      "id": "5f7871d40fd105f90765fe8ef7d2fda6",
+      "at": "2026-12-16T11:59:42.052Z",
+      "kind": "visit",
       "stage": "design",
-      "changes": {
-        "notes": "Keep the existing garden story in one place. Let visitors replay the first build and the fix while increasing the detail from people to checks to Git flows and handoffs.",
-        "result": "Start with the two pinned handoffs for fast offline reading. Label the snapshots and refresh from GitHub on HTTPS. A repository scan and an on-device search stay separate. Confirm that changing detail does not lose the current chapter."
-      }
-    },
-    {
-      "id": "explorer-build",
-      "at": "2026-12-15T05:44:35.510Z",
-      "kind": "edit",
-      "stage": "build",
-      "changes": {
-        "source": "https://github.com/maximbr/Branchloom/tree/08a258bda82651df19eb583471845762f82cbe0c",
-        "notes": "Open index.html, search the public branches, then choose Learn more. Try the Saturday filter, replay the first build and return to the fix. Switch to Protocol and compare the Seed and Fork JSON.",
-        "result": "The static site opened directly in Chromium. Both public records could be inspected offline. The live read of maximbr/Branchloom returned both contribution branches and the Fork form pinned the selected commit."
-      }
-    },
-    {
-      "id": "explorer-test",
-      "at": "2026-12-15T05:44:35.511Z",
-      "kind": "edit",
-      "stage": "test",
-      "changes": {
-        "notes": "Check the original filter against the fix, failed GitHub reads, mobile navigation, stage changes, history replay and explicit publication.",
-        "result": "33 Node tests and 21 Python tests passed. Worker build passed. Chromium checks covered 320–1920 CSS pixels. The first build showed June 8 and 15. The fix kept only June 15. The slider preserved the chapter and stored the level. Reopening the legacy handoff twice kept a single copy. Tested cancellation with a simulated model and fallback with a simulated 403. The signed-out GitHub link redirected to login with the observation form as its destination. No signed-in posting, real AI run, physical phone or timed newcomer trial."
-      }
-    },
-    {
-      "id": "explorer-share",
-      "at": "2026-12-15T05:44:35.512Z",
-      "kind": "edit",
-      "stage": "share",
-      "changes": {
-        "notes": "Explorer opens on public contributions. GitHub signs people in when they choose to offer an observation. The learning examples do not create drafts. A public observation and a stage commit are separate actions.",
-        "next": "Ask a newcomer on a phone to reproduce Lee’s finding, name the person who fixed it and locate the corresponding Test checkpoint without help."
-      }
+      "changes": {}
     }
   ],
   "flow": {
     "kind": "branch",
     "repo": "maximbr/Branchloom",
-    "revision": "3d70ad0806c7943d90552c17209d04e6a2155023",
+    "revision": "6af65907ae5b9d724cf7e517fe6862554f76e330",
     "visibility": "public",
     "change": "change"
   }
