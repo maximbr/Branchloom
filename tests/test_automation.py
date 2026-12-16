@@ -42,34 +42,45 @@ class SmokeTests(unittest.TestCase):
         import subprocess
         subprocess.run(["node", "hosted/build.mjs"], cwd=ROOT, check=True)
         self.read = lambda path: (ROOT / path).read_bytes()
-        self.site = preview.Preview(Pilot('public-id', 'secret', [1], SITE))
+        self.site = preview.Preview(Pilot('public-id', 'secret', '*', SITE))
         self.responses = {}
         with patch.dict('os.environ', RENDER_GIT_COMMIT=SHA):
-            for path in ('/live', '/health', '/', '/app/style.css', '/app/explorer.js', '/app/pilot.js'):
+            for path in ('/live', '/health', '/', '/app/style.css', '/app/explorer.js', '/app/pilot.js',
+                         '/app/workspace.js', '/app/field-guide.css'):
                 status, headers, data = get(self.site, path)
                 self.assertEqual(status, 200)
                 self.responses[smoke.PILOT + path] = data.replace(SITE.encode(), smoke.PILOT.encode()), headers
                 if path not in ('/live', '/health'):
                     self.responses[smoke.PAGES + path] = self.read(path[1:] or 'index.html'), {}
 
-    def run_check(self, baseline=False):
-        smoke.check(SHA, baseline, self.read, lambda url, rev: self.responses[url])
+    def run_check(self):
+        smoke.check(SHA, self.read, lambda url, rev: self.responses[url])
 
-    def test_both_hosts_and_cold_rollout(self):
+    def test_both_hosts_require_exact_release(self):
         self.run_check()
-        self.responses[smoke.PILOT + '/live'][1].clear()
-        self.run_check(True)
-        with self.assertRaises(ValueError):
-            self.run_check()
+        for revision in (None, 'b' * 40):
+            headers = {} if not revision else {'X-Branchloom-Revision': revision}
+            with patch.dict(self.responses, {smoke.PILOT + '/live': (b'{"live":true}', headers)}):
+                with self.assertRaisesRegex(ValueError, 'revision'):
+                    self.run_check()
+
+    def test_access_policy_after_release(self):
+        for data in (b'{"ready":true}', b'{"ready":true,"access":"invited"}'):
+            with patch.dict(self.responses, {smoke.PILOT + '/health': (data, {})}):
+                with self.assertRaisesRegex(ValueError, 'Copilot access'):
+                    self.run_check()
 
     def test_failures(self):
         for url, data in [
                 (smoke.PILOT + '/health', b'{"ready":false}'),
                 (smoke.PAGES + '/', self.responses[smoke.PILOT + '/'][0]),
-                (smoke.PILOT + '/', self.read('index.html')),
-                (smoke.PAGES + '/app/explorer.js', b'old')]:
+                (smoke.PILOT + '/', self.read('index.html'))]:
             with patch.dict(self.responses, {url: (data, {})}), self.assertRaises(ValueError):
                 self.run_check()
+        for name, site in [('Pages', smoke.PAGES), ('Render', smoke.PILOT)]:
+            with patch.dict(self.responses, {site + '/app/explorer.js': (b'old', {})}):
+                with self.assertRaisesRegex(ValueError, f'{name} asset app/explorer.js differs from {SHA[:12]}'):
+                    self.run_check()
         with patch.dict('os.environ', RENDER_GIT_COMMIT='invalid'):
             self.assertNotIn('X-Branchloom-Revision', get(self.site, '/live')[1])
 

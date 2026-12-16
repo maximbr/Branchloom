@@ -16,7 +16,7 @@ function initFieldGuide() {
 }
 
 function showFieldGuide(view, id) {
-  $('welcome').hidden = view !== 'home';
+  $('welcome').hidden = view !== 'home' || pilotEnabled;
   $('toolbar').hidden = !['home', 'learn', 'loom'].includes(view);
   $('toolbar').querySelector('.starts').hidden = view !== 'home';
   $('crumb').hidden = view === 'home';
@@ -73,6 +73,7 @@ function taskRow(task) {
 
 // File paths and literal labels only. Never include draft contents or remote records.
 const editTargets = {
+  about: { 'Public introduction and sign-in': 'index.html, app/field-guide.css, app/workspace.js, app/pilot.js' },
   home: {
     'Homepage and tasks': 'app/design.js, app/field-guide.js, app/field-guide.css',
     'Search, records and filters': 'app/explorer.js, app/explorer.css, app/discovery.js',

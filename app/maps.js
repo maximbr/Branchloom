@@ -62,7 +62,7 @@ function selectExample(id) {
   for (const node of document.querySelectorAll('[data-person]'))
     node.setAttribute('aria-pressed', String(node.dataset.step ? node.dataset.step === id : node.dataset.person === name));
   $('open-map').href = '#loom/' + id;
-  if (!selectedRecord) showGardenInspector();
+  if (workspaceOpen() && !selectedRecord) showGardenInspector();
 }
 
 function showGardenInspector() {
@@ -189,14 +189,20 @@ function changeZoom(value) {
   $('zoom-in').disabled = zoom === 2;
 }
 
-function initMaps() {
+function initPeople() {
   for (const person of people) {
     const name = garden[person.stage][0];
     const card = button(undefined, () => showStage(stages.get(person.stage)));
     card.dataset.person = name;
     card.append(portrait(person), el('strong', name), el('span', person.action));
     $('portraits').append(card);
+    const personLink = link('', '#learn/' + person.stage);
+    personLink.append(portrait(person), el('strong', name), el('small', person.label));
+    $('meet').append(personLink);
   }
+}
+
+function initMaps() {
   drawGarden($('mini-map'), true);
   $('map-source').onchange = () => {
     selectedRecord = $('map-source').value;

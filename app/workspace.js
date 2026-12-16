@@ -1,5 +1,7 @@
 'use strict';
 const $ = (id) => document.getElementById(id);
+// Keep online drafts, guide answers and publication links separate by verified GitHub ID.
+let accountPrefix = '';
 const storagePrefix = 'branchloom:2:';
 const library = new Map();
 const chosen = new Map();
@@ -38,14 +40,14 @@ function modal(heading) {
 }
 function read(key) {
   try {
-    return localStorage.getItem(key);
+    return localStorage.getItem(accountPrefix + key);
   } catch {
     return null;
   }
 }
 function write(key, value) {
   try {
-    localStorage.setItem(key, value);
+    localStorage.setItem(accountPrefix + key, value);
     return true;
   } catch {
     temporary = true;
@@ -605,6 +607,42 @@ async function importFile(raw) {
     if (old) notify('Converted a legacy handoff. Its original is included in the history.');
   }
 }
+function workspaceOpen() {
+  // Independent, self-hosted Worker builds supply their own guide.
+  return offlineWorkspace || document.documentElement.dataset.guide === 'hosted' ||
+    (pilotEnabled && pilotAccount?.provider === 'copilot' && pilotAccount.expires > Date.now());
+}
+
+function workspaceLink(hash) {
+  // Only forward recognized project routes to the fixed workspace host.
+  if (workspaceOpen() || pilotEnabled) return hash;
+  const target = /^#(home|seed|loom(?:\/[a-z]+)?|(?:fork|branch)(?:\/[\w.-]+\/[\w.-]+)?)$/.test(hash)
+    ? hash : '#home';
+  return 'https://branchloom-pilot.onrender.com/' + target;
+}
+
+function initNavigation() {
+  const ready = workspaceOpen();
+  document.body.classList.toggle('workspace', ready);
+  for (const id of ['nav-explore', 'nav-loom', 'story-link', 'experiment', 'amend']) $(id).hidden = !ready;
+  $('workspace-title').hidden = !pilotEnabled;
+  $('learn-enter').hidden = ready;
+  $('open-workspace').href = $('enter-workspace').href = $('learn-enter').href = workspaceLink('#home');
+  if (ready) {
+    $('nav-about').textContent = 'About';
+    document.querySelector('.brand').href = '#home';
+    $('open-workspace').textContent = $('enter-workspace').textContent = 'Open Explorer →';
+  } else {
+    $('back-home').href = '#about';
+    $('back-home').textContent = '← About';
+    for (const path of document.querySelectorAll('[data-path]')) path.removeAttribute('href');
+    if (pilotEnabled) {
+      $('to-render').hidden = true;
+      $('sign-in-actions').append($('pilot'));
+    }
+  }
+}
+
 function route() {
   commitEdit();
   resetGuide();
@@ -612,16 +650,20 @@ function route() {
   $('modal').close();
   currentView = location.hash;
   // Older invitations use #branch. The handoff format still uses kind: branch.
-  const [, routeName, id] = currentView.match(/^#(work|loom|home|learn|seed|fork|branch)(?:\/(.+))?$/) || [];
-  const page = routeName === 'fork' ? 'branch' : routeName;
+  const [, routeName, id] = currentView.match(/^#(about|work|loom|home|learn|seed|fork|branch)(?:\/(.+))?$/) || [];
+  const ready = workspaceOpen();
+  const requested = routeName === 'fork' ? 'branch' : routeName;
+  const publicPage = requested === 'learn' || requested === 'about';
+  const page = ready || publicPage ? requested : (requested ? 'signin' : 'about');
+  if (page === 'signin' && !pilotEnabled) $('to-render').href = workspaceLink(currentView);
   active = page === 'work' ? library.get(id) : null;
   if (active && !['Compatible', 'Extended'].includes(compatibility(active))) {
     inspect({ record: active });
     active = null;
   }
   const setup = page === 'seed' || page === 'branch';
-  const view = active ? 'work' : ['loom', 'learn'].includes(page) ? page : setup ? 'setup' : 'home';
-  for (const name of ['work', 'loom', 'home', 'learn', 'setup']) $(name).hidden = name !== view;
+  const view = active ? 'work' : ['loom', 'learn', 'about', 'signin'].includes(page) ? page : setup ? 'setup' : 'home';
+  for (const name of ['about', 'signin', 'work', 'loom', 'home', 'learn', 'setup']) $(name).hidden = name !== view;
   showFieldGuide(view, id);
   if (active) {
     chosen.clear();
@@ -631,6 +673,7 @@ function route() {
   } else if (setup) showSetup(page, id);
   else if (view === 'loom') renderLoom();
   else if (view === 'home') openExplorer();
+  $('nav-about').ariaCurrent = view === 'about' ? 'page' : null;
   $('nav-explore').ariaCurrent = view === 'home' ? 'page' : null;
   $('nav-learn').ariaCurrent = view === 'learn' ? 'page' : null;
   $('nav-loom').ariaCurrent = view === 'loom' ? 'page' : null;
@@ -649,8 +692,18 @@ function route() {
 }
 
 async function init() {
+  await initPilot();
+  if (pilotAccount) accountPrefix = 'github:' + pilotAccount.userId + ':';
+  initNavigation();
+  initPeople();
+  initLearn();
   $('promise').textContent = project.intent;
   $('version').textContent = 'Protocol ' + project.protocol + ' · Process ' + workflow.version;
+  if (!workspaceOpen()) {
+    window.addEventListener('hashchange', route);
+    route();
+    return;
+  }
   for (const stage of steps) {
     const tab = button(stage.name, () => {
       if (latest(active).stage !== stage.id) update('visit', {}, stage.id);
@@ -660,7 +713,8 @@ async function init() {
     $('filter').add(new Option(stage.name, stage.id));
   }
   try {
-    for (const key of Object.keys(localStorage).filter((k) => k.startsWith(storagePrefix))) {
+    for (const key of Object.keys(localStorage)
+      .filter(k => k.startsWith(accountPrefix + storagePrefix)).map(k => k.slice(accountPrefix.length))) {
       try {
         const record = validate(JSON.parse(read(key)));
         if (key === storagePrefix + record.id) library.set(record.id, record);
@@ -687,7 +741,6 @@ async function init() {
   } catch {
     notify('Some drafts could not be loaded. Use a handoff file to resume.');
   }
-  await initPilot();
   initProjects();
   initGuide();
   const founding = {
@@ -771,9 +824,8 @@ async function init() {
   for (const id of ['filter', 'search', 'scope', 'relation']) $(id).oninput = renderLoom;
   initExplorer();
   initFieldGuide();
-  initLearn();
   window.addEventListener('storage', (event) => {
-    if (!event.key?.startsWith(storagePrefix) || !event.newValue) return;
+    if (!workspaceOpen() || !event.key?.startsWith(accountPrefix + storagePrefix) || !event.newValue) return;
     try {
       const incoming = validate(JSON.parse(event.newValue));
       library.set(incoming.id, incoming);

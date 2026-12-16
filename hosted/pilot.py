@@ -1,4 +1,4 @@
-"""Single-process WSGI service for the invite-only Branchloom pilot."""
+"""Single-process WSGI service for the GitHub and Copilot workspace."""
 from collections import deque
 from dataclasses import dataclass, field
 from http import HTTPStatus
@@ -77,16 +77,27 @@ class Pilot:
         self.site = site
         self.client = client
         self.secret = secret
-        self.invited = frozenset(invited)
+        self.public = invited == '*'
+        self.invited = frozenset() if self.public else frozenset(invited)
         self.sessions = {}
         self.lock = threading.Lock()
         self.guide = threading.BoundedSemaphore(1)
         self.logins = deque()
-        self.turns = {user: deque() for user in self.invited}
+        self.turns = {}
 
-    def limit(self, queue, maximum):
+    @property
+    def configured(self):
+        return bool(self.client and self.secret and (self.public or self.invited))
+
+    @staticmethod
+    def identity(session):
+        return {'login': session.login, 'userId': session.user_id, 'provider': 'copilot',
+                'ttl': max(0, int(session.expires - time.monotonic()))}
+
+    def limit(self, maximum, user_id=None):
         with self.lock:
             now = time.monotonic()
+            queue = self.logins if user_id is None else self.turns.setdefault(user_id, deque())
             while queue and queue[0] < now - 60:
                 queue.popleft()
             if len(queue) >= maximum:
@@ -98,27 +109,43 @@ class Pilot:
         if not (isinstance(code, str) and re.fullmatch(r'[A-Za-z0-9_-]{1,256}', code)
                 and isinstance(verifier, str) and re.fullmatch(r'[A-Za-z0-9_-]{43}', verifier)):
             raise Problem(400, 'Sign in again with GitHub.')
-        self.limit(self.logins, 30)
+        self.limit(30)
         result = request_json(TOKEN_URL, 'POST', {
             'client_id': self.client, 'client_secret': self.secret,
             'code': code, 'code_verifier': verifier, 'redirect_uri': self.site + '/'})
         token = result.get('access_token')
         if not token:
             raise Problem(401, 'GitHub did not accept the sign-in. Try again.')
+        token_deadline = time.monotonic() + int(result.get('expires_in', 3600))
         user = github(token)('user')
-        if user['id'] not in self.invited:
-            raise Problem(403, 'This GitHub account isn’t invited to the pilot.')
+        if not self.public and user['id'] not in self.invited:
+            raise Problem(403, 'This deployment restricts access to invited GitHub accounts.')
+        if not self.guide.acquire(blocking=False):
+            raise Problem(429, 'Copilot is busy. Please try signing in again shortly.')
+        try:
+            try:
+                ready = copilot_guide.available(token, user['login'])
+            except Exception:
+                # SDK errors can include private account details.
+                raise Problem(503, 'Could not verify GitHub Copilot. Check your access and try again, or run locally.') from None
+            if not ready:
+                raise Problem(403, 'GitHub Copilot access is required. Check your plan and organization settings or run locally.')
+        finally:
+            self.guide.release()
         key = secrets.token_urlsafe(32)
-        ttl = min(3600, int(result.get('expires_in', 3600)))
+        ttl = min(3600, int(token_deadline - time.monotonic()))
+        if ttl <= 0:
+            raise Problem(401, 'Sign in again with GitHub.')
+        session = Session(token, user['id'], user['login'], time.monotonic() + ttl)
         with self.lock:
-            self.sessions[key] = Session(token, user['id'], user['login'], time.monotonic() + ttl)
-        return {'login': user['login'], 'session': key, 'ttl': ttl}
+            self.sessions[key] = session
+        return {**self.identity(session), 'session': key, 'ttl': ttl}
 
     def ask(self, session, data):
         if not self.guide.acquire(blocking=False):
             raise Problem(429, 'The guide is answering another question. Try again shortly.')
         try:
-            self.limit(self.turns[session.user_id], 12)
+            self.limit(12, session.user_id)
             prompt = copilot_guide.verify('prompt', data)
             if prompt.get('stale'):
                 raise Problem(409, 'The guide was updated. Reload to see the current prompt.')
@@ -155,11 +182,12 @@ class Pilot:
         return publish.execute(record, review[2])
 
     def post(self, path, auth, data):
-        if not self.client or not self.secret or not self.invited:
+        if not self.configured:
             raise Problem(503, 'The guide has not been configured.')
         with self.lock:
             now = time.monotonic()
             self.sessions = {k: v for k, v in self.sessions.items() if v.expires > now}
+            self.turns = {uid: q for uid, q in self.turns.items() if q and q[-1] > now - 60}
             key = auth[7:] if auth.startswith('Bearer ') else ''
             session = self.sessions.get(key)
             if path == '/auth/logout':
@@ -170,7 +198,7 @@ class Pilot:
         if not session:
             raise Problem(401, 'Sign in again with GitHub.')
         if path == '/auth/session':
-            return {'login': session.login}
+            return self.identity(session)
         if path == '/api/guide':
             return self.ask(session, data)
         binding = publish.transport.set(github(session.token))
@@ -182,7 +210,7 @@ class Pilot:
     def handle(self, env):
         path, method = env['PATH_INFO'], env['REQUEST_METHOD']
         if path == '/health' and method == 'GET':
-            return (200, {'ready': True}) if self.client and self.secret and self.invited else (503, {'ready': False})
+            return (200, {'ready': True, 'access': 'copilot' if self.public else 'invited'}) if self.configured else (503, {'ready': False})
         if path not in ROUTES:
             raise Problem(404, 'Unknown endpoint.')
         if env.get('HTTP_ORIGIN') != self.site:
@@ -221,8 +249,9 @@ class Pilot:
 
 
 def create_app():
-    # The initial allowlist contains only maximbr. Changes require an operator restart.
-    invited = [int(value) for value in os.getenv('PILOT_GITHUB_IDS', '8150602').split(',') if value.strip()]
+    # Only an explicit wildcard opens a deployment. An empty list disables sign-in.
+    setting = os.getenv('PILOT_GITHUB_IDS', '8150602').strip()
+    invited = '*' if setting == '*' else [int(value) for value in setting.split(',') if value.strip()]
     client = os.getenv('GITHUB_CLIENT_ID', '').strip()
     if os.getenv('PILOT_RENDER_PREVIEW') == '1':
         from .preview import Preview

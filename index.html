@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#fcf6e9" />
     <meta name="referrer" content="no-referrer" />
     <meta name="description" content="Explore an experiment in social free software. Contribute an idea, design, test or working prototype. Keep your work on your GitHub branch and credit everyone who shaped it." />
-    <title>Branchloom Explorer · An experiment in social free software</title>
+    <title>Branchloom · An experiment in social free software</title>
     <link rel="icon" href="branchloom.svg" />
     <link rel="stylesheet" href="app/style.css" />
     <link rel="stylesheet" href="app/explorer.css" />
@@ -46,11 +46,12 @@
       </svg>
     </template>
     <header>
-      <a href="#home" class="brand"><img src="branchloom.svg" alt="" />Branchloom</a>
+      <a href="#about" class="brand"><img src="branchloom.svg" alt="" />Branchloom</a>
       <nav aria-label="Main">
-        <a id="nav-explore" href="#home">Explorer</a>
+        <a id="nav-about" href="#about">About the Experiment</a>
         <a id="nav-learn" href="#learn">How it works</a>
-        <a id="nav-loom" href="#loom">The Loom</a>
+        <a id="nav-explore" href="#home" hidden>Explorer</a>
+        <a id="nav-loom" href="#loom" hidden>The Loom</a>
       </nav>
       <a class="button primary join" title="Open the Branchloom repository on GitHub" href="https://github.com/maximbr/Branchloom" target="_blank" rel="noopener noreferrer">
         <svg viewBox="0 0 16 16" aria-hidden="true" width="19" height="19" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8a8.01 8.01 0 0 0 5.47 7.6c.4.07.55-.18.55-.39v-1.49c-2.23.49-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.71 1.22 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.96 0-.87.31-1.59.82-2.15-.08-.2-.35-1.02.08-2.12 0 0 .67-.22 2.2.82a7.7 7.7 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.43 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.08-1.87 3.75-3.66 3.95.29.25.55.74.55 1.49v2.32c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg>
@@ -58,15 +59,68 @@
       </a>
     </header>
     <main>
-      <noscript>Enable JavaScript to explore contributions.</noscript>
+      <noscript>Enable JavaScript to try the example or sign in.</noscript>
       <p id="notice" role="status" hidden></p>
       <div id="pilot" class="row between" hidden>
         <div>
-          <strong id="pilot-user">GitHub Copilot pilot</strong>
+          <strong id="pilot-user">GitHub Copilot</strong>
           <p class="small" id="pilot-note" role="status"></p>
         </div>
         <button id="pilot-login" class="primary">Sign in with GitHub</button>
       </div>
+      <div id="about" hidden>
+        <section class="hero" aria-labelledby="about-title">
+          <div>
+            <p class="eyebrow">An experiment in social free software</p>
+            <h1 id="about-title">Who gets to <em>make software?</em></h1>
+            <p class="lead">Can the person who spots a problem shape the solution as much as the person who writes the code? That’s what we’re testing at Branchloom.</p>
+            <div class="row welcome-links">
+              <a class="button primary" id="open-workspace" href="#home">Open workspace →</a>
+              <a class="more" href="#learn">See how it works →</a>
+            </div>
+          </div>
+          <div class="weaving" role="img" aria-label="Three hands weave Git branches into a flowering bean plant"></div>
+        </section>
+        <section class="example-strip" aria-label="Garden Shifts example">
+          <div>
+            <p class="eyebrow">Garden Shifts &nbsp; / &nbsp; An example</p>
+            <h2>One idea, shared credit.</h2>
+            <p>Follow a volunteer’s question from the first sketch to a working Saturday filter. Pick a contributor to see their part.</p>
+          </div>
+          <div id="meet"></div>
+        </section>
+        <section class="ways" aria-label="Choose how to contribute">
+          <div>
+            <p class="eyebrow">Online</p>
+            <h2>Work with GitHub Copilot</h2>
+            <p>Sign in with GitHub to use Explorer, The Loom, Seed and Fork. GitHub Copilot is currently the only fully integrated AI provider online. Guide replies use your own allowance.</p>
+            <a class="button primary" id="enter-workspace" href="#home">Continue with GitHub →</a>
+          </div>
+          <div>
+            <p class="eyebrow">On your computer</p>
+            <h2>Use your own AI tools</h2>
+            <p>Run a local copy with your preferred AI account, a local model or no AI. You can pass prompts to ChatGPT or Gemini and bring the replies back.</p>
+            <div class="row">
+              <a class="button" href="https://github.com/maximbr/Branchloom/archive/refs/heads/main.zip">Download ZIP ↓</a>
+              <a class="text-link" href="https://github.com/maximbr/Branchloom/blob/main/AGENTS-SETUP.md#offline">Local setup →</a>
+            </div>
+          </div>
+        </section>
+      </div>
+      <section id="signin" class="hero" hidden aria-labelledby="access-title">
+        <div>
+          <p class="eyebrow">Online workspace</p>
+          <h1 id="access-title">Sign in with <em>GitHub.</em></h1>
+          <p class="lead">Use Explorer and The Loom to find a project, start your own or build on someone else’s work.</p>
+          <p>GitHub Copilot is currently the only fully integrated AI provider online. We check access when you sign in. Guide replies use your own Copilot allowance.</p>
+          <p>You approve each change before Branchloom publishes it to GitHub.</p>
+          <div id="sign-in-actions">
+            <a id="to-render" class="button primary" href="https://branchloom-pilot.onrender.com/#home">Continue to sign in →</a>
+          </div>
+          <a href="https://github.com/maximbr/Branchloom/blob/main/AGENTS-SETUP.md#offline" class="text-link">Using a different AI? Run locally →</a>
+        </div>
+        <div class="weaving" role="img" aria-label="Hands weaving a project together"></div>
+      </section>
       <section id="welcome" class="hero" hidden>
         <div>
           <p class="eyebrow" id="tagline"></p>
@@ -81,7 +135,7 @@
               <a class="button" href="#seed"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path id="seed-mark" d="M12 22v-6C12 7 17 4 23 4c0 7-4 11-11 11ZM12 18C12 10 7 8 1 8c0 7 4 10 11 10Z"/></svg>Seed a project</a>
               <a class="button" href="#fork"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><g id="fork-mark"><circle cx="5" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="18" cy="5" r="3"/><path d="M5 8v8m13-8c0 7-13 2-13 8"/></g></svg>Fork a project</a>
             </div>
-          <div id="crumb"><a href="#home">← Explorer</a> <span id="crumb-name"></span></div>
+          <div id="crumb"><a id="back-home" href="#home">← Explorer</a> <span id="crumb-name"></span></div>
           <label for="depth">Technical detail</label>
           <div class="depth-control">
             <input type="range" min="0" max="2" step="1" id="depth" value="0" />
@@ -92,7 +146,8 @@
             </div>
           </div>
         </div>
-      <div id="home">
+      <div id="home" hidden>
+        <h1 id="workspace-title" class="sr" hidden>Explorer</h1>
         <section id="opportunities" aria-labelledby="tasks-title">
           <div id="tasks">
             <div class="row between">
@@ -164,7 +219,7 @@
               <p class="eyebrow" id="story-person"></p>
               <h3 id="story-action"></h3>
               <p id="story-summary"></p>
-              <a id="story-link" href="#loom">View the handoff in The Loom →</a>
+              <a id="story-link" hidden>View the handoff in The Loom →</a>
             </div>
             <div id="comparison" hidden>
               <div>Expected<span>✓ Jun 15</span></div>
@@ -205,9 +260,9 @@
           </div>
         </section>
         <section class="learn-intro">
-          <p class="eyebrow">01 &nbsp; / &nbsp; The experiment</p>
-          <h2>Who gets to <em>make software?</em></h2>
-          <p>Free software gives you the freedom to run, study, change and share it. Branchloom asks whether a volunteer who spots a problem can shape the result as directly as the person who writes the fix.</p>
+          <p class="eyebrow">01 &nbsp; / &nbsp; The handoff</p>
+          <h2>What can the next person <em>pick up?</em></h2>
+          <p>Each contributor leaves a goal, what they tried and the next step. The handoff keeps their words and credit together, so someone else can continue without the original chat.</p>
           <div class="level-summary" role="status">
             <p class="small" id="depth-summary"></p>
             <button class="link" id="jump-detail"></button>
@@ -218,13 +273,13 @@
           <h2>Where will your idea live?</h2>
           <p>Choose a starting point. Your first draft stays on this device. Your GitHub account is the identity you publish under.</p>
           <div class="paths">
-            <a href="#seed">
+            <a data-path="seed" href="#seed">
               <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#seed-mark"/></svg>
-              <span><strong>Seed →</strong>Give a new idea its own project.</span>
+              <span><strong>Seed<span class="path-arrow"> →</span></strong>Give a new idea its own project.</span>
             </a>
-            <a href="#fork">
+            <a data-path="fork" href="#fork">
               <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#fork-mark"/></svg>
-              <span><strong>Fork →</strong>Add, change or remove something in an existing project.</span>
+              <span><strong>Fork<span class="path-arrow"> →</span></strong>Add, change or remove something in an existing project.</span>
             </a>
           </div>
           <div data-min="1" class="details-grid">
@@ -273,7 +328,7 @@
             </div>
             <div>
               <h3>Publish separately</h3>
-              <p>Use Share → Review GitHub setup with a connected agent or the local app. Check the account, destination, visibility and history, including deleted text. Approve the push and check the commit link. Push code and tests separately to that same branch.</p>
+              <p>Use Share → Review GitHub setup in the workspace. Check the account, destination, visibility and history, including deleted text. Approve the push and check the commit link. Push code and tests separately to that same branch.</p>
             </div>
           </div>
           <div data-min="2" class="flow" role="group" aria-label="Stage review, publication and integration flow">
@@ -294,7 +349,7 @@
             <strong>Repeat for each stage · open a pull request when ready → review → merge</strong>
           </div>
           <h3>Who gets credit?</h3>
-          <p>In <a href="#loom">The Loom</a>, compare contributions and combine their records. Integrate the actual files and test the result. Publish the prototype with everyone’s name, role and source, from Maya’s first question to Noor’s fix.</p>
+          <p>In <a data-path="loom" href="#loom">The Loom</a>, compare contributions and combine their records. Integrate the actual files and test the result. Publish the prototype with everyone’s name, role and source, from Maya’s first question to Noor’s fix.</p>
           <div data-min="1">
             <h4>Garden shifts · illustrative credits</h4>
             <ol class="bylines" id="bylines"></ol>
@@ -316,17 +371,18 @@
         <section class="invite">
           <div>
             <h2>Try the experiment</h2>
-            <p>Can someone continue your idea after five minutes on a phone? Try a local draft or explore the Branchloom repository on GitHub.</p>
+            <p>Can someone pick up your work in five minutes? Try the workspace or explore Branchloom on GitHub.</p>
           </div>
           <div class="row">
-            <button id="experiment">Add an observation</button>
+            <a class="button" id="learn-enter" href="#home">Open workspace →</a>
+            <button id="experiment" hidden>Add an observation</button>
             <a class="button primary" id="learn-join" target="_blank" rel="noopener noreferrer">Join on GitHub</a>
           </div>
         </section>
         <section class="intent">
           <h2>Our founding intent</h2>
           <p id="promise"></p>
-          <button id="amend">Propose a change</button>
+          <button id="amend" hidden>Propose a change</button>
         </section>
       </div>
       <section id="setup" hidden>

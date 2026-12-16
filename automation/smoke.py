@@ -1,4 +1,4 @@
-"""Read-only checks for the two public deployments. No sign-in or deployment tokens."""
+"""Compare both builds with the selected commit, using local or production HTTP."""
 import argparse
 import json
 import re
@@ -24,20 +24,23 @@ def get(url, revision):
         return response.read(2_000_000), response.headers
 
 
-def check(revision, baseline, read, fetch=get):
+def check(revision, read, fetch=get):
     live, headers = fetch(PILOT + '/live', revision)
     if json.loads(live).get('live') is not True:
         raise ValueError('Pilot is not live')
     deployed = headers.get('X-Branchloom-Revision')
-    if deployed != revision and (deployed or not baseline):
-        raise ValueError('Pilot revision does not match main')
-    if json.loads(fetch(PILOT + '/health', revision)[0]).get('ready') is not True:
+    if deployed != revision:
+        raise ValueError(f'Render revision does not match {revision[:12]}')
+    health = json.loads(fetch(PILOT + '/health', revision)[0])
+    if health.get('ready') is not True:
         raise ValueError('Pilot is not ready')
+    if health.get('access') != 'copilot':
+        raise ValueError('Render must allow all GitHub users with Copilot access')
     html = read('index.html')
     if b'data-guide="browser" data-copilot-api="" data-github-client=""' not in html:
         raise ValueError('Pages must be client-only')
     if fetch(PAGES + '/', revision)[0] != html:
-        raise ValueError('Pages HTML differs from main')
+        raise ValueError(f'Pages HTML differs from {revision[:12]}')
     expected = (html.replace(b'src=".branchloom/', b'src="definitions/')
                 .replace(b'data-guide="browser"', b'data-guide="pilot"')
                 .replace(b'content="no-referrer"', b'content="strict-origin"')
@@ -45,17 +48,16 @@ def check(revision, baseline, read, fetch=get):
     pilot = fetch(PILOT + '/', revision)[0]
     normalized, count = re.subn(rb'data-github-client="[^"]+"', b'data-github-client=""', pilot)
     if count != 1 or normalized != expected:
-        raise ValueError('Pilot HTML or sign-in configuration differs from main')
-    for path in ('app/explorer.js', 'app/pilot.js', 'app/style.css'):
-        for site in (PAGES, PILOT):
+        raise ValueError(f'Render HTML or sign-in configuration differs from {revision[:12]}')
+    for path in ('app/explorer.js', 'app/pilot.js', 'app/workspace.js', 'app/style.css', 'app/field-guide.css'):
+        for name, site in (('Pages', PAGES), ('Render', PILOT)):
             if fetch(site + '/' + path, revision)[0] != read(path):
-                raise ValueError(f'{site}/{path} differs from main')
+                raise ValueError(f'{name} asset {path} differs from {revision[:12]}')
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('revision')
-    parser.add_argument('--baseline', action='store_true', help='PR check against already published main')
     args = parser.parse_args()
     if not re.fullmatch('[0-9a-f]{40}', args.revision):
         parser.error('Expected a full Git commit SHA')
@@ -63,10 +65,10 @@ def main():
     def read(path):
         return subprocess.check_output(['git', 'show', args.revision + ':' + path])
 
-    deadline = time.monotonic() + (120 if args.baseline else 720)
+    deadline = time.monotonic() + 720
     while True:
         try:
-            check(args.revision, args.baseline, read)
+            check(args.revision, read)
             print('Pages and pilot checks passed for', args.revision)
             return
         except (ValueError, URLError, OSError) as exc:

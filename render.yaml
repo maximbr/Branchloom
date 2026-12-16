@@ -12,6 +12,6 @@ services:
     healthCheckPath: /live
     envVars:
       - key: PILOT_GITHUB_IDS
-        value: "8150602"
+        value: "*"
       - key: PILOT_RENDER_PREVIEW
         value: "1"

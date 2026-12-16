@@ -2,9 +2,7 @@
 
 ## Online
 
-The guide is part of both Seed and Fork. The browser and Worker guides require no personal AI provider login. The [public site](https://www.branchloom.org/) uses the browser’s built-in [Prompt API](https://developer.chrome.com/docs/ai/prompt-api). The availability check does not download a model. If **Save draft for later** appears, use **Share** → **Download handoff** and open the draft in a supported browser or the local app. A [separate Worker deployment](hosted/README.md) can supply AI to browsers without a model.
-
-The [Copilot mobile pilot](hosted/COPILOT.md) runs separately. Invited contributors sign in with GitHub and use their own Copilot allowance. GitHub App installation sets which repositories the app can access. A separate review authorizes each write.
+Use **About the Experiment** and **How it works** without an account. **Open workspace** takes you to [GitHub sign-in](https://branchloom-pilot.onrender.com/#home). GitHub Copilot is currently the only fully integrated AI provider online. The [workspace](hosted/COPILOT.md) checks Copilot access before opening Explorer, The Loom and editing tools. A sign-in check sends no project text. Guide requests use your own allowance. You approve GitHub writes separately.
 
 **Peek & Tweak** shows the next prompt and the last request for the current step. Choose plain language, an example or more detail, then choose what the guide should focus on. Only these preferences change the instructions. Leave the panel open when you confirm a step to preview the next request before sending. With the panel closed, continuing asks the next question automatically.
 
@@ -21,7 +19,9 @@ Open the downloaded `index.html` or run `python local.py` with Python 3.10+ and 
 | Guided with browser AI | Use the same guided steps on supported devices. A model download may be needed first. |
 | Guided with Ollama | Use the Python companion to choose an installed local model. |
 
-Transfer drafts between browser origins using a handoff.
+**Use your personal AI account.** Choose **Optional** and open a contribution. Select **Draft** or **Review**, inspect the prompt and copy it into your own ChatGPT, Gemini or other AI chat. Paste the reply back into Branchloom. Only share material you intend to send. This manual exchange needs no provider key in Branchloom.
+
+Transfer drafts between browser origins using a handoff. Download any older drafts before switching hosts or moving from a shared browser profile to a signed-in workspace.
 
 ## GitHub access
 

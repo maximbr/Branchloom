@@ -27,7 +27,7 @@ function showStage(stage) {
   $('story-action').textContent = stage.id === 'test' ? '“June 8 is full, but it still shows up.”' : words;
   $('story-summary').textContent = storyNotes[stage.id];
   $('comparison').hidden = stage.id !== 'test';
-  $('story-link').href = '#loom/' + stage.id;
+  if (workspaceOpen()) $('story-link').href = '#loom/' + stage.id;
   const next = steps[(steps.indexOf(stage) + 1) % steps.length];
   $('next-person').textContent = 'Next: ' + garden[next.id][0] + ' · ' + next.name + ' →';
   $('next-person').onclick = () => showStage(next);

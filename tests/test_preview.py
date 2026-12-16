@@ -83,7 +83,8 @@ class PreviewTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 preview.Preview(pilot.Pilot('id', 'secret', [OWNER], site))
 
-    def test_origin_bound_login_and_restart(self):
+    @patch.object(pilot.copilot_guide, 'available', return_value=True)
+    def test_origin_bound_login_and_restart(self, available):
         app = preview.Preview(pilot.Pilot('public-id', 'secret', [OWNER], SITE))
         data = {'code': 'demo', 'verifier': VERIFIER}
         with patch.object(pilot, 'request_json', side_effect=[
@@ -98,8 +99,11 @@ class PreviewTests(unittest.TestCase):
             self.assertEqual(remote.call_args_list[0].args[2]['redirect_uri'], SITE + '/')
             self.assertNotIn('private-token', json.dumps(result))
             session = result['session']
-            self.assertEqual(call(app, '/auth/session', key=session, origin=SITE)[:2],
-                             (200, {'login': 'maximbr'}))
+            available.assert_called_once_with('private-token', 'maximbr')
+            status, resumed, _ = call(app, '/auth/session', key=session, origin=SITE)
+            self.assertEqual(status, 200)
+            self.assertTrue(0 < resumed.pop('ttl') <= 3600)
+            self.assertEqual(resumed, {'login': 'maximbr', 'userId': OWNER, 'provider': 'copilot'})
             self.assertEqual(remote.call_count, 2)
             app.api.sessions.clear()
             self.assertEqual(call(app, '/auth/session', key=session, origin=SITE)[0], 401)

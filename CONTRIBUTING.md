@@ -34,8 +34,8 @@ With the guide, expand each check to see your quoted words. Correct any misunder
 2. Choose **Share → Review GitHub setup**. Inspect the full history, including earlier edits and removed text. If it contains secrets or private information, prepare a clean handoff before publishing.
 3. Verify the signed-in account, repository, visibility, branch, files and any pinned source commit. Authorize the write separately from stage confirmation.
 
-   - In the [local app](README.md#choose-how-to-work) or the [Copilot pilot](hosted/COPILOT.md), select **Check GitHub destination** to see the plan.
-   - On the website, use **Copy GitHub task** with a connected coding agent, or **Download handoff** and run these commands from a trusted Branchloom checkout.
+   - In the [local app](README.md#choose-how-to-work) or the [online workspace](hosted/COPILOT.md), select **Check GitHub destination** to see the plan.
+   - To publish from a downloaded copy, use **Copy GitHub task** with a connected coding agent, or **Download handoff** and run these commands from a trusted Branchloom checkout.
 
      ```sh
      gh auth login
@@ -78,6 +78,21 @@ node hosted/build.mjs
 
 The [tests](tests/) simulate model calls and GitHub writes. They check links, the [public assets](app/assets.json), [Worker build](hosted/README.md) and browser-to-publisher handoff. Keep `hosted/dist/` out of Git.
 
+To run the browser smoke test after building, use a Python virtual environment.
+
+```sh
+python -m pip install playwright==1.62.0
+python -m playwright install --only-shell chromium
+python -m automation.pr_smoke
+```
+
+The test uses the current checkout. It starts a static server and the hosted
+Python app on temporary loopback ports. Chromium exercises the public story,
+denied and successful sign-in, Fork, Explorer, The Loom, Seed, sign-out and
+an offline handoff at phone and desktop widths. The browser routes each site
+to its local server. GitHub responses and Copilot access are simulated.
+No production accounts, credentials or deployment are needed.
+
 Before release, exercise Seed and Fork, change a prompt preference, cancel a request and reopen [an older handoff](contributions/first-handoff.json). Verify that human confirmation and GitHub authorization remain separate. Try the [five-minute test](INTENT.md#the-five-minute-test). Updating `main` publishes the static site through GitHub Pages. The [Render pilot](hosted/COPILOT.md#shared-release-branch) builds the same branch with its own runtime settings. The Worker has a separate release process.
 
 ## Reviewing a pull request
@@ -103,11 +118,16 @@ maintainer reviews a low-risk diff. Recheck after every push. Medium and high
 risk changes need a manual merge decision. Classification does not grant write
 access or enforce who clicks Merge. Never run PR code with release credentials.
 
-**Production smoke** reads the existing sites for same-repository PRs using
-the base revision. After a push to main it retries for deployment, compares the
-Render revision, liveness and readiness, and checks each host's HTML and key
-assets. The baseline accepts a missing revision header during rollout. A push
-requires it. This check is separate from merge requirements. On failure,
-inspect both deployment histories for the expected SHA, then retry the failed
-deployment or revert via PR. Run it manually on main from Actions to recheck.
+**Repository checks** requires **Build and tests** to pass. On pull requests
+it also requires **PR smoke** to pass. That job builds and runs GitHub's
+temporary merge of the PR with main on the Actions runner. A production
+outage cannot fail this test.
+
+**Production smoke** runs in the separate **Production** workflow after
+pushes to main, daily at 04:17 UTC and on manual runs against main. It waits
+for the deployment, requires Render to report the expected commit, checks
+liveness, readiness and Copilot access policy, then compares each site's
+HTML and key assets with that commit. Keep it separate from merge requirements.
+On failure, inspect both deployment histories for the expected SHA, retry
+the deployment or revert via PR, then rerun **Production** against main.
 The Worker remains separate.
