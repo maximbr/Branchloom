@@ -1,4 +1,5 @@
 """Run the hosted API against simulated OAuth, Copilot and GitHub. No account needed."""
+from contextlib import contextmanager
 import io
 import json
 import subprocess
@@ -75,7 +76,7 @@ class PilotTests(unittest.TestCase):
         self.remote = patch.object(pilot, 'request_json', side_effect=remote)
         self.mock = self.remote.start()
         self.addCleanup(self.remote.stop)
-        check = patch.object(pilot.copilot_guide, 'available', return_value=True)
+        check = patch.object(pilot.copilot_guide, 'available', return_value='models')
         self.available = check.start()
         self.addCleanup(check.stop)
         self.key = self.login()
@@ -108,11 +109,12 @@ class PilotTests(unittest.TestCase):
         self.post('/github/list', status=401)
         self.post('/api/guide', status=401)
         self.available.side_effect = None
-        self.available.return_value = True
+        self.available.return_value = 'models'
         self.key = self.login()
         account = self.post('/auth/session')
         self.assertEqual(account['userId'], self.login_id)
         self.assertEqual(account['provider'], 'copilot')
+        self.assertFalse(account['autoOnly'])
         self.assertNotIn('session', account)
         self.assertFalse(self.github.writes)
         with patch.dict(pilot.os.environ, PILOT_GITHUB_IDS='*', PILOT_RENDER_PREVIEW='0'):
@@ -300,33 +302,89 @@ class PilotTests(unittest.TestCase):
             self.assertFalse(self.github.writes)
 
 
+@contextmanager
+def copilot_account(login):
+    """Simulate the SDK boundary so browser tests exercise the actual eligibility check."""
+    sdk = MagicMock()
+    sdk.JsonRpcError = type("RpcError", (Exception,), {})
+    client = sdk.CopilotClient.return_value.__aenter__.return_value
+    client.get_auth_status = AsyncMock(return_value=SimpleNamespace(login=login, is_authenticated=True))
+    client.rpc.models.list = AsyncMock()
+    client.list_models = AsyncMock(return_value=[])
+    with patch.dict(sys.modules, {'copilot': sdk, 'copilot.rpc': sdk.rpc}):
+        yield sdk, client
+
+
+def auto_catalog(enabled):
+    tier = SimpleNamespace(id='balance', type='auto', fusion_tier=None,
+                           status=SimpleNamespace(enabled=enabled))
+    auto = SimpleNamespace(default_tier=tier.id, tiers=[tier])
+    return SimpleNamespace(models=[], auto=auto)
+
+
 class CopilotAccessTests(unittest.TestCase):
+    def test_auto_without_named_models_uses_the_provider_default(self):
+        with copilot_account('Ada') as (sdk, client):
+            client.rpc.models.list.return_value = auto_catalog(True)
+            self.assertEqual(pilot.copilot_guide.available('token', 'ada'), 'auto')
+            sdk.rpc.ModelsListRequest.assert_called_once_with()
+            client.rpc.models.list.assert_awaited_once_with(sdk.rpc.ModelsListRequest.return_value)
+            client.list_models.assert_not_called()
+            client.create_session.assert_not_called()
+
+    def test_auto_requires_an_enabled_executable_default(self):
+        check = pilot.copilot_guide.guide_access
+        for enabled in (False, None, 'true', 1):
+            with self.subTest(enabled=enabled), self.assertRaises(pilot.copilot_guide.AccessDenied):
+                check(auto_catalog(enabled))
+        for default in ('', 'missing'):
+            catalog = auto_catalog(True)
+            catalog.auto.default_tier = default
+            with self.assertRaises(pilot.copilot_guide.AccessDenied):
+                check(catalog)
+        catalog = auto_catalog(False)
+        other = auto_catalog(True).auto.tiers[0]
+        other.id = 'alternative'
+        catalog.auto.tiers.append(other)
+        with self.assertRaises(pilot.copilot_guide.AccessDenied):
+            check(catalog)
+        other.id = catalog.auto.default_tier
+        with self.assertRaises(pilot.copilot_guide.AccessDenied):
+            check(catalog)
+        catalog.auto.tiers = [other]
+        other.type = 'future'
+        with self.assertRaises(pilot.copilot_guide.AccessDenied):
+            check(catalog)
+        other.type = 'fusion'
+        other.fusion_tier = 'supported'
+        self.assertEqual(check(catalog), 'auto')
+
     def test_check_uses_account_and_policy_without_starting_a_chat(self):
-        sdk = MagicMock()
-        client = sdk.CopilotClient.return_value.__aenter__.return_value
-        status = SimpleNamespace(login='Ada', is_authenticated=True)
-        client.get_auth_status = AsyncMock(return_value=status)
         allowed = SimpleNamespace(id='model', policy=None, utility=False)
         blocked = SimpleNamespace(id='auto', policy=SimpleNamespace(state=SimpleNamespace(value='disabled')),
                                   utility=False)
-        client.list_models = AsyncMock(return_value=[allowed])
-        with patch.dict(sys.modules, {'copilot': sdk}):
+        with copilot_account('Ada') as (sdk, client):
             check = pilot.copilot_guide.available
-            self.assertTrue(check('token', 'ada'))
+            client.rpc.models.list.return_value = SimpleNamespace(models=[allowed], auto=None)
+            self.assertEqual(check('token', 'ada'), 'models')
             self.assertEqual(sdk.CopilotClient.call_args.kwargs['github'],
                              {'token': 'token', 'use_logged_in_user': False})
             with self.assertRaisesRegex(pilot.copilot_guide.AccessDenied, 'different accounts'):
                 check('token', 'ben')
+            status = client.get_auth_status.return_value
             status.is_authenticated = False
             with self.assertRaisesRegex(pilot.copilot_guide.AccessDenied, 'did not accept'):
                 check('token', 'ada')
+            self.assertEqual(client.rpc.models.list.await_count, 1)
             status.is_authenticated = True
-            client.list_models.return_value = [allowed, blocked]
-            with self.assertRaisesRegex(pilot.copilot_guide.AccessDenied, 'no enabled model'):
-                check('token', 'ada')
-            client.list_models.return_value = []
-            with self.assertRaisesRegex(pilot.copilot_guide.AccessDenied, 'no chat models'):
-                check('token', 'ada')
+            for metadata in [None, auto_catalog(True).auto]:
+                client.rpc.models.list.return_value = SimpleNamespace(models=[allowed, blocked], auto=metadata)
+                with self.assertRaisesRegex(pilot.copilot_guide.AccessDenied, 'no enabled model'):
+                    check('token', 'ada')
+            for models in ([], [SimpleNamespace(utility=True)]):
+                client.rpc.models.list.return_value = SimpleNamespace(models=models, auto=None)
+                with self.assertRaisesRegex(pilot.copilot_guide.AccessDenied, 'no chat models'):
+                    check('token', 'ada')
             client.create_session.assert_not_called()
 
     def test_copilot_http_errors_do_not_disclose_provider_diagnostics(self):
@@ -334,17 +392,14 @@ class CopilotAccessTests(unittest.TestCase):
             def __init__(self, message, data=None):
                 self.message, self.data = message, data
 
-        sdk = MagicMock()
-        sdk.JsonRpcError = RpcError
-        client = sdk.CopilotClient.return_value.__aenter__.return_value
-        client.get_auth_status = AsyncMock(return_value=SimpleNamespace(login='ada', is_authenticated=True))
-        with patch.dict(sys.modules, {'copilot': sdk}):
+        with copilot_account('ada') as (sdk, client):
+            sdk.JsonRpcError = RpcError
             for error, expected in [
                     (RpcError('models.list failed, {"kind":"http","status":403,"body":"sensitive"}'),
                      pilot.copilot_guide.AccessDenied),
                     (RpcError('sensitive', dict(kind='http', status=429)), pilot.copilot_guide.Busy),
                     (RpcError('sensitive 403'), RuntimeError), (RpcError('sensitive {'), RuntimeError)]:
-                client.list_models = AsyncMock(side_effect=error)
+                client.rpc.models.list.side_effect = error
                 with self.assertRaises(expected) as caught:
                     pilot.copilot_guide.available('token', 'ada')
                 self.assertNotIn('sensitive', str(caught.exception))

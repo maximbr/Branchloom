@@ -16,7 +16,7 @@ from playwright.sync_api import expect, sync_playwright
 from automation import smoke
 from hosted import pilot, preview
 from publish import ROOT
-from tests.test_pilot import record
+from tests.test_pilot import auto_catalog, copilot_account, record
 
 REPO = 'maximbr/Branchloom'
 LOOPBACK = '127.0.0.1'
@@ -59,7 +59,7 @@ def github(url, method, body, token=None, missing=False):
     raise AssertionError(f'Unexpected GitHub operation {method} {url}')
 
 
-def exercise(browser, width, sites, revision, available):
+def exercise(browser, width, sites, revision, copilot):
     errors = []
     github.installs = []
     actions = []
@@ -131,14 +131,15 @@ def exercise(browser, width, sites, revision, available):
         page.locator('#to-render').click()
         expect(page).to_have_url(smoke.PILOT + '/#fork/test/garden')
         view('signin')
-        available.return_value = False
+        copilot.rpc.models.list.return_value = auto_catalog(False)
         page.locator('#pilot-login').click()
-        expect(page.locator('#pilot-note')).to_contain_text('Copilot access is required')
+        expect(page.locator('#pilot-note')).to_contain_text('default Copilot Auto option is unavailable')
         expect(page.locator('#nav-loom')).to_be_hidden()
-        available.return_value = True
+        copilot.rpc.models.list.return_value = auto_catalog(True)
         page.locator('#pilot-login').click()
         view('setup')
-        available.assert_called_with('test-token', 'garden-demo')
+        expect(page.locator('#pilot-user')).to_contain_text('GitHub Copilot Auto')
+        copilot.create_session.assert_not_called()
         expect(page.locator('#address')).to_have_value('test/garden')
         assert not actions, actions
         page.locator('#mine').click()
@@ -226,7 +227,7 @@ def exercise(browser, width, sites, revision, available):
             localStorage.setItem('github:99:branchloom:2:garden', JSON.stringify(draft));
             sessionStorage.setItem('branchloom:pilot', JSON.stringify({session:'expired'}));
         }''', record())
-        checks = available.call_count
+        checks = copilot.rpc.models.list.await_count
         page.locator('#recover-drafts').click()
         expect(page.locator('#recovery-note')).to_contain_text('@garden-demo')
         expect(page.locator('#old-drafts')).to_contain_text('Unfinished seed')
@@ -237,7 +238,7 @@ def exercise(browser, width, sites, revision, available):
         with page.expect_download() as download:
             page.locator('#old-drafts').get_by_text('Download handoff').click()
         assert json.loads(download.value.path().read_text()) == record()
-        assert available.call_count == checks and recovery_calls == ['/auth/recover']
+        assert copilot.rpc.models.list.await_count == checks and recovery_calls == ['/auth/recover']
         page.locator('#recover-drafts').click()
         expect(page.locator('#old-drafts')).to_be_empty()
         page.goto(smoke.RECOVERY + '/#fork/test/garden')
@@ -276,7 +277,7 @@ def main():
     app = preview.Preview(pilot.Pilot('test-client', 'test-secret', '*', smoke.PILOT))
     with (patch.dict(os.environ, RENDER_GIT_COMMIT=revision),
           patch.object(pilot, 'request_json', side_effect=github),
-          patch.object(pilot.copilot_guide, 'available') as available,
+          copilot_account('garden-demo') as (sdk, copilot),
           serve(ThreadingHTTPServer((LOOPBACK, 0), partial(PagesHandler, directory=ROOT))) as pages,
           serve(make_server(LOOPBACK, 0, app, handler_class=PilotHandler)) as hosted):
         sites = {smoke.PAGES: pages, smoke.PILOT: hosted, smoke.RECOVERY: hosted}
@@ -290,7 +291,8 @@ def main():
             browser = playwright.chromium.launch(executable_path=os.getenv('CHROMIUM_EXECUTABLE'),
                                                  args=['--host-resolver-rules=MAP * ~NOTFOUND'])
             for width in (390, 1360):
-                exercise(browser, width, sites, revision, available)
+                exercise(browser, width, sites, revision, copilot)
+                assert sdk.CopilotClient.call_args.kwargs['github'] == {'token': 'test-token', 'use_logged_in_user': False}
             browser.close()
 
 

@@ -56,6 +56,8 @@ To retire a preview, remove its callback from GitHub **before** releasing the Re
 
 The server verifies GitHub identity and checks Copilot SDK authentication and model availability with that user's token before issuing a session. This does not generate a completion. Policy, remaining quota or service availability can still affect a later guide request. Validation failures leave the public pages and local download available. No personal provider keys are collected.
 
+GitHub offers [automatic model selection](https://docs.github.com/en/copilot/how-tos/copilot-on-github/set-up-copilot/configure-access-to-ai-models) on Copilot Free and Student. The guide requests `auto`. If Copilot lists no chat models, Branchloom checks the [Auto settings in the same SDK response](https://github.com/microsoft/copilot-sdk/blob/main/docs/features/session-persistence.md#auto-tier-persistence). The workspace shows **GitHub Copilot Auto** when the provider's enabled default is the only evidence of access. Missing or disabled defaults cannot be replaced by a different tier. An explicit policy blocking Auto still prevents sign-in.
+
 **Connecting repositories**
 
 1. Start in Branchloom. Sign in on GitHub and authorize the app if prompted. Explore, paste a public project link or draft a Seed.
