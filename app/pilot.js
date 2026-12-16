@@ -12,6 +12,9 @@ const pendingLogin = 'branchloom:oauth';
 const sessionKey = 'branchloom:pilot';
 let pilotAccount;
 let expiryTimer;
+const pendingAccess = 'branchloom:access';
+let accessResult;
+let retryLogin = false;
 
 function acceptSession(account, expires) {
   if (!account?.session || !account.login || !Number.isSafeInteger(account.userId) ||
@@ -47,7 +50,7 @@ function forgetAccount(message) {
   const wasOpen = !!pilotAccount;
   clearTimeout(expiryTimer);
   pilotAccount = null;
-  try { sessionStorage.removeItem(sessionKey); } catch { /* Storage was disabled. */ }
+  try { sessionStorage.removeItem(sessionKey); sessionStorage.removeItem(pendingAccess); } catch { /* Storage was disabled. */ }
   if (wasOpen) {
     // Immediately hide draft content, then discard the DOM and pending actions.
     document.body.hidden = true;
@@ -82,7 +85,11 @@ async function pilotPost(path, body, signal, resumeToken) {
   if (!response.headers.get('content-type')?.startsWith('application/json'))
     throw Error('The guide is unavailable. If you requested a write, check GitHub before retrying.');
   const result = await response.json();
-  if (!response.ok) throw Error(result.error || 'GitHub could not complete this request.');
+  if (!response.ok) {
+    const error = Error(result.error || 'GitHub could not complete this request.');
+    error.code = result.code;
+    throw error;
+  }
   return result;
 }
 
@@ -91,6 +98,7 @@ function base64url(bytes) {
 }
 
 async function beginLogin() {
+  sessionStorage.removeItem(pendingAccess);
   const verifier = base64url(crypto.getRandomValues(new Uint8Array(32)));
   const state = uid();
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
@@ -99,6 +107,7 @@ async function beginLogin() {
     client_id: pilotConfig.githubClient, redirect_uri: location.origin + '/', state,
     code_challenge: base64url(new Uint8Array(digest)), code_challenge_method: 'S256',
   });
+  if (retryLogin) params.set('prompt', 'select_account');
   location.assign('https://github.com/login/oauth/authorize?' + params);
 }
 
@@ -108,7 +117,8 @@ async function finishLogin(params) {
   const saved = sessionStorage.getItem(pendingLogin);
   sessionStorage.removeItem(pendingLogin);
   const pending = saved && JSON.parse(saved);
-  if (!pending || params.get('state') !== pending.state || Date.now() - pending.at > 600000)
+  if (!pending || params.getAll('state').length !== 1 || params.get('state') !== pending.state ||
+      params.getAll('code').length > 1 || !Number.isFinite(pending.at) || Date.now() - pending.at > 600000)
     throw Error('Sign-in expired or started in another tab. Try again here.');
   history.replaceState(null, '', '/' + (pending.route?.startsWith('#') ? pending.route : '#home'));
   if (params.has('error') || !params.get('code')) throw Error('GitHub sign-in was cancelled.');
@@ -128,6 +138,79 @@ async function resumeLogin() {
   // The free host can restart before this tab's session expires.
   const account = await pilotPost('/auth/session', {}, null, saved.session);
   acceptSession({ ...account, session: saved.session }, Math.min(saved.expires, Date.now() + account.ttl * 1000));
+}
+
+// Only a local, tab-scoped intent survives the trip to GitHub. A redirect
+// cannot supply a destination, a draft, a review ticket or an action to run.
+async function beginAccess(intent) {
+  commitEdit();
+  if (temporary || (intent.draft && (!guideCanShare() || active.id !== intent.draft)))
+    throw Error('Save your draft or download the handoff before leaving this page.');
+  const account = pilotAccount;
+  const route = location.hash;
+  const grant = await pilotPost('/github/connect', {});
+  if (account !== pilotAccount || route !== location.hash ||
+      (intent.draft && (!$('modal').open || active?.id !== intent.draft || !guideCanShare())))
+    throw Error('The workspace changed. Try again from the current project.');
+  if (!/^[a-z0-9-]+$/.test(grant.app) || !/^[a-zA-Z0-9_-]{43}$/.test(grant.state) ||
+      (grant.installation !== null && !(Number.isSafeInteger(grant.installation) && grant.installation > 0)))
+    throw Error('Could not verify the GitHub App. Try again later.');
+  const pending = { intent, state: grant.state, installation: grant.installation,
+    userId: account.userId, at: Date.now() };
+  try {
+    sessionStorage.setItem(pendingAccess, JSON.stringify(pending));
+  } catch {
+    throw Error('Allow temporary tab storage to return from GitHub.');
+  }
+  location.assign(grant.installation
+    ? 'https://github.com/settings/installations/' + grant.installation
+    : 'https://github.com/apps/' + grant.app + '/installations/new?state=' + grant.state);
+}
+
+async function finishAccess(params) {
+  history.replaceState(null, '', '/#home');
+  const saved = sessionStorage.getItem(pendingAccess);
+  sessionStorage.removeItem(pendingAccess);
+  await resumeLogin();
+  if (!pilotAccount) return 'Sign in with GitHub to continue. You can check repository access inside Branchloom.';
+  try {
+    const pending = saved && JSON.parse(saved);
+    const expired = 'No matching request in this tab. Choose repositories again from Fork or your draft.';
+    if (!pending || pending.userId !== pilotAccount.userId || !Number.isFinite(pending.at) ||
+        Date.now() - pending.at > 600000 || params.has('error') || params.has('code') ||
+        params.getAll('installation_id').length !== 1 || params.getAll('setup_action').length !== 1 ||
+        params.getAll('state').length > 1) throw Error(expired);
+    const id = params.get('installation_id');
+    const updating = pending.installation !== null;
+    if (!/^[1-9][0-9]*$/.test(id) || !Number.isSafeInteger(Number(id)) ||
+        params.get('setup_action') !== (updating ? 'update' : 'install') ||
+        (updating && String(pending.installation) !== id) ||
+        ((!updating || params.has('state')) && params.get('state') !== pending.state))
+      throw Error('GitHub did not confirm this request. Choose your personal account and try again.');
+    const { draft, repo, address } = pending.intent;
+    const target = validId(draft) ? '#work/' + draft : '#fork';
+    history.replaceState(null, '', '/' + target);
+    const result = await pilotPost('/github/return', { state: pending.state, installation: Number(id) });
+    if (!result.connected) throw Error(expired);
+    accessResult = { draft, repo, address };
+  } catch (error) {
+    accessResult = { error: error.message || 'Could not verify repository access. Try again.' };
+  }
+}
+
+function resumeAccess() {
+  if (!accessResult) return;
+  const { error, draft, repo, address } = accessResult;
+  accessResult = null;
+  if (error) return notify(error);
+  if (draft) {
+    if (active?.id === draft && guideCanShare()) return reviewProject(active);
+    return notify('GitHub connected. Open your saved draft and review it again before publishing.');
+  }
+  if (location.hash !== '#fork') return;
+  if (typeof address === 'string') $('address').value = address;
+  if (validRepo(repo)) return selectProject(repo, true);
+  return findProjects(true);
 }
 
 async function initPilot() {
@@ -161,7 +244,13 @@ async function initPilot() {
         !pilotConfig.copilotApi.startsWith('https://') || !pilotConfig.githubClient)
       throw Error('The guide needs a configured GitHub App and HTTPS service.');
     const params = new URLSearchParams(location.search);
-    if (params.has('code') || params.has('error')) {
+    if (params.has('installation_id') || params.has('setup_action')) {
+      $('pilot-note').textContent = 'Checking repository access with GitHub…';
+      const message = await finishAccess(params);
+      showAccount(message);
+      return;
+    } else if (params.has('code') || params.has('error')) {
+      retryLogin = true;
       $('pilot-note').textContent = 'Checking your GitHub account and Copilot access…';
       await finishLogin(params);
     } else {

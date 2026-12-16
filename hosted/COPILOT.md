@@ -6,7 +6,7 @@ GitHub Copilot is the only fully integrated online AI provider. To work with a p
 
 ## How it works
 
-One GitHub sign-in connects the contributor to their own [Copilot subscription](https://docs.github.com/en/copilot/how-tos/copilot-sdk/setup/github-oauth). The same GitHub identity owns the new repository or fork. The contributor needs Copilot access that allows the SDK and permission to install the GitHub App. An organization may limit either. Installing the app grants repository access. The author still confirms each proposed write in Branchloom.
+One GitHub sign-in connects the contributor to their own [Copilot subscription](https://docs.github.com/en/copilot/how-tos/copilot-sdk/setup/github-oauth). The same GitHub identity owns the new repository or fork. Sign-in requires Copilot access that allows the SDK. Installation is separate and can wait until the contributor needs repository access.
 
 - **Seed** saves a draft locally. After confirming a guided step, review the full history and approve creation of a private or public personal repository, its starter files and a contribution branch.
 - **Fork** lists accessible projects with a matching manifest. Selecting one verifies the process and pins a commit. Choose Add, Change or Remove, then confirm the outcome. Review the destination before creating or reusing a personal fork and writing the contribution branch. Owners branch directly.
@@ -22,8 +22,8 @@ For an existing Render service, first merge the Dockerfile, app and [Blueprint](
 
 Use the existing service or [deploy main to Render](https://render.com/deploy?repo=https://github.com/maximbr/Branchloom/tree/main). The [Blueprint](../render.yaml) uses a single free Docker web service. A new installation needs its own public workspace destination in the page and routing code.
 
-1. Check the [GitHub App registration](https://github.com/settings/apps). To support contributors outside the owner account, set [installation availability](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/making-a-github-app-public-or-private) to **Any account**. Keep the exact Render callback with its trailing slash, no wildcard, and keep installation separate from sign-in. Request only the repository creation and contents permissions required for publishing. Install the app on the repositories you choose to share.
-2. Keep the public client ID in `GITHUB_CLIENT_ID` and mount `GITHUB_CLIENT_SECRET` as a Render secret file. Do not put secrets in Git, chat, logs or build arguments. Keep `PILOT_RENDER_PREVIEW=1`.
+1. Check the [GitHub App registration](https://github.com/settings/apps). To support contributors outside the owner account, set [installation availability](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/making-a-github-app-public-or-private) to **Any account**. For the public pilot, use `https://branchloom-pilot.onrender.com/` for **Callback URL** and **Setup URL**, with the trailing slash. Enable **Redirect on update** and leave **Request user authorization during installation** off. For another deployment use its own HTTPS origin. Request **Contents** and **Repository creation** with write access and the required read-only metadata. Leave webhooks off. The public app page should link to the project and explain Copilot use and repository selection.
+2. Set `GITHUB_APP_SLUG` to the name in the installation URL (defaults to `branchloom-pilot`). Keep the public client ID in `GITHUB_CLIENT_ID` and mount `GITHUB_CLIENT_SECRET` as a Render secret file. Do not put secrets in Git, chat, logs or build arguments. Keep `PILOT_RENDER_PREVIEW=1`.
 3. After the reviewed code deploys, sync the Blueprint or set `PILOT_GITHUB_IDS` to the literal `*` on a manually managed service. This lets any GitHub account with verified Copilot access sign in. A comma-separated list restricts sign-in to the listed numeric IDs. An empty value disables access. The default for deployments without that variable is the original owner's ID.
 4. Verify `/live` and the deployed revision, then check that `/health` reports `ready: true` and `access: copilot`. If it says `invited`, the running service still has an allowlist. Verify sign-in and an actual guided step with a second account before announcing availability.
 5. To restrict access again, set a numeric allowlist and restart. This ends existing sessions. To disable sign-in, set the list to empty and restart.
@@ -36,7 +36,19 @@ To retire a preview, remove its callback from GitHub **before** releasing the Re
 
 The server verifies GitHub identity and checks Copilot SDK authentication and model availability with that user's token before issuing a session. This does not generate a completion. Policy, remaining quota or service availability can still affect a later guide request. Validation failures leave the public pages and local download available. No personal provider keys are collected.
 
-Sign-in to this service does not grant repository access. Installing the GitHub App gives it the selected permissions. The author reviews the destination before each write. Consult [GitHub App permissions](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/choosing-permissions-for-a-github-app) before changing the registration.
+**Connecting repositories**
+
+1. Start in Branchloom. Sign in on GitHub and authorize the app if prompted. Explore, paste a public project link or draft a Seed.
+2. Choose **My GitHub repositories** in Fork or **Check GitHub destination** during review. If asked, select **Choose repositories on GitHub**. Pick your personal account and only the repositories you need. To change the selection later, use **How does GitHub access work?** in Fork.
+3. Return in the same tab. Branchloom repeats the lookup or reopens your draft review. Check the account, files, history and visibility before confirming a write. Returning alone never publishes or asks the guide.
+
+**If something goes wrong**
+
+- If the Copilot check fails, retry with the account that has Copilot. A policy or plan may restrict SDK access. Granting repository access cannot fix a Copilot denial. If the service is busy, wait before retrying. [Run locally](../AGENTS-SETUP.md#offline) to use other providers.
+- If you cancel or the return expires, reopen Fork or the saved draft and check again. Organization installations cannot stand in for a personal destination. If GitHub reports a failure after publication started, inspect the destination for partial changes before retrying.
+- For help, [report the step and the short error message](https://github.com/maximbr/Branchloom/issues). Never post credentials, callback URLs, private projects or logs. Issues are public.
+
+The server treats the [setup redirect](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/about-the-setup-url) as a notification. It checks a single-use, ten-minute request against the same session and [GitHub’s installation list](https://docs.github.com/en/rest/apps/installations#list-app-installations-accessible-to-the-user-access-token). New installs must return matching state. Updates can omit state only for the previously verified installation and require the saved tab nonce. The app, personal account and active installation must match. A changed installation invalidates publication approval.
 
 ## Data and limits
 
@@ -50,7 +62,7 @@ Review sends the full handoff to the service, including removed wording. The pub
 
 Run the [automated checks](../CONTRIBUTING.md#repository-checks) first. They simulate GitHub and Copilot. The following checks require an authorized live deployment.
 
-1. On a phone, open Seed and sign in. Check that GitHub returns to Seed. Enter a short idea. Open Peek & Tweak and change the style. Check a quote, correct the guide and confirm one step. Inspect the proposed private repository through **Share** → **Review GitHub setup** → **Check GitHub destination**. Back out once and verify no repository was created.
+1. Use a personal test account without an existing installation. On a phone, open Seed and sign in. Check that GitHub returns to Seed. Enter a short idea. Open Peek & Tweak and change the style. Check a quote, correct the guide and confirm one step. Inspect the proposed private repository through **Share** → **Review GitHub setup** → **Check GitHub destination**. Connect on GitHub. Verify the draft reopens without sending a guide prompt or creating a repository. Check the destination again, back out once and verify no repository was created.
 2. Approve an unused test name. Open the repository and check the README, manifest, process and contribution branch. Repeat an identical save and verify no duplicate commit.
-3. Open Fork and choose **My GitHub repositories**. Select the new Seed. Try a change and check that the approved branch starts at the chosen commit. For a real fork, repeat against a compatible public test project owned by someone else who permits test contributions. Check the comparison link and leave submission to the author.
+3. Open Fork and choose **My GitHub repositories**. Change the repository selection and check that the list refreshes on return. Select the new Seed. Try a change and check that the approved branch starts at the chosen commit. For a real fork, repeat against a compatible public test project owned by someone else who permits test contributions. Check the comparison link and leave submission to the author.
 4. Stop a request, reopen a downloaded handoff and sign out. Verify that restarting the guide or publishing requires sign-in. Check an account without Copilot access stays on the sign-in screen. Also verify a user outside the original invitation list can sign in when public access is configured.

@@ -856,5 +856,6 @@ async function init() {
     true,
   );
   route();
+  if (pilotEnabled) resumeAccess();
 }
 window.addEventListener('DOMContentLoaded', init);

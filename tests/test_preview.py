@@ -38,7 +38,12 @@ class PreviewTests(unittest.TestCase):
                 self.assertEqual(call(app, '/auth/login', origin=SITE)[0], 503)
                 html = get(app, '/')[2].decode()
                 url = unescape(re.search(r'href="(https://github.com/settings/apps/new[^"]+)"', html)[1])
-                self.assertEqual(parse_qs(urlsplit(url).query)['callback_urls[]'], [SITE + '/'])
+                params = parse_qs(urlsplit(url).query)
+                self.assertEqual(params['callback_urls[]'], [SITE + '/'])
+                self.assertEqual(params['setup_url'], [SITE + '/'])
+                self.assertEqual(params['setup_on_update'], ['true'])
+                self.assertEqual(params['request_oauth_on_install'], ['false'])
+                self.assertIn('Copilot', params['description'][0])
                 self.assertNotIn('wrong.invalid', html)
                 self.assertNotIn('ignored', html)
                 path.return_value.is_file.return_value = True

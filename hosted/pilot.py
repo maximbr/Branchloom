@@ -16,14 +16,16 @@ import publish
 from . import copilot_guide
 
 SITE = 'https://www.branchloom.org'
+APP_SLUG = os.getenv('GITHUB_APP_SLUG', 'branchloom-pilot')
 GITHUB = 'https://api.github.com/'
 TOKEN_URL = 'https://github.com/login/oauth/access_token'
 ROUTES = {'/auth/login', '/auth/logout', '/auth/session', '/api/guide', '/github/list', '/github/project',
-          '/github/plan', '/github/publish'}
+          '/github/plan', '/github/publish', '/github/connect', '/github/return'}
 
 
 class Problem(Exception):
-    def __init__(self, status, message):
+    def __init__(self, status, message, code=None):
+        self.code = code
         super().__init__(message)
         self.status = status
 
@@ -47,8 +49,12 @@ def request_json(url, method, body, token=None, missing=False):
             return None
         if exc.code == 401:
             raise Problem(401, 'Sign in again with GitHub.') from None
+        if exc.code == 429 or (exc.code == 403 and (exc.headers.get('Retry-After') or
+                                                   exc.headers.get('X-RateLimit-Remaining') == '0')):
+            raise Problem(429, 'GitHub limited this request. Wait a few minutes and try again.') from None
         if exc.code in (403, 404):
-            raise Problem(exc.code, 'GitHub could not access this project. Check the name, app installation and repository permissions.') from None
+            raise Problem(exc.code, 'GitHub could not access this project. Check the repository name or choose which repositories to share.',
+                          'repository_access') from None
         if exc.code == 422:
             raise Problem(422, 'GitHub rejected the change. Check the destination and any existing work before retrying.') from None
         raise Problem(502, 'GitHub could not complete the request. Inspect the destination before retrying.') from None
@@ -70,6 +76,32 @@ class Session:
     login: str
     expires: float
     review: tuple | None = None
+    pending: tuple | None = field(default=None, repr=False)
+
+
+def personal_installation(session, required=False):
+    """Ask GitHub with the signed-in user's token. Ignore organization grants."""
+    send = github(session.token)
+    for page in range(1, 11):
+        result = send(f'user/installations?per_page=100&page={page}')
+        for row in result['installations']:
+            account = row.get('account') or {}
+            if (row.get('app_slug') != APP_SLUG or account.get('type') != 'User'
+                    or account.get('id') != session.user_id):
+                continue
+            if row.get('suspended_at'):
+                raise Problem(403, 'GitHub has suspended this installation. Your draft is safe. Contact the app owner or run locally.')
+            if type(row['id']) is not int or row['id'] <= 0:
+                raise Problem(502, 'GitHub did not confirm repository access. Try again.')
+            return row['id']
+        if page * 100 >= result['total_count']:
+            break
+    else:
+        raise Problem(502, 'Could not verify all GitHub installations. Try again or run locally.')
+    if required:
+        raise Problem(403, 'Connect your personal GitHub account to choose repositories. You’ll review any changes separately.',
+                      'installation_required')
+    return None
 
 
 class Pilot:
@@ -125,11 +157,17 @@ class Pilot:
         try:
             try:
                 ready = copilot_guide.available(token, user['login'])
+            except copilot_guide.AccessDenied as exc:
+                raise Problem(403, str(exc)) from None
+            except copilot_guide.Busy:
+                raise Problem(429, 'Copilot is rate limiting requests. Wait a few minutes and sign in again.') from None
+            except TimeoutError:
+                raise Problem(503, 'Copilot took too long to respond. Try signing in again shortly.') from None
             except Exception:
                 # SDK errors can include private account details.
                 raise Problem(503, 'Could not verify GitHub Copilot. Check your access and try again, or run locally.') from None
             if not ready:
-                raise Problem(403, 'GitHub Copilot access is required. Check your plan and organization settings or run locally.')
+                raise Problem(403, 'GitHub Copilot access is required. Try a GitHub account with Copilot or run locally.')
         finally:
             self.guide.release()
         key = secrets.token_urlsafe(32)
@@ -157,8 +195,37 @@ class Pilot:
         finally:
             self.guide.release()
 
+    def connect(self, session):
+        installation = personal_installation(session)
+        state = secrets.token_urlsafe(32)
+        with self.lock:
+            session.review = None
+            session.pending = (time.monotonic() + 600, state, installation)
+        return {'state': state, 'installation': installation, 'app': APP_SLUG}
+
+    def returned(self, data, session):
+        # The redirect is a notification, never a grant. Even update redirects
+        # without state need the same tab's nonce and the original installation.
+        with self.lock:
+            pending, session.pending = session.pending, None
+            session.review = None
+        state, installation = data.get('state'), data.get('installation')
+        if (not pending or pending[0] <= time.monotonic() or not isinstance(state, str)
+                or not state.isascii() or not secrets.compare_digest(pending[1], state)
+                or type(installation) is not int or installation <= 0
+                or (pending[2] is not None and pending[2] != installation)):
+            raise Problem(409, 'This connection expired or changed. Choose repositories again.')
+        if personal_installation(session, required=True) != installation:
+            raise Problem(403, 'Choose your own GitHub account when connecting repositories.')
+        return {'connected': True}
+
     def repository(self, path, data, session):
+        if path == '/github/connect':
+            return self.connect(session)
+        if path == '/github/return':
+            return self.returned(data, session)
         if path == '/github/list':
+            personal_installation(session, required=True)
             return publish.list_projects(data.get('cursor'))
         if path == '/github/project':
             return publish.read_project(data['repo'])
@@ -167,10 +234,14 @@ class Pilot:
         if not copilot_guide.verify('record', record):
             raise Problem(400, 'Confirm the current outcome with the guide first.')
         if path == '/github/plan':
+            installation = personal_installation(session, required=True)
             plan = publish.plan(record)
+            if plan['user'].lower() != session.login.lower():
+                raise Problem(401, 'GitHub account changed. Sign in again.')
             ticket = secrets.token_urlsafe(24)
             with self.lock:
-                session.review = (time.monotonic() + 300, ticket, plan)
+                session.review = (time.monotonic() + 300, ticket, plan, installation)
+                session.pending = None
             return {**plan, 'ticket': ticket}
         if path != '/github/publish' or data.get('confirmed') is not True:
             raise Problem(400, 'Review and confirm the GitHub change.')
@@ -178,6 +249,8 @@ class Pilot:
             review, session.review = session.review, None
         if not review or review[0] <= time.monotonic() or data.get('plan') != {**review[2], 'ticket': review[1]}:
             raise Problem(409, 'Check the destination again, then confirm the new review.')
+        if personal_installation(session, required=True) != review[3]:
+            raise Problem(409, 'GitHub access changed. Review the destination again.')
         # execute recalculates the plan, including author, destination, visibility and record digest.
         return publish.execute(record, review[2])
 
@@ -240,6 +313,8 @@ class Pilot:
             status, result = self.handle(env)
         except Problem as exc:
             status, result = exc.status, {'error': str(exc)}
+            if exc.code:
+                result['code'] = exc.code
         except (TypeError, ValueError, AttributeError, KeyError, RecursionError):
             status, result = 400, {'error': 'Check the project, contribution and destination. Review again if anything changed.'}
         except Exception:

@@ -49,7 +49,7 @@ def check(revision, read, fetch=get):
     normalized, count = re.subn(rb'data-github-client="[^"]+"', b'data-github-client=""', pilot)
     if count != 1 or normalized != expected:
         raise ValueError(f'Render HTML or sign-in configuration differs from {revision[:12]}')
-    for path in ('app/explorer.js', 'app/pilot.js', 'app/workspace.js', 'app/style.css', 'app/field-guide.css'):
+    for path in ('app/explorer.js', 'app/pilot.js', 'app/projects.js', 'app/workspace.js', 'app/style.css', 'app/field-guide.css'):
         for name, site in (('Pages', PAGES), ('Render', PILOT)):
             if fetch(site + '/' + path, revision)[0] != read(path):
                 raise ValueError(f'{name} asset {path} differs from {revision[:12]}')

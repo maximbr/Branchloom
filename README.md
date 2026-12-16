@@ -14,7 +14,9 @@ Open `index.html` in a local checkout. In the footer, choose **Customize this vi
 
 **About the Experiment** and **How it works** are open to everyone. Try the Garden Shifts example without an account. **Join on GitHub** opens the [Branchloom repository](https://github.com/maximbr/Branchloom).
 
-Choose **Open workspace** to sign in with GitHub. Branchloom checks that your account has Copilot access before opening Explorer, The Loom, Seed, Fork and the editor. **GitHub Copilot is the only fully integrated AI provider in the online workspace.** Guide replies use your Copilot allowance. You review and approve each GitHub write separately.
+Choose **Open workspace** to sign in with GitHub. Branchloom checks that your account has Copilot access before opening Explorer, The Loom, Seed, Fork and the editor. **GitHub Copilot is the only fully integrated AI provider in the online workspace.** The access check sends no prompt. Guide replies use your Copilot allowance.
+
+Explore and draft before installing anything. When you need repository access, choose **Choose repositories on GitHub**. Select your personal account and only the repositories you need. Return to Branchloom to review and approve any write. [How sign-in and data sharing work](hosted/COPILOT.md#sign-in-and-eligibility).
 
 Prefer ChatGPT, Gemini, a local model or no AI? [Run a local copy](AGENTS-SETUP.md#offline). You can exchange prompts and replies with the account you already use.
 

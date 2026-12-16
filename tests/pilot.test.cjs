@@ -26,7 +26,7 @@ function tab(origin = site, api = service, guide = 'browser') {
     return reply();
   }
   const flow = new Function('setTimeout', 'commitEdit', 'resetGuide', 'location', 'sessionStorage', 'document', 'history', 'fetch', 'uid', '$',
-    script + '\nreturn {pilotEnabled, beginLogin, finishLogin, pilotPost, resumeLogin, account: () => pilotAccount};')(
+    script + '\nreturn {pilotEnabled, beginLogin, finishLogin, pilotPost, resumeLogin, finishAccess, result: () => accessResult, account: () => pilotAccount};')(
     () => 1, () => {}, () => {}, location, sessionStorage, document, history, fetch, () => 'nonce', element);
   return { ...flow, location, history, requests, values, respond: fn => reply = fn };
 }
@@ -167,4 +167,34 @@ test('public routes and examples never initialize the workspace or follow arbitr
   for (const account of [null, { login: 'ben' }, { provider: 'copilot', expires: 1 }])
     assert.ok(!setup(location, doc, win, true, false, account).workspaceOpen());
   assert.ok(setup(location, doc, win, true, false, { provider: 'copilot', expires: Date.now() + 60000 }).workspaceOpen());
+});
+
+test('duplicate OAuth parameters never exchange a code', async () => {
+  for (const suffix of ['&state=nonce', '&code=demo']) {
+    const client = tab();
+    await client.beginLogin();
+    await assert.rejects(client.finishLogin(new URLSearchParams('code=demo&state=nonce' + suffix)), /expired/);
+    assert.equal(client.history.url, '/');
+    assert.equal(client.requests.length, 0);
+  }
+});
+
+test('an unsolicited, ambiguous or cross-account installation return cannot resume an action', async () => {
+  for (const [extra, overrides] of [
+    ['&state=wrong', {}], ['', {}], ['&state=nonce&state=nonce', {}],
+    ['&state=nonce&installation_id=3', {}], ['&state=nonce&code=demo', {}],
+    ['&state=nonce', { userId: 99 }], ['&state=nonce', { at: Date.now() - 600001 }],
+  ]) {
+    const client = tab();
+    client.values.set('branchloom:pilot', JSON.stringify({ session: 'opaque', expires: Date.now() + 60000 }));
+    client.values.set('branchloom:access', JSON.stringify({
+      installation: null, userId: 42, at: Date.now(), intent: { draft: 'garden' }, state: 'nonce', ...overrides,
+    }));
+    await client.finishAccess(new URLSearchParams('installation_id=82&setup_action=install' + extra));
+    assert.equal(client.history.url, '/#home');
+    assert.equal(client.values.has('branchloom:access'), false);
+    assert.ok(client.result().error);
+    assert.equal(client.account().login, 'ada');
+    assert.deepEqual(client.requests.map(r => r.url), [service + '/auth/session']);
+  }
 });
