@@ -74,6 +74,21 @@ def check_handoff(before, after, credits):
             raise ValueError('Include each source credit from the changed handoff in Credits.')
 
 
+def check_record_path(path, before, after, credits):
+    if path == '.branchloom/contribution.json':
+        raise ValueError('Keep the legacy handoff unchanged. Use .branchloom/contributions/<id>.json.')
+    if path.startswith('.branchloom/contributions/'):
+        match = re.fullmatch(r'\.branchloom/contributions/([a-z0-9][a-z0-9_-]{0,79})\.json', path)
+        if not match or not after or match[1] != after.get('id') or not after.get('events'):
+            raise ValueError('Preserve the contribution at its ID-specific path.')
+        if before:
+            metadata = lambda record: {k: v for k, v in record.items() if k != 'events'}
+            if (metadata(before) != metadata(after) or
+                    before['events'] != after['events'][:len(before['events'])]):
+                raise ValueError('Keep existing contribution metadata and checkpoints intact.')
+    check_handoff(before, after, credits)
+
+
 def main():
     pr = json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text())['pull_request']
     base, head = pr['base']['sha'], pr['head']['sha']
@@ -96,11 +111,11 @@ def main():
         print(message, file=summary)
     credits = check_body(pr['body'], git('show', base + ':.github/pull_request_template.md').decode())
     for status, path in changes:
-        if path == '.branchloom/contribution.json' or (
+        if path == '.branchloom/contribution.json' or path.startswith('.branchloom/contributions/') or (
                 path.startswith('contributions/') and path.endswith('.json')):
             before = None if status == 'A' else json.loads(git('show', start + ':' + path))
             after = None if status == 'D' else json.loads(git('show', head + ':' + path))
-            check_handoff(before, after, credits)
+            check_record_path(path, before, after, credits)
     print('PR sections and credit structure passed. Review attribution against the source.')
 
 

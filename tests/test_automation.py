@@ -14,6 +14,18 @@ BODY += '\nAda tested navigation https://github.com/ada/demo/pull/4'
 
 
 class ReviewTests(unittest.TestCase):
+    def test_id_specific_handoff_is_append_only(self):
+        path = '.branchloom/contributions/one.json'
+        before = dict(id='one', parents=[], events=[dict(id='initial')])
+        after = dict(before, events=before['events'] + [dict(id='new')])
+        review.check_record_path(path, before, after, '')
+        for invalid in [None, dict(after, id='two'), dict(after, events=[dict(id='new')]),
+                        dict(after, project='other')]:
+            with self.assertRaises(ValueError):
+                review.check_record_path(path, before, invalid, '')
+        with self.assertRaises(ValueError):
+            review.check_record_path('.branchloom/contribution.json', before, after, '')
+
     def test_classification(self):
         for status, path, level in [
                 ('M', 'README.md', 'low'), ('M', 'app/theme.css', 'medium'),

@@ -105,6 +105,7 @@ test('discovery handles pagination, duplicate forks, nested forks and partial fa
     const fail = url.includes('/other/repo/branches');
     let data = [];
     if (url.endsWith('manifest.js')) data = read('.branchloom/manifest.js');
+    if (url.includes('/contributions/')) return { ok: false, status: 404 };
     if (url.endsWith('contribution.json')) data = JSON.stringify(record);
     if (url.includes('/branches?')) data = [{ name: 'branchloom/' + record.id, commit: { sha: '1'.repeat(40) } }];
     if (url.includes('/Branchloom/forks?') && url.endsWith('page=1'))

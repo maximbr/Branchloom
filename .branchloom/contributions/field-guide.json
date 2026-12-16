@@ -1,0 +1,80 @@
+{
+  "protocol": "2.0.0",
+  "project": "branchloom",
+  "process": "collaborative-creation@1.0.0",
+  "extensions": [],
+  "id": "field-guide",
+  "parents": [
+    {
+      "id": "branchloom",
+      "revision": "6af65907ae5b9d724cf7e517fe6862554f76e330",
+      "repository": "maximbr/Branchloom",
+      "relation": "refines",
+      "title": "Branchloom",
+      "credit": "maximbr/Branchloom contributors",
+      "intent": "Anyone can take a software idea as far as they want, then leave it so others can understand, try, extend or combine it.",
+      "location": "https://github.com/maximbr/Branchloom/tree/6af65907ae5b9d724cf7e517fe6862554f76e330"
+    },
+    {
+      "id": "contributor-credits",
+      "revision": "explorer-share",
+      "relation": "refines",
+      "title": "Explore the work behind a Saturday shift",
+      "intent": "Follow a volunteer’s question through a test and a working fix. Find the people, Git branches and records behind the result.",
+      "credit": "maximbr — social free software experiment, Explorer-first design, public stage history, credit for every role and the technical detail slider.\nCodex — documentation, example, Explorer, learning controls, implementation and checks., maximbr/Branchloom contributors",
+      "location": "https://github.com/maximbr/Branchloom/tree/6af65907ae5b9d724cf7e517fe6862554f76e330"
+    }
+  ],
+  "events": [
+    {
+      "id": "f76773fb83a4ace93af0e2d0dd8ff62a",
+      "at": "2026-12-15T06:53:41.740Z",
+      "kind": "branch",
+      "stage": "imagine",
+      "changes": {
+        "notes": "A newcomer needs a concrete way to contribute. A person working in a checkout should be able to ask an AI assistant to adapt any feature and see the result after reloading.",
+        "source": "https://github.com/maximbr/Branchloom/tree/6af65907ae5b9d724cf7e517fe6862554f76e330",
+        "title": "Explore, learn and customize Branchloom",
+        "intent": "Connect a task to its contributors and make the interface easy to edit in an offline checkout.",
+        "credit": "Max Braitmaiere proposed the experience, selected the combined design and requested one release branch. Codex implemented and tested it with AI-generated artwork. Branchloom contributors built the Explorer and invite-only pilot."
+      }
+    },
+    {
+      "id": "278bdb9bbf045e90f2613e33260a14a3",
+      "at": "2026-12-15T06:53:41.742Z",
+      "kind": "edit",
+      "stage": "design",
+      "changes": {
+        "notes": "Use one shared slider across Explorer, the illustrated Garden Shifts story and The Loom. Keep the example distinct from scanned contributions. Real maps show documented sources and checkpoints. Share one checkout between Pages and Render while keeping their runtime settings separate."
+      }
+    },
+    {
+      "id": "dca29592467a6d9b57faeb66aafac3db",
+      "at": "2026-12-15T06:53:41.742Z",
+      "kind": "edit",
+      "stage": "build",
+      "changes": {
+        "notes": "Open index.html locally. Try Testing, follow Lee into The Loom, then use Customize this view with AI in the footer. Edit app/design.js or app/theme.css and reload. The pilot and Pages share a release branch.",
+        "source": "https://github.com/maximbr/Branchloom/tree/5d56de186f5984b144a95ebae1c66bc9a2da4176"
+      }
+    },
+    {
+      "id": "f75a0b7c085abf45f193e3054c259a70",
+      "at": "2026-12-15T06:53:41.742Z",
+      "kind": "edit",
+      "stage": "test",
+      "changes": {
+        "notes": "Check viewport widths from 320 to 1920, change detail, compare records, reopen a legacy handoff, change settings in a second local copy and exercise both deployment modes with simulated services.",
+        "result": "41 JavaScript and 30 Python tests passed. Worker build passed. Chromium preserved the story selection, showed the revised local layout and handled a simulated GitHub denial and guide cancellation. Only the simulated Render version offered pilot sign-in. No live sign-in, write, physical phone trial or Render switch was performed.",
+        "next": "After review and merge, link the existing Render service and Blueprint to main. Verify its revision and health alongside Pages. Can a newcomer customize a task on their own?"
+      }
+    }
+  ],
+  "flow": {
+    "kind": "branch",
+    "repo": "maximbr/Branchloom",
+    "revision": "6af65907ae5b9d724cf7e517fe6862554f76e330",
+    "visibility": "public",
+    "change": "change"
+  }
+}

@@ -489,7 +489,7 @@ function renderLoom() {
     const editable = item.local && ['Compatible', 'Extended'].includes(status);
     if (editable) heading.append(link(titleOf(state), '#work/' + record.id));
     else heading.textContent = titleOf(state);
-    const key = record.id + '@' + latest(record).id;
+    const key = recordKey(item);
     const select = el('input');
     select.type = 'checkbox';
     select.checked = chosen.has(key);
