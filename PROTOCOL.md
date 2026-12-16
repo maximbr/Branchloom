@@ -25,6 +25,12 @@ Replay events in array order. An edit checkpoints on field change or page exit. 
 
 ### Guided checkpoints
 
+The mobile guide opens at the latest question. Scroll up for earlier answers, select a phrase to see its source and use **Latest question** to return. A reply in progress and the latest unconfirmed guide response stay on this device. The response is reused only for the same account, draft, checkpoint, provider and preferences. Replying records the guide’s question, an optional suggestion and short phrases separately from the contributor’s own notes. A confirmed review may also contain phrases. The guide never uses a suggestion as evidence.
+
+A variation keeps parent instructions in project background. Its author supplies the new goal and next task. Early variations that copied a source and next task in the initial branch event keep those fields in history. Later explicit edits take precedence. A working title can be edited or derived from the contributor’s initial goal. Explorer and Loom search current notes, results and confirmed proposals.
+
+Phrases link to exact excerpts of the current answers. The browser also checks the proposed wording against the current step, explicit intent and, at Define, the original Imagine notes. It highlights possible gaps in wording, numbers and exclusions for correction or explicit review. Word overlap can miss changes of meaning or flag valid paraphrases. The contributor decides whether the proposal preserves the intended outcome.
+
 Guided work uses the same events. An edit can include `guideQuestion` alongside the contributor's own notes. A review can carry a separate `proposal` string. A guided completion records `guide.style`, `guide.lens` and `guide.observed`. Older handoffs need none of these fields. Build and Test require the contributor to attest to observations. The guide cannot create checkpoints, run code or authorize GitHub access.
 
 A current guided proposal needs both exact quotes from this step's notes, an empty gap, a next action and human confirmation. Previous suggestions, other steps and imported results supply context only. Changing the contribution invalidates affected confirmations. The app uses confirmed Define wording when no explicit intent is present. It can use confirmed Build and Test notes when there is no separate result for the step. The review link includes the starting point, outcome, steps, evidence, next action and credits. The full record retains the original words. These records document decisions. They do not authenticate the author or prove a claim.

@@ -85,7 +85,8 @@ function initGuide() {
     updateButtons();
     refreshPeek();
   };
-  $('observed').onchange = updateButtons;
+  $('observed').onchange = $('checked-wording').onchange = updateButtons;
+  $('jump-latest').onclick = () => focusLatest(true);
   for (const id of ['begin', 'contribute']) $(id).addEventListener('input', refreshPeek);
   for (const id of ['guide-style', 'guide-lens']) $(id).onchange = tweakGuide;
   $('reset-tweaks').onclick = () => {
@@ -143,11 +144,15 @@ function offlineOptions() {
 function guideInput(record, settings, answer = '', previousQuestion = '', previousSuggestion = '') {
   const state = stateOf(record);
   const data = agentRecord(record);
-  const { current, parents, flow, ...facts } = data;
+  const { current, parents, flow, context: inherited, ...facts } = data;
   const notes = [current.notes, answer.trim()].filter(Boolean).join('\n\n');
   const background = {
     ...facts,
-    origins: parents.map(({ title, intent, credit }) => ({ title, intent, credit })),
+    originalGoal: state.intent || state.entries.get('imagine')?.notes?.split('\n\n')[0] || '',
+    projectBackground: {
+      notes: inherited,
+      origins: parents.map(({ title, intent, credit }) => ({ title, intent, credit })),
+    },
     priorResult: current.result,
     previousSuggestion,
   };
@@ -169,6 +174,10 @@ function answerKey() {
   return 'branchloom:answer:' + active.id + ':' + latest(active).stage;
 }
 
+function suggestionKey() {
+  return 'branchloom:suggestion:' + active.id + ':' + latest(active).stage;
+}
+
 function placePeek(page) {
   $(page + '-peek').append($('peek-panel'));
   $('peek-panel').hidden = false;
@@ -184,7 +193,7 @@ function nextInput() {
     const record = $('seed').hidden ? branchFromForm() : seedFromForm();
     return guideInput(record, guideSettings());
   }
-  const question = guideTurn?.reply.question || latest(active).guideQuestion || '';
+  const question = guideTurn?.reply.question || ($('answer').value.trim() ? $('guide-question').textContent : '');
   return guideInput(active, guideSettings(), $('answer').value, question, guideTurn?.reply.proposal);
 }
 
@@ -225,6 +234,8 @@ function invalidateGuide() {
   resetGuide();
   $('guide-reply').replaceChildren();
   $('guide-evidence').replaceChildren();
+  $('guide-checks').hidden = $('guide-coverage').hidden = true;
+  $('checked-wording').checked = false;
   $('next-prompt').textContent = 'Finish editing to preview the updated prompt.';
   updateButtons();
   guideStatus('Your contribution changed. Ask the guide to check the new wording.');
@@ -245,13 +256,79 @@ function updateButtons() {
   const observed = ['build', 'test'].includes(latest(active).stage);
   $('observed-label').hidden = !ready || !observed;
   $('keep-guide').hidden = !ready;
-  $('keep-guide').disabled = !ready || (observed && !$('observed').checked);
+  $('keep-guide').disabled = !ready || (observed && !$('observed').checked) ||
+    (guideTurn?.differences.length > 0 && !$('checked-wording').checked);
   $('keep-guide').textContent = latest(active).stage === steps.at(-1).id ? 'Confirm and share' : 'Confirm and continue';
   $('stop-guide').hidden = !thinking;
   $('send-guide').hidden = thinking;
   $('send-guide').textContent = writing ? 'Send reply' : guideTurn ? 'Ask again' : 'Ask the guide';
   $('send-guide').classList.toggle('primary', !ready);
   for (const id of ['answer', 'guide-style', 'guide-lens', 'reset-tweaks']) $(id).disabled = thinking;
+}
+
+function focusLatest(focus = false) {
+  if (focus) $('guide-focus').focus({ preventScroll: true });
+  $('guide-focus').scrollIntoView({ block: 'start' });
+}
+
+// Only restore a pending question for this account, draft, revision and settings.
+// As with a new reply, verify quotes again and require fresh human confirmation.
+function restoreSuggestion(state) {
+  try {
+    const cached = JSON.parse(read(suggestionKey()));
+    if (!cached || cached.revision !== latest(active).id || cached.provider !== guideMode || cached.model !== guideModel ||
+        canonical(cached.settings) !== canonical(guideSettings())) return;
+    const notes = state.entries.get(state.stage)?.notes || '';
+    displayTurn(guideContract.check(cached.reply, notes), { notes, stage: state.stage });
+  } catch {
+    write(suggestionKey(), '');
+  }
+}
+
+function renderConversation(state, reply) {
+  const turns = capturedTurns(active, state);
+  const nodes = new Map();
+  function reveal(turn, phrase) {
+    const item = nodes.get(turn);
+    for (const mark of $('captured').querySelectorAll('mark')) mark.replaceWith(mark.textContent);
+    const body = item.querySelector('.captured-text');
+    const index = phrase ? turn.text.indexOf(phrase) : -1;
+    if (index >= 0) body.replaceChildren(turn.text.slice(0, index), el('mark', phrase),
+      turn.text.slice(index + phrase.length));
+    item.focus({ preventScroll: true });
+    (body.querySelector('mark') || item).scrollIntoView({ block: 'center' });
+  }
+  // Keep a reader's open details, keyboard focus and scroll position while the
+  // model responds. Its answer does not change any captured turns.
+  for (const [index, turn] of turns.entries()) {
+    if (reply) {
+      nodes.set(turn, $('captured').children[index]);
+      continue;
+    }
+    const item = el('article', undefined, 'captured-turn');
+    item.tabIndex = -1;
+    item.append(el('small', stages.get(turn.stage)?.name + ' · ' + (turn.label || 'Your answer')));
+    if (turn.suggestion) {
+      const detail = el('details');
+      detail.append(el('summary', 'Guide suggestion'), el('p', turn.suggestion));
+      item.append(detail);
+    }
+    if (turn.question) item.append(el('h3', turn.question));
+    item.append(el('p', turn.text, 'captured-text'));
+    nodes.set(turn, item);
+  }
+  if (!reply) $('captured').replaceChildren(...nodes.values());
+  $('guide-history').hidden = $('see-earlier').hidden = !turns.length;
+  $('see-earlier').onclick = () => reveal(turns.at(-1));
+  const title = titleOf(state);
+  $('intent-title').textContent = title;
+  const fragments = intentFragments(turns, reply, state.stage, title);
+  $('intent-phrases').replaceChildren(...fragments.map(({ text, row }) => {
+    const node = button(text, () => reveal(row, text), 'intent-phrase');
+    node.type = 'button';
+    node.title = 'Show this phrase in your answer';
+    return node;
+  }));
 }
 
 function showGuide() {
@@ -265,7 +342,10 @@ function showGuide() {
     const label = (done ? '✓ ' : '') + step.name;
     if (step.id === state.stage) node.setAttribute('aria-current', 'step');
     if ((done || step === nextOpen) && step.id !== state.stage) {
-      node.append(button(label, () => update('visit', {}, step.id), 'link'));
+      node.append(button(label, () => {
+        update('visit', {}, step.id);
+        focusLatest(true);
+      }, 'link'));
     } else node.textContent = label;
     $('journey').append(node);
   }
@@ -285,17 +365,41 @@ function showGuide() {
   if (deviceUnavailable)
     $('guide-reply').textContent = 'The guide needs a compatible browser. You can edit your words and download this draft with Share.';
   $('guide-evidence').replaceChildren();
+  $('guide-checks').hidden = $('guide-coverage').hidden = true;
+  $('checked-wording').checked = false;
   $('guide-question').textContent = $('question').textContent;
   $('answer').value = read(answerKey()) || '';
   $('answer').placeholder = entry?.notes ? 'Add a detail or correction, if you like' : 'Reply in your own words';
   $('observed').checked = false;
+  $('guide-stage').textContent = stages.get(state.stage).name + ' · ' +
+    (steps.findIndex(step => step.id === state.stage) + 1) + '/' + steps.length;
+  renderConversation(state);
+  if (!guideRequest && !guideTurn) restoreSuggestion(state);
   placePeek('work');
   updateButtons();
 }
 
 function displayTurn(reply, input) {
   const report = assessment(reply, { notes: input.notes });
-  guideTurn = { reply, ready: report.ready, revision: latest(active).id, settings: guideSettings() };
+  const state = stateOf(active);
+  const differences = report.ready ? wordingToCheck(state, reply.proposal) : [];
+  guideTurn = { reply, ready: report.ready, revision: latest(active).id, settings: guideSettings(), differences };
+  renderConversation(state, reply);
+  $('guide-checks').hidden = !input.notes;
+  $('guide-checks').open = false;
+  $('guide-coverage').hidden = !differences.length || !report.ready;
+  $('guide-coverage').open = false;
+  $('checked-wording').checked = false;
+  $('coverage-summary').textContent = differences.length === 1
+    ? 'Review 1 detail before confirming' : 'Review ' + differences.length + ' details before confirming';
+  $('coverage-list').replaceChildren(...differences.map(({ text, terms, added }) => {
+    const item = el('li');
+    const highlight = new Set(terms);
+    if (added) item.append(el('strong', 'New in the proposal · '));
+    for (const part of text.split(/([\p{L}\p{N}]+(?:['’.\-][\p{L}\p{N}]+)*)/gu))
+      item.append(highlight.has(part.toLowerCase()) ? el('mark', part) : part);
+    return item;
+  }));
   $('guide-reply').replaceChildren(el('p', reply.proposal));
   const checks = $('guide-evidence');
   checks.replaceChildren();
@@ -373,7 +477,10 @@ async function askGuide() {
   if ($('answer').value.trim()) {
     $('notes').value = input.notes;
     dirty = true;
-    commitEdit(input.lastQuestion ? { guideQuestion: input.lastQuestion } : {});
+    const previous = guideTurn?.reply;
+    commitEdit({ guideQuestion: input.lastQuestion,
+      ...(previous ? { guideSuggestion: previous.proposal } : {}),
+      ...(previous?.phrases ? { guidePhrases: previous.phrases } : {}) });
     write(answerKey(), '');
     $('answer').value = '';
   }
@@ -382,7 +489,9 @@ async function askGuide() {
   const controller = new AbortController();
   guideRequest = controller;
   guideTurn = null;
+  write(suggestionKey(), '');
   showGuide();
+  focusLatest();
   $('guide-reply').replaceChildren();
   $('last-prompt').textContent = showPrompt(messages);
   $('last-peek').hidden = false;
@@ -394,6 +503,9 @@ async function askGuide() {
     if (controller.signal.aborted) throw Error('The guide timed out. Try again.');
     const reply = guideContract.check(raw, input.notes);
     displayTurn(reply, input);
+    write(suggestionKey(), JSON.stringify({
+      revision, settings: guideTurn.settings, reply, provider: guideMode, model: guideModel,
+    }));
     guideStatus();
   } catch (error) {
     if (guideRequest !== controller) return;
@@ -411,7 +523,7 @@ async function askGuide() {
 
 // Confirmation is the only guided path to completion. The model never supplies an
 // event, stage transition, destination or authorization.
-function acceptGuideTurn(record, turn, observed) {
+function acceptGuideTurn(record, turn, observed, checkedWording = false) {
   const state = stateOf(record);
   const id = state.stage;
   if (!turn?.ready || turn.revision !== latest(record).id ||
@@ -419,7 +531,9 @@ function acceptGuideTurn(record, turn, observed) {
   const entry = state.entries.get(id);
   const reply = guideContract.check(turn.reply, entry?.notes || '');
   const { quote1, quote2, gap, action, proposal } = reply;
+  if (!checkedWording && wordingToCheck(state, proposal).length) return false;
   const review = { quote1, quote2, gap, action, proposal };
+  if (reply.phrases) review.phrases = reply.phrases;
   if (!assessment(review, { notes: entry?.notes }).ready) return false;
   // Replacing a previously confirmed proposal also reopens dependent steps.
   if (state.done.has(id) && (!state.confirmed.has(id) || canonical(state.reviews.get(id)) !== canonical(review)))
@@ -440,12 +554,14 @@ function confirmGuide() {
     return;
   }
   const final = latest(active).stage === steps.at(-1).id;
-  if (!acceptGuideTurn(active, guideTurn, $('observed').checked)) return;
+  const key = suggestionKey();
+  if (!acceptGuideTurn(active, guideTurn, $('observed').checked, $('checked-wording').checked)) return;
+  write(key, '');
   saveRecord(active);
   renderWork();
   if (final) share();
   else {
-    $('guide').scrollIntoView({ block: 'start' });
+    focusLatest();
     if ($('peek').open) {
       guideStatus('The next prompt is ready to review. Choose Ask the guide when you’re ready.');
     } else if (!$('answer').value.trim()) askGuide();

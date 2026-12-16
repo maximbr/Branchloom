@@ -860,3 +860,108 @@ dialog .row {
 }
 #pilot > div { flex: 1 1 17rem; }
 #pilot-note { margin: 0.15rem 0 0; }
+
+/* A single document scroll keeps the latest exchange next to its reply box.
+   The trail above it is part of the page, including on touch screens. */
+#guide-history, #intent-strip { padding: 0; }
+#guide-history {
+  max-width: 43rem;
+  margin-bottom: 12px;
+}
+.trail-heading, .intent-heading, .guide-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+}
+.trail-heading {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 4px 0;
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+}
+#captured {
+  border-left: 1px solid var(--rule);
+  margin-left: .5rem;
+  padding-left: 1.2rem;
+}
+.captured-turn {
+  position: relative;
+  padding: 1.1rem 0;
+  scroll-margin-top: 4rem;
+  border-bottom: 1px solid var(--rule);
+}
+.captured-turn::before {
+  content: '';
+  position: absolute;
+  left: calc(-1.2rem - 5px);
+  top: 1.6rem;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--clay);
+}
+.captured-turn small, .intent-heading .eyebrow { color: var(--clay); }
+.captured-turn h3 { font: 1.22rem/1.25 var(--display); margin-top: .4rem; }
+.captured-turn p { white-space: pre-wrap; margin: .45rem 0 0; }
+.captured-turn details { margin: .4rem 0; font-size: .9rem; border: 0; padding: 0; color: var(--muted); }
+.captured-turn mark, #guide-coverage mark { background: var(--apricot); color: var(--ink); }
+#guide-focus { scroll-margin-top: .5rem; }
+#intent-strip { margin-bottom: 1rem; }
+.intent-heading .eyebrow { margin: 0; }
+#intent-title { font: 1.7rem/1.1 var(--display); letter-spacing: -.025em; }
+#intent-phrases { display: flex; flex-wrap: wrap; gap: 0 .8rem; margin-top: .4rem; }
+.intent-phrase {
+  padding: .25rem 0;
+  border: 0;
+  border-radius: 0;
+  font-size: .86rem;
+  min-height: 2.15rem;
+  font-weight: 500;
+  text-align: left;
+  color: var(--pine);
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: .22em;
+}
+.intent-phrase::before { content: '•'; color: var(--clay); }
+.guide-name { justify-content: flex-start; }
+#guide-stage { margin-left: auto; font-size: .84rem; color: var(--muted); }
+#guide-checks, #guide-coverage { padding: .45rem 0; margin: 0; border: 0; font-size: .88rem; }
+#guide-coverage {
+  border-left: 3px solid var(--clay);
+  padding: .6rem .75rem;
+  background: var(--paper);
+}
+#guide-coverage summary { color: var(--clay); }
+#guide-coverage p { margin: .7rem 0; }
+#guide-coverage ul { padding-left: 1.2rem; }
+#guide-coverage li { margin-bottom: .5em; }
+#guide-coverage label { display: flex; align-items: center; gap: .5rem; }
+#checked-wording { flex: none; width: 1.1rem; height: 1.1rem; }
+@media (max-width: 760px) {
+  .guide-layout { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  #intent-title { font-size: 1.42rem; }
+  #intent-strip { margin-bottom: .65rem; }
+  #guide-focus .guide-card { padding: 1rem; border-radius: 1.1rem; }
+  #guide-reply p { margin: .65rem 0; line-height: 1.42; }
+  #guide-question { margin: .7rem 0; font-size: 1.26rem; }
+  #guide-form .row { margin-top: .6rem; }
+  #guide-form .primary { flex-grow: 1; }
+  #guide-form button { padding: 9px 10px; }
+  #answer { padding: .55rem .7rem; font-size: 1rem; }
+  #your-words { display: none; }
+}
+@media (max-width: 360px) {
+  #guide-focus .guide-card { padding: .75rem; }
+  .guide-name { font-size: .91rem; gap: .35rem; }
+  .guide-name img { width: 25px; height: 25px; }
+  #guide-stage { white-space: nowrap; font-size: .75rem; }
+  #intent-phrases { gap: 0 .65rem; }
+  #intent-phrases button { font-size: .8rem; min-height: 1.9rem; }
+  #guide-coverage { padding: .45rem .5rem; }
+  #guide-form .row { gap: .3rem; }
+  #guide-form button { font-size: .8rem; padding-inline: .5rem; }
+}

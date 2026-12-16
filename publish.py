@@ -228,7 +228,11 @@ def current_fields(record):
     for event in record['events']:
         stage, kind = event.get('stage'), event.get('kind')
         changes = event.get('changes', {})
+        inherited = (event is record['events'][0] and kind == 'branch' and changes.get('context') and
+                     any(not parent.get('repository') for parent in record.get('parents', [])))
         for field, value in changes.items():
+            if inherited and field in ('next', 'source'):
+                continue
             key = (stage, field) if field in ('notes', 'result') else field
             fields[key] = value
 
@@ -265,6 +269,20 @@ def outcome(record, fields=None):
         if fields.get(key, '').strip():
             return fields[key].strip()
     return record['id']
+
+
+def working_title(fields, intent):
+    """Match titleOf in app/core.js, keeping the original goal ahead of a later example."""
+    if fields.get('title', '').strip():
+        return fields['title'].strip().splitlines()[0][:90]
+    goal = fields.get('intent') or fields.get(('imagine', 'notes')) or intent
+    line = re.split(r'\n|[.!?](?:\s|$)', goal.strip())[0].strip()
+    if len(line) <= 72:
+        return line or 'Untitled thought'
+    subject = re.split(r'\s+(?:allowing|that lets|that allows|so that)\s+', line, flags=re.I)[0]
+    if 12 <= len(subject) <= 72:
+        return subject
+    return (re.sub(r'\s+\S*$', '', line[:72]) or line[:72]) + '…'
 
 
 def head(repo, branch):
@@ -406,7 +424,7 @@ def result(record, current, default, message, commit=None):
     flow = record.get('flow', {})
     fields = current_fields(record)
     intent = outcome(record, fields)
-    title = flow.get('change', 'Contribution').capitalize() + ' · ' + intent.splitlines()[0][:80]
+    title = flow.get('change', 'Contribution').capitalize() + ' · ' + working_title(fields, intent)
     source = f"Seed · {repo}" if flow.get('kind') == 'seed' else f"Fork · {origin}"
     if flow.get('revision'):
         source += f" @ {flow['revision']} · {flow['change']}"

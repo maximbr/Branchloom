@@ -80,7 +80,7 @@ function seedProject(name, thought, visibility) {
   const record = createRecord();
   record.project = record.id;
   record.flow = { kind: 'seed', name, visibility };
-  checkpoint(record, steps[0].id, { title: name, notes: thought }, 'create');
+  checkpoint(record, steps[0].id, { notes: thought }, 'create');
   return validate(record);
 }
 
@@ -117,7 +117,12 @@ function stateOf(record, until = record.events.length) {
     state.stage = stage;
     if (!state.entries.has(stage)) state.entries.set(stage, {});
     const entry = state.entries.get(stage);
+    // Early variations copied the parent's source and next task into the initial
+    // checkpoint. Keep the archive verbatim, but wait for the contributor's own edits.
+    const inherited = event === record.events[0] && event.kind === 'branch' && changes.context &&
+      record.parents.some(parent => !parent.repository);
     for (const [field, value] of Object.entries(changes)) {
+      if (inherited && (field === 'next' || field === 'source')) continue;
       if (fields.includes(field)) state[field] = value;
       if (textFields.includes(field)) entry[field] = value;
     }
@@ -187,8 +192,21 @@ function aim(state) {
 }
 
 function titleOf(state) {
-  const title = state.title || aim(state) || 'Untitled thought';
-  return title.split('\n')[0].slice(0, 90);
+  if (state.title?.trim()) return state.title.trim().split('\n')[0].slice(0, 90);
+  const goal = state.intent || state.entries.get('imagine')?.notes || aim(state);
+  const line = goal.trim().split(/\n|[.!?](?:\s|$)/)[0].trim();
+  if (!line) return 'Untitled thought';
+  if (line.length <= 72) return line;
+  const subject = line.split(/\s+(?:allowing|that lets|that allows|so that)\s+/i)[0];
+  if (subject.length >= 12 && subject.length <= 72) return subject;
+  return (line.slice(0, 72).replace(/\s+\S*$/, '') || line.slice(0, 72)) + '…';
+}
+
+// Search the live wording, including constraints an accepted summary left out.
+// Earlier revisions and inherited project notes stay in their own history.
+function contributionText(state) {
+  return [...state.entries.values()].flatMap(entry => [entry.notes, entry.result])
+    .concat([...state.confirmed.values()]).filter(Boolean).join('\n');
 }
 
 function recordedResults(state) {
@@ -253,8 +271,7 @@ function derive(items, relation, thought, stage = steps[0].id) {
     if (original.context) changes.context = [original.context, changes.context].join('\n\n');
     if (original.proposal)
       changes.context += '\nProposal: ' + original.proposal + '\n' + (original.difference || '');
-    if (original.source) changes.source = original.source;
-    if (original.next) changes.next = original.next;
+    changes.context = [changes.context, original.source, original.next].filter(Boolean).join('\n');
   } else {
     changes.context = items
       .map(({ record }) => {
@@ -273,6 +290,7 @@ function validReview(value) {
     value &&
     ['quote1', 'quote2', 'gap', 'action'].every((k) => isText(value[k])) &&
     (value.proposal === undefined || isText(value.proposal)) &&
+    (value.phrases === undefined || (isText(value.phrases) && value.phrases.length <= 320)) &&
     !!value.action.trim()
   );
 }
@@ -357,6 +375,8 @@ function validate(record) {
         'draft',
       ].includes(e.kind) ||
       !e.changes ||
+      (e.guideSuggestion !== undefined && (!isText(e.guideSuggestion) || e.guideSuggestion.length > 3200)) ||
+      (e.guidePhrases !== undefined && (!isText(e.guidePhrases) || e.guidePhrases.length > 320)) ||
       (e.guideQuestion !== undefined && (!isText(e.guideQuestion) || e.guideQuestion.length > 420)) ||
       (e.guide !== undefined && (!isText(e.guide?.style) || !isText(e.guide?.lens) || typeof e.guide?.observed !== 'boolean')) ||
       !Object.entries(e.changes).every(

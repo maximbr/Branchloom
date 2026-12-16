@@ -40,6 +40,7 @@ In [theme.css](app/theme.css), try changing `--clay`, `--display`, `--page-width
 | Example diagram, actual record timeline and inspector | [maps.js](app/maps.js) |
 | Routing, editor, compare, history, credit and share | [workspace.js](app/workspace.js), [core.js](app/core.js) |
 | Seed, Fork and repository review | [projects.js](app/projects.js), [publish.py](publish.py) |
+| Mobile conversation, intent phrases and wording review | [intent.js](app/intent.js), [guide.js](app/guide.js), [style.css](app/style.css) |
 | AI preferences, prompts and agent exchange | [guide.js](app/guide.js), [guide-contract.js](app/guide-contract.js), [agent.js](app/agent.js) |
 | Online workspace access and Copilot runtime | [pilot.js](app/pilot.js) and [deployment guide](hosted/COPILOT.md) |
 | Stage questions, evidence and checks | [process.js](.branchloom/process.js) and [compatibility rules](PROTOCOL.md) |

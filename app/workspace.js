@@ -81,7 +81,7 @@ function commitEdit(extra = {}) {
       notify('Another tab changed this branch. Your edit is on a separate branch.');
     }
   }
-  if (checkpoint(active, stage, values, 'edit', extra.guideQuestion ? { guideQuestion: extra.guideQuestion } : {}))
+  if (checkpoint(active, stage, values, 'edit', extra.guideQuestion ? extra : {}))
     saveRecord(active);
   dirty = false;
   renderStatus();
@@ -125,6 +125,7 @@ function showHistory() {
     item.append(el('summary', name + ' · ' + event.kind + ' · ' + new Date(event.at).toLocaleString()));
     for (const [key, value] of Object.entries(event.changes))
       item.append(el('p', key + '\n' + (value || 'Cleared')));
+    if (event.guideSuggestion) item.append(el('p', 'Guide suggestion · ' + event.guideSuggestion));
     if (event.guideQuestion) item.append(el('p', 'Guide question · ' + event.guideQuestion));
     if (event.review) item.append(el('p', Object.values(event.review).filter(Boolean).join('\n')));
     if (event.previousReview) item.append(el('p', event.previousReview));
@@ -254,7 +255,7 @@ function renderWork() {
   const entry = state.entries.get(state.stage);
   renderProjectInfo(active);
   for (const key of fields) $(key).value = state[key] || '';
-  $('title').placeholder = 'Name this draft (optional)';
+  $('title').placeholder = titleOf(state);
   for (const key of textFields) $(key).value = entry?.[key] || '';
   $('lineage').replaceChildren();
   for (const parent of active.parents) {
@@ -471,6 +472,7 @@ function renderLoom() {
       ![
         titleOf(state),
         aim(state),
+        contributionText(state),
         state.credit,
         state.next,
         item.repo,
@@ -682,6 +684,8 @@ function route() {
     window.scrollTo(0, 0);
   } else if (view === 'loom' && id === 'records') {
     $('loom-records').scrollIntoView();
+  } else if (active && guided) {
+    focusLatest();
   } else window.scrollTo(0, 0);
   if (active && awaitingReview === active.id) {
     awaitingReview = null;

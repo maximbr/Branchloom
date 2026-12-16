@@ -267,8 +267,52 @@ def exercise(browser, width, sites, revision, copilot):
         picker.value.set_files(ROOT / 'contributions/first-handoff.json')
         view('work')
         expect(page.locator('#title')).to_have_value('Can a newcomer pick up my idea?')
+        # Replay a guided conversation with a local model double. No AI, GitHub or
+        # production requests are needed to exercise scrolling and confirmation.
+        page.add_init_script("""Object.defineProperty(window, 'LanguageModel', { value: {
+          availability: async () => 'available',
+          create: async () => ({
+            destroy() {},
+            prompt: async () => JSON.stringify({
+              proposal: 'Build a school signup form.', question: 'Does this cover your goal?',
+              quote1: 'school', quote2: 'signup', gap: '', action: 'Try it on a phone.',
+              phrases: 'school signup'
+            }),
+          })
+        }});""")
+        page.evaluate("""() => {
+          const draft = seedProject('comparison', 'Compare public components by maturity and reliability.', 'private');
+          const notes = stateOf(draft).entries.get('imagine').notes;
+          checkpoint(draft, 'imagine', { notes: notes + '\\n\\nFor example, a school signup form.' },
+            'edit', { guideQuestion: 'What is an example?' });
+          localStorage.setItem('branchloom:ai', 'browser');
+          localStorage.setItem('branchloom:2:' + draft.id, JSON.stringify(draft));
+          location.hash = 'work/' + draft.id;
+        }""")
+        page.reload()
+        view('work')
+        page.locator('#send-guide').click()
+        expect(page.locator('#guide-question')).to_have_text('Does this cover your goal?')
+        expect(page.locator('#answer')).to_be_in_viewport()
+        expect(page.locator('#keep-guide')).to_be_disabled()
+        page.locator('#answer').fill('Compare components first.')
+        page.locator('.intent-phrase').first.click()
+        expect(page.locator('#captured mark')).to_be_in_viewport()
+        page.locator('#jump-latest').click()
+        expect(page.locator('#answer')).to_be_in_viewport()
+        page.reload()
+        expect(page.locator('#answer')).to_have_value('Compare components first.')
+        expect(page.locator('#guide-question')).to_have_text('Does this cover your goal?')
+        page.locator('#send-guide').click()
+        expect(page.locator('#captured .captured-text').last).to_have_text('Compare components first.')
+        expect(page.locator('#keep-guide')).to_be_disabled()
+        page.locator('#coverage-summary').click()
+        expect(page.locator('#coverage-list')).to_contain_text('reliability')
+        page.locator('#checked-wording').check()
+        expect(page.locator('#keep-guide')).to_be_enabled()
+        view('work')
         assert not errors, errors
-    print(f'Public pages, denied and approved sign-in, installation, updates, replay, Fork, Explorer, Loom, Seed, sign-out, recovery and offline handoff passed at {width}px')
+    print(f'Public pages, denied and approved sign-in, installation, updates, replay, Fork, Explorer, Loom, Seed, sign-out, recovery, offline handoff and guided replies passed at {width}px')
 
 
 def main():

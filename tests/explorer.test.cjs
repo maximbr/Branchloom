@@ -114,6 +114,17 @@ test('non-main defaults, duplicate checkpoints and missing or unreadable handoff
   assert.match(partial.errors[0], /trunk.*403/);
 });
 
+test('Explorer finds original constraints even if a later definition narrows the summary', () => {
+  const { explorerItems, seedProject } = load();
+  const record = seedProject('loom', 'Compare public components for maturity and reliability.', 'public');
+  record.events.push({ id: 'definition', stage: 'define', kind: 'edit',
+    at: new Date().toISOString(), changes: { notes: 'Preview a signup form.' } });
+  assert.equal(explorerItems([{ record }], 'maturity', '').length, 1);
+  assert.equal(explorerItems([{ record }], 'signup', '').length, 1);
+  record.events.push({ ...record.events[1], id: 'revision', changes: { notes: 'Preview a calendar.' } });
+  assert.equal(explorerItems([{ record }], 'signup', '').length, 0);
+});
+
 function viewModel() {
   return new Function([...scripts, 'app/design.js', 'app/maps.js'].map(read).join('\n') +
     '\nreturn { design, people, stages, garden, storyNotes, recordTimeline, threadPath, snapshots };')();
