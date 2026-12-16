@@ -112,14 +112,16 @@ raise risk to medium. Everything else, including new files, deletions and CI
 changes, defaults to high. Review the actual diff even for low risk.
 [AI review guidance](.github/copilot-instructions.md) supplements human review.
 
-Maintainers should require **Repository checks**, **Contribution review** and **PR smoke**
+Maintainers should require **Repository checks** and **Contribution review**
 on up-to-date PRs to main. Enable GitHub auto-merge individually only after a
 maintainer reviews a low-risk diff. Recheck after every push. Medium and high
 risk changes need a manual merge decision. Classification does not grant write
 access or enforce who clicks Merge. Never run PR code with release credentials.
 
-**PR smoke** builds and runs GitHub's temporary merge of the PR with main on
-the Actions runner. A production outage cannot fail this test.
+**Repository checks** requires **Build and tests** to pass. On pull requests
+it also requires **PR smoke** to pass. That job builds and runs GitHub's
+temporary merge of the PR with main on the Actions runner. A production
+outage cannot fail this test.
 
 **Production smoke** runs in the separate **Production** workflow after
 pushes to main, daily at 04:17 UTC and on manual runs against main. It waits

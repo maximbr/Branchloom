@@ -15,8 +15,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  checks:
-    name: Repository checks
+  build:
+    name: Build and tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -83,3 +83,23 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           node hosted/build.mjs
           python -m automation.pr_smoke
+
+  # Keep the existing required check. A failed dependency must fail this job
+  # explicitly because GitHub accepts skipped jobs as required checks.
+  checks:
+    name: Repository checks
+    needs: [build, merge_smoke]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require a successful build and, on pull requests, the browser smoke test
+        env:
+          BUILD: ${{ needs.build.result }}
+          PR_SMOKE: ${{ needs.merge_smoke.result }}
+        run: |
+          echo "Build and tests = $BUILD, PR smoke = $PR_SMOKE"
+          test "$BUILD" = success
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            test "$PR_SMOKE" = success
+          fi
