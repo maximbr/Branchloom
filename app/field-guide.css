@@ -299,7 +299,11 @@
 .ways p:not(.eyebrow) { margin-bottom: 1.25rem; max-width: 35em; flex: 1; }
 .ways .row { gap: 1rem; }
 .text-link { text-decoration: underline; text-underline-offset: .2em; }
-#signin { padding-block: 6vh; }
+#recovery, #signin { padding-block: 6vh; }
+#recovery > div { min-width: 0; overflow-wrap: anywhere; }
+#recovery h2 { margin-top: 1.5rem; }
+#recovery p { margin: 1em 0; }
+#old-drafts pre { white-space: pre-wrap; }
 #signin p:not(.eyebrow) { max-width: 31em; margin: 1em 0; }
 #sign-in-actions { margin-block: 1.35rem; }
 #sign-in-actions #pilot { display: block; border: 0; padding: 0; }

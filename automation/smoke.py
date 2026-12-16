@@ -8,7 +8,8 @@ from urllib.error import URLError
 from urllib.request import build_opener, HTTPRedirectHandler, Request
 
 PAGES = 'https://www.branchloom.org'
-PILOT = 'https://branchloom-pilot.onrender.com'
+PILOT = 'https://pilot.branchloom.org'
+RECOVERY = 'https://branchloom-pilot.onrender.com'
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -45,12 +46,15 @@ def check(revision, read, fetch=get):
                 .replace(b'data-guide="browser"', b'data-guide="pilot"')
                 .replace(b'content="no-referrer"', b'content="strict-origin"')
                 .replace(b'data-copilot-api=""', f'data-copilot-api="{PILOT}"'.encode()))
-    pilot = fetch(PILOT + '/', revision)[0]
-    normalized, count = re.subn(rb'data-github-client="[^"]+"', b'data-github-client=""', pilot)
-    if count != 1 or normalized != expected:
-        raise ValueError(f'Render HTML or sign-in configuration differs from {revision[:12]}')
+    # The old host serves the same build. Its exact browser origin switches
+    # the page into recovery mode before any workspace session can start.
+    for name, site in (('Render', PILOT), ('Recovery', RECOVERY)):
+        page = fetch(site + '/', revision)[0]
+        normalized, count = re.subn(rb'data-github-client="[^"]+"', b'data-github-client=""', page)
+        if count != 1 or normalized != expected:
+            raise ValueError(f'{name} HTML or sign-in configuration differs from {revision[:12]}')
     for path in ('app/explorer.js', 'app/pilot.js', 'app/projects.js', 'app/workspace.js', 'app/style.css', 'app/field-guide.css'):
-        for name, site in (('Pages', PAGES), ('Render', PILOT)):
+        for name, site in (('Pages', PAGES), ('Render', PILOT), ('Recovery', RECOVERY)):
             if fetch(site + '/' + path, revision)[0] != read(path):
                 raise ValueError(f'{name} asset {path} differs from {revision[:12]}')
 

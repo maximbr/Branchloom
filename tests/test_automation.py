@@ -51,6 +51,7 @@ class SmokeTests(unittest.TestCase):
                 self.assertEqual(status, 200)
                 self.responses[smoke.PILOT + path] = data.replace(SITE.encode(), smoke.PILOT.encode()), headers
                 if path not in ('/live', '/health'):
+                    self.responses[smoke.RECOVERY + path] = self.responses[smoke.PILOT + path]
                     self.responses[smoke.PAGES + path] = self.read(path[1:] or 'index.html'), {}
 
     def run_check(self):
@@ -77,7 +78,7 @@ class SmokeTests(unittest.TestCase):
                 (smoke.PILOT + '/', self.read('index.html'))]:
             with patch.dict(self.responses, {url: (data, {})}), self.assertRaises(ValueError):
                 self.run_check()
-        for name, site in [('Pages', smoke.PAGES), ('Render', smoke.PILOT)]:
+        for name, site in [('Pages', smoke.PAGES), ('Render', smoke.PILOT), ('Recovery', smoke.RECOVERY)]:
             with patch.dict(self.responses, {site + '/app/explorer.js': (b'old', {})}):
                 with self.assertRaisesRegex(ValueError, f'{name} asset app/explorer.js differs from {SHA[:12]}'):
                     self.run_check()

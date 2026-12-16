@@ -618,7 +618,7 @@ function workspaceLink(hash) {
   if (workspaceOpen() || pilotEnabled) return hash;
   const target = /^#(home|seed|loom(?:\/[a-z]+)?|(?:fork|branch)(?:\/[\w.-]+\/[\w.-]+)?)$/.test(hash)
     ? hash : '#home';
-  return 'https://branchloom-pilot.onrender.com/' + target;
+  return 'https://pilot.branchloom.org/' + target;
 }
 
 function initNavigation() {
@@ -692,6 +692,7 @@ function route() {
 }
 
 async function init() {
+  if (recoveryOnly) return initRecovery();
   await initPilot();
   if (pilotAccount) accountPrefix = 'github:' + pilotAccount.userId + ':';
   initNavigation();

@@ -63,6 +63,7 @@ def exercise(browser, width, sites, revision, available):
     errors = []
     github.installs = []
     actions = []
+    recovery_calls = []
 
     def intercept(route):
         # Preserve the browser's HTTPS origins, PKCE and CSP. Only the transport
@@ -70,15 +71,21 @@ def exercise(browser, width, sites, revision, available):
         url = urlsplit(route.request.url)
         origin = f'{url.scheme}://{url.netloc}'
         if origin in sites:
+            if origin == smoke.RECOVERY and route.request.method == 'POST':
+                recovery_calls.append(url.path)
+                assert url.path == '/auth/recover'
+                assert set(route.request.post_data_json) == {'code', 'verifier'}
+                assert 'authorization' not in route.request.headers
             if url.path.startswith(('/github/', '/api/')):
                 actions.append(url.path)
             local = sites[origin] + url.path + ('?' + url.query if url.query else '')
             return route.fulfill(response=route.fetch(url=local, max_redirects=0))
         if origin == 'https://github.com' and url.path == '/login/oauth/authorize':
             params = parse_qs(url.query)
-            assert params['redirect_uri'] == [smoke.PILOT + '/']
+            expected = smoke.RECOVERY if page.url.startswith(smoke.RECOVERY + '/') else smoke.PILOT
+            assert params['redirect_uri'] == [expected + '/']
             assert params['code_challenge_method'] == ['S256'] and params['code_challenge']
-            callback = smoke.PILOT + '/?code=test-code&state=' + params['state'][0]
+            callback = expected + '/?code=test-code&state=' + params['state'][0]
             return route.fulfill(content_type='text/html',
                                  body=f'<script>location.replace({json.dumps(callback)})</script>')
         if origin == 'https://github.com' and url.path == '/apps/branchloom-pilot/installations/new':
@@ -207,6 +214,47 @@ def exercise(browser, width, sites, revision, available):
         view('signin')
         expect(page.locator('#nav-explore')).to_be_hidden()
 
+        # A distinct origin holds the old browser data. The GitHub-only check
+        # can recover this account's handoff without creating a guide session.
+        page.goto(smoke.RECOVERY + '/#work/garden')
+        expect(page.locator('#recovery')).to_be_visible()
+        expect(page.locator('#continue-workspace')).to_have_attribute('href', smoke.PILOT + '/#home')
+        page.evaluate('''draft => {
+            localStorage.setItem('github:93:branchloom:2:garden', JSON.stringify(draft));
+            localStorage.setItem('github:93:branchloom:thought', 'Unfinished seed');
+            localStorage.setItem('github:99:branchloom:thought', 'Other account');
+            localStorage.setItem('github:99:branchloom:2:garden', JSON.stringify(draft));
+            sessionStorage.setItem('branchloom:pilot', JSON.stringify({session:'expired'}));
+        }''', record())
+        checks = available.call_count
+        page.locator('#recover-drafts').click()
+        expect(page.locator('#recovery-note')).to_contain_text('@garden-demo')
+        expect(page.locator('#old-drafts')).to_contain_text('Unfinished seed')
+        expect(page.locator('#old-drafts')).not_to_contain_text('Other account')
+        expect(page.locator('#nav-explore')).to_be_hidden()
+        expect(page.locator('#pilot-login')).to_be_hidden()
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        with page.expect_download() as download:
+            page.locator('#old-drafts').get_by_text('Download handoff').click()
+        assert json.loads(download.value.path().read_text()) == record()
+        assert available.call_count == checks and recovery_calls == ['/auth/recover']
+        page.locator('#recover-drafts').click()
+        expect(page.locator('#old-drafts')).to_be_empty()
+        page.goto(smoke.RECOVERY + '/#fork/test/garden')
+        expect(page.locator('#continue-workspace')).to_have_attribute('href', smoke.PILOT + '/#fork/test/garden')
+        page.locator('#continue-workspace').click()
+        view('signin')
+        page.locator('#pilot-login').click()
+        view('setup')
+        expect(page.locator('#address')).to_have_value('test/garden')
+        assert page.evaluate('localStorage.getItem("github:93:branchloom:thought")') == 'My project'
+        page.locator('#file').set_input_files(dict(name='recovered.json', mimeType='application/json',
+                                                  buffer=download.value.path().read_bytes()))
+        view('work')
+        expect(page).to_have_url(smoke.PILOT + '/#work/garden')
+        page.locator('#pilot-login').click()
+        view('signin')
+
         page.goto((ROOT / 'index.html').as_uri())
         view('home')
         page.locator('#offline-options').click()
@@ -219,7 +267,7 @@ def exercise(browser, width, sites, revision, available):
         view('work')
         expect(page.locator('#title')).to_have_value('Can a newcomer pick up my idea?')
         assert not errors, errors
-    print(f'Public pages, denied and approved sign-in, installation, updates, replay, Fork, Explorer, Loom, Seed, sign-out and offline handoff passed at {width}px')
+    print(f'Public pages, denied and approved sign-in, installation, updates, replay, Fork, Explorer, Loom, Seed, sign-out, recovery and offline handoff passed at {width}px')
 
 
 def main():
@@ -231,7 +279,7 @@ def main():
           patch.object(pilot.copilot_guide, 'available') as available,
           serve(ThreadingHTTPServer((LOOPBACK, 0), partial(PagesHandler, directory=ROOT))) as pages,
           serve(make_server(LOOPBACK, 0, app, handler_class=PilotHandler)) as hosted):
-        sites = {smoke.PAGES: pages, smoke.PILOT: hosted}
+        sites = {smoke.PAGES: pages, smoke.PILOT: hosted, smoke.RECOVERY: hosted}
 
         def local_get(url, sha):
             parts = urlsplit(url)

@@ -6,6 +6,11 @@ from pathlib import Path
 import re
 from urllib.parse import urlencode
 
+# Render keeps RENDER_EXTERNAL_URL on its own domain even after custom DNS
+# verification. Only Branchloom's production service adopts this exact alias.
+RENDER_ORIGIN = 'https://branchloom-pilot.onrender.com'
+WORKSPACE_ORIGIN = 'https://pilot.branchloom.org'
+
 PUBLIC = Path(__file__).parent / 'dist' / 'site'
 POLICY = ("default-src 'self'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; "
           "object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
@@ -37,8 +42,8 @@ def setup_page(site):
 
 class Preview:
     def __init__(self, api):
-        # Trust Render's deployment URL only. Never derive callbacks from request headers.
-        if not re.fullmatch(r'https://[a-z0-9][a-z0-9-]*\.onrender\.com', api.site):
+        # Never construct a redirect URI from request headers.
+        if api.site != WORKSPACE_ORIGIN and not re.fullmatch(r'https://[a-z0-9][a-z0-9-]*\.onrender\.com', api.site):
             raise ValueError('Expected a Render HTTPS origin.')
         self.api = api
         # build.mjs generates just the assets in app/assets.json and the entry page.

@@ -158,9 +158,9 @@ test('public routes and examples never initialize the workspace or follow arbitr
       assert.ok(['home', 'work', 'setup', 'loom'].every(name => elements[name].hidden));
     }
     if (!pilot) {
-      assert.equal(guest.workspaceLink('#fork/a/b'), 'https://branchloom-pilot.onrender.com/#fork/a/b');
-      assert.equal(guest.workspaceLink('#work/private'), 'https://branchloom-pilot.onrender.com/#home');
-      assert.equal(guest.workspaceLink('//example.org'), 'https://branchloom-pilot.onrender.com/#home');
+      assert.equal(guest.workspaceLink('#fork/a/b'), 'https://pilot.branchloom.org/#fork/a/b');
+      assert.equal(guest.workspaceLink('#work/private'), 'https://pilot.branchloom.org/#home');
+      assert.equal(guest.workspaceLink('//example.org'), 'https://pilot.branchloom.org/#home');
     }
   }
   assert.ok(setup(location, doc, win, false, true).workspaceOpen());
@@ -197,4 +197,24 @@ test('an unsolicited, ambiguous or cross-account installation return cannot resu
     assert.equal(client.account().login, 'ada');
     assert.deepEqual(client.requests.map(r => r.url), [service + '/auth/session']);
   }
+});
+
+test('the pilot uses the exact canonical origin and isolates recovery from sessions', async () => {
+  const current = 'https://pilot.branchloom.org';
+  const old = 'https://branchloom-pilot.onrender.com';
+  const pilot = tab(current, current, 'pilot');
+  assert.equal(pilot.pilotEnabled, true);
+  await pilot.beginLogin();
+  assert.equal(pilot.location.url.searchParams.get('redirect_uri'), current + '/');
+  await assert.rejects(pilot.pilotPost('/auth/recover', {}));
+  for (const host of [current + '.example', 'https://other.branchloom.org', 'http://pilot.branchloom.org', old])
+    assert.equal(tab(host, host, 'pilot').pilotEnabled, false);
+  const legacy = tab(old, current, 'pilot');
+  assert.equal(legacy.pilotEnabled, false);
+  await assert.rejects(legacy.pilotPost('/auth/login', {}));
+  await assert.rejects(legacy.pilotPost('/auth/session', {}, null, 'ignored'));
+  await legacy.pilotPost('/auth/recover', { code: 'test' });
+  assert.equal(legacy.requests.length, 1);
+  assert.equal(legacy.requests[0].url, old + '/auth/recover');
+  assert.equal(legacy.requests[0].headers.Authorization, undefined);
 });

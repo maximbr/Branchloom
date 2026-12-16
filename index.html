@@ -68,6 +68,21 @@
         </div>
         <button id="pilot-login" class="primary">Sign in with GitHub</button>
       </div>
+      <section id="recovery" class="hero" hidden aria-labelledby="recovery-title">
+        <div>
+          <p class="eyebrow">Branchloom online</p>
+          <h1 id="recovery-title">The workspace has <em>moved.</em></h1>
+          <p>Continue at pilot.branchloom.org. Sign in again there to pick up your work.</p>
+          <a class="button primary" id="continue-workspace" href="https://pilot.branchloom.org/#home">Open workspace →</a>
+          <h2>Have drafts here?</h2>
+          <p>Use the same browser and GitHub account to find them. Download a handoff, then choose <strong>Open handoff</strong> in the new workspace. Your drafts stay here until you clear browser storage.</p>
+          <p class="small">Handoffs include earlier edits. Keep the files private. Finding drafts uses no Copilot allowance.</p>
+          <button id="recover-drafts">Find drafts with GitHub</button>
+          <p id="recovery-note" role="status"></p>
+          <div id="old-drafts"></div>
+        </div>
+        <div class="weaving" role="img" aria-label="Hands weaving a project together"></div>
+      </section>
       <div id="about" hidden>
         <section class="hero" aria-labelledby="about-title">
           <div>
@@ -115,10 +130,11 @@
           <p>Use a GitHub account with Copilot. We check access without sending a prompt. Guide replies use your own Copilot allowance.</p>
           <p>You can explore and draft before installing the app. To connect repositories, choose what to share on GitHub. You review each change before publishing.</p>
           <div id="sign-in-actions">
-            <a id="to-render" class="button primary" href="https://branchloom-pilot.onrender.com/#home">Continue to sign in →</a>
+            <a id="to-render" class="button primary" href="https://pilot.branchloom.org/#home">Continue to sign in →</a>
           </div>
           <details>
             <summary>What does Branchloom keep?</summary>
+            <p class="small">Used the old pilot? <a href="https://branchloom-pilot.onrender.com/" rel="noreferrer">Recover drafts from the old address</a> in the same browser.</p>
             <p class="small">Drafts and earlier edits stay in this browser after sign-out. Use a personal device. Sessions last up to one hour.</p>
             <p class="small">Guide requests send your project context to Copilot. Publishing review sends the full handoff to Branchloom, including removed text. Keep secrets out of both.</p>
             <a href="https://github.com/maximbr/Branchloom/blob/main/hosted/COPILOT.md#data-and-limits">Data and permissions</a> · <a href="https://github.com/maximbr/Branchloom/issues">Get help</a>
