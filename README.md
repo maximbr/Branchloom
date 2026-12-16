@@ -4,7 +4,7 @@
 
 **Branchloom is an experiment in social free software.** Can someone who spots a problem shape the result as directly as the person who writes the fix? You can describe a problem, sketch a screen, write code or try a prototype on your phone. Leave enough for the next person to pick up your work and give you credit.
 
-[Open Explorer](https://www.branchloom.org/) · [How it works](https://www.branchloom.org/#learn) · [How to contribute](CONTRIBUTING.md) · [Download for offline use](https://github.com/maximbr/Branchloom/archive/refs/heads/main.zip)
+[About the Experiment](https://www.branchloom.org/) · [Open workspace](https://branchloom-pilot.onrender.com/#home) · [How it works](https://www.branchloom.org/#learn) · [How to contribute](CONTRIBUTING.md) · [Download for offline use](https://github.com/maximbr/Branchloom/archive/refs/heads/main.zip)
 
 ## Make this app your own
 
@@ -12,11 +12,17 @@ Open `index.html` in a local checkout. In the footer, choose **Customize this vi
 
 ## Explore and join
 
+**About the Experiment** and **How it works** are open to everyone. Try the Garden Shifts example without an account. **Join on GitHub** opens the [Branchloom repository](https://github.com/maximbr/Branchloom).
+
+Choose **Open workspace** to sign in with GitHub. Branchloom checks that your account has Copilot access before opening Explorer, The Loom, Seed, Fork and the editor. **GitHub Copilot is the only fully integrated AI provider in the online workspace.** Guide replies use your Copilot allowance. You review and approve each GitHub write separately.
+
+Prefer ChatGPT, Gemini, a local model or no AI? [Run a local copy](AGENTS-SETUP.md#offline). You can exchange prompts and replies with the account you already use.
+
 **Open tasks** offers suggested ways to participate. Filter by project or choose Ideas, Design, Code or Testing. Garden Shifts is an interactive example. Its five illustrated contributors teach the workflow. Select **Map** on a public or local record to see its actual sources and checkpoints in The Loom. Use **Compare contributions** to combine records.
 
 Search public contributions by branch, person or goal. Filter by current stage and open a record to see the evidence and next step. Choose the repository name to explore another public project. **On this device** shows local drafts.
 
-The static site shows two pinned handoffs immediately, then checks the project’s branches directly on GitHub over HTTPS. Refresh to include public forks. The downloaded copy starts offline. **Join on GitHub** opens the [Branchloom repository](https://github.com/maximbr/Branchloom). Browsing and learning require no account, AI model or Branchloom server.
+Explorer starts with two pinned handoffs, then checks public project branches on GitHub when online. Refresh to include public forks. The downloaded copy starts offline.
 
 In **How it works**, follow five people improving a garden calendar. The slider moves from **Overview** to **Workflow** (branches and checks) to **Protocol** (flow diagrams, events and full example handoffs). The setting stays on this device.
 
@@ -51,11 +57,11 @@ In [The Loom](https://www.branchloom.org/#loom), compare the contributions and c
 
 | Where | Guidance and GitHub access |
 | --- | --- |
-| [Website](https://www.branchloom.org/) | The on-device AI guide asks one question at a time. Look up public projects and use a connected agent or local app to publish. If the guide is unavailable, download your draft and continue elsewhere. |
+| [Public site](https://www.branchloom.org/) | Read the introduction and try the interactive example without signing in. |
+| [Online workspace](hosted/COPILOT.md) | Sign in with GitHub and use your own Copilot allowance. Repository access depends on the app installation. |
 | [Downloaded copy](https://github.com/maximbr/Branchloom/archive/refs/heads/main.zip) | Unzip and open `index.html`. Choose Off, Optional or guided browser AI in **AI settings**. Draft and exchange files offline. |
 | [Local app](http://127.0.0.1:8765/) | Run `python local.py` with Python 3.10+. Sign in with `gh auth login` for private project lookup and reviewed GitHub writes. Also supports Ollama and connected agents. |
-| [Copilot mobile pilot](hosted/COPILOT.md) | Invited testers sign in with GitHub and use their own Copilot allowance. Review each repository or fork and separately approve each write. |
-| [Separate Worker deployment](hosted/README.md) | Uses Cloudflare Workers AI for guided work. GitHub access works as on the website. |
+| [Separate Worker deployment](hosted/README.md) | A self-hosted alternative using Cloudflare Workers AI. Use the local publisher or a connected agent for GitHub writes. |
 
 **Share → Download handoff** saves the full history, including earlier edits and removed text. Inspect it before sharing. Use **Open handoff** to resume on another device.
 

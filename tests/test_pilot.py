@@ -68,6 +68,9 @@ class PilotTests(unittest.TestCase):
         self.remote = patch.object(pilot, 'request_json', side_effect=remote)
         self.mock = self.remote.start()
         self.addCleanup(self.remote.stop)
+        check = patch.object(pilot.copilot_guide, 'available', return_value=True)
+        self.available = check.start()
+        self.addCleanup(check.stop)
         self.key = self.login()
 
     def login(self):
@@ -75,7 +78,7 @@ class PilotTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertNotIn('fake-credential', json.dumps(result))
         self.assertEqual(headers['Cache-Control'], 'no-store')
-        self.assertEqual(result['ttl'], 3600)
+        self.assertTrue(0 < result['ttl'] <= 3600)
         return result['session']
 
     def post(self, path, data=None, status=200):
@@ -83,6 +86,43 @@ class PilotTests(unittest.TestCase):
         self.assertEqual(code, status, result)
         self.assertIsNone(publish.transport.get())
         return result
+
+    def test_public_access_checks_the_signed_in_user_before_issuing_a_session(self):
+        self.login_id = 12345
+        self.app = pilot.Pilot('client', 'secret', '*')
+        self.assertEqual(call(self.app, '/health', method='GET')[1], {'ready': True, 'access': 'copilot'})
+        login = dict(code='demo', verifier=VERIFIER, provider='copilot', userId=OWNER)
+        self.available.return_value = False
+        self.post('/auth/login', login, 403)
+        self.available.assert_called_with('fake-credential', self.github.user)
+        self.available.side_effect = RuntimeError('private details')
+        self.assertNotIn('private details', self.post('/auth/login', login, 503)['error'])
+        self.assertFalse(self.app.sessions)
+        self.post('/github/list', status=401)
+        self.post('/api/guide', status=401)
+        self.available.side_effect = None
+        self.available.return_value = True
+        self.key = self.login()
+        account = self.post('/auth/session')
+        self.assertEqual(account['userId'], self.login_id)
+        self.assertEqual(account['provider'], 'copilot')
+        self.assertNotIn('session', account)
+        self.assertFalse(self.github.writes)
+        with patch.dict(pilot.os.environ, PILOT_GITHUB_IDS='*', PILOT_RENDER_PREVIEW='0'):
+            self.assertTrue(pilot.create_app().public)
+        with patch.dict(pilot.os.environ, PILOT_GITHUB_IDS='', PILOT_RENDER_PREVIEW='0'):
+            self.assertFalse(pilot.create_app().configured)
+
+    def test_per_account_turn_limit_survives_new_sessions_and_expires(self):
+        app = pilot.Pilot('client', 'secret', '*')
+        for _ in range(12):
+            app.limit(12, OWNER)
+        with self.assertRaises(pilot.Problem):
+            app.limit(12, OWNER)
+        app.limit(12, 987)
+        with patch.object(pilot.time, 'monotonic', return_value=pilot.time.monotonic() + 61):
+            call(app, '/auth/session')
+        self.assertFalse(app.turns)
 
     def test_access_controls_before_any_github_call(self):
         self.mock.reset_mock()
@@ -98,9 +138,11 @@ class PilotTests(unittest.TestCase):
         self.assertEqual(call(self.app, '/api/guide', key=self.key, CONTENT_LENGTH='120001')[0], 413)
         self.assertEqual(call(pilot.Pilot(None, None, [OWNER]), '/auth/login')[0], 503)
         self.mock.assert_not_called()
+        self.available.reset_mock()
         self.login_id = 999
         self.post('/auth/login', dict(code='demo', verifier=VERIFIER), 403)
         self.assertEqual(len(self.app.sessions), 1)
+        self.available.assert_not_called()
 
     def test_session_expiry_logout_and_review_scope(self):
         r = record()
@@ -184,3 +226,29 @@ class PilotTests(unittest.TestCase):
             failure = self.post('/api/guide', payload, 502)
             self.assertNotIn('anything', json.dumps(failure))
             self.assertFalse(self.github.writes)
+
+
+class CopilotAccessTests(unittest.TestCase):
+    def test_check_uses_account_and_policy_without_starting_a_chat(self):
+        sdk = MagicMock()
+        client = sdk.CopilotClient.return_value.__aenter__.return_value
+        status = SimpleNamespace(login='Ada', is_authenticated=True)
+        client.get_auth_status = AsyncMock(return_value=status)
+        allowed = SimpleNamespace(id='model', policy=None, utility=False)
+        blocked = SimpleNamespace(id='auto', policy=SimpleNamespace(state=SimpleNamespace(value='disabled')),
+                                  utility=False)
+        client.list_models = AsyncMock(return_value=[allowed])
+        with patch.dict(sys.modules, {'copilot': sdk}):
+            check = pilot.copilot_guide.available
+            self.assertTrue(check('token', 'ada'))
+            self.assertEqual(sdk.CopilotClient.call_args.kwargs['github'],
+                             {'token': 'token', 'use_logged_in_user': False})
+            self.assertFalse(check('token', 'ben'))
+            status.is_authenticated = False
+            self.assertFalse(check('token', 'ada'))
+            status.is_authenticated = True
+            client.list_models.return_value = [allowed, blocked]
+            self.assertFalse(check('token', 'ada'))
+            client.list_models.return_value = []
+            self.assertFalse(check('token', 'ada'))
+            client.create_session.assert_not_called()

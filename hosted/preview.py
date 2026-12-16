@@ -15,7 +15,7 @@ def setup_page(site):
     callback = site + '/'
     params = urlencode({
         'name': 'Branchloom Pilot', 'url': callback, 'callback_urls[]': callback,
-        'public': 'false', 'webhook_active': 'false', 'request_oauth_on_install': 'false',
+        'public': 'true', 'webhook_active': 'false', 'request_oauth_on_install': 'false',
         'repository_creation': 'write', 'contents': 'write',
     })
     return f"""<!doctype html>
@@ -24,7 +24,7 @@ def setup_page(site):
 <title>Branchloom · Pilot setup</title><link rel="stylesheet" href="app/style.css"></head>
 <body><main><section class="invite"><div>
 <h2>Branchloom pilot setup</h2>
-<p>Sign-in is off until the operator connects a private GitHub App.</p>
+<p>Sign-in is off until the operator connects a GitHub App.</p>
 <p>Use <strong>{callback}</strong> for both the homepage and callback.</p>
 <p><a href="https://github.com/settings/apps/new?{escape(params)}">Register the GitHub App</a>
  · <a href="https://github.com/maximbr/Branchloom/blob/main/hosted/COPILOT.md">Setup guide</a></p>
@@ -42,7 +42,7 @@ class Preview:
         self.assets = {'/' + file.relative_to(PUBLIC).as_posix(): file
                        for file in PUBLIC.rglob('*') if file.is_file() and not file.is_symlink()}
         template = self.assets.pop('/index.html').read_text(encoding='utf-8')
-        if api.client and api.secret and api.invited:
+        if api.configured:
             self.index = (template.replace('data-guide="hosted"', 'data-guide="pilot"')
                           .replace('content="no-referrer"', 'content="strict-origin"')
                           .replace('data-copilot-api=""', f'data-copilot-api="{api.site}"')

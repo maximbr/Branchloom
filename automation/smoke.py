@@ -31,8 +31,11 @@ def check(revision, baseline, read, fetch=get):
     deployed = headers.get('X-Branchloom-Revision')
     if deployed != revision and (deployed or not baseline):
         raise ValueError('Pilot revision does not match main')
-    if json.loads(fetch(PILOT + '/health', revision)[0]).get('ready') is not True:
+    health = json.loads(fetch(PILOT + '/health', revision)[0])
+    if health.get('ready') is not True:
         raise ValueError('Pilot is not ready')
+    if not baseline and health.get('access') != 'copilot':
+        raise ValueError('Render must allow all GitHub users with Copilot access')
     html = read('index.html')
     if b'data-guide="browser" data-copilot-api="" data-github-client=""' not in html:
         raise ValueError('Pages must be client-only')
@@ -46,7 +49,7 @@ def check(revision, baseline, read, fetch=get):
     normalized, count = re.subn(rb'data-github-client="[^"]+"', b'data-github-client=""', pilot)
     if count != 1 or normalized != expected:
         raise ValueError('Pilot HTML or sign-in configuration differs from main')
-    for path in ('app/explorer.js', 'app/pilot.js', 'app/style.css'):
+    for path in ('app/explorer.js', 'app/pilot.js', 'app/workspace.js', 'app/style.css', 'app/field-guide.css'):
         for site in (PAGES, PILOT):
             if fetch(site + '/' + path, revision)[0] != read(path):
                 raise ValueError(f'{site}/{path} differs from main')

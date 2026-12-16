@@ -34,8 +34,8 @@ With the guide, expand each check to see your quoted words. Correct any misunder
 2. Choose **Share → Review GitHub setup**. Inspect the full history, including earlier edits and removed text. If it contains secrets or private information, prepare a clean handoff before publishing.
 3. Verify the signed-in account, repository, visibility, branch, files and any pinned source commit. Authorize the write separately from stage confirmation.
 
-   - In the [local app](README.md#choose-how-to-work) or the [Copilot pilot](hosted/COPILOT.md), select **Check GitHub destination** to see the plan.
-   - On the website, use **Copy GitHub task** with a connected coding agent, or **Download handoff** and run these commands from a trusted Branchloom checkout.
+   - In the [local app](README.md#choose-how-to-work) or the [online workspace](hosted/COPILOT.md), select **Check GitHub destination** to see the plan.
+   - To publish from a downloaded copy, use **Copy GitHub task** with a connected coding agent, or **Download handoff** and run these commands from a trusted Branchloom checkout.
 
      ```sh
      gh auth login
@@ -107,7 +107,8 @@ access or enforce who clicks Merge. Never run PR code with release credentials.
 the base revision. After a push to main it retries for deployment, compares the
 Render revision, liveness and readiness, and checks each host's HTML and key
 assets. The baseline accepts a missing revision header during rollout. A push
-requires it. This check is separate from merge requirements. On failure,
+requires it and checks that Render admits GitHub users with Copilot access.
+This check is separate from merge requirements. On failure,
 inspect both deployment histories for the expected SHA, then retry the failed
 deployment or revert via PR. Run it manually on main from Actions to recheck.
 The Worker remains separate.

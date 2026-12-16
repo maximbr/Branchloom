@@ -31,6 +31,7 @@ In [theme.css](app/theme.css), try changing `--clay`, `--display`, `--page-width
 
 | Change | Starting point |
 | --- | --- |
+| Public introduction, workspace access and deep links | [index.html](index.html), [field-guide.css](app/field-guide.css), [workspace.js](app/workspace.js) and [pilot.js](app/pilot.js) |
 | App shell, static wording, chapter order and icons | [index.html](index.html) including the templates at the top |
 | Home sections, tasks and local edit prompt | [field-guide.js](app/field-guide.js) and [design.js](app/design.js) |
 | Layout and mobile breakpoints | [field-guide.css](app/field-guide.css), [explorer.css](app/explorer.css), [style.css](app/style.css) |
@@ -40,7 +41,7 @@ In [theme.css](app/theme.css), try changing `--clay`, `--display`, `--page-width
 | Routing, editor, compare, history, credit and share | [workspace.js](app/workspace.js), [core.js](app/core.js) |
 | Seed, Fork and repository review | [projects.js](app/projects.js), [publish.py](publish.py) |
 | AI preferences, prompts and agent exchange | [guide.js](app/guide.js), [guide-contract.js](app/guide-contract.js), [agent.js](app/agent.js) |
-| Invite-only Copilot runtime | [pilot.js](app/pilot.js) and [deployment guide](hosted/COPILOT.md) |
+| Online workspace access and Copilot runtime | [pilot.js](app/pilot.js) and [deployment guide](hosted/COPILOT.md) |
 | Stage questions, evidence and checks | [process.js](.branchloom/process.js) and [compatibility rules](PROTOCOL.md) |
 
 For cumulative learning chapters use `data-min="1"` for Workflow or `data-min="2"` for Protocol. For dynamic content use `workflow-info` and `protocol-info`. The shared slider changes detail in place. Garden Shifts is illustrative. For a real record preserve parent references, event order and credit. Treat all remote and imported values as text. Keep UI preferences out of the handoff schema.
@@ -49,4 +50,4 @@ For cumulative learning chapters use `data-min="1"` for Workflow or `data-min="2
 
 Keep [assets.json](app/assets.json) in sync with the scripts, styles and preloads in the entry page. Use relative URLs and deferred scripts so opening a downloaded copy works offline. Keep presentation data local to the checkout. Never load executable customization from scanned projects.
 
-Run the [repository checks](CONTRIBUTING.md#repository-checks). Try the same task at phone and desktop widths, switch detail levels, follow a contributor into The Loom, then open a real record and verify its sources. Reopen [the legacy handoff](contributions/first-handoff.json). Verify the public build has no pilot sign-in and a local checkout offers the customization button. Deployments use [the shared release branch](hosted/COPILOT.md#shared-release-branch).
+Run the [repository checks](CONTRIBUTING.md#repository-checks). Try the same task at phone and desktop widths, switch detail levels, follow a contributor into The Loom, then open a real record and verify its sources. Reopen [the legacy handoff](contributions/first-handoff.json). Verify Pages opens About with a link to Render. Guests can try the learning story, while workspace links require sign-in. Check the local checkout still offers customization and AI settings. Deployments use [the shared release branch](hosted/COPILOT.md#shared-release-branch).

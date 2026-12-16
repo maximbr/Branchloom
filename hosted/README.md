@@ -1,12 +1,12 @@
 # Hosting the AI guide
 
-For the invite-only GitHub integration, see the [Copilot mobile pilot](COPILOT.md). It uses one GitHub account for Copilot and confirmed repository changes and runs on a separate service. The [Render Free pilot](COPILOT.md#render-free-pilot) serves the test interface and API together without changing GitHub Pages.
+The [online workspace](COPILOT.md) on Render uses GitHub sign-in and checks Copilot access. GitHub Pages serves the public introduction and interactive story. The Worker described below is a separate, independently hosted alternative.
 
 ## Cloudflare Workers AI
 
 Use the Worker build for people on phones and browsers without a built-in model. The site and `POST /api/guide` share one origin. The browser never needs a provider key. The default model is set in [wrangler.toml](wrangler.toml) and must support [structured responses](https://developers.cloudflare.com/workers-ai/features/json-mode/).
 
-The public [Branchloom site](https://www.branchloom.org/) serves the repository root on GitHub Pages. Merging into `main` does not deploy this Worker. Its online guide uses the [browser Prompt API](https://developer.chrome.com/docs/ai/prompt-api). Check device support before choosing this route. A static host cannot run the Worker. Both builds require a guide response to progress online. Local file and companion users can select their own [AI settings](../AGENTS-SETUP.md).
+Merging to `main` publishes GitHub Pages and updates Render. It does not deploy this Worker. Local file and companion users can select their own [AI settings](../AGENTS-SETUP.md).
 
 ## Build and test
 

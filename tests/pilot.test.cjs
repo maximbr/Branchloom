@@ -15,19 +15,19 @@ function tab(origin = site, api = service, guide = 'browser') {
     setItem: (key, value) => values.set(key, value),
     removeItem: (key) => values.delete(key),
   };
-  const location = { origin, hash: '#branch/ada/garden', assign: url => location.url = new URL(url) };
+  const location = { origin, reload() { this.reloaded = true; }, hash: '#branch/ada/garden', assign: url => location.url = new URL(url) };
   const document = { documentElement: { dataset: { guide, copilotApi: api, githubClient: 'client' } } };
   const history = { replaceState: (_, __, url) => history.url = url };
-  let reply = () => Response.json({ session: 'opaque', login: 'ada', ttl: 3600 });
+  let reply = () => Response.json({ session: 'opaque', login: 'ada', userId: 42, provider: 'copilot', ttl: 3600 });
   document.body = { classList: { toggle() {} } };
   const element = () => ({ classList: { toggle() {} } });
   async function fetch(url, options) {
     requests.push({ url, ...options });
     return reply();
   }
-  const flow = new Function('location', 'sessionStorage', 'document', 'history', 'fetch', 'uid', '$',
+  const flow = new Function('setTimeout', 'commitEdit', 'resetGuide', 'location', 'sessionStorage', 'document', 'history', 'fetch', 'uid', '$',
     script + '\nreturn {pilotEnabled, beginLogin, finishLogin, pilotPost, resumeLogin, account: () => pilotAccount};')(
-    location, sessionStorage, document, history, fetch, () => 'nonce', element);
+    () => 1, () => {}, () => {}, location, sessionStorage, document, history, fetch, () => 'nonce', element);
   return { ...flow, location, history, requests, values, respond: fn => reply = fn };
 }
 
@@ -99,6 +99,7 @@ test('the Render preview only contacts its own HTTPS origin', async () => {
   await assert.rejects(page.resumeLogin(), /Sign in again/);
   assert.equal(page.values.has('branchloom:pilot'), false);
   assert.equal(page.account(), null);
+  assert.equal(page.location.reloaded, true);
   await assert.rejects(page.pilotPost('/github/publish', {}), /Sign in/);
   assert.equal(page.requests.length, 3);
 });
@@ -107,7 +108,63 @@ test('the Render pilot follows main and Pages stays client-only', () => {
   const read = path => readFileSync(resolve(__dirname, '..', path), 'utf8');
   const service = read('render.yaml');
   assert.match(service, /^    branch: main$/m);
+  assert.match(service, /key: PILOT_GITHUB_IDS\s+value: "\*"/);
   assert.match(service, /^    autoDeployTrigger: commit$/m);
   assert.match(service, /^    dockerfilePath: \.\/hosted\/Dockerfile$/m);
   assert.match(read('index.html'), /data-guide="browser" data-copilot-api="" data-github-client=""/);
+});
+
+test('saved tab data cannot supply the identity or the provider', async () => {
+  const client = tab();
+  client.values.set('branchloom:pilot', JSON.stringify({
+    session: 'demo', userId: 1, login: 'untrusted', provider: 'copilot', expires: Date.now() + 60000,
+  }));
+  client.respond(() => Response.json({ userId: 2, login: 'ben', ttl: 60 }));
+  await assert.rejects(client.resumeLogin(), /Copilot/);
+  assert.ok(!client.account());
+  await assert.rejects(client.pilotPost('/github/plan', {}), /Sign in/);
+  client.respond(() => Response.json({ userId: 2, login: 'ben', provider: 'copilot', ttl: 60 }));
+  await client.resumeLogin();
+  assert.equal(client.account().userId, 2);
+  assert.equal(client.account().login, 'ben');
+});
+
+test('public routes and examples never initialize the workspace or follow arbitrary redirects', () => {
+  const read = path => readFileSync(resolve(__dirname, '..', path), 'utf8');
+  const html = read('index.html');
+  for (const id of ['home', 'work', 'setup', 'loom', 'nav-explore', 'nav-loom', 'experiment', 'amend'])
+    assert.match(html, new RegExp('id="' + id + '"[^>]* hidden'));
+  const setup = new Function('location', 'document', 'window', 'pilotEnabled', 'offlineWorkspace',
+    'pilotAccount', read('app/workspace.js') + `
+    const guided = false, stages = new Map();
+    function clearAgent() {}
+    function resetGuide() {}
+    function showFieldGuide(view) { document.view = view; }
+    function openExplorer() { throw Error('Unexpected scan'); }
+    function renderLoom() { throw Error('Unexpected Loom'); }
+    function showSetup() { throw Error('Unexpected setup'); }
+    return { route, workspaceOpen, workspaceLink };`);
+  const location = {};
+  const elements = { modal: { close() {} } };
+  const doc = { documentElement: { dataset: { guide: 'browser' } },
+    getElementById: id => elements[id] ??= {} };
+  const win = { addEventListener() {}, scrollTo() {} };
+  for (const pilot of [false, true]) {
+    const guest = setup(location, doc, win, pilot, false, null);
+    for (const hash of ['', '#about', '#learn', '#seed', '#home', '#branch/a/b', '#fork', '#work/123', '#loom/test']) {
+      location.hash = hash;
+      guest.route();
+      assert.equal(doc.view, !hash || hash === '#about' ? 'about' : hash === '#learn' ? 'learn' : 'signin');
+      assert.ok(['home', 'work', 'setup', 'loom'].every(name => elements[name].hidden));
+    }
+    if (!pilot) {
+      assert.equal(guest.workspaceLink('#fork/a/b'), 'https://branchloom-pilot.onrender.com/#fork/a/b');
+      assert.equal(guest.workspaceLink('#work/private'), 'https://branchloom-pilot.onrender.com/#home');
+      assert.equal(guest.workspaceLink('//example.org'), 'https://branchloom-pilot.onrender.com/#home');
+    }
+  }
+  assert.ok(setup(location, doc, win, false, true).workspaceOpen());
+  for (const account of [null, { login: 'ben' }, { provider: 'copilot', expires: 1 }])
+    assert.ok(!setup(location, doc, win, true, false, account).workspaceOpen());
+  assert.ok(setup(location, doc, win, true, false, { provider: 'copilot', expires: Date.now() + 60000 }).workspaceOpen());
 });

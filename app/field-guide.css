@@ -267,3 +267,79 @@
 }
 #depth::-moz-range-thumb { background: var(--clay); border: none; }
 #depth::-moz-range-track { background: var(--ink); }
+
+/* The public introduction shares the field guide artwork and portraits. */
+#about .hero { padding: clamp(1.4rem, 3.1vw, 3rem) 0; }
+#about h1, #signin h1 { font-size: clamp(2.5rem, 5.15vw, 4.8rem); line-height: 1; }
+#about h1 em, #signin h1 em { display: block; }
+.lead { font-size: clamp(1.06rem, 1.63vw, 1.48rem); line-height: 1.38; max-width: 25em; margin: .9em 0; }
+.example-strip {
+  background: var(--night);
+  color: var(--paper);
+  padding: clamp(1.25rem, 2.4vw, 2.3rem);
+  display: grid;
+  grid-template-columns: 38% 1fr;
+  align-items: center;
+  gap: 4%;
+  border-radius: var(--radius);
+}
+.example-strip .eyebrow { color: var(--mint); }
+.example-strip h2, .ways h2 { font-size: clamp(1.65rem, 2.85vw, 2.7rem); }
+.example-strip p:not(.eyebrow), .ways p:not(.eyebrow) { font-size: clamp(.96rem, 1.31vw, 1.2rem); line-height: 1.42; margin-top: .6em; }
+#meet { display: grid; grid-template-columns: repeat(5,1fr); gap: 2%; position: relative; }
+#meet::before { content: ''; position: absolute; inset: 36% 9% auto; border-top: 4px double var(--mint); }
+#meet a { position: relative; text-align: center; font: bold clamp(1.05rem,1.8vw,1.7rem)/1.15 var(--display); }
+#meet .portrait { width: 80%; margin: 0 auto .38em; border: 3px solid var(--night); }
+#meet a:is(:hover,:focus-visible) .portrait { outline: 3px solid var(--highlight); }
+#meet small { display: block; color: var(--mint); font: normal clamp(.76rem,1vw,1rem)/1.4 var(--body); }
+.ways { display: grid; grid-template-columns: repeat(2,1fr); padding: 2.6vw 0; }
+.ways > div { display: flex; align-items: start; flex-direction: column; }
+.ways > div:first-child { padding-right: 4vw; border-right: 1px solid var(--rule); }
+.ways > div + div { padding-left: 4vw; }
+.ways p:not(.eyebrow) { margin-bottom: 1.25rem; max-width: 35em; flex: 1; }
+.ways .row { gap: 1rem; }
+.text-link { text-decoration: underline; text-underline-offset: .2em; }
+#signin { padding-block: 6vh; }
+#signin p:not(.eyebrow) { max-width: 31em; margin: 1em 0; }
+#sign-in-actions { margin-block: 1.35rem; }
+#sign-in-actions #pilot { display: block; border: 0; padding: 0; }
+#sign-in-actions #pilot-user, .paths a:not([href]) .path-arrow { display: none; }
+#sign-in-actions #pilot-note:not(:empty) { color: var(--clay); margin-bottom: .8rem; }
+#sign-in-actions .button, #pilot-login, .ways .button { font-size: 1rem; font-weight: bold; }
+[data-path]:not([href]) { cursor: text; background: none; text-decoration: none; }
+body.workspace header nav { gap: 2vw; font-size: clamp(1rem, 1.45vw, 1.38rem); }
+@media (max-width: 900px) {
+  .example-strip { grid-template-columns: 1fr; gap: 1.4rem; }
+  #meet { width: min(100%, 560px); margin-inline: auto; }
+  body.workspace header nav { gap: .6rem; order: 3; width: 100%; justify-content: space-between; }
+}
+@media (max-width: 780px) {
+  #about .hero { padding: 1.5rem 0 .6rem; }
+  #about h1, #signin h1 { font-size: clamp(2rem, 10vw, 3.65rem); }
+  .ways { grid-template-columns: 1fr; padding: 0; }
+  .ways > div:first-child, .ways > div + div { padding: 1.45rem 0; border: none; }
+  .ways > div + div { border-top: 1px solid var(--rule); }
+  #signin { padding-block: 2rem 1rem; }
+  #meet .portrait { width: 100%; }
+  #meet small { display: none; }
+  .example-strip { padding: 1.1rem; gap: 1rem; }
+  .example-strip p:not(.eyebrow) { font-size: .94rem; }
+  body.workspace header nav { font-size: .97rem; }
+}
+@media (max-width: 550px) {
+  body.workspace header nav { font-size: clamp(.85rem, 3.9vw, 1rem); }
+  body.workspace header nav a { padding-bottom: .2rem; }
+  body.workspace #pilot { padding: .5rem 0; flex-wrap: nowrap; gap: .45rem; font-size: .85rem; }
+  body.workspace #pilot-note { display: none; }
+  body.workspace #pilot-login { flex: none; min-height: 38px; font-size: .8rem; padding: .4rem .65rem; }
+}
+header .join { color: var(--pine); background: transparent; }
+header .join:hover { color: var(--paper); }
+.welcome-links { gap: .6rem 1.4rem; }
+.welcome-links .button { font-size: clamp(.92rem,1.3vw,1.16rem); font-weight: bold; }
+.welcome-links .more { font-size: clamp(1rem,1.5vw,1.38rem); }
+@media (max-width: 470px) {
+  .welcome-links { gap: .5rem .9rem; }
+  .welcome-links .button { padding-inline: .75rem; }
+  .welcome-links .more { font-size: .95rem; }
+}

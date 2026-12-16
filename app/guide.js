@@ -118,6 +118,8 @@ function offlineOptions() {
     models.hidden = choice.value !== 'ollama';
     save.disabled = !models.hidden;
     message.textContent = '';
+    if (choice.value === 'tools')
+      message.textContent = 'Use Draft or Review to copy a prompt into your own AI chat, such as ChatGPT or Gemini. Paste the reply back here. No API key is needed.';
     if (models.hidden) return;
     models.replaceChildren();
     try {

@@ -42,10 +42,11 @@ class SmokeTests(unittest.TestCase):
         import subprocess
         subprocess.run(["node", "hosted/build.mjs"], cwd=ROOT, check=True)
         self.read = lambda path: (ROOT / path).read_bytes()
-        self.site = preview.Preview(Pilot('public-id', 'secret', [1], SITE))
+        self.site = preview.Preview(Pilot('public-id', 'secret', '*', SITE))
         self.responses = {}
         with patch.dict('os.environ', RENDER_GIT_COMMIT=SHA):
-            for path in ('/live', '/health', '/', '/app/style.css', '/app/explorer.js', '/app/pilot.js'):
+            for path in ('/live', '/health', '/', '/app/style.css', '/app/explorer.js', '/app/pilot.js',
+                         '/app/workspace.js', '/app/field-guide.css'):
                 status, headers, data = get(self.site, path)
                 self.assertEqual(status, 200)
                 self.responses[smoke.PILOT + path] = data.replace(SITE.encode(), smoke.PILOT.encode()), headers
@@ -61,6 +62,13 @@ class SmokeTests(unittest.TestCase):
         self.run_check(True)
         with self.assertRaises(ValueError):
             self.run_check()
+
+    def test_access_policy_after_release(self):
+        for data in (b'{"ready":true}', b'{"ready":true,"access":"invited"}'):
+            with patch.dict(self.responses, {smoke.PILOT + '/health': (data, {})}):
+                self.run_check(True)
+                with self.assertRaisesRegex(ValueError, 'Copilot access'):
+                    self.run_check()
 
     def test_failures(self):
         for url, data in [

@@ -123,7 +123,7 @@ test('new and legacy invitations open the same Fork setup without writing to Git
   const doc = { body: { dataset: {} }, getElementById: (id) => elements[id] ??= {} };
   const route = new Function('location', 'window', 'document',
     [...scripts, 'app/workspace.js', 'app/field-guide.js'].map(read).join('\n') +
-    '\nconst guided = false; function clearAgent() {} function resetGuide() {} return route;'
+    '\nconst guided = false, offlineWorkspace = true, pilotEnabled = false; function clearAgent() {} function resetGuide() {} return route;'
   )(location, win, doc);
   for (const path of ['fork', 'branch']) {
     location.hash = '#seed';
