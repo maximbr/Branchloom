@@ -1,4 +1,4 @@
-"""Read-only checks for the two public deployments. No sign-in or deployment tokens."""
+"""Compare both builds with the selected commit, using local or production HTTP."""
 import argparse
 import json
 import re
@@ -30,7 +30,7 @@ def check(revision, read, fetch=get):
         raise ValueError('Pilot is not live')
     deployed = headers.get('X-Branchloom-Revision')
     if deployed != revision:
-        raise ValueError('Pilot revision does not match main')
+        raise ValueError(f'Render revision does not match {revision[:12]}')
     health = json.loads(fetch(PILOT + '/health', revision)[0])
     if health.get('ready') is not True:
         raise ValueError('Pilot is not ready')
@@ -40,7 +40,7 @@ def check(revision, read, fetch=get):
     if b'data-guide="browser" data-copilot-api="" data-github-client=""' not in html:
         raise ValueError('Pages must be client-only')
     if fetch(PAGES + '/', revision)[0] != html:
-        raise ValueError('Pages HTML differs from main')
+        raise ValueError(f'Pages HTML differs from {revision[:12]}')
     expected = (html.replace(b'src=".branchloom/', b'src="definitions/')
                 .replace(b'data-guide="browser"', b'data-guide="pilot"')
                 .replace(b'content="no-referrer"', b'content="strict-origin"')
@@ -48,11 +48,11 @@ def check(revision, read, fetch=get):
     pilot = fetch(PILOT + '/', revision)[0]
     normalized, count = re.subn(rb'data-github-client="[^"]+"', b'data-github-client=""', pilot)
     if count != 1 or normalized != expected:
-        raise ValueError('Pilot HTML or sign-in configuration differs from main')
+        raise ValueError(f'Render HTML or sign-in configuration differs from {revision[:12]}')
     for path in ('app/explorer.js', 'app/pilot.js', 'app/workspace.js', 'app/style.css', 'app/field-guide.css'):
-        for site in (PAGES, PILOT):
+        for name, site in (('Pages', PAGES), ('Render', PILOT)):
             if fetch(site + '/' + path, revision)[0] != read(path):
-                raise ValueError(f'{site}/{path} differs from main')
+                raise ValueError(f'{name} asset {path} differs from {revision[:12]}')
 
 
 def main():

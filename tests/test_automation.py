@@ -74,10 +74,13 @@ class SmokeTests(unittest.TestCase):
         for url, data in [
                 (smoke.PILOT + '/health', b'{"ready":false}'),
                 (smoke.PAGES + '/', self.responses[smoke.PILOT + '/'][0]),
-                (smoke.PILOT + '/', self.read('index.html')),
-                (smoke.PAGES + '/app/explorer.js', b'old')]:
+                (smoke.PILOT + '/', self.read('index.html'))]:
             with patch.dict(self.responses, {url: (data, {})}), self.assertRaises(ValueError):
                 self.run_check()
+        for name, site in [('Pages', smoke.PAGES), ('Render', smoke.PILOT)]:
+            with patch.dict(self.responses, {site + '/app/explorer.js': (b'old', {})}):
+                with self.assertRaisesRegex(ValueError, f'{name} asset app/explorer.js differs from {SHA[:12]}'):
+                    self.run_check()
         with patch.dict('os.environ', RENDER_GIT_COMMIT='invalid'):
             self.assertNotIn('X-Branchloom-Revision', get(self.site, '/live')[1])
 
