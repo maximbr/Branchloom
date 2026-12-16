@@ -65,23 +65,46 @@ async def runtime_client(token):
             yield client
 
 
+def guide_access(catalog):
+    """Return the evidence for access to the guide, which always requests model='auto'."""
+    models = [model for model in catalog.models if not model.utility]
+    if not models and catalog.auto is None:
+        raise AccessDenied('Copilot returned no chat models or Auto settings. Try again later or run locally.')
+
+    def enabled(model):
+        return model.policy is None or model.policy.state.value == 'enabled'
+
+    # Auto metadata must never override an explicit model restriction.
+    if (any(m.id == 'auto' and not enabled(m) for m in models)
+            or (models and not any(enabled(m) for m in models))):
+        raise AccessDenied('Copilot has no enabled model for this guide. Try another Copilot account or run locally.')
+
+    auto = catalog.auto
+    if auto is not None:
+        # We do not set a tier preference. An enabled alternative cannot
+        # substitute for a disabled, missing or ambiguous provider default.
+        defaults = [t for t in auto.tiers if t.id == auto.default_tier and t.id.strip()]
+        if len(defaults) != 1:
+            raise AccessDenied('Copilot did not identify a default Auto option. Try again later or run locally.')
+        tier = defaults[0]
+        if tier.status.enabled is not True or not (tier.type == 'auto' or tier.fusion_tier):
+            raise AccessDenied('The default Copilot Auto option is unavailable. Try another account or run locally.')
+    return 'models' if models else 'auto'
+
+
 def available(token, login):
-    """Check the user's Copilot connection without sending a prompt or opening a chat."""
+    """Verify the signed-in account without sending a prompt or opening a chat."""
     async def check():
+        from copilot.rpc import ModelsListRequest
+
         async with runtime_client(token) as client:
             status = await client.get_auth_status()
             if not status.is_authenticated:
                 raise AccessDenied('GitHub signed you in, but Copilot did not accept this sign-in. Try your Copilot account or run locally.')
             if status.login and status.login.lower() != login.lower():
                 raise AccessDenied('GitHub and Copilot returned different accounts. Sign in again with the same account.')
-            models = [model for model in await client.list_models() if not model.utility]
-            if not models:
-                raise AccessDenied('Copilot returned no chat models for this account. Try another Copilot account or run locally.')
-            # Never silently route around a policy on the guide’s Auto model.
-            allowed = {model.id: not model.policy or model.policy.state.value == 'enabled' for model in models}
-            if not allowed.get('auto', any(allowed.values())):
-                raise AccessDenied('Copilot has no enabled model for this guide. Try another Copilot account or run locally.')
-            return True
+            # list_models() drops the separate account-bound Auto metadata.
+            return guide_access(await client.rpc.models.list(ModelsListRequest()))
 
     async def run():
         return await asyncio.wait_for(check(), timeout=35)

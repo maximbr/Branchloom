@@ -88,7 +88,7 @@ class PreviewTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 preview.Preview(pilot.Pilot('id', 'secret', [OWNER], site))
 
-    @patch.object(pilot.copilot_guide, 'available', return_value=True)
+    @patch.object(pilot.copilot_guide, 'available', return_value='auto')
     def test_origin_bound_login_and_restart(self, available):
         app = preview.Preview(pilot.Pilot('public-id', 'secret', [OWNER], SITE))
         data = {'code': 'demo', 'verifier': VERIFIER}
@@ -108,7 +108,7 @@ class PreviewTests(unittest.TestCase):
             status, resumed, _ = call(app, '/auth/session', key=session, origin=SITE)
             self.assertEqual(status, 200)
             self.assertTrue(0 < resumed.pop('ttl') <= 3600)
-            self.assertEqual(resumed, {'login': 'maximbr', 'userId': OWNER, 'provider': 'copilot'})
+            self.assertEqual(resumed, {'login': 'maximbr', 'userId': OWNER, 'provider': 'copilot', 'autoOnly': True})
             self.assertEqual(remote.call_count, 2)
             app.api.sessions.clear()
             self.assertEqual(call(app, '/auth/session', key=session, origin=SITE)[0], 401)
@@ -127,7 +127,7 @@ class PreviewTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 preview.Preview(pilot.Pilot('id', 'secret', '*', invalid))
 
-    @patch.object(pilot.copilot_guide, 'available', return_value=True)
+    @patch.object(pilot.copilot_guide, 'available', return_value='models')
     def test_recovery_never_grants_workspace_access_or_forwards_credentials(self, available):
         old, new = preview.RENDER_ORIGIN, preview.WORKSPACE_ORIGIN
         app = preview.Preview(pilot.Pilot('client', 'secret', [OWNER], new))

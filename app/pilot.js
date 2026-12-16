@@ -40,7 +40,8 @@ function githubConnected() {
 
 function showAccount(message) {
   const user = pilotAccount?.login;
-  $('pilot-user').textContent = user ? '@' + user + ' · GitHub Copilot' : 'GitHub Copilot';
+  const provider = pilotAccount?.autoOnly ? 'GitHub Copilot Auto' : 'GitHub Copilot';
+  $('pilot-user').textContent = user ? '@' + user + ' · ' + provider : 'GitHub Copilot';
   $('pilot-note').textContent = message || (user
     ? 'Each reply uses your Copilot allowance. You approve GitHub changes separately.'
     : '');

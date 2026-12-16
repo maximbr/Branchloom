@@ -76,6 +76,7 @@ class Session:
     user_id: int
     login: str
     expires: float
+    auto_only: bool = False
     review: tuple | None = None
     pending: tuple | None = field(default=None, repr=False)
 
@@ -125,6 +126,7 @@ class Pilot:
     @staticmethod
     def identity(session):
         return {'login': session.login, 'userId': session.user_id, 'provider': 'copilot',
+                'autoOnly': session.auto_only,
                 'ttl': max(0, int(session.expires - time.monotonic()))}
 
     def limit(self, maximum, user_id=None):
@@ -163,7 +165,7 @@ class Pilot:
             raise Problem(429, 'Copilot is busy. Please try signing in again shortly.')
         try:
             try:
-                ready = copilot_guide.available(token, user['login'])
+                access = copilot_guide.available(token, user['login'])
             except copilot_guide.AccessDenied as exc:
                 raise Problem(403, str(exc)) from None
             except copilot_guide.Busy:
@@ -173,7 +175,7 @@ class Pilot:
             except Exception:
                 # SDK errors can include private account details.
                 raise Problem(503, 'Could not verify GitHub Copilot. Check your access and try again, or run locally.') from None
-            if not ready:
+            if access not in ('models', 'auto'):
                 raise Problem(403, 'GitHub Copilot access is required. Try a GitHub account with Copilot or run locally.')
         finally:
             self.guide.release()
@@ -181,7 +183,7 @@ class Pilot:
         ttl = min(3600, int(token_deadline - time.monotonic()))
         if ttl <= 0:
             raise Problem(401, 'Sign in again with GitHub.')
-        session = Session(token, user['id'], user['login'], time.monotonic() + ttl)
+        session = Session(token, user['id'], user['login'], time.monotonic() + ttl, auto_only=access == 'auto')
         with self.lock:
             self.sessions[key] = session
         return {**self.identity(session), 'session': key, 'ttl': ttl}
