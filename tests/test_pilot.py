@@ -256,7 +256,7 @@ class PilotTests(unittest.TestCase):
             self.assertFalse(self.github.writes)
             data = dict(record=r, plan=plan, confirmed=True)
             result = self.post('/github/publish', data)
-            self.assertEqual(json.loads(self.github.files[publish.FILE]), r)
+            self.assertEqual(json.loads(self.github.files[publish.contribution_path(r)]), r)
             self.assertIn('github.com/ada/garden/tree/branchloom/', result['url'])
             self.assertEqual(self.github.writes[0][0], 'repos/green/garden/forks' if branch else 'user/repos')
             count = len(self.github.writes)

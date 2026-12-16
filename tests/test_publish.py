@@ -66,6 +66,8 @@ class Publishing(unittest.TestCase):
             if '/git/ref/' in path:
                 return {'object':{'sha':'new'}} if writes else None
             if '/contents/' in path:
+                if not writes:
+                    return None
                 data = base64.b64encode(json.dumps(self.record).encode()).decode()
                 return {'type':'file', 'content':data}
             if '/git/commits/' in path:
@@ -77,7 +79,7 @@ class Publishing(unittest.TestCase):
             self.assertEqual(publish.publish(self.record),publish.publish(self.record))
         self.assertEqual(len(writes),3)
         self.assertEqual(writes[-1]['ref'],'refs/heads/branchloom/demo')
-        self.assertEqual(writes[0]['tree'][0]['path'],publish.FILE)
+        self.assertEqual(writes[0]['tree'][0]['path'],publish.contribution_path(self.record))
 
     def test_credit_preview_keeps_names_whole_and_links_the_published_commit(self):
         current = dict(repo='my/garden', origin='my/garden', branch='branchloom/demo')
@@ -96,7 +98,7 @@ class Publishing(unittest.TestCase):
         self.record['events'][0]['changes']['credit'] = names * 8
         long_preview = body()
         self.assertIn('Copy credits', long_preview)
-        self.assertIn(f'https://github.com/my/garden/blob/{pin}/{publish.FILE}', long_preview)
+        self.assertIn(f'https://github.com/my/garden/blob/{pin}/{publish.contribution_path(self.record)}', long_preview)
         self.assertNotIn('Person 0', long_preview)
 
     def test_variation_title_and_inherited_tasks_match_browser_replay(self):

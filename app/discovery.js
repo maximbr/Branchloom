@@ -70,29 +70,48 @@ async function scanNetwork(progress, root = project.origin, rootOnly = false) {
     }
     try {
       await pagesOf(repo, 'branches', async (branch) => {
-        const contribution = branch.name.startsWith('branchloom/');
-        if (!contribution && branch.name !== primary) return;
-        if (contribution) summary.branches++;
-        try {
-          const sha = branch.commit.sha;
-          if (!validSha(sha)) throw Error('Missing branch commit.');
-          const raw = JSON.parse(await rawFile(repo, sha, 'contribution.json'));
-          const legacy = compatibility(raw) === 'Legacy';
-          const record = legacy ? await migrate(raw) : validate(raw);
-          if (!contribution) summary.branches++;
-          result.items.push({
-            record,
-            repo,
-            branch: branch.name,
-            onDefault: !contribution,
-            location: 'https://github.com/' + repo + '/tree/' + sha,
-            legacy,
-          });
-        } catch (error) {
-          // A new project's default branch may only contain a manifest and process.
-          if (!contribution && error.message === 'File 404') return;
-          result.errors.push(repo + ' ' + branch.name + ' · ' + error.message);
+        const onDefault = branch.name === primary;
+        if (!onDefault && !branch.name.startsWith('branchloom/')) return;
+        const sha = branch.commit.sha;
+        const report = (error) => result.errors.push(repo + ' ' + branch.name + ' · ' + error.message);
+        if (!validSha(sha)) return report(Error('Missing branch commit.'));
+        const loaded = new Set();
+        async function read(id) {
+          const file = id ? 'contributions/' + id + '.json' : 'contribution.json';
+          try {
+            const raw = JSON.parse(await rawFile(repo, sha, file));
+            const legacy = compatibility(raw) === 'Legacy';
+            const record = legacy ? await migrate(raw) : validate(raw);
+            if (id && record.id !== id) throw Error('Contribution ID mismatch');
+            if (!loaded.has(record.id)) {
+              loaded.add(record.id);
+              result.items.push({ record, repo, branch: branch.name, onDefault, legacy,
+                location: 'https://github.com/' + repo + '/tree/' + sha });
+            }
+          } catch (error) {
+            if (error.message === 'File 404' && (!id || !onDefault)) return;
+            report(Error(file + ' · ' + error.message));
+          }
         }
+        if (onDefault) {
+          try {
+            const files = await github(repo + '/contents/.branchloom/contributions?ref=' + sha);
+            if (!Array.isArray(files)) throw Error('Invalid contributions directory');
+            if (files.length >= 1000) report(Error('GitHub directory limit reached. Results may be partial.'));
+            const ids = files.filter(f => f?.type === 'file' && typeof f.name === 'string' &&
+              f.name.endsWith('.json')).map(f => f.name.slice(0, -5)).filter(validId);
+            for (let i = 0; i < ids.length; i += 6)
+              await Promise.all(ids.slice(i, i + 6).map(read));
+          } catch (error) {
+            if (error.message !== 'GitHub 404') report(error);
+          }
+          await read();
+        } else {
+          const id = branch.name.slice('branchloom/'.length);
+          if (validId(id)) await read(id);
+          if (!loaded.size) await read();
+        }
+        if (loaded.size) summary.branches++;
       });
       if (!rootOnly) await pagesOf(repo, 'forks', (fork) => add(fork.full_name, fork.default_branch));
     } catch (error) {
@@ -107,13 +126,16 @@ async function scanNetwork(progress, root = project.origin, rootOnly = false) {
 function uniqueItems(items) {
   const found = new Map();
   for (const item of items) {
-    const key = item.record.id + '@' + latest(item.record).id;
+    const key = canonical(item.record);
     const existing = found.get(key);
     if (!existing) found.set(key, { ...item, locations: item.location ? [item.location] : [] });
     else if (item.location && !existing.locations.includes(item.location)) {
-      existing.locations.push(item.location);
-      existing.location ||= item.location;
-      existing.repo ||= item.repo;
+      // Prefer the merged copy in the same project. A fork cannot redirect the root.
+      if (!existing.location || (item.onDefault && !existing.onDefault && existing.repo === item.repo)) {
+        existing.locations.unshift(item.location);
+        Object.assign(existing, { repo: item.repo, branch: item.branch,
+          onDefault: item.onDefault, location: item.location });
+      } else existing.locations.push(item.location);
     }
   }
   return [...found.values()];
