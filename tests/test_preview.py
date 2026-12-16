@@ -112,3 +112,44 @@ class PreviewTests(unittest.TestCase):
             self.assertEqual(remote.call_count, 2)
             app.api.sessions.clear()
             self.assertEqual(call(app, '/auth/session', key=session, origin=SITE)[0], 401)
+
+    def test_canonical_pilot_only_on_the_production_render_service(self):
+        with patch.dict(pilot.os.environ, {'PILOT_RENDER_PREVIEW': '1', 'GITHUB_CLIENT_ID': 'public-id',
+                                           'RENDER_EXTERNAL_URL': preview.RENDER_ORIGIN}):
+            with patch.object(pilot, 'Path') as path:
+                path.return_value.is_file.return_value = True
+                path.return_value.read_text.return_value = 'test-secret'
+                app = pilot.create_app()
+        self.assertEqual(app.api.site, 'https://pilot.branchloom.org')
+        self.assertIn(b'data-copilot-api="https://pilot.branchloom.org"', get(app, '/')[2])
+        for invalid in ['https://pilot.branchloom.org.evil.test', 'https://x.branchloom.org',
+                        'http://pilot.branchloom.org', 'https://pilot.branchloom.org/']:
+            with self.assertRaises(ValueError):
+                preview.Preview(pilot.Pilot('id', 'secret', '*', invalid))
+
+    @patch.object(pilot.copilot_guide, 'available', return_value=True)
+    def test_recovery_never_grants_workspace_access_or_forwards_credentials(self, available):
+        old, new = preview.RENDER_ORIGIN, preview.WORKSPACE_ORIGIN
+        app = preview.Preview(pilot.Pilot('client', 'secret', [OWNER], new))
+        data = {'code': 'demo', 'verifier': VERIFIER}
+        with patch.object(pilot, 'request_json', side_effect=[
+                {'access_token': 'private-token'}, {'id': OWNER, 'login': 'test'},
+                {'access_token': 'second-token'}, {'id': OWNER, 'login': 'test'}]) as remote:
+            for origin in [new, pilot.SITE, old + '.example']:
+                self.assertEqual(call(app, '/auth/recover', data, origin=origin)[0], 403)
+            for route in pilot.ROUTES:
+                self.assertEqual(call(app, route, data, origin=old)[0], 403)
+            remote.assert_not_called()
+            status, response, headers = call(app, '/auth/recover', data, origin=old)
+            self.assertEqual(status, 200)
+            self.assertEqual(response, {'userId': OWNER, 'login': 'test'})
+            self.assertEqual(remote.call_args_list[0].args[2]['redirect_uri'], old + '/')
+            self.assertNotIn('Access-Control-Allow-Origin', headers)
+            self.assertFalse(app.api.sessions)
+            available.assert_not_called()
+            status, online, _ = call(app, '/auth/login', data, origin=new, HTTP_HOST='other.test')
+            self.assertEqual(status, 200)
+            self.assertEqual(remote.call_args_list[2].args[2]['redirect_uri'], new + '/')
+            available.assert_called_once_with('second-token', 'test')
+            self.assertEqual(call(app, '/auth/session', key=online['session'], origin=old)[0], 403)
+            self.assertEqual(call(app, '/auth/session', key=online['session'], origin=new)[0], 200)

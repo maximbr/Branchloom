@@ -2,7 +2,7 @@
 
 ## Online
 
-Use **About the Experiment** and **How it works** without an account. **Open workspace** takes you to [GitHub sign-in](https://branchloom-pilot.onrender.com/#home). GitHub Copilot is currently the only fully integrated AI provider online. The [workspace](hosted/COPILOT.md) checks Copilot access before opening Explorer, The Loom and editing tools. A sign-in check sends no project text. Guide requests use your own allowance. When you need repository access, Branchloom takes you to GitHub to confirm your personal account and select repositories. You approve GitHub writes separately back in Branchloom.
+Use **About the Experiment** and **How it works** without an account. **Open workspace** takes you to [GitHub sign-in](https://pilot.branchloom.org/#home). GitHub Copilot is currently the only fully integrated AI provider online. The [workspace](hosted/COPILOT.md) checks Copilot access before opening Explorer, The Loom and editing tools. A sign-in check sends no project text. Guide requests use your own allowance. When you need repository access, Branchloom takes you to GitHub to confirm your personal account and select repositories. You approve GitHub writes separately back in Branchloom.
 
 **Peek & Tweak** shows the next prompt and the last request for the current step. Choose plain language, an example or more detail, then choose what the guide should focus on. Only these preferences change the instructions. Leave the panel open when you confirm a step to preview the next request before sending. With the panel closed, continuing asks the next question automatically.
 

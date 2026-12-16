@@ -14,6 +14,7 @@ from urllib.request import build_opener, HTTPRedirectHandler, Request
 
 import publish
 from . import copilot_guide
+from .preview import Preview, RENDER_ORIGIN, WORKSPACE_ORIGIN
 
 SITE = 'https://www.branchloom.org'
 APP_SLUG = os.getenv('GITHUB_APP_SLUG', 'branchloom-pilot')
@@ -136,7 +137,9 @@ class Pilot:
                 raise Problem(429, 'The guide is busy. Try again in a minute.')
             queue.append(now)
 
-    def login(self, data):
+    def authenticate(self, data, origin):
+        if not self.configured:
+            raise Problem(503, 'GitHub sign-in has not been configured.')
         code, verifier = data.get('code'), data.get('verifier')
         if not (isinstance(code, str) and re.fullmatch(r'[A-Za-z0-9_-]{1,256}', code)
                 and isinstance(verifier, str) and re.fullmatch(r'[A-Za-z0-9_-]{43}', verifier)):
@@ -144,7 +147,7 @@ class Pilot:
         self.limit(30)
         result = request_json(TOKEN_URL, 'POST', {
             'client_id': self.client, 'client_secret': self.secret,
-            'code': code, 'code_verifier': verifier, 'redirect_uri': self.site + '/'})
+            'code': code, 'code_verifier': verifier, 'redirect_uri': origin + '/'})
         token = result.get('access_token')
         if not token:
             raise Problem(401, 'GitHub did not accept the sign-in. Try again.')
@@ -152,6 +155,10 @@ class Pilot:
         user = github(token)('user')
         if not self.public and user['id'] not in self.invited:
             raise Problem(403, 'This deployment restricts access to invited GitHub accounts.')
+        return user, token, token_deadline
+
+    def login(self, data):
+        user, token, token_deadline = self.authenticate(data, self.site)
         if not self.guide.acquire(blocking=False):
             raise Problem(429, 'Copilot is busy. Please try signing in again shortly.')
         try:
@@ -284,9 +291,11 @@ class Pilot:
         path, method = env['PATH_INFO'], env['REQUEST_METHOD']
         if path == '/health' and method == 'GET':
             return (200, {'ready': True, 'access': 'copilot' if self.public else 'invited'}) if self.configured else (503, {'ready': False})
-        if path not in ROUTES:
+        recovery = path == '/auth/recover' and self.site == WORKSPACE_ORIGIN
+        if path not in ROUTES and not recovery:
             raise Problem(404, 'Unknown endpoint.')
-        if env.get('HTTP_ORIGIN') != self.site:
+        expected = RENDER_ORIGIN if recovery else self.site
+        if env.get('HTTP_ORIGIN') != expected:
             raise Problem(403, 'Open Branchloom to continue.')
         if method == 'OPTIONS':
             return 204, None
@@ -301,6 +310,11 @@ class Pilot:
         data = json.loads(env['wsgi.input'].read(size))
         if not isinstance(data, dict):
             raise Problem(400, 'Check the request.')
+        if recovery:
+            # Only identify the owner of browser-local drafts. No session or
+            # provider check, and no access to the workspace APIs on this origin.
+            user, _, _ = self.authenticate(data, RENDER_ORIGIN)
+            return 200, {'login': user['login'], 'userId': user['id']}
         return 200, self.post(path, env.get('HTTP_AUTHORIZATION', ''), data)
 
     def __call__(self, env, start_response):
@@ -329,12 +343,12 @@ def create_app():
     invited = '*' if setting == '*' else [int(value) for value in setting.split(',') if value.strip()]
     client = os.getenv('GITHUB_CLIENT_ID', '').strip()
     if os.getenv('PILOT_RENDER_PREVIEW') == '1':
-        from .preview import Preview
-
         # Use a mounted Render secret file so the secret isn't a Docker build argument.
         path = Path('/etc/secrets/GITHUB_CLIENT_SECRET')
         secret = path.read_text(encoding='utf-8').strip() if path.is_file() else ''
-        return Preview(Pilot(client, secret, invited, os.environ['RENDER_EXTERNAL_URL']))
+        render = os.environ['RENDER_EXTERNAL_URL']
+        site = WORKSPACE_ORIGIN if render == RENDER_ORIGIN else render
+        return Preview(Pilot(client, secret, invited, site))
     return Pilot(client, os.getenv('GITHUB_CLIENT_SECRET'), invited)
 
 

@@ -3,8 +3,13 @@
 // Only the deployed site can opt in. A link, handoff or saved preference cannot
 // choose a server, and the Worker build and local workspaces stay independent.
 const pilotConfig = document.documentElement.dataset;
+const workspaceOrigin = 'https://pilot.branchloom.org';
+const recoveryOrigin = 'https://branchloom-pilot.onrender.com';
+const recoveryOnly = location.origin === recoveryOrigin && pilotConfig.guide === 'pilot' &&
+  pilotConfig.copilotApi === workspaceOrigin;
 const previewPilot = pilotConfig.guide === 'pilot' &&
-  /^https:\/\/[a-z0-9-]+\.onrender\.com$/.test(location.origin) &&
+  (location.origin === workspaceOrigin ||
+    (location.origin !== recoveryOrigin && /^https:\/\/[a-z0-9-]+\.onrender\.com$/.test(location.origin))) &&
   pilotConfig.copilotApi === location.origin;
 const pilotEnabled = previewPilot || (location.origin === 'https://www.branchloom.org' &&
   pilotConfig.guide === 'browser' && !!pilotConfig.copilotApi);
@@ -66,14 +71,16 @@ function forgetAccount(message) {
 }
 
 async function pilotPost(path, body, signal, resumeToken) {
-  const login = path === '/auth/login';
+  const recovering = path === '/auth/recover';
+  const login = path === '/auth/login' || recovering;
   checkExpiry();
   const token = path === '/auth/session' ? resumeToken : pilotAccount?.session;
-  if (!pilotEnabled || (!login && !token))
+  if (recovering ? !recoveryOnly : (!pilotEnabled || (!login && !token)))
     throw Error('Sign in with GitHub to continue.');
   const headers = { 'Content-Type': 'application/json' };
   if (!login) headers.Authorization = 'Bearer ' + token;
-  const response = await fetch(pilotConfig.copilotApi + path, {
+  const endpoint = recovering ? recoveryOrigin : pilotConfig.copilotApi;
+  const response = await fetch(endpoint + path, {
     method: 'POST', headers, body: JSON.stringify(body), credentials: 'omit',
     cache: 'no-store', redirect: 'error', keepalive: path === '/auth/logout',
     signal: signal || AbortSignal.timeout(120000),
@@ -111,7 +118,7 @@ async function beginLogin() {
   location.assign('https://github.com/login/oauth/authorize?' + params);
 }
 
-async function finishLogin(params) {
+function consumeLogin(params) {
   // Remove the single-use code before any API calls, including a failed login.
   history.replaceState(null, '', '/');
   const saved = sessionStorage.getItem(pendingLogin);
@@ -122,7 +129,11 @@ async function finishLogin(params) {
     throw Error('Sign-in expired or started in another tab. Try again here.');
   history.replaceState(null, '', '/' + (pending.route?.startsWith('#') ? pending.route : '#home'));
   if (params.has('error') || !params.get('code')) throw Error('GitHub sign-in was cancelled.');
-  const account = await pilotPost('/auth/login', { code: params.get('code'), verifier: pending.verifier });
+  return { code: params.get('code'), verifier: pending.verifier };
+}
+
+async function finishLogin(params) {
+  const account = await pilotPost('/auth/login', consumeLogin(params));
   // This is an expiring, opaque Branchloom session. GitHub credentials stay on the server.
   const expires = Date.now() + account.ttl * 1000;
   acceptSession(account, expires);
@@ -211,6 +222,81 @@ function resumeAccess() {
   if (typeof address === 'string') $('address').value = address;
   if (validRepo(repo)) return selectProject(repo, true);
   return findProjects(true);
+}
+
+// The old origin can read its own storage only. Do not move tokens, records
+// or private draft IDs across origins. Export uses the existing handoff format.
+function showOldDrafts(user) {
+  if (!Number.isSafeInteger(user.userId) || user.userId < 1 || !user.login)
+    throw Error('Sign in again to check your saved drafts.');
+  const prefix = 'github:' + user.userId + ':';
+  const list = $('old-drafts');
+  let skipped = 0;
+  for (const key of Object.keys(localStorage)) {
+    if (!key.startsWith(prefix)) continue;
+    const name = key.slice(prefix.length);
+    const value = localStorage.getItem(key);
+    if (name.startsWith(storagePrefix)) {
+      try {
+        const record = validate(JSON.parse(value));
+        if (name !== storagePrefix + record.id) throw Error();
+        list.append(el('h3', titleOf(stateOf(record))), offerDownload(record));
+      } catch { skipped++; }
+    } else if (value && (name === 'branchloom:thought' || name.startsWith('branchloom:answer:'))) {
+      const note = el('details');
+      note.append(el('summary', name.endsWith(':thought') ? 'Unfinished Seed' : 'Unsent reply'), el('pre', value));
+      list.append(note);
+    }
+  }
+  $('recovery-note').textContent = (list.childElementCount
+    ? 'Saved here for @' + user.login + '. Download each handoff and copy any unfinished text.'
+    : 'No drafts found for @' + user.login + ' in this browser.') +
+    (skipped ? ' Some unreadable drafts were left in place.' : '');
+}
+
+async function initRecovery() {
+  $('recovery').hidden = false;
+  const updateLink = () => { $('continue-workspace').href = workspaceLink(location.hash); };
+  updateLink();
+  window.addEventListener('hashchange', updateLink);
+  for (const anchor of document.querySelectorAll('header a[href^="#"]'))
+    anchor.href = 'https://www.branchloom.org/' + anchor.hash;
+  const login = $('recover-drafts');
+  const note = $('recovery-note');
+  const hide = () => {
+    $('old-drafts').replaceChildren();
+    note.textContent = '';
+    login.textContent = 'Find drafts with GitHub';
+    login.disabled = false;
+    login.onclick = start;
+  };
+  async function start() {
+    login.disabled = true;
+    try { await beginLogin(); }
+    catch {
+      note.textContent = 'Allow tab storage to find your drafts.';
+      login.disabled = false;
+    }
+  }
+  login.onclick = start;
+  const params = new URLSearchParams(location.search);
+  if (location.search) history.replaceState(null, '', '/');
+  if (!params.has('code') && !params.has('error')) return;
+  login.disabled = true;
+  try {
+    note.textContent = 'Checking your GitHub account…';
+    const user = await pilotPost('/auth/recover', consumeLogin(params));
+    updateLink();
+    showOldDrafts(user);
+    login.textContent = 'Hide drafts';
+    login.onclick = hide;
+    window.addEventListener('pagehide', hide, { once: true });
+    setTimeout(hide, 10 * 60 * 1000);
+  } catch (error) {
+    hide();
+    note.textContent = error.message || 'Could not open your saved drafts. Try again.';
+  }
+  login.disabled = false;
 }
 
 async function initPilot() {

@@ -1,6 +1,6 @@
 # Branchloom online workspace
 
-[About the Experiment](https://www.branchloom.org/) and [How it works](https://www.branchloom.org/#learn) are public. **Open workspace** leads to [Render](https://branchloom-pilot.onrender.com/#home), where GitHub OAuth and the Copilot connection run on the same origin. Guests can try the learning story. Explorer, The Loom, project tools and draft loading wait for a verified session.
+[About the Experiment](https://www.branchloom.org/) and [How it works](https://www.branchloom.org/#learn) are public. **Open workspace** leads to [Render](https://pilot.branchloom.org/#home), where GitHub OAuth and the Copilot connection run on the same origin. Guests can try the learning story. Explorer, The Loom, project tools and draft loading wait for a verified session.
 
 GitHub Copilot is the only fully integrated online AI provider. To work with a personal ChatGPT or Gemini account, a local model or no AI, [run a local copy](../AGENTS-SETUP.md#offline).
 
@@ -14,21 +14,41 @@ One GitHub sign-in connects the contributor to their own [Copilot subscription](
 
 ## Shared release branch
 
-GitHub Pages and the Render pilot use `main`. Merge reviewed changes there once. Pages serves the public introduction with both Copilot settings empty. Render builds the same files and injects its own origin and public client ID at runtime. The secret stays in Render.
+GitHub Pages and the Render pilot use `main`. Merge reviewed changes there once. Pages serves the public introduction with both Copilot settings empty. Render builds the same files and injects the trusted workspace origin and public client ID at runtime. The secret stays in Render.
 
 For an existing Render service, first merge the Dockerfile, app and [Blueprint](../render.yaml) into `main`. Then point the existing Blueprint at `main` and sync it. If the service is managed directly, set its linked branch to `main` and Auto-Deploy to On Commit. Keep the same service, callback, environment and secret file. Confirm the Render deploy revision matches the head of `main`, check `/live` and `/health`, and verify that only Render handles the sign-in callback. A failure on one host can leave it on an older release. Check both hosts after a rollback or retry.
+
+### Automatic deployment
+
+Under **Account settings → Git Deployment Credentials**, [connect GitHub to Render](https://render.com/docs/git-provider). Limit the Render GitHub App to this repository. This deployment connection is separate from the Branchloom Pilot app that signs in contributors. Confirm **On Commit** on the service. **After CI Checks Pass** can leave the deployment waiting for its own production smoke test. Blueprint auto-sync handles Blueprint changes and cannot demonstrate that an ordinary code push triggered a service build.
+
+For a missed push, check the service’s **Events** and **Deploys** tabs for the exact merge SHA. Check the connected Git provider and repository access first. If the push predates the connection, **Deploy latest commit** catches up without pinning a specific commit. Re-run Production against that SHA. Verify that the next merge starts a deployment automatically.
+
+### Moving the workspace to pilot.branchloom.org
+
+Keep **www.branchloom.org** on GitHub Pages. Only the existing production service maps its [Render URL](https://render.com/docs/environment-variables#render_external_url) to the custom workspace origin. Independent Render previews keep their own callback. The application never derives a callback from a request header.
+
+1. **Before merge**, point the DNS CNAME `pilot` at `branchloom-pilot.onrender.com`. Confirm [domain verification and an issued certificate](https://render.com/docs/custom-domains) in Render. Check `https://pilot.branchloom.org/live` over HTTPS. Keep the Render hostname enabled.
+2. In the **Branchloom Pilot** GitHub App, add `https://pilot.branchloom.org/` as an [additional callback](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/about-the-user-authorization-callback-url). Keep `https://branchloom-pilot.onrender.com/` registered for draft recovery. Keep the homepage on www.
+3. Merge during a quiet period. As soon as Render serves the new revision, set the single **Setup URL** to `https://pilot.branchloom.org/` and keep **Redirect on update** enabled. An in-flight installation can return to the old address during this switch. Reopen Fork or the saved draft and check access again. Never retry a write automatically.
+4. Confirm Production passes on both domains and the recovery address. Check the workspace login, a repository selection and a recovery download in the same browser. A green public smoke test cannot prove live GitHub or Copilot authorization.
+5. To roll back, restore the old Setup URL and revert the migration through a PR. Keep both hostnames and callback registrations under your control while either holds user drafts. Before relinquishing a hostname, remove its GitHub callback, custom domain and DNS record.
+
+**Recovering earlier drafts.** Open [the old address](https://branchloom-pilot.onrender.com/) in the original browser profile. Choose **Find drafts with GitHub** with the original account. Download each handoff and copy unfinished text separately. Use **Open handoff** in [the new workspace](https://pilot.branchloom.org/#home). A handoff includes earlier and removed text. Keep it private. No drafts, tokens or session handles are transferred between sites.
+
+The old address uses the same state, PKCE and invitation checks to confirm a GitHub identity. The recovery endpoint returns only the login and account ID. It never issues a workspace session, checks Copilot or sends drafts to the server. Clearing browser data before exporting can permanently lose unpublished edits.
 
 ## Render Free pilot
 
 Use the existing service or [deploy main to Render](https://render.com/deploy?repo=https://github.com/maximbr/Branchloom/tree/main). The [Blueprint](../render.yaml) uses a single free Docker web service. A new installation needs its own public workspace destination in the page and routing code.
 
-1. Check the [GitHub App registration](https://github.com/settings/apps). To support contributors outside the owner account, set [installation availability](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/making-a-github-app-public-or-private) to **Any account**. For the public pilot, use `https://branchloom-pilot.onrender.com/` for **Callback URL** and **Setup URL**, with the trailing slash. Enable **Redirect on update** and leave **Request user authorization during installation** off. For another deployment use its own HTTPS origin. Request **Contents** and **Repository creation** with write access and the required read-only metadata. Leave webhooks off. The public app page should link to the project and explain Copilot use and repository selection.
+1. Check the [GitHub App registration](https://github.com/settings/apps). To support contributors outside the owner account, set [installation availability](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/making-a-github-app-public-or-private) to **Any account**. For the public pilot, use `https://pilot.branchloom.org/` for **Callback URL** and **Setup URL**, with the trailing slash. Keep the old callback during recovery as described above. Enable **Redirect on update** and leave **Request user authorization during installation** off. For another deployment use its own HTTPS origin. Request **Contents** and **Repository creation** with write access and the required read-only metadata. Leave webhooks off. The public app page should link to the project and explain Copilot use and repository selection.
 2. Set `GITHUB_APP_SLUG` to the name in the installation URL (defaults to `branchloom-pilot`). Keep the public client ID in `GITHUB_CLIENT_ID` and mount `GITHUB_CLIENT_SECRET` as a Render secret file. Do not put secrets in Git, chat, logs or build arguments. Keep `PILOT_RENDER_PREVIEW=1`.
 3. After the reviewed code deploys, sync the Blueprint or set `PILOT_GITHUB_IDS` to the literal `*` on a manually managed service. This lets any GitHub account with verified Copilot access sign in. A comma-separated list restricts sign-in to the listed numeric IDs. An empty value disables access. The default for deployments without that variable is the original owner's ID.
 4. Verify `/live` and the deployed revision, then check that `/health` reports `ready: true` and `access: copilot`. If it says `invited`, the running service still has an allowlist. Verify sign-in and an actual guided step with a second account before announcing availability.
 5. To restrict access again, set a numeric allowlist and restart. This ends existing sessions. To disable sign-in, set the list to empty and restart.
 
-[Render Free](https://render.com/docs/free) sleeps after 15 idle minutes. Waking can take about a minute. A restart clears server sessions and pending reviews. Sign in again and review any destination afresh. Drafts stay in the same browser and origin. Use a handoff to transfer work between the pilot and the public site. Free hours, bandwidth and build minutes are shared across the workspace. Check limits before adding services. Copilot use counts against the signed-in account.
+[Render Free](https://render.com/docs/free) sleeps after 15 idle minutes. Waking can take about a minute. A restart clears server sessions and pending reviews. Sign in again and review any destination afresh. Drafts stay in the same browser and origin. Use a handoff to transfer work between the pilot and a local copy. Free hours, bandwidth and build minutes are shared across the workspace. Check limits before adding services. Copilot use counts against the signed-in account.
 
 To retire a preview, remove its callback from GitHub **before** releasing the Render address. Delete its client secret from GitHub, revoke the test grant, and remove the service. Keep the public site settings empty unless separately releasing a Pages integration.
 

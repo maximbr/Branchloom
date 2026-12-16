@@ -89,7 +89,7 @@ python -m automation.pr_smoke
 The test uses the current checkout. It starts a static server and the hosted
 Python app on temporary loopback ports. Chromium exercises the public story,
 denied and successful sign-in, installation and access updates, a repeated
-callback, draft review, Fork, Explorer, The Loom, Seed, sign-out and
+callback, draft review, Fork, Explorer, The Loom, Seed, sign-out, recovery on the old host and
 an offline handoff at phone and desktop widths. The browser routes each site
 to its local server. GitHub responses and Copilot access are simulated.
 No production accounts, credentials or deployment are needed.

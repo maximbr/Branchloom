@@ -4,7 +4,7 @@
 
 **Branchloom is an experiment in social free software.** Can someone who spots a problem shape the result as directly as the person who writes the fix? You can describe a problem, sketch a screen, write code or try a prototype on your phone. Leave enough for the next person to pick up your work and give you credit.
 
-[About the Experiment](https://www.branchloom.org/) · [Open workspace](https://branchloom-pilot.onrender.com/#home) · [How it works](https://www.branchloom.org/#learn) · [How to contribute](CONTRIBUTING.md) · [Download for offline use](https://github.com/maximbr/Branchloom/archive/refs/heads/main.zip)
+[About the Experiment](https://www.branchloom.org/) · [Open workspace](https://pilot.branchloom.org/#home) · [How it works](https://www.branchloom.org/#learn) · [How to contribute](CONTRIBUTING.md) · [Download for offline use](https://github.com/maximbr/Branchloom/archive/refs/heads/main.zip)
 
 ## Make this app your own
 
@@ -17,6 +17,8 @@ Open `index.html` in a local checkout. In the footer, choose **Customize this vi
 Choose **Open workspace** to sign in with GitHub. Branchloom checks that your account has Copilot access before opening Explorer, The Loom, Seed, Fork and the editor. **GitHub Copilot is the only fully integrated AI provider in the online workspace.** The access check sends no prompt. Guide replies use your Copilot allowance.
 
 Explore and draft before installing anything. When you need repository access, choose **Choose repositories on GitHub**. Select your personal account and only the repositories you need. Return to Branchloom to review and approve any write. [How sign-in and data sharing work](hosted/COPILOT.md#sign-in-and-eligibility).
+
+Used the old pilot? Open [draft recovery](https://branchloom-pilot.onrender.com/) in the same browser, sign in with the original GitHub account and download your handoff. Choose **Open handoff** in the new workspace. Unsent replies and unfinished Seed text can be copied separately.
 
 Prefer ChatGPT, Gemini, a local model or no AI? [Run a local copy](AGENTS-SETUP.md#offline). You can exchange prompts and replies with the account you already use.
 
