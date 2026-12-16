@@ -92,7 +92,8 @@ function showGardenInspector() {
 }
 
 function recordKey(item) {
-  return item.record.id + '@' + latest(item.record).id;
+  return item.record.project + '/' + item.record.id + '@' + latest(item.record).id +
+    '|' + (item.location || 'device');
 }
 
 function selectRecordMap(item) {

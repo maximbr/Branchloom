@@ -42,7 +42,7 @@ With the guide, expand each check to see your quoted words. Correct any misunder
      python publish.py /path/to/handoff.json
      ```
 
-4. Verify the new commit on GitHub. The publisher writes `.branchloom/contribution.json` with the checkpoint history and parent references. Commit and push code, sketches and tests separately on **the same branch**. Share the commit link.
+4. Verify the new commit on GitHub. The publisher writes `.branchloom/contributions/<id>.json` with the checkpoint history and parent references. Commit and push code, sketches and tests separately on **the same branch**. Share the commit link.
 5. Repeat for each passing stage. Identical saves are skipped. If histories conflict, open the latest handoff or create a variation. Inspect the destination before retrying a partial setup.
 
 Private and internal projects keep their access restrictions. A private push is visible only to authorized people.

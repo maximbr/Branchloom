@@ -282,7 +282,7 @@ function agentSetup(record) {
     'Show the full history, GitHub account, visibility, files and destination. Wait for my approval before writing.',
     'If available, use the trusted Branchloom publisher from maximbr/Branchloom with this JSON. Otherwise use your GitHub tools.',
     action,
-    'On ' + branchName(record) + ' write the exact handoff as .branchloom/contribution.json. ' +
+    'On ' + branchName(record) + ' write the exact handoff as .branchloom/contributions/' + record.id + '.json. ' +
       'Start from the specified commit or the seed default branch. Preserve existing work. ' +
       'Only extend an existing handoff with matching history. Stop on conflicts or missing permissions.',
     'Return the branch link and a comparison link. Leave pull request submission and merging to me.',

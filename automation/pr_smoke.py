@@ -102,6 +102,13 @@ def exercise(browser, width, sites, revision, copilot):
             return route.fulfill(json={'default_branch': 'main'})
         if origin == 'https://api.github.com' and url.path == '/repos/' + REPO + '/branches':
             return route.fulfill(json=[{'name': 'main', 'commit': {'sha': revision}}])
+        records = ROOT / '.branchloom' / 'contributions'
+        if origin == 'https://api.github.com' and url.path == '/repos/' + REPO + '/contents/.branchloom/contributions':
+            assert parse_qs(url.query) == {'ref': [revision]}
+            return route.fulfill(json=[{'type': 'file', 'name': p.name} for p in records.glob('*.json')])
+        if origin == 'https://raw.githubusercontent.com' and url.path.startswith(
+                f'/{REPO}/{revision}/.branchloom/contributions/'):
+            return route.fulfill(path=records / url.path.split('/')[-1], content_type='application/json')
         if origin == 'https://raw.githubusercontent.com' and url.path in (
                 f'/{REPO}/main/.branchloom/manifest.js', f'/{REPO}/{revision}/.branchloom/contribution.json'):
             return route.fulfill(path=ROOT / '.branchloom' / url.path.split('/')[-1], content_type='text/plain')

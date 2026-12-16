@@ -11,7 +11,7 @@ import time
 from urllib.parse import quote, urlencode
 
 ROOT = Path(__file__).resolve().parent
-FILE = '.branchloom/contribution.json'
+LEGACY_FILE = '.branchloom/contribution.json'
 MANIFEST_FILE = '.branchloom/manifest.js'
 PROCESS_FILE = '.branchloom/process.js'
 PROCESS = (ROOT / PROCESS_FILE).read_text(encoding='utf-8')
@@ -271,6 +271,12 @@ def head(repo, branch):
     return api('repos/' + repo + '/commits/' + quote(branch, safe=''))['sha']
 
 
+def contribution_path(record):
+    if not re.fullmatch(ID, record['id']):
+        raise ValueError('Invalid contribution ID.')
+    return f".branchloom/contributions/{record['id']}.json"
+
+
 def plan(record):
     """Read-only preview. Never trust an origin, owner or command inside a remote manifest."""
     validate(record)
@@ -311,7 +317,7 @@ def plan(record):
              if create == 'seed' else '')
     source = '' if seed else f"Source · {origin} @ {flow.get('revision', 'default branch')}\n"
     summary = (f'{action} as @{user} · {visibility}\n{source}Destination · {repo}\n'
-               f'{files}{FILE} on {branch} · History length {len(record["events"])}.')
+               f'{files}{contribution_path(record)} on {branch} · History length {len(record["events"])}.')
     return dict(user=user, repo=repo, origin=origin, create=create, visibility=visibility,
                 branch=branch, summary=summary, action=action,
                 digest=hashlib.sha256(json.dumps(record, sort_keys=True).encode()).hexdigest())
@@ -388,14 +394,22 @@ def execute(record, approved):
     ref = api(base + '/git/ref/heads/' + branch, missing=True)
     if ref:
         parent = ref['object']['sha']
-        entry = file_at(repo, FILE, parent, missing=True)
-        if not entry:
-            raise ValueError('Existing branch has no handoff. Choose a fresh branch.')
-        if unchanged_or_conflict(json.loads(entry), record):
-            return result(record, current, default, 'Already up to date.', parent)
     elif create != 'seed':
         parent = flow.get('revision') or head(repo, default)
-    commit = write_files(repo, parent, {FILE: serialize(record)}, branch, 'Record ' + branch, not ref)
+    path = contribution_path(record)
+    entry = file_at(repo, path, parent, missing=True)
+    if entry is not None:
+        if unchanged_or_conflict(json.loads(entry), record) and ref:
+            return result(record, current, default, 'Already up to date.', parent)
+    else:
+        # Old tips may carry this line in the shared file. Leave that file intact.
+        legacy = file_at(repo, LEGACY_FILE, parent, missing=True)
+        prior = json.loads(legacy) if legacy else None
+        if prior and prior.get('id') == record['id']:
+            unchanged_or_conflict(prior, record)
+        elif ref:
+            raise ValueError('Existing branch has no matching handoff. Choose a fresh branch.')
+    commit = write_files(repo, parent, {path: serialize(record)}, branch, 'Record ' + branch, not ref)
     return result(record, current, default, 'Saved on ' + repo + ' · ' + branch, commit)
 
 
@@ -412,7 +426,7 @@ def result(record, current, default, message, commit=None):
         source += f" @ {flow['revision']} · {flow['change']}"
     credits = [fields.get('credit'), *(p.get('credit') for p in record['parents'] if isinstance(p, dict))]
     byline = ', '.join(dict.fromkeys(c.strip() for c in credits if isinstance(c, str) and c.strip()))
-    handoff = f'https://github.com/{repo}/blob/{commit or branch}/{FILE}'
+    handoff = f'https://github.com/{repo}/blob/{commit or branch}/{contribution_path(record)}'
     # A long list can exceed the compare URL budget. Never cut off a contributor's name.
     if len(quote(byline)) > 1500:
         byline = 'Use Share → Creative credits → Copy credits to add the full list before submitting.'

@@ -235,7 +235,14 @@ function derive(items, relation, thought, stage = steps[0].id) {
   if (items.every(({ record }) => record.project === first.project &&
       canonical(record.flow) === canonical(first.flow)) && ['Compatible', 'Extended'].includes(compatibility(first))) {
     child.project = first.project;
-    if (first.flow) child.flow = structuredClone(first.flow);
+    const { repo, location } = items[0];
+    const revision = location?.split('/').at(-1);
+    if (items.length === 1 && validRepo(repo) && validSha(revision) &&
+        location === 'https://github.com/' + repo + '/tree/' + revision) {
+      // Parent checkpoint IDs and the Git commit that contains them are independent.
+      child.flow = { kind: 'branch', repo, revision, visibility: 'public',
+        change: relation === 'extends' ? 'add' : 'change' };
+    } else if (first.flow) child.flow = structuredClone(first.flow);
     child.extensions = structuredClone(first.extensions);
   } else {
     // A synthesis with different destinations cannot silently choose one parent's repository.

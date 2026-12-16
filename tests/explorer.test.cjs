@@ -51,7 +51,7 @@ test('initial GitHub reads only the project, using public GETs and pinned branch
     assert.ok(!url.includes('private-idea'));
     return {
       ok: true,
-      json: async () => url.endsWith('/Branchloom') ? { default_branch: 'main' } :
+      json: async () => url.includes('/contents/') ? [] : url.endsWith('/Branchloom') ? { default_branch: 'main' } :
         [{ name: 'main', commit: { sha } }, { name: 'work/other' }],
       text: async () => url.endsWith('manifest.js') ? read('.branchloom/manifest.js') :
         JSON.stringify(app.snapshots[0].record),
@@ -70,6 +70,7 @@ test('initial GitHub reads only the project, using public GETs and pinned branch
     'https://api.github.com/repos/maximbr/Branchloom',
     'https://raw.githubusercontent.com/maximbr/Branchloom/main/.branchloom/manifest.js',
     'https://api.github.com/repos/maximbr/Branchloom/branches?per_page=100&page=1',
+    'https://api.github.com/repos/maximbr/Branchloom/contents/.branchloom/contributions?ref=' + sha,
     'https://raw.githubusercontent.com/maximbr/Branchloom/' + sha + '/.branchloom/contribution.json',
   ]);
 });
@@ -88,6 +89,7 @@ test('non-main defaults, duplicate checkpoints and missing or unreadable handoff
   const tip = 'b'.repeat(40);
   let status = 200;
   const app = load(async url => {
+    if (url.includes('/contents/')) return new Response('', { status: 404 });
     if (url.endsWith('/Branchloom')) return Response.json({ default_branch: 'trunk' });
     if (url.includes('/branches?')) return Response.json([
       { name: 'trunk', commit: { sha } },
@@ -148,4 +150,38 @@ test('real maps retain every source and checkpoint in order and do not mutate th
     assert.deepEqual(recordTimeline(record).map(entry => entry.data), [...before.parents, ...before.events]);
     assert.deepEqual(record, before);
   }
+});
+
+test('merged records survive branch removal and copies preserve the selected Git tip', async () => {
+  const sha = '7'.repeat(40), fork = 'f'.repeat(40);
+  const app = load(async url => {
+    if (url.endsWith('/Branchloom')) return Response.json({ default_branch: 'main' });
+    if (url.endsWith('manifest.js')) return new Response(read('.branchloom/manifest.js'));
+    if (url.includes('/forks?')) return Response.json(url.includes('maximbr/') ?
+      [{ full_name: 'sam/fork', default_branch: 'main' }] : []);
+    if (url.includes('/branches?')) return Response.json([
+      { name: 'main', commit: { sha: url.includes('sam/') ? fork : sha } }]);
+    if (url.includes('/contents/')) return Response.json([
+      { type: 'file', name: 'field-guide.json' }, { type: 'file', name: 'contributor-credits.json' },
+      { type: 'file', name: '../escape.json' }, { type: 'file', name: 'wrong-id.json' }]);
+    assert.ok(!url.includes('escape'));
+    if (url.endsWith('/contribution.json') || url.endsWith('/wrong-id.json'))
+      return new Response(read('.branchloom/contribution.json'));
+    return new Response(read('.branchloom/contributions/' + url.split('/').at(-1)));
+  });
+  const result = await app.scanNetwork(() => {});
+  assert.equal(result.errors.length, 2);
+  assert.ok(result.errors.every(message => message.includes('mismatch')));
+  assert.equal(result.items.length, 4);
+  const rows = app.explorerItems(result.items, '', '');
+  assert.equal(rows.length, 2);
+  assert.ok(rows.every(row => row.item.locations.length === 2));
+  const parent = result.items.find(i => i.repo === 'sam/fork' && i.record.id === 'field-guide');
+  const child = app.derive([parent], 'extends', 'Compare public components');
+  assert.equal(child.parents[0].revision, app.latest(parent.record).id);
+  assert.equal(child.parents[0].location, parent.location);
+  assert.deepEqual(child.flow, { kind: 'branch', repo: 'sam/fork', revision: fork,
+    visibility: 'public', change: 'add' });
+  parent.record.events[0].changes.notes = 'A different fork with the same checkpoint ID';
+  assert.equal(app.explorerItems(result.items, '', '').length, 3);
 });
