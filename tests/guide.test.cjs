@@ -7,10 +7,10 @@ const { pathToFileURL } = require('node:url');
 const root = resolve(__dirname, '..');
 const read = (path) => readFileSync(resolve(root, path), 'utf8');
 const sources = ['.branchloom/manifest.js', '.branchloom/process.js', 'app/core.js',
-  'app/guide-contract.js', 'app/projects.js', 'app/guide.js'];
+  'app/guide-contract.js', 'app/intent.js', 'app/projects.js', 'app/guide.js'];
 const api = new Function('location', sources.map(read).join('\n') +
   '\nreturn { steps, checkpoint, seedProject, branchProject, project, guideContract, selectGuideMode,' +
-  ' guideInput, acceptGuideTurn, confirmedForSetup, browserAvailability, recordedResults, derive, aim, stateOf, latest, validate, agentRecord, migrate, guideResponse }')(
+  ' guideInput, capturedTurns, intentFragments, wordingToCheck, contributionText, titleOf, acceptGuideTurn, confirmedForSetup, browserAvailability, recordedResults, derive, aim, stateOf, latest, validate, agentRecord, migrate, guideResponse }')(
     { protocol: 'https:', origin: 'https://www.branchloom.org' },
   );
 const { guideContract: contract } = api;
@@ -128,12 +128,12 @@ test('GitHub setup needs a confirmation, survives reopening, and closes again on
   const record = seed();
   const proposal = turn(record);
   assert.equal(api.confirmedForSetup(record), false);
-  assert.ok(api.acceptGuideTurn(record, proposal, false));
+  assert.ok(api.acceptGuideTurn(record, proposal, false, true));
   api.checkpoint(record, 'define', { next: 'Try it next week.', title: 'Weekend gardens', credit: 'Ada' });
   assert.ok(api.confirmedForSetup(api.validate(structuredClone(record))));
   api.checkpoint(record, 'define', { notes: 'Try on Saturday.' });
   assert.equal(api.confirmedForSetup(record), false);
-  assert.ok(api.acceptGuideTurn(record, turn(record), false));
+  assert.ok(api.acceptGuideTurn(record, turn(record), false, true));
   assert.equal(api.aim(api.stateOf(record)), proposal.reply.proposal);
   api.checkpoint(record, 'imagine', { notes: 'No longer Saturday.' });
   assert.equal(api.confirmedForSetup(record), false);
@@ -151,9 +151,9 @@ test('all six guided steps require user confirmation and preserve original words
     assert.ok(step.checks.every((check) => messages[0].content.includes(check)));
     const proposal = turn(record);
     if (['build', 'test'].includes(step.id))
-      assert.equal(api.acceptGuideTurn(record, proposal, false), false);
-    assert.ok(api.acceptGuideTurn(record, proposal, true));
-    assert.equal(api.acceptGuideTurn(record, proposal, true), false);
+      assert.equal(api.acceptGuideTurn(record, proposal, false, true), false);
+    assert.ok(api.acceptGuideTurn(record, proposal, true, true));
+    assert.equal(api.acceptGuideTurn(record, proposal, true, true), false);
     assert.equal(api.stateOf(record).entries.get(step.id).result, 'Human result.');
     assert.equal(api.agentRecord(record).confirmedProposals[step.id], proposal.reply.proposal);
   }
@@ -167,13 +167,13 @@ test('all six guided steps require user confirmation and preserve original words
 
 test('replacing an earlier approved proposal reopens its dependent steps', () => {
   const record = seed();
-  api.acceptGuideTurn(record, turn(record), false);
+  api.acceptGuideTurn(record, turn(record), false, true);
   api.checkpoint(record, 'define', { notes: 'No shifts on Saturday.' });
-  api.acceptGuideTurn(record, turn(record), false);
+  api.acceptGuideTurn(record, turn(record), false, true);
   api.checkpoint(record, 'imagine', {}, 'visit');
   const revision = turn(record);
   revision.reply.proposal = 'Find volunteers for a single Saturday.';
-  assert.ok(api.acceptGuideTurn(record, revision, false));
+  assert.ok(api.acceptGuideTurn(record, revision, false, true));
   assert.deepEqual([...api.stateOf(record).done], ['imagine']);
   assert.ok(api.confirmedForSetup(record));
 });
@@ -185,7 +185,7 @@ test('guided evidence survives a variation and matches the Python GitHub review 
     api.checkpoint(record, step.id, { notes: step.name + ' on Saturday.', credit: 'Ada' });
     const next = turn(record);
     next.reply.proposal = step.name + ' suggestion.';
-    api.acceptGuideTurn(record, next, true);
+    api.acceptGuideTurn(record, next, true, true);
   }
   function review() {
     return execFileSync('python', ['-c', [
@@ -302,4 +302,84 @@ test('the deployable Worker rebuilds the exact prompt, rejects mismatches and fa
   assert.equal((await request(payload)).status, 502);
   env.AI = null;
   assert.equal((await request(payload)).status, 503);
+});
+
+test('variations keep parent instructions and credits distinct from the new goal', () => {
+  const original = seed();
+  api.checkpoint(original, 'share', {
+    credit: 'Ada', next: 'Deploy on Render', source: 'Parent build instructions',
+  });
+  const child = api.derive([{ record: original }], 'extends', 'Compare components from public repositories.');
+  const state = api.stateOf(child);
+  assert.equal(state.next, undefined);
+  assert.equal(state.source, undefined);
+  assert.equal(child.parents[0].credit, 'Ada');
+  const input = inputOf(child);
+  const context = JSON.parse(input.context);
+  assert.equal(context.originalGoal, input.notes);
+  assert.ok(context.projectBackground.notes.includes('Deploy on Render'));
+  assert.ok(!input.notes.includes('Render'));
+  assert.match(contract.build(input)[0].content, /example into the main goal/);
+  // Older handoffs retain the initial raw fields, and explicit later edits win.
+  Object.assign(child.events[0].changes, { next: 'Deploy on Render', source: 'Old steps' });
+  assert.equal(api.stateOf(child).next, undefined);
+  assert.equal(child.events[0].changes.next, 'Deploy on Render');
+  api.checkpoint(child, 'imagine', { next: 'Compare quality' });
+  assert.equal(api.stateOf(child).next, 'Compare quality');
+});
+
+test('an example cannot silently replace the project goal even with two exact quotes', () => {
+  const record = api.seedProject('loom', 'Compare public components by maturity, quality and reliability.', 'public');
+  const goal = inputOf(record).notes;
+  api.checkpoint(record, 'imagine', { notes: goal + '\n\nFor example, school volunteers need a signup sheet.' },
+    'edit', { guideQuestion: 'What is one example?' });
+  const proposal = turn(record);
+  Object.assign(proposal.reply, { quote1: 'school volunteers', quote2: 'signup sheet',
+    proposal: 'Build a signup sheet for school volunteers.', phrases: 'public components\ninvented claim' });
+  const source = structuredClone(record);
+  assert.equal(api.acceptGuideTurn(record, proposal, false), false);
+  assert.deepEqual(record, source);
+  assert.ok(api.wordingToCheck(api.stateOf(record), proposal.reply.proposal)
+    .some(flag => flag.terms.includes('maturity')));
+  assert.ok(api.acceptGuideTurn(record, proposal, false, true));
+  const state = api.stateOf(api.validate(record));
+  assert.equal(state.reviews.get('imagine').phrases, 'public components');
+  assert.equal(api.titleOf(state), goal.slice(0, -1));
+  assert.match(api.contributionText(state), /reliability/);
+  assert.match(api.contributionText(state), /Build a signup sheet/);
+  api.checkpoint(record, 'define', { notes: 'Offer a signup sheet.' });
+  assert.ok(api.wordingToCheck(api.stateOf(record), 'Offer a signup sheet.')
+    .some(flag => flag.terms.includes('reliability')));
+  api.checkpoint(record, 'define', { title: 'My main goal' });
+  assert.equal(api.titleOf(api.stateOf(record)), 'My main goal');
+});
+
+test('mobile answers replay once, retain the question and drop superseded details', () => {
+  const record = seed();
+  const text = 'Never upload private data. Limit each shift to 3 people.';
+  api.checkpoint(record, 'imagine', { notes: inputOf(record).notes + '\n\n' + text }, 'edit',
+    { guideQuestion: 'What is private?', guideSuggestion: 'Offer public signup.' });
+  const turns = api.capturedTurns(record);
+  assert.equal(turns.length, 2);
+  assert.equal(turns[1].text, text);
+  assert.equal(turns[1].question, 'What is private?');
+  const phrases = api.intentFragments(turns, { phrases: 'private data\npublic signup\n3 people' }, 'imagine', '');
+  assert.ok(phrases.some(f => f.text === 'Never upload private data' && f.row === turns[1]));
+  assert.ok(phrases.length <= 4 && phrases.every(f => f.row.text.includes(f.text)));
+  assert.ok(!phrases.some(f => f.text === 'public signup'));
+  const flags = api.wordingToCheck(api.stateOf(record), 'Upload private data. Limit each shift to 5 people.');
+  assert.ok(flags.some(f => f.terms.includes('never') && f.terms.includes('3')));
+  assert.ok(flags.some(f => f.added && f.terms.includes('5')));
+  api.checkpoint(record, 'imagine', { notes: 'פתיחת הרשמה בלי חשבון' });
+  assert.deepEqual(api.capturedTurns(record).map(row => row.text), ['פתיחת הרשמה בלי חשבון']);
+  assert.ok(!api.contributionText(api.stateOf(record)).includes('private'));
+  assert.ok(api.wordingToCheck(api.stateOf(record), 'פתיחת הרשמה עם חשבון').length);
+  assert.ok(!contract.build(inputOf(record))[1].content.includes('private data'));
+});
+
+test('accurate wording needs no additional acknowledgement', () => {
+  const record = seed();
+  const proposal = turn(record);
+  proposal.reply.proposal = inputOf(record).notes;
+  assert.ok(api.acceptGuideTurn(record, proposal, false));
 });

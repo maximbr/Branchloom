@@ -100,3 +100,19 @@ class Publishing(unittest.TestCase):
         self.assertIn('Copy credits', long_preview)
         self.assertIn(f'https://github.com/my/garden/blob/{pin}/{publish.contribution_path(self.record)}', long_preview)
         self.assertNotIn('Person 0', long_preview)
+
+    def test_variation_title_and_inherited_tasks_match_browser_replay(self):
+        record = dict(parents=[dict(id='parent')], events=[
+            dict(kind='branch', stage='imagine', changes=dict(
+                notes='A reusable component browser allowing users to compare many different public repositories.',
+                next='Deploy the parent', source='Parent setup', context='Original context')),
+            dict(kind='edit', stage='define', changes=dict(notes='Example signup form')),
+        ])
+        fields = publish.current_fields(record)
+        self.assertNotIn('next', fields)
+        self.assertNotIn('source', fields)
+        self.assertEqual(publish.working_title(fields, 'Example signup form'), 'A reusable component browser')
+        record['events'].append(dict(kind='edit', stage='define', changes=dict(title='Custom', next='Test')))
+        revised = publish.current_fields(record)
+        self.assertEqual(publish.working_title(revised, 'Example signup form'), 'Custom')
+        self.assertEqual(revised['next'], 'Test')

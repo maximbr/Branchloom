@@ -16,8 +16,8 @@ const guideContract = (() => {
   const fields = { proposal: 3200, question: 420, gap: 500, action: 420, quote1: 600, quote2: 600 };
   const schema = {
     type: 'object',
-    properties: Object.fromEntries(Object.keys(fields).map((key) => [key, { type: 'string' }])),
-    required: Object.keys(fields),
+    properties: Object.fromEntries([...Object.keys(fields), 'phrases'].map(key => [key, { type: 'string' }])),
+    required: [...Object.keys(fields), 'phrases'],
     additionalProperties: false,
   };
 
@@ -44,6 +44,9 @@ const guideContract = (() => {
       'Scope for suggestions only: ' + step.prompt,
       'Kind of contribution: ' + input.operation + '. Respect the starting point and any behavior the contributor wants to keep.',
       'Required checks, in order: ' + step.checks.join(' / '),
+      'Anchor the work in the contributor’s original goal. Inherited project background is provenance only. Never adopt a parent task or convert an example into the main goal.',
+      'Preserve each substantive requirement, including exclusions, numbers, stage-specific tradeoffs and corrections. If a requirement conflicts or could be dropped, name it in gap and ask before narrowing the scope.',
+      'In phrases, give up to four short, distinct, verbatim phrases from current notes, one per line, for the goal and constraints. Keep negations. Skip examples and superseded details. Use an empty string if none.',
       'Use context to avoid asking for known details. Only current notes can support a check. A plan or AI suggestion is never an observed result.',
       'When this step is new, use the confirmed work to suggest a small starting point. Help a beginner answer without knowing Git or coding terminology.',
       'An earlier suggestion is only context. Resolve short replies against the previous question. Treat later corrections as superseding earlier statements.',
@@ -66,11 +69,16 @@ const guideContract = (() => {
 
   function check(raw, notes) {
     const value = typeof raw === 'string' ? JSON.parse(raw) : raw;
-    if (!exactKeys(value, Object.keys(fields)) ||
+    const keys = Object.keys(fields);
+    if (value && Object.hasOwn(value, 'phrases')) keys.push('phrases');
+    if (!exactKeys(value, keys) ||
+        (keys.includes('phrases') && (typeof value.phrases !== 'string' || value.phrases.length > 320)) ||
         Object.entries(fields).some(([k, max]) => typeof value[k] !== 'string' || value[k].length > max) ||
         !value.proposal.trim() || !value.question.trim() || !value.action.trim())
       throw Error('Incomplete guide reply.');
     const reply = Object.fromEntries(Object.entries(value).map(([key, text]) => [key, text.trim()]));
+    if (reply.phrases) reply.phrases = reply.phrases.split('\n').map(s => s.trim())
+      .filter(s => s.length <= 48 && /[\p{L}\p{N}]/u.test(s) && notes.includes(s)).slice(0, 4).join('\n');
     for (const key of ['quote1', 'quote2']) {
       const quote = reply[key];
       if (!/[\p{L}\p{N}]/u.test(quote) || !notes.includes(quote)) reply[key] = '';

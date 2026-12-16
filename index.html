@@ -22,6 +22,7 @@
     <script defer src="app/pilot.js"></script>
     <script defer src="app/projects.js"></script>
     <script defer src="app/guide-contract.js"></script>
+    <script defer src="app/intent.js"></script>
     <script defer src="app/guide.js"></script>
     <script defer src="app/snapshots.js"></script>
     <script defer src="app/explorer.js"></script>
@@ -563,16 +564,41 @@
         <div id="lineage"></div>
         <div id="guide" hidden>
           <ol id="journey" aria-label="Contribution progress"></ol>
+          <section id="guide-history" aria-label="Captured conversation" hidden>
+            <div class="trail-heading">
+              <strong>Earlier answers</strong>
+              <button class="link" id="jump-latest" type="button">Latest question ↓</button>
+            </div>
+            <div id="captured"></div>
+          </section>
           <div class="guide-layout">
-            <div>
+            <div id="guide-focus" tabindex="-1">
+              <section id="intent-strip" aria-label="Your intent">
+                <div class="intent-heading">
+                  <span class="eyebrow">Your intent</span>
+                  <button class="link" type="button" id="see-earlier" aria-controls="captured">↑ Earlier answers</button>
+                </div>
+                <h2 id="intent-title"></h2>
+                <div id="intent-phrases"></div>
+              </section>
               <div class="guide-card">
-                <div class="row guide-name"><img src="branchloom.svg" alt="" width="30" />Branchloom guide</div>
+                <div class="guide-name"><img src="branchloom.svg" alt="" width="30" />
+                  Branchloom guide <span id="guide-stage"></span></div>
                 <div id="guide-reply" aria-live="polite"></div>
-                <div id="guide-evidence"></div>
+                <details id="guide-checks" hidden>
+                  <summary>Check the evidence</summary>
+                  <div id="guide-evidence"></div>
+                </details>
+                <details id="guide-coverage" hidden>
+                  <summary id="coverage-summary"></summary>
+                  <p>These details may have changed or been left out. Reword them in your reply or confirm that the proposal works as written.</p>
+                  <ul id="coverage-list"></ul>
+                  <label><input id="checked-wording" type="checkbox" /> I’ve reviewed these differences.</label>
+                </details>
                 <p id="guide-status" role="status" hidden></p>
                 <form id="guide-form">
                   <label id="guide-question" for="answer"></label>
-                  <textarea rows="3" id="answer" maxlength="6000" placeholder="Reply in your own words"></textarea>
+                  <textarea rows="2" id="answer" maxlength="6000" placeholder="Reply in your own words"></textarea>
                   <label id="observed-label" hidden><input id="observed" type="checkbox" />
                     I’ve checked that the observations match what actually happened.</label>
                   <div class="row">

@@ -8,7 +8,7 @@ function explorerItems(items, query, stage) {
   const term = query.trim().toLowerCase();
   return uniqueItems(items).map((item) => ({ item, state: stateOf(item.record) }))
     .filter(({ item, state }) => (!stage || state.stage === stage) &&
-      [titleOf(state), aim(state), state.next, credits(item.record, state), item.repo,
+      [titleOf(state), aim(state), contributionText(state), state.next, credits(item.record, state), item.repo,
         item.branch, branchName(item.record), flowLabel(item.record), stages.get(state.stage)?.name]
         .join(' ').toLowerCase().includes(term))
     .sort((a, b) => Date.parse(latest(b.item.record).at) - Date.parse(latest(a.item.record).at));
