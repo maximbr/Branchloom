@@ -15,7 +15,10 @@ def setup_page(site):
     callback = site + '/'
     params = urlencode({
         'name': 'Branchloom Pilot', 'url': callback, 'callback_urls[]': callback,
+        'description': 'Build software together with your own GitHub Copilot allowance. '
+                       'Choose repositories on GitHub and review each change in Branchloom before publishing.',
         'public': 'true', 'webhook_active': 'false', 'request_oauth_on_install': 'false',
+        'setup_url': callback, 'setup_on_update': 'true',
         'repository_creation': 'write', 'contents': 'write',
     })
     return f"""<!doctype html>
@@ -25,10 +28,10 @@ def setup_page(site):
 <body><main><section class="invite"><div>
 <h2>Branchloom pilot setup</h2>
 <p>Sign-in is off until the operator connects a GitHub App.</p>
-<p>Use <strong>{callback}</strong> for both the homepage and callback.</p>
+<p>Use <strong>{callback}</strong> for the callback and setup URL. Enable redirect on update.</p>
 <p><a href="https://github.com/settings/apps/new?{escape(params)}">Register the GitHub App</a>
  · <a href="https://github.com/maximbr/Branchloom/blob/main/hosted/COPILOT.md">Setup guide</a></p>
-<p>In Render, set GITHUB_CLIENT_ID and mount the secret file GITHUB_CLIENT_SECRET. Restart the service.</p>
+<p>In Render, set GITHUB_CLIENT_ID and GITHUB_APP_SLUG, then mount the secret file GITHUB_CLIENT_SECRET. Restart the service.</p>
 </div></section></main></body></html>""".encode()
 
 

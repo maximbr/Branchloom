@@ -41,6 +41,29 @@ function lookupError(error) {
   return error.message;
 }
 
+function accessButton(panel, intent) {
+  const status = el('p', undefined, 'small');
+  status.setAttribute('role', 'status');
+  const connect = button('Choose repositories on GitHub', async () => {
+    connect.disabled = true;
+    status.textContent = 'Checking your GitHub access…';
+    panel.append(status);
+    try {
+      await beginAccess({ ...intent, address: $('address').value });
+    } catch (error) {
+      status.textContent = error.message;
+      connect.disabled = false;
+    }
+  });
+  return connect;
+}
+
+function offerAccess(error, panel, intent) {
+  if (!pilotEnabled || !pilotAccount || !['installation_required', 'repository_access'].includes(error.code)) return;
+  panel.append(el('p', 'On GitHub, choose @' + pilotAccount.login +
+    ' and only the repositories you need. Return here to review before publishing.', 'small'), accessButton(panel, intent));
+}
+
 function setBusy(busy) {
   for (const target of $('picker').querySelectorAll('button')) target.disabled = busy;
 }
@@ -70,7 +93,10 @@ async function selectProject(repo, signedIn) {
     if (guided) refreshPeek();
     $('contribute').elements.operation[0].focus();
   } catch (error) {
-    if (version === lookupVersion) $('lookup-status').textContent = lookupError(error);
+    if (version === lookupVersion) {
+      $('lookup-status').textContent = lookupError(error);
+      offerAccess(error, $('matches'), { repo });
+    }
   } finally {
     if (version === lookupVersion) setBusy(false);
   }
@@ -113,8 +139,10 @@ async function findProjects(signedIn = false) {
       (gaps ? ' · ' + gaps + ' incompatible or unreadable' : '') +
       (count ? '. Choose a project to verify its process.' : '. Try a repository URL or seed your own.');
   } catch (error) {
-    if (version === lookupVersion)
+    if (version === lookupVersion) {
       $('lookup-status').textContent = (checked ? 'Partial results. ' : '') + lookupError(error);
+      if (signedIn) offerAccess(error, $('matches'), {});
+    }
   } finally {
     if (version === lookupVersion) setBusy(false);
   }
@@ -134,8 +162,8 @@ function initProjects() {
     ? 'My GitHub repositories uses your signed-in GitHub CLI session, including accessible private projects. We check the manifest on each default branch. Your selection is saved with the draft.'
     : 'Search a public account or paste a public repository URL. To include private projects and write directly, run gh auth login, then python local.py in the downloaded Branchloom folder and open the local workspace.';
   if (pilotEnabled) {
-    $('access-info').textContent = 'My GitHub repositories checks the projects you have granted Branchloom access to. You can also paste a public project link. The selected project and your drafts stay on this device after sign-out.';
-    $('access').append(link('Manage access on GitHub', 'https://github.com/settings/installations'));
+    $('access-info').textContent = 'Paste a public project link or connect your personal account to find shared repositories. On GitHub, select only the ones you need. Drafts stay on this device after sign-out.';
+    $('access').append(accessButton($('access'), {}));
   } else if (!companion) $('access').append(link('Get Branchloom', downloadUrl));
   $('lookup').onsubmit = (event) => {
     event.preventDefault();
@@ -289,20 +317,21 @@ async function previewGitHub(record, panel) {
         }
         panel.replaceChildren(el('p', result.message), links);
       } catch (error) {
-        failed(error);
+        failed(error, true);
       }
     }, 'primary');
     panel.append(confirm);
   } catch (error) {
     failed(error);
   }
-  function failed(error) {
+  function failed(error, attempted = false) {
     if (pilotEnabled && !pilotAccount) {
       panel.replaceChildren(el('p', 'Close this review and sign in again at the top of the page.'));
       return;
     }
-    panel.replaceChildren(el('p', error.message, 'small'),
-      button('Check again', () => previewGitHub(record, panel)));
+    panel.replaceChildren(el('p', (attempted ? 'Check the destination on GitHub before retrying. ' : '') +
+      error.message, 'small'), button('Check again', () => previewGitHub(record, panel)));
+    offerAccess(error, panel, { draft: record.id });
   }
 }
 

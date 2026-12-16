@@ -16,6 +16,7 @@ from playwright.sync_api import expect, sync_playwright
 from automation import smoke
 from hosted import pilot, preview
 from publish import ROOT
+from tests.test_pilot import record
 
 REPO = 'maximbr/Branchloom'
 LOOPBACK = '127.0.0.1'
@@ -48,11 +49,20 @@ def github(url, method, body, token=None, missing=False):
         return {'access_token': 'test-token'}
     if url == pilot.GITHUB + 'user' and method == 'GET' and token == 'test-token':
         return {'id': 93, 'login': 'garden-demo'}
+    if token == 'test-token' and method == 'GET' and url == pilot.GITHUB + 'user/installations?per_page=100&page=1':
+        return {'total_count': len(github.installs), 'installations': github.installs}
+    if token == 'test-token' and method == 'GET' and url == pilot.GITHUB + 'repos/garden-demo/garden' and missing:
+        return None
+    if token == 'test-token' and method == 'POST' and url == pilot.GITHUB + 'graphql' and github.installs:
+        assert body['query'].lstrip().startswith('query')
+        return {'data': {'viewer': {'repositories': {'nodes': [], 'pageInfo': {'hasNextPage': False}}}}}
     raise AssertionError(f'Unexpected GitHub operation {method} {url}')
 
 
 def exercise(browser, width, sites, revision, available):
     errors = []
+    github.installs = []
+    actions = []
 
     def intercept(route):
         # Preserve the browser's HTTPS origins, PKCE and CSP. Only the transport
@@ -60,6 +70,8 @@ def exercise(browser, width, sites, revision, available):
         url = urlsplit(route.request.url)
         origin = f'{url.scheme}://{url.netloc}'
         if origin in sites:
+            if url.path.startswith(('/github/', '/api/')):
+                actions.append(url.path)
             local = sites[origin] + url.path + ('?' + url.query if url.query else '')
             return route.fulfill(response=route.fetch(url=local, max_redirects=0))
         if origin == 'https://github.com' and url.path == '/login/oauth/authorize':
@@ -69,6 +81,16 @@ def exercise(browser, width, sites, revision, available):
             callback = smoke.PILOT + '/?code=test-code&state=' + params['state'][0]
             return route.fulfill(content_type='text/html',
                                  body=f'<script>location.replace({json.dumps(callback)})</script>')
+        if origin == 'https://github.com' and url.path == '/apps/branchloom-pilot/installations/new':
+            assert set(parse_qs(url.query)) == {'state'}
+            state = parse_qs(url.query)['state'][0]
+            assert re.fullmatch('[a-zA-Z0-9_-]{43}', state)
+            callback = smoke.PILOT + '/?installation_id=82&setup_action=install&state=' + state
+            return route.fulfill(content_type='text/html', body=f'<a href="{callback}">Install for garden-demo</a>')
+        if origin == 'https://github.com' and url.path == '/settings/installations/82':
+            assert not url.query
+            callback = smoke.PILOT + '/?installation_id=82&setup_action=update'
+            return route.fulfill(content_type='text/html', body=f'<a href="{callback}">Save selection</a>')
         if origin == 'https://api.github.com' and url.path == '/repos/' + REPO:
             return route.fulfill(json={'default_branch': 'main'})
         if origin == 'https://api.github.com' and url.path == '/repos/' + REPO + '/branches':
@@ -111,12 +133,69 @@ def exercise(browser, width, sites, revision, available):
         view('setup')
         available.assert_called_with('test-token', 'garden-demo')
         expect(page.locator('#address')).to_have_value('test/garden')
+        assert not actions, actions
+        page.locator('#mine').click()
+        connect = page.get_by_role('button', name='Choose repositories on GitHub')
+        expect(connect).to_be_visible()
+        view('setup')
+        connect.click()
+        install = page.get_by_text('Install for garden-demo')
+        expect(install).to_be_visible()
+        github.installs = [dict(id=82, app_slug='branchloom-pilot', account=dict(type='User', id=93))]
+        install.click()
+        expect(page.locator('#lookup-status')).to_contain_text('0 checked')
+        expect(page).to_have_url(smoke.PILOT + '/#fork')
+        expect(page.locator('#address')).to_have_value('test/garden')
+        assert actions == ['/github/list', '/github/connect', '/github/return', '/github/list'], actions
+        page.locator('#access summary').click()
+        connect.click()
+        page.get_by_text('Save selection').click()
+        expect(page.locator('#lookup-status')).to_contain_text('0 checked')
+        assert actions[4:] == ['/github/connect', '/github/return', '/github/list'], actions
+        page.goto(smoke.PILOT + '/?installation_id=82&setup_action=update')
+        expect(page.locator('#notice')).to_contain_text('No matching request')
+        expect(page).to_have_url(smoke.PILOT + '/#home')
+        assert len(actions) == 7, actions
         page.locator('#nav-explore').click()
         view('home')
         expect(page.locator('#explore-status')).to_contain_text('GitHub · project branches')
         page.locator('#results').get_by_role('button', name='Map', exact=True).first.click()
         view('loom')
         expect(page.locator('#inspector a[href*="/tree/"]')).to_have_attribute('href', re.compile('/tree/' + revision))
+        page.locator('#nav-explore').click()
+        # Access was removed since the lookup. Reconnecting from a confirmed
+        # handoff must reopen its review without submitting the handoff again.
+        github.installs = []
+        page.locator('#file').set_input_files(dict(name='garden.json', mimeType='application/json',
+                                                 buffer=json.dumps(record()).encode()))
+        view('work')
+        page.locator('#handoff').click()
+        page.get_by_role('button', name='Review GitHub setup').click()
+        check = page.get_by_role('button', name='Check GitHub destination')
+        check.click()
+        connect.click()
+        expect(install).to_be_visible()
+        github.installs = [dict(id=83, app_slug='branchloom-pilot', account=dict(type='User', id=93))]
+        install.click()
+        expect(page.locator('#notice')).to_contain_text('Choose your own GitHub account')
+        expect(page).to_have_url(smoke.PILOT + '/#work/garden')
+        github.installs = []
+        page.locator('#handoff').click()
+        page.get_by_role('button', name='Review GitHub setup').click()
+        check.click()
+        connect.click()
+        expect(install).to_be_visible()
+        github.installs = [dict(id=82, app_slug='branchloom-pilot', account=dict(type='User', id=93))]
+        install.click()
+        expect(check).to_be_visible()
+        expect(page).to_have_url(smoke.PILOT + '/#work/garden')
+        view('work')
+        assert actions[7:] == ['/github/plan', '/github/connect', '/github/return'] * 2, actions
+        check.click()
+        expect(page.get_by_role('button', name='Create repository and branch')).to_be_visible()
+        expect(page.locator('#modal')).to_contain_text('garden-demo/garden')
+        assert actions[-1] == '/github/plan' and '/github/publish' not in actions and '/api/guide' not in actions
+        page.locator('#close').click()
         page.locator('#nav-explore').click()
         page.locator('.starts [href="#seed"]').click()
         view('setup')
@@ -140,7 +219,7 @@ def exercise(browser, width, sites, revision, available):
         view('work')
         expect(page.locator('#title')).to_have_value('Can a newcomer pick up my idea?')
         assert not errors, errors
-    print(f'Public pages, denied and approved sign-in, Fork, Explorer, Loom, Seed, sign-out and offline handoff passed at {width}px')
+    print(f'Public pages, denied and approved sign-in, installation, updates, replay, Fork, Explorer, Loom, Seed, sign-out and offline handoff passed at {width}px')
 
 
 def main():

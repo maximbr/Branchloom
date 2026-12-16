@@ -34,7 +34,7 @@ With the guide, expand each check to see your quoted words. Correct any misunder
 2. Choose **Share → Review GitHub setup**. Inspect the full history, including earlier edits and removed text. If it contains secrets or private information, prepare a clean handoff before publishing.
 3. Verify the signed-in account, repository, visibility, branch, files and any pinned source commit. Authorize the write separately from stage confirmation.
 
-   - In the [local app](README.md#choose-how-to-work) or the [online workspace](hosted/COPILOT.md), select **Check GitHub destination** to see the plan.
+   - In the [local app](README.md#choose-how-to-work) or the [online workspace](hosted/COPILOT.md), select **Check GitHub destination** to see the plan. If prompted online, choose your personal GitHub account and share only the repositories you need. After returning, check the destination again.
    - To publish from a downloaded copy, use **Copy GitHub task** with a connected coding agent, or **Download handoff** and run these commands from a trusted Branchloom checkout.
 
      ```sh
@@ -88,7 +88,8 @@ python -m automation.pr_smoke
 
 The test uses the current checkout. It starts a static server and the hosted
 Python app on temporary loopback ports. Chromium exercises the public story,
-denied and successful sign-in, Fork, Explorer, The Loom, Seed, sign-out and
+denied and successful sign-in, installation and access updates, a repeated
+callback, draft review, Fork, Explorer, The Loom, Seed, sign-out and
 an offline handoff at phone and desktop widths. The browser routes each site
 to its local server. GitHub responses and Copilot access are simulated.
 No production accounts, credentials or deployment are needed.

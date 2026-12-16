@@ -52,6 +52,9 @@ class PilotTests(unittest.TestCase):
         self.app = pilot.Pilot('client', 'secret', [OWNER])
         self.github = GitHub()
         self.login_id = OWNER
+        self.personal = dict(id=82, account=dict(type='User', id=OWNER),
+                             app_slug='branchloom-pilot', suspended_at=None)
+        self.installations = [self.personal]
 
         def remote(url, method, body, token=None, missing=False):
             if url == pilot.TOKEN_URL:
@@ -63,6 +66,10 @@ class PilotTests(unittest.TestCase):
             self.assertEqual(token, 'fake-credential')
             if url == pilot.GITHUB + 'user':
                 return {'id': self.login_id, 'login': self.github.user}
+            if url.startswith(pilot.GITHUB + 'user/installations?per_page=100&page='):
+                self.assertEqual(method, 'GET')
+                start = (int(url.split('=')[-1]) - 1) * 100
+                return dict(total_count=len(self.installations), installations=self.installations[start:start+100])
             return self.github(url[len(pilot.GITHUB):], method, body, missing)
 
         self.remote = patch.object(pilot, 'request_json', side_effect=remote)
@@ -112,6 +119,71 @@ class PilotTests(unittest.TestCase):
             self.assertTrue(pilot.create_app().public)
         with patch.dict(pilot.os.environ, PILOT_GITHUB_IDS='', PILOT_RENDER_PREVIEW='0'):
             self.assertFalse(pilot.create_app().configured)
+
+    def test_deferred_connection_is_bound_to_personal_account_and_one_session(self):
+        self.installations = []
+        self.mock.reset_mock()
+        self.post('/auth/session')
+        self.mock.assert_not_called()
+        self.assertEqual(self.post('/github/list', status=403)['code'], 'installation_required')
+        self.assertEqual(self.post('/github/plan', dict(record=record()), 403)['code'], 'installation_required')
+        grant = self.post('/github/connect')
+        self.assertIsNone(grant['installation'])
+        self.assertEqual(grant['app'], 'branchloom-pilot')
+        data = dict(state=grant['state'], installation=82)
+        other = self.login()
+        self.assertEqual(call(self.app, '/github/return', data, other)[0], 409)
+        self.installations = [dict(self.personal, account=dict(type='Organization', id=OWNER))] * 100 + [self.personal]
+        self.assertTrue(self.post('/github/return', data)['connected'])
+        self.post('/github/return', data, 409)
+        self.assertFalse(self.github.writes)
+
+    def test_denied_update_mismatched_account_suspension_and_timeout(self):
+        for installation in [dict(self.personal, account=dict(type='User', id=999)),
+                             dict(self.personal, account=dict(type='Organization', id=OWNER)),
+                             dict(self.personal, app_slug='other'),
+                             dict(self.personal, suspended_at='today'), dict(self.personal, id=83)]:
+            self.installations = []
+            grant = self.post('/github/connect')
+            self.installations = [installation]
+            self.post('/github/return', dict(state=grant['state'], installation=82), 403)
+        self.installations = [self.personal]
+        for change in [dict(state='guess'), dict(installation=83), dict(installation=True)]:
+            grant = self.post('/github/connect')
+            self.assertEqual(grant['installation'], 82)
+            data = dict(state=grant['state'], installation=82)
+            self.post('/github/return', {**data, **change}, 409)
+            self.post('/github/return', data, 409)
+        grant = self.post('/github/connect')
+        with patch.object(pilot.time, 'monotonic', return_value=pilot.time.monotonic() + 601):
+            self.post('/github/return', dict(state=grant['state'], installation=82), 409)
+        self.assertFalse(self.github.writes)
+
+    def test_installation_changes_consume_approval_and_never_publish(self):
+        data = dict(record=record(), confirmed=True)
+        data['plan'] = self.post('/github/plan', data)
+        grant = self.post('/github/connect')
+        self.post('/github/return', dict(state=grant['state'], installation=82))
+        self.post('/github/publish', data, 409)
+        data['plan'] = self.post('/github/plan', data)
+        self.installations = []
+        self.post('/github/publish', data, 403)
+        self.installations = [self.personal]
+        self.post('/github/publish', data, 409)
+        data['plan'] = self.post('/github/plan', data)
+        self.installations = [dict(self.personal, id=83)]
+        self.post('/github/publish', data, 409)
+        self.assertFalse(self.github.writes)
+
+    def test_copilot_outage_and_denial_never_create_a_session(self):
+        cases = [(TimeoutError('private'), 503, 'too long'), (pilot.copilot_guide.Busy(), 429, 'rate limiting'),
+                 (pilot.copilot_guide.AccessDenied('No models available'), 403, 'No models')]
+        for error, status, message in cases:
+            self.available.side_effect = error
+            result = self.post('/auth/login', dict(code='demo', verifier=VERIFIER), status)
+            self.assertIn(message, result['error'])
+            self.assertNotIn('private', str(result))
+        self.assertEqual(len(self.app.sessions), 1)
 
     def test_per_account_turn_limit_survives_new_sessions_and_expires(self):
         app = pilot.Pilot('client', 'secret', '*')
@@ -243,12 +315,37 @@ class CopilotAccessTests(unittest.TestCase):
             self.assertTrue(check('token', 'ada'))
             self.assertEqual(sdk.CopilotClient.call_args.kwargs['github'],
                              {'token': 'token', 'use_logged_in_user': False})
-            self.assertFalse(check('token', 'ben'))
+            with self.assertRaisesRegex(pilot.copilot_guide.AccessDenied, 'different accounts'):
+                check('token', 'ben')
             status.is_authenticated = False
-            self.assertFalse(check('token', 'ada'))
+            with self.assertRaisesRegex(pilot.copilot_guide.AccessDenied, 'did not accept'):
+                check('token', 'ada')
             status.is_authenticated = True
             client.list_models.return_value = [allowed, blocked]
-            self.assertFalse(check('token', 'ada'))
+            with self.assertRaisesRegex(pilot.copilot_guide.AccessDenied, 'no enabled model'):
+                check('token', 'ada')
             client.list_models.return_value = []
-            self.assertFalse(check('token', 'ada'))
+            with self.assertRaisesRegex(pilot.copilot_guide.AccessDenied, 'no chat models'):
+                check('token', 'ada')
             client.create_session.assert_not_called()
+
+    def test_copilot_http_errors_do_not_disclose_provider_diagnostics(self):
+        class RpcError(Exception):
+            def __init__(self, message, data=None):
+                self.message, self.data = message, data
+
+        sdk = MagicMock()
+        sdk.JsonRpcError = RpcError
+        client = sdk.CopilotClient.return_value.__aenter__.return_value
+        client.get_auth_status = AsyncMock(return_value=SimpleNamespace(login='ada', is_authenticated=True))
+        with patch.dict(sys.modules, {'copilot': sdk}):
+            for error, expected in [
+                    (RpcError('models.list failed, {"kind":"http","status":403,"body":"sensitive"}'),
+                     pilot.copilot_guide.AccessDenied),
+                    (RpcError('sensitive', dict(kind='http', status=429)), pilot.copilot_guide.Busy),
+                    (RpcError('sensitive 403'), RuntimeError), (RpcError('sensitive {'), RuntimeError)]:
+                client.list_models = AsyncMock(side_effect=error)
+                with self.assertRaises(expected) as caught:
+                    pilot.copilot_guide.available('token', 'ada')
+                self.assertNotIn('sensitive', str(caught.exception))
+                client.create_session.assert_not_called()

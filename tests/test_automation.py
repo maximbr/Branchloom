@@ -46,7 +46,7 @@ class SmokeTests(unittest.TestCase):
         self.responses = {}
         with patch.dict('os.environ', RENDER_GIT_COMMIT=SHA):
             for path in ('/live', '/health', '/', '/app/style.css', '/app/explorer.js', '/app/pilot.js',
-                         '/app/workspace.js', '/app/field-guide.css'):
+                         '/app/projects.js', '/app/workspace.js', '/app/field-guide.css'):
                 status, headers, data = get(self.site, path)
                 self.assertEqual(status, 200)
                 self.responses[smoke.PILOT + path] = data.replace(SITE.encode(), smoke.PILOT.encode()), headers
