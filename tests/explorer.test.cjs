@@ -142,7 +142,7 @@ test('checkout settings refer to real sections, icons, tasks and installed stage
     assert.ok(page.includes('id="art-' + role.icon + '"'));
     for (const task of role.tasks) {
       assert.ok(stages.has(task.stage));
-      if (task.href) assert.match(task.href, /^#(seed|fork|loom|learn)(\/|$)/);
+      if (task.href) assert.match(task.href, /^#(idea|seed|fork|loom|learn)(\/|$)/);
       else assert.equal(task.action, 'experiment');
     }
   }

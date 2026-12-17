@@ -58,6 +58,7 @@ class SmokeTests(unittest.TestCase):
         self.responses = {}
         with patch.dict('os.environ', RENDER_GIT_COMMIT=SHA):
             for path in ('/live', '/health', '/', '/app/style.css', '/app/explorer.js', '/app/pilot.js',
+                         '/app/paths.js', '/app/core.js', '/app/guide.js', '/app/guide-contract.js', '/app/field-guide.js',
                          '/app/projects.js', '/app/workspace.js', '/app/field-guide.css',
                          '/app/theme.css', '/app/studio.css', '/app/studio.js', '/app/designs.js',
                          '/app/examples.js', '/app/discovery.js', '/app/activity.js', '/app/living.js', '/app/learn.js',

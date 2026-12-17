@@ -1,0 +1,71 @@
+{
+  "protocol": "2.0.0",
+  "project": "branchloom",
+  "process": "collaborative-creation@1.0.0",
+  "extensions": [],
+  "id": "experiment-foundations",
+  "parents": [
+    {
+      "id": "branchloom",
+      "revision": "d573b30f7f124d8bfecf7155ca98c673cf6049b7",
+      "repository": "maximbr/Branchloom",
+      "relation": "refines",
+      "title": "Branchloom",
+      "credit": "maximbr/Branchloom contributors",
+      "intent": "Anyone can take a software idea as far as they want, then leave it so others can understand, try, extend or combine it.",
+      "location": "https://github.com/maximbr/Branchloom/tree/d573b30f7f124d8bfecf7155ca98c673cf6049b7"
+    }
+  ],
+  "events": [
+    {
+      "id": "7d36a75e389436780006ac0b26f554e3",
+      "at": "2026-12-17T15:33:13.946Z",
+      "kind": "branch",
+      "stage": "imagine",
+      "changes": {
+        "notes": "A person asking for a useful change may need an existing tool, a small improvement or a new project. Requiring a repository choice before comparing what exists makes it harder to contribute just one thing.",
+        "source": "https://github.com/maximbr/Branchloom/tree/d573b30f7f124d8bfecf7155ca98c673cf6049b7"
+      }
+    },
+    {
+      "id": "97e91f0c9f7149787ea5eacce043af79",
+      "at": "2026-12-17T15:33:13.947Z",
+      "kind": "edit",
+      "stage": "define",
+      "changes": {
+        "title": "Start with a need and hand on one useful contribution",
+        "intent": "Let anyone start with a need, design, change or test, compare public work and hand off without committing to a repository. Preserve earlier work, evidence and credit when preparing a project.",
+        "notes": "A recommendation should travel without a repository. A contributor choosing a Fork or Seed should keep the original idea. A reader should see a public push from any editor without mistaking that push for a confirmed test.",
+        "source": "https://github.com/maximbr/Branchloom/tree/d573b30f7f124d8bfecf7155ca98c673cf6049b7\nhttps://github.com/maximbr/Branchloom/pull/11\nhttps://github.com/maximbr/Branchloom/pull/12\nhttps://github.com/maximbr/Branchloom/pull/13\nhttps://github.com/maximbr/Branchloom/tree/branchloom/experiment-foundations",
+        "credit": "Max Braitmaiere (@maximbr) proposed the experiment and the reuse-first flow. https://github.com/maximbr/Branchloom/commit/6bbf1e44400f0463a96b5f4f8b1be4a094a6431d\nOpenAI Codex implemented the guide paths, documentation and checks. https://github.com/maximbr/Branchloom/tree/branchloom/experiment-foundations"
+      }
+    },
+    {
+      "id": "b488ee4f834cd1e436eb8e5cd34858d7",
+      "at": "2026-12-17T15:33:13.947Z",
+      "kind": "edit",
+      "stage": "design",
+      "changes": {
+        "notes": "Keep one guided start on the pilot. Treat the offline brief as a way to work with another AI. Separate public activity from structured handoffs. Pin a chosen source so later pushes never move it. Keep a separate copy when the destination changes."
+      }
+    },
+    {
+      "id": "a529b7cf5b7e0c9ccde89c561081cf7f",
+      "at": "2026-12-17T15:33:13.947Z",
+      "kind": "edit",
+      "stage": "test",
+      "changes": {
+        "notes": "Run node hosted/build.mjs then python -m automation.pr_smoke with Playwright and Chromium installed. Use the signed-in guide, stop after a single contribution, add a public version and try each path from the original.",
+        "result": "The local browser exercise at 390 and 1360 pixels passed with GitHub and Copilot simulated. The original reopened after each project copy. Stopping requested no second guide response. A separate simulated reader saw public changes. Live propagation time and newcomer comprehension remain unknown.",
+        "next": "Give a new participant the reviewed link or file without this chat. Use EXPERIMENT.md to record time, help, missing details and whether the next person can locate the source and continue."
+      }
+    }
+  ],
+  "flow": {
+    "kind": "branch",
+    "repo": "maximbr/Branchloom",
+    "revision": "d573b30f7f124d8bfecf7155ca98c673cf6049b7",
+    "visibility": "public",
+    "change": "change"
+  }
+}

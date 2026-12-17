@@ -2,13 +2,15 @@
 
 ## Online
 
-Use **About the Experiment** and **How it works** without an account. **Open workspace** takes you to [GitHub sign-in](https://pilot.branchloom.org/#home). GitHub Copilot is currently the only fully integrated AI provider online. The [workspace](hosted/COPILOT.md) checks Copilot access before opening Explorer, The Loom and editing tools. A sign-in check sends no project text. Guide requests use your own allowance. When you need repository access, Branchloom takes you to GitHub to confirm your personal account and select repositories. You approve GitHub writes separately back in Branchloom.
+Use **About the Experiment** and **How it works** without an account. **Start with the guide** takes you to [GitHub sign-in and an idea](https://pilot.branchloom.org/#idea). No repository choice is required. GitHub Copilot is currently the only fully integrated AI provider online. The [workspace](hosted/COPILOT.md) checks Copilot access before opening Explorer, The Loom and editing tools. A sign-in check sends no project text. Guide requests use your own allowance. When you need repository access, Branchloom takes you to GitHub to confirm your personal account and select repositories. You approve GitHub writes separately back in Branchloom.
 
-**Peek & Tweak** shows the next prompt and the last request for the current step. Choose plain language, an example or more detail, then choose what the guide should focus on. Only these preferences change the instructions. Leave the panel open when you confirm a step to preview the next request before sending. With the panel closed, continuing asks the next question automatically.
+**Peek & Tweak** shows the next prompt and the last request for the current step. Choose plain language, an example or more detail, then choose what the guide should focus on. Only these preferences change the instructions. Leave the panel open when you confirm a step to preview the next request before sending. With the panel closed, continuing asks the next question automatically. **Confirm and hand off** stops without a follow-up request.
 
-The guide sees the current contribution, including notes, context, source links and credits when present. Inspect the preview before sending private information. Simply opening a handoff does not contact a model.
+The guide sees the current contribution, including notes, context, source links and credits when present. Inspect the preview before sending private information. Simply opening a handoff does not contact a model. Find public work sends the search words you type to GitHub. The guide can compare selected references when asked. It has no automatic code index.
 
 ## Offline
+
+For a quick prompt to paste elsewhere, use the [offline brief](https://www.branchloom.org/#offline). The settings below are for a downloaded copy or the local companion.
 
 Open the downloaded `index.html` or run `python local.py` with Python 3.10+ and open [the local workspace](http://127.0.0.1:8765). Choose **AI settings** in the footer. The choice is saved in that browser and applies after reload.
 
@@ -25,7 +27,7 @@ Transfer drafts between browser origins using a handoff. Download any older draf
 
 ## GitHub access
 
-With AI enabled, **Copy GitHub task** includes the full handoff and instructions to set up a Seed or Fork. Use a coding agent that can perform the requested GitHub operations. A read-only connector can help review a draft. A provider's GitHub connection belongs to that provider. The local Branchloom publisher uses your GitHub CLI session separately.
+Once the idea has a project destination and AI is enabled, **Copy GitHub task** includes the full handoff and instructions to set up a Seed or Fork. Use a coding agent that can perform the requested GitHub operations. A read-only connector can help review a draft. A provider's GitHub connection belongs to that provider. The local Branchloom publisher uses your GitHub CLI session separately.
 
 Never paste tokens into handoffs or prompts. Check the repository, visibility, history and proposed files before approving publication.
 

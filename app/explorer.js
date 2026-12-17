@@ -68,7 +68,7 @@ function renderExplorer() {
         renderExplorer();
       }, 'link'));
     } else if (showingLocal) {
-      empty.append('No drafts on this device. ', link('Seed a project', '#seed'), ' or ',
+      empty.append('No drafts on this device. ', link('Start an idea', '#idea'), ' or ',
         button('open a handoff', () => $('file').click(), 'link'), '.');
     } else empty.append('No public handoffs found. ', link('Check repository coverage', '#loom'));
     $('results').append(empty);

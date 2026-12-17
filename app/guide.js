@@ -57,12 +57,8 @@ function initGuide() {
   $('repo-name').placeholder = 'Suggested from your words';
   $('start-seed').textContent = $('start-branch').textContent = 'Start with the guide';
   $('setup-info').textContent = 'Saved on this device. You decide when to share or make changes on GitHub.';
-  if (guideMode === 'copilot') {
-    $('seed-title').textContent = 'What would you like to make easier?';
-    $('seed-intro').textContent = 'One sentence is enough. The guide will help you decide what to try first.';
-    $('thought').labels[0].textContent = 'Your idea';
-    $('start-seed').textContent = 'Ask the guide →';
-  }
+  $('thought').labels[0].textContent = 'Your contribution';
+  $('guide-tools').append($('work-tools'));
   $('guide-privacy').textContent = {
     browser: 'Your browser’s AI reads this contribution on your device. A compatible browser and a model download may be needed.',
     copilot: 'Asking or continuing sends your draft to GitHub Copilot and uses your allowance. Leave out secrets. Changes on GitHub need your approval.',
@@ -85,7 +81,8 @@ function initGuide() {
     showGuide();
     guideStatus('Stopped. Your words are saved in this draft.');
   };
-  $('keep-guide').onclick = confirmGuide;
+  $('keep-guide').onclick = () => confirmGuide(false);
+  $('finish-here').onclick = () => confirmGuide(true);
   $('answer').oninput = () => {
     write(answerKey(), $('answer').value);
     updateButtons();
@@ -265,6 +262,8 @@ function updateButtons() {
   $('keep-guide').disabled = !ready || (observed && !$('observed').checked) ||
     (guideTurn?.differences.length > 0 && !$('checked-wording').checked);
   $('keep-guide').textContent = latest(active).stage === steps.at(-1).id ? 'Confirm and share' : 'Confirm and continue';
+  $('finish-here').hidden = !ready || latest(active).stage === steps.at(-1).id;
+  $('finish-here').disabled = $('keep-guide').disabled;
   $('stop-guide').hidden = !thinking;
   $('send-guide').hidden = thinking;
   $('send-guide').textContent = writing ? 'Send reply' : guideTurn ? 'Ask again' : 'Ask the guide';
@@ -341,13 +340,12 @@ function showGuide() {
   const state = stateOf(active);
   $('edit-words').open = false;
   $('journey').replaceChildren();
-  const nextOpen = steps.find((step) => !state.done.has(step.id));
   for (const step of steps) {
     const node = el('li');
     const done = state.done.has(step.id);
     const label = (done ? '✓ ' : '') + step.name;
     if (step.id === state.stage) node.setAttribute('aria-current', 'step');
-    if ((done || step === nextOpen) && step.id !== state.stage) {
+    if (step.id !== state.stage) {
       node.append(button(label, () => {
         update('visit', {}, step.id);
         focusLatest(true);
@@ -552,7 +550,7 @@ function acceptGuideTurn(record, turn, observed, checkedWording = false) {
   return true;
 }
 
-function confirmGuide() {
+function confirmGuide(stopHere = false) {
   if (!guided || !active || guideRequest || dirty || !guideTurn || preferencesChanged() || $('answer').value.trim()) return;
   const disk = read(storagePrefix + active.id);
   if (!temporary && disk && compareHistory(active, JSON.parse(disk)) !== 'same') {
@@ -565,7 +563,7 @@ function confirmGuide() {
   write(key, '');
   saveRecord(active);
   renderWork();
-  if (final) share();
+  if (final || stopHere) share();
   else {
     focusLatest();
     if ($('peek').open) {

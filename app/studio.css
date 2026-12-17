@@ -155,6 +155,22 @@ a.example-card:hover { border-color: var(--sea); text-decoration: none; transfor
 #work-art:not(:empty) { display: block; margin-block: .5rem; }
 #work-tools { margin-top: .6rem; }
 #work-tools button { border-color: var(--rule); }
+#guide-tools { margin: 1rem 0; }
+#guide-tools #work-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+#guide-tools button, #journey button.link { min-height: 44px; }
+#guide-tools #work-path, .path-option[aria-pressed=true] { background: var(--foam); border-color: var(--sea); }
+#ideas a small, .path-option small { display: block; color: var(--muted); font-weight: 400; margin-top: .25rem; }
+.path-option { display: block; text-align: start; padding: .8rem 1rem; border-color: var(--rule); }
+.path-option:hover small { color: inherit; }
+@media (max-width: 620px) {
+  #guide-form .row { flex-wrap: wrap; }
+  #finish-here { width: 100%; }
+}
+#body .stack { min-width: 0; margin-top: .8rem; overflow-wrap: anywhere; }
+#body .stack :is(input, select, textarea) { width: 100%; min-width: 0; }
+#body .stack button { min-height: 44px; }
+#body .stack .paper { min-width: 0; padding: 1rem; box-shadow: none; }
+#body .stack label { min-width: 0; }
 #work, #setup, #learn, #loom, #home { line-height: 1.5; }
 #about .hero { margin-top: 1rem; padding: 2rem 4%; border-radius: 22px; background: url(shore.webp) center / cover; }
 #about .hero .weaving { background: none; }

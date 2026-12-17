@@ -2,20 +2,24 @@
 
 Bring one useful piece of work. A question, a sketch, a translation or a failed test can move a project forward. You can stop after one stage and leave someone else a clear next step.
 
-To improve Branchloom itself, [choose Fork](https://pilot.branchloom.org/#fork/maximbr/Branchloom) and select **Find**, or [leave an observation](https://github.com/maximbr/Branchloom/issues/new?template=thought.md).
+To [test the experiment](EXPERIMENT.md), give your file or link to someone who missed the conversation. Check what survives. To improve Branchloom itself, [choose Fork](https://pilot.branchloom.org/#fork/maximbr/Branchloom) and select **Find**, or [leave an observation](https://github.com/maximbr/Branchloom/issues/new?template=thought.md).
 
 ## Continue from any editor
 
-[Welcome](https://www.branchloom.org/) is the static introduction. [Start with the guide](https://pilot.branchloom.org/#seed) to talk through an idea with GitHub Copilot. Go to the [Living Loom](https://pilot.branchloom.org/#living) for live projects. Browse without signing in, copy a starting commit and push your changes to any public branch or fork using the coding tool of your choice. The shared project view checks GitHub automatically.
+[Welcome](https://www.branchloom.org/) is the static introduction. [Start with the guide](https://pilot.branchloom.org/#idea) to talk through an idea with GitHub Copilot. Go to the [Living Loom](https://pilot.branchloom.org/#living) for live projects. Browse without signing in, copy a starting commit and push your changes to any public branch or fork using the coding tool of your choice. The shared project view checks GitHub automatically.
 
 Sign in to pin a version or contribute through Branchloom. To use another AI, [prepare a brief offline](https://www.branchloom.org/#offline), review it and copy the text into your chat. To bring a reviewed handoff from the offline editor into the pilot, download the file, sign in to [Explorer](https://pilot.branchloom.org/#home) and choose **Open handoff**. GitHub activity and Branchloom stage confirmations are separate. The process below applies to creating or continuing a Branchloom handoff.
 
 ## Choose where the work belongs
 
+Start at **What are you bringing?** in the guide. Choose any step, including a test or handoff. Use **Find public work** to search GitHub with your own words. Add a version, inspect its license, then ask the guide to compare what you selected. The guide works from the supplied context. Open **Choose a path** when you are ready.
+
+- **Use what exists** records what fits and one thing to try. You can hand it off without creating a repository.
+
 - **Seed** starts an independent project. In **Project settings**, choose a repository name and **Public** for open collaboration. The default is **Private**. On first publication the publisher creates the repository under your GitHub account.
 - **Fork** starts from an existing project. Check the intent and selected commit. Pick an operation such as **Add** a filter, **Change** the sort order or **Remove** mandatory registration. The publisher creates or reuses a GitHub fork under your account. Owners work directly in their own repository.
 
-Your contribution gets a Git branch named `branchloom/<id>`. Keep updating it for the same contribution. To try another approach, use **Make a variation** in **The Loom** or select a checkpoint in **History**. A variation gets its own ID and keeps a reference to the original.
+Preparing either project copies the original idea and reopens its checks. Review the destination and confirm again. A published project handoff gets a Git branch named `branchloom/<id>`. Keep updating it for the same contribution. To try another approach, use **Make a variation** in **The Loom** or select a checkpoint in **History**. A variation gets its own ID and keeps a reference to the original.
 
 ## Check your stage
 
@@ -30,11 +34,11 @@ Both checks in the [project process](.branchloom/process.js) must be supported b
 | Test | Record the version, steps, expected and actual results. | Try a full Saturday and state what remains untested. A failure is useful evidence. |
 | Share | Identify the starting point and credit everyone who helped. | Summarize evidence or gaps and give one next action. |
 
-With the guide, expand each check to see your quoted words. Correct any misunderstanding before confirming. Build and Test also require you to verify what happened. In [manual mode](README.md#choose-how-to-work), check both criteria yourself before choosing **Mark complete**.
+You can give someone an unfinished file through **Share**. For one checked step, choose **Confirm and hand off** to stop, or **Confirm and continue** for the next question. With the guide, expand each check to see your quoted words. Correct any misunderstanding before confirming. Build and Test also require you to verify what happened. In [manual mode](README.md#choose-how-to-work), check both criteria yourself before choosing **Mark complete**.
 
 ## Set up GitHub
 
-**For public work, push each passing stage to your contribution branch as soon as you confirm it.** A draft or downloaded handoff alone leaves no public record.
+**For a public project using a Branchloom handoff, push each passing stage to your contribution branch as soon as you confirm it.** A draft or downloaded handoff alone leaves no public record.
 
 1. Under **Intent, credits and handoff**, add your GitHub handle or preferred credit, what you did and the next step. Record relevant decisions and evidence from outside Branchloom. Add source links before confirming, since changing the source reopens earlier checks.
 2. Choose **Share → Review GitHub setup**. Inspect the full history, including earlier edits and removed text. If it contains secrets or private information, prepare a clean handoff before publishing.
@@ -59,7 +63,7 @@ When you bring work together into a prototype or release, **credit every contrib
 
 1. In the **Contribution map**, use **Scan GitHub** for public handoffs and check **Repository coverage** for gaps. Select **Compare** on the records you used, then **Combine**. The new draft keeps source checkpoints and credits. Different project IDs or setup details produce a private Seed, so check the destination.
 2. Integrate the actual files on the build branch and run them. Record the runnable commit, launch steps, observed results and outstanding questions.
-3. Open **Share → Creative credits**. Check each entry against the source branches, issues, reviews and offline work. Add missing names, roles and links under **Intent, credits and handoff**. Respect how people want to be credited.
+3. Open **Share → Creative credits**. Check each entry against the source branches, issues, reviews and offline work. Add missing names, roles and links in Share or under **Intent, credits and handoff**. Respect how people want to be credited.
 4. Choose **Copy credits**. Include the reviewed list with the build and in the pull request. Verify the base branch and diff before submitting. Publishing a stage, opening a pull request and merging are separate actions.
 
 Each credit should answer **who, what and where**. For example, “Lee tested the filter and found a full Saturday listed as available.” Link that entry to the Test checkpoint on `lee/garden`’s `branchloom/full-shift` branch. Include ideas, design, documentation, code and integration on the same terms.
@@ -68,7 +72,7 @@ Keep the project’s license and notices with the work. Branchloom itself uses t
 
 ## Change Branchloom
 
-Include an observed outcome and an open question. If you propose changing the founding intent, preserve the original wording and show one situation where the two promises lead to different decisions.
+Check the [architecture](ARCHITECTURE.md) against the actual screens. Include an observed outcome and an open question. If you propose changing the founding intent, preserve the original wording and show one situation where the two promises lead to different decisions.
 
 Edit stage questions, prompts and criteria in [.branchloom/process.js](.branchloom/process.js). Keep stable stage IDs. Update the process version and [manifest](.branchloom/manifest.js) together when changing the process. See [protocol compatibility](PROTOCOL.md).
 
@@ -93,7 +97,7 @@ python -m automation.pr_smoke
 ```
 
 The test uses the current checkout. It starts a static server and the hosted
-Python app on temporary loopback ports. Chromium exercises the path from Welcome to the first guide reply, offline briefs and clipboard fallback,
+Python app on temporary loopback ports. Chromium exercises the path from Welcome to a guided idea, search, recommendation, compatible Fork and independent Seed, offline briefs and clipboard fallback,
 denied and successful sign-in, installation and access updates, a repeated
 callback, draft review, Fork, Explorer, The Loom, Seed, sign-out, recovery on the old host and
 an offline handoff at phone and desktop widths. The browser routes each site

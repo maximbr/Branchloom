@@ -9,7 +9,7 @@ const read = (path) => readFileSync(resolve(root, path), 'utf8');
 const sources = ['.branchloom/manifest.js', '.branchloom/process.js', 'app/core.js',
   'app/guide-contract.js', 'app/intent.js', 'app/projects.js', 'app/guide.js'];
 const api = new Function('location', sources.map(read).join('\n') +
-  '\nreturn { steps, checkpoint, seedProject, branchProject, project, guideContract, selectGuideMode,' +
+  '\nreturn { steps, checkpoint, seedProject, branchProject, ideaRecord, planFromIdea, agentSetup, project, guideContract, selectGuideMode,' +
   ' guideInput, capturedTurns, intentFragments, wordingToCheck, contributionText, titleOf, acceptGuideTurn, confirmedForSetup, browserAvailability, recordedResults, derive, aim, stateOf, latest, validate, agentRecord, migrate, guideResponse }')(
     { protocol: 'https:', origin: 'https://www.branchloom.org' },
   );
@@ -25,6 +25,58 @@ function turn(record) {
   return { ready: true, revision: api.latest(record).id, settings: preferences,
     reply: answer(inputOf(record).notes) };
 }
+
+test('any stage can start a portable idea, with no implicit approvals or GitHub task', () => {
+  for (const { id } of api.steps) {
+    const record = api.ideaRecord('A Saturday shift.', id);
+    assert.equal(api.latest(record).stage, id);
+    assert.equal(api.stateOf(record).done.size, 0);
+    assert.equal(inputOf(record).operation, 'idea');
+    assert.match(contract.build(inputOf(record))[0].content, /No repository is chosen/);
+    assert.ok(api.acceptGuideTurn(record, turn(record), true, true));
+    assert.equal(api.stateOf(record).done.size, 1);
+    assert.equal(api.confirmedForSetup(record), false);
+    assert.throws(() => api.agentSetup(record), /destination/);
+    assert.throws(() => api.validate({ ...record, flow: { kind: 'idea', repo: 'a/b' } }));
+    const child = api.derive([{ record }], 'extends', 'Another direction.');
+    assert.deepEqual(child.flow, { kind: 'idea' });
+  }
+});
+
+test('choosing a destination forks the draft history without carrying confirmation or mutating the idea', () => {
+  const idea = api.ideaRecord('Saturday slots are full.', 'test');
+  api.checkpoint(idea, 'test', { credit: 'Jo tested on a phone', source: 'Original link', next: 'Ask Lee' });
+  assert.ok(api.acceptGuideTurn(idea, turn(idea), true, true));
+  idea.extensions.push({ id: 'sample', version: '1', required: false });
+  const before = structuredClone(idea);
+  const project = { repo: 'test/garden', revision: 'a'.repeat(40), visibility: 'public', meta: api.project };
+  for (const target of [{ kind: 'seed', name: 'garden', visibility: 'private' },
+    ...['add','change','remove'].map(change => ({ kind: 'branch', change, project }))]) {
+    const next = api.planFromIdea(idea, target);
+    assert.notEqual(next.id, idea.id);
+    assert.deepEqual(next.extensions, idea.extensions);
+    assert.deepEqual(next.events.slice(0, idea.events.length), before.events);
+    const state = api.stateOf(next);
+    assert.equal(state.stage, 'test');
+    assert.equal(state.credit, 'Jo tested on a phone');
+    assert.equal(state.next, 'Ask Lee');
+    assert.ok(state.source.includes('Original link'));
+    assert.equal(state.done.size, 0);
+    assert.equal(api.confirmedForSetup(next), false);
+    if (target.kind === 'seed') {
+      assert.equal(next.project, next.id);
+      assert.deepEqual(next.parents, []);
+    } else {
+      assert.equal(next.flow.repo, project.repo);
+      assert.equal(next.flow.change, target.change);
+      assert.equal(next.parents[0].revision, project.revision);
+    }
+    assert.throws(() => api.planFromIdea(next, target));
+    assert.ok(api.acceptGuideTurn(next, turn(next), true, true));
+    assert.ok(api.confirmedForSetup(next));
+    assert.deepEqual(idea, before);
+  }
+});
 
 test('online is guided regardless of offline preferences', () => {
   for (const mode of ['off', 'tools', 'browser', 'ollama']) {

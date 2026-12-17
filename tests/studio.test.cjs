@@ -85,8 +85,7 @@ test('handing off a card set preserves inputs without publishing images or confi
   draft.refs.push({ repo: 'maker/deck', what: 'Layout', scope: 'Whole project' });
   draft.observation = 'I missed a question.';
   const record = validate(studio.makeRecord(draft));
-  assert.equal(record.flow.kind, 'seed');
-  assert.equal(record.flow.visibility, 'private');
+  assert.deepEqual(record.flow, { kind: 'idea' });
   assert.deepEqual(record.parents, []);
   const state = stateOf(record);
   assert.equal(state.done.size, 0);

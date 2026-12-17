@@ -233,6 +233,7 @@ class PilotTests(unittest.TestCase):
 
     def test_only_confirmed_work_and_fresh_unchanged_review_can_publish(self):
         r = record()
+        self.post('/github/plan', {'record': {**r, 'flow': {'kind': 'idea'}}}, 400)
         self.post('/github/plan', {'record': {**r, 'events': r['events'][:-1]}}, 400)
         plan = self.post('/github/plan', dict(record=r))
         data = dict(record=r, plan=plan, confirmed=True)

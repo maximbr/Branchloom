@@ -1,0 +1,45 @@
+# Branchloom architecture
+
+Branchloom helps people connect a need to existing work, add one contribution and hand it on. **GitHub holds the shared project history.** A browser draft belongs to its author until shared. The [experiment](EXPERIMENT.md) asks whether the next person can continue without the chat.
+
+## Where people go
+
+| Entry | Responsibility | Access and data |
+| --- | --- | --- |
+| [Welcome](https://www.branchloom.org/), About and How it works | GitHub Pages presents three examples and an illustrated walkthrough. Start with the guide points to the pilot. | Static content. No GitHub API, login or model call on arrival. |
+| [Living Loom](https://pilot.branchloom.org/#living) | Follow a public project, compare activity and copy a starting point for any editor. | Anonymous GitHub reads on the pilot. No installation or Branchloom files required. |
+| [Guide](https://pilot.branchloom.org/#idea) | Start with any contribution, compare sources, choose a path or hand off. | GitHub sign-in and Copilot eligibility. Drafts stay in this browser. Asking sends current context to the guide. |
+| [Explorer](https://pilot.branchloom.org/#home) and [contribution map](https://pilot.branchloom.org/#loom) | Open files, inspect evidence, compare checkpoints and combine handoffs. | Signed-in pilot. Public records and local drafts have separate origins. Combining records leaves code integration to the contributor. |
+| [Offline brief](https://www.branchloom.org/#offline) | Prepare text to review and paste into an external AI. | Secondary local tool. Copying and sending are deliberate user actions. Download the site to work disconnected. |
+
+[Routing](app/workspace.js) and [pilot access](app/pilot.js) separate these views. The [local companion](local.py) and [self-hosted Worker](hosted/README.md) are alternative runtimes. They do not need to be deployed for the public pilot. The [Copilot service](hosted/COPILOT.md) and Pages publish from reviewed changes to `main`. The old Render origin supports draft recovery.
+
+## From a need to a handoff
+
+1. **Describe one contribution.** [Setup](app/projects.js) creates an idea with no repository. Any of the [six stages](.branchloom/process.js) can be the first one. Moving between stages never supplies missing evidence. Direct `#seed` and `#fork` links still serve people who know their destination.
+2. **Find useful work.** [Find public work](app/paths.js) sends only deliberately entered search terms plus public, non-archived filters to GitHub repository search. It shows up to six candidates. Adding one resolves its current HEAD and records the exact link and provisional credit. In Looming, bring other references and describe the part you need. Check the license, notices and contributors at the version you plan to use. Public visibility alone says nothing about permission to reuse.
+3. **Compare and decide.** The [guide](app/guide-contract.js) can reason over the notes and sources you send. It does not crawl code, query a private Copilot index, run projects or verify license claims. A human decides whether to recommend what exists, improve a compatible repository or start independently. A repository without a compatible manifest is still a useful reference and can be changed externally.
+4. **Keep the original.** A recommendation records a next step on the idea. Preparing a Seed or Fork creates a new ID and copies the event history and sources. A Fork verifies the public project and process at its pinned commit and records the operation. A Seed defaults to private. The destination change reopens checks. Existing project records keep their target. See [record rules](PROTOCOL.md).
+5. **Confirm or stop.** The [guide](app/guide.js) checks quotes, flags wording differences and asks for human confirmation. Build and Test require an observation. Confirm and hand off stops without another model call. An unfinished file can travel at any time. A chosen destination and fresh evidence are needed before guided publication.
+
+## How work comes back
+
+| GitHub activity | How Branchloom finds it | What a reader can infer |
+| --- | --- | --- |
+| Ordinary public commit, branch, pull request or fork | [Activity reader](app/activity.js) and [Living Loom](app/living.js) read current GitHub metadata for a repository and a bounded part of its fork network. | Which revision is available and where to inspect it. No stage or test is inferred. |
+| Independent public repository | Open its direct Loom link. The Branchloom view also requests up to 12 recently updated public README matches. | A search match is a lead. It does not establish ancestry. |
+| Structured contribution | Explorer scans committed `.branchloom/contributions/<id>.json` records on the default branch and `branchloom/` branches. Explicit scans also check reachable forks. | The recorded intent, evidence, parent checkpoints and credits. Assertions still need review. |
+| Private or unpushed change | Only its owner or an authorized collaborator can supply it through an appropriate channel. | No public update. A local file or AI chat is never a public feed. |
+
+The reader checks on opening, reconnecting, returning after a minute away and periodically while visible. The interval varies with request volume. [Polling limits and coverage](README.md#the-living-loom) apply. A saved pin stays at its exact SHA. New pushes update the live view. There is no background crawler, universal index or guaranteed delivery. Share the direct project link for unrelated copies.
+
+## Storage and trust boundaries
+
+- [Core](app/core.js) replays ordered events. [Studio](app/studio.js) holds composition notes. [Designs](app/designs.js) keeps image bytes in browser storage. The reviewed file includes history, selected notes and credits. Transfer images separately. Sites, accounts and local copies do not share a common draft database.
+- Public searches and checks are anonymous. A model request sends the current prompt context through the selected provider. Treat model output, project files and handoffs as untrusted data. Remote definitions are parsed as data. The browser and hosted guide compare the prompt digest. No model can approve a write.
+- A signed-in contributor grants repository access separately. Review sends the full handoff, including removed text, to the publisher. [publish.py](publish.py) checks the destination, visibility and history before a non-forced update. Approval, push, PR and merge are separate. External tools use their own GitHub permissions and review flow.
+- The publisher writes Branchloom records and Seed scaffolding. Use an editor or coding assistant to implement, test and push source files. Keep evidence and credits tied to the runnable revision. The project is still usable through GitHub if Branchloom is unavailable.
+
+## Verification
+
+[Repository checks](CONTRIBUTING.md#repository-checks) cover local compatibility, the guide, simulated publication and browser flows. [Production smoke](.github/workflows/production.yml) checks deployed versions after release. The [participant test](EXPERIMENT.md#the-five-minute-test) separately checks comprehension, continuity and credit.

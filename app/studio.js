@@ -270,10 +270,14 @@ const loomStudio = (() => {
       const panel = $('ideas');
       panel.replaceChildren(el('h1', pilotEnabled ? 'My ideas' : 'Saved drafts'),
         note('Saved in this browser on this site. Download a handoff before moving to another device or clearing storage.'),
-        link('Start another idea →', pilotEnabled ? '#seed' : '#offline'));
+        link('Start another idea →', pilotEnabled ? '#idea' : '#offline'));
       if (library.size) {
-        panel.append(heading('Project drafts'));
-        for (const r of library.values()) panel.append(link(titleOf(stateOf(r)), '#work/' + r.id));
+        panel.append(heading('Ideas and project drafts'));
+        for (const r of library.values()) {
+          const row = link(titleOf(stateOf(r)), '#work/' + r.id);
+          row.append(el('small', flowLabel(r) || 'Branchloom contribution'));
+          panel.append(row);
+        }
       }
       // Keep previously saved local work reachable without presenting a second
       // copy of the project as another conversation.
@@ -316,7 +320,7 @@ const loomStudio = (() => {
       const record = makeRecord(d);
       d.record = record.id;
       save(d);
-      // Pinning opens a private draft. Only an explicit question starts Copilot.
+      // Pinning opens an idea. Only an explicit question starts Copilot.
       openRecord(record);
     };
     const choices = group('stack', action('Start a new idea', start));
@@ -347,6 +351,17 @@ const loomStudio = (() => {
     return d;
   }
 
+  function remember(record, ref) {
+    const d = projectNotes(record);
+    if (!d.refs.some(r => r.repo === ref.repo && r.revision === ref.revision)) d.refs.push(ref);
+    save(d);
+  }
+
+  function copyNotes(record, copy) {
+    const d = sorted().find(item => item.record === record.id);
+    if (d) save({ ...structuredClone(d), id: uid(), record: copy.id });
+  }
+
   function tools(record) {
     const go = dest => {
       commitEdit();
@@ -354,6 +369,10 @@ const loomStudio = (() => {
     };
     $('work-parts').onclick = () => go(1);
     $('work-designs').onclick = () => go(2);
+    $('work-search').hidden = !pilotEnabled;
+    $('work-search').onclick = searchProjects;
+    $('work-path').hidden = !isIdea(record);
+    $('work-path').onclick = () => choosePath(record);
     const thumb = $('work-art');
     thumb.replaceChildren();
     const d = sorted().find(d => d.record === record.id);
@@ -642,7 +661,7 @@ const loomStudio = (() => {
           refresh();
         }, 'link')), el('p', ref.scope + ' · ' + ref.what), note(ref.rights || 'License and permissions need review.'));
       const status = note(verified ? 'Compatible project · ' + verified.revision :
-        'Proposed source only. Check compatibility to offer this project as a Fork.');
+        'Check compatibility before starting a Fork. Existing project destinations stay the same.');
       status.setAttribute('role', 'status');
       const check = button('Check public project', async () => {
         check.disabled = true;
@@ -693,7 +712,7 @@ const loomStudio = (() => {
         }));
     });
     if (list.childElementCount) panel.append(list);
-    panel.append(group('row between', group('row', button(workspaceOpen() ? 'Find public work' : 'Browse example sources', () => findWork(d)), add),
+    panel.append(group('row between', group('row', button(workspaceOpen() ? 'Find public handoffs' : 'Browse example sources', () => findWork(d)), add),
       link(workspaceOpen() ? 'Find and combine contributions →' : 'Explore projects with GitHub →', workspaceLink('#loom/records'))));
   }
 
@@ -717,9 +736,8 @@ const loomStudio = (() => {
 
   function makeRecord(d, existing, target, operation) {
     const thought = d.idea.trim() ? d.idea : title(d);
-    const slug = title(d).toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 42).replace(/^-|-$/g, '');
     const record = existing ? structuredClone(existing) : target ?
-      branchProject(target, operation, thought) : seedProject(slug || 'my-project', thought, 'private');
+      branchProject(target, operation, thought) : ideaRecord(thought);
     const state = stateOf(record);
     const { context, source, credit, test } = details(d);
     const values = {};
@@ -746,7 +764,7 @@ const loomStudio = (() => {
     const available = d.refs.filter(r => checks.has(r));
     const destination = el('select');
     const operation = el('select');
-    destination.add(new Option('Start my own project · private Seed', ''));
+    destination.add(new Option('Keep exploring · choose later', ''));
     available.forEach((r, i) => destination.add(new Option('Improve ' + r.repo + ' · Fork', String(i))));
     for (const [value, item] of operations) operation.add(new Option(item.label, value));
     const op = el('label', 'Type of change');
@@ -759,12 +777,13 @@ const loomStudio = (() => {
     destination.onchange = () => {
       op.hidden = !target();
       info.textContent = target() ? 'Public project · ' + target().revision + ' · Review the destination before any push.' :
-        'Reusing a part still lets you start an independent project. Check a public project in Looming to add a Fork option.';
+        'Open the idea to choose a Seed or use an existing solution. Check a project in Looming to add a Fork option here.';
     };
     destination.onchange();
-    if (existing) side.append(note('Add a checkpoint to ' + titleOf(stateOf(existing)) + '. Keep all earlier history and credit.'));
+    if (isIdea(existing)) side.append(note('Review your sources, then add them to the idea. Choose a path to reuse, improve or start a project.'));
+    else if (existing) side.append(note('Add a checkpoint to ' + titleOf(stateOf(existing)) + '. Keep all earlier history and credit.'));
     else if (workspaceOpen()) side.append(where, op, info);
-    else side.append(note('Your download starts as a private Seed. To improve an existing project, sign in and choose Fork in the workspace.'));
+    else side.append(note('This file holds your idea. Choose a path after opening it in the workspace.'));
     const data = details(d);
     const byline = note(data.credit);
     const summary = group('stack paper', el('span', 'Local draft', 'kicker'), heading(title(d)),
@@ -792,7 +811,7 @@ const loomStudio = (() => {
         note(data.source), note(data.credit), note(data.test), note(d.next), history,
         el('p', 'Review the full file, including any earlier edits and practice questions. Image files stay here. No stage is confirmed and nothing is published.'),
         offerDownload(record));
-      if (workspaceOpen()) body.append(action(existing ? 'Add to project' : 'Open project draft', () => {
+      function apply(choose) {
         if (existing && latest(library.get(existing.id)).id !== latest(existing).id) {
           notify('The project changed. Reopen the handoff review.');
           $('modal').close();
@@ -801,8 +820,13 @@ const loomStudio = (() => {
         }
         d.record = record.id;
         save(d);
+        if (choose) pendingChoice = record.id;
         openRecord(record);
-      }));
+      }
+      if (workspaceOpen()) {
+        body.append(action(isIdea(record) ? 'Return to idea' : existing ? 'Add to project' : 'Open project draft', () => apply(false)));
+        if (isIdea(record)) body.append(button('Save and choose a path', () => apply(true)));
+      }
       else body.append(note('Download your file first. Sign in at pilot.branchloom.org and choose Open handoff in Explorer. Each site keeps its own drafts.'),
         link('Open workspace →', workspaceLink('#home')));
     }
@@ -810,5 +834,5 @@ const loomStudio = (() => {
       note('Download a private handoff or continue in the workspace. Each GitHub write needs your approval.'));
     panel.append(group('studio-grid', summary, side));
   }
-  return { init, render, tools, pin, brief, fresh, makeRecord, restoreExample };
+  return { init, render, tools, pin, brief, fresh, makeRecord, restoreExample, remember, copyNotes };
 })();

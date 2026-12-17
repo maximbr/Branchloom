@@ -9,6 +9,7 @@ let network = null;
 let active = null;
 let dirty = false;
 let currentView, liveSubscription;
+let pendingChoice;
 let temporary = false;
 let taskVersion = 0;
 
@@ -118,7 +119,7 @@ function start(thought, stage = steps[0].id, values = {}, parents = [], id = uid
 function showHistory() {
   commitEdit();
   const body = modal('History');
-  body.append(el('p', branchName(active), 'small'));
+  body.append(el('p', isIdea(active) ? flowLabel(active) : branchName(active), 'small'));
   active.events.forEach((event, index) => {
     const item = el('details');
     const name = stages.get(event.stage)?.name || event.stage;
@@ -200,11 +201,8 @@ function renderStatus() {
   const entry = state.entries.get(state.stage);
   $('status').textContent =
     (temporary ? 'In memory' : dirty ? 'Editing' : 'Saved here') +
-    ' · ' +
-    state.done.size +
-    ' of ' +
-    steps.length +
-    ' complete' + (guided && confirmedForSetup(active) ? ' · Use Share to publish confirmed stages.' : '');
+    ' · ' + state.done.size + (state.done.size === 1 ? ' step complete' : ' steps complete') +
+    (guided && confirmedForSetup(active) ? ' · Use Share to publish confirmed stages.' : ' · Hand off at any step.');
   $('timeline').textContent = 'History (' + active.events.length + ')';
   for (const tab of $('steps').children) {
     const id = tab.dataset.id;
@@ -329,44 +327,61 @@ function share() {
   const outcome = handoff || aim(state);
   const summary = [titleOf(state), outcome];
   const evidence = recordedResults(state).find(([id]) => id === 'test')?.[1];
-  const authors = credits(active, state);
+  const byline = el('pre', creditReport(active));
   if (evidence) summary.push('Test notes · ' + evidence);
+  if (state.source) summary.push('Sources · ' + state.source);
   const report = el('details');
   report.open = !!state.credit || state.done.has('build') || state.done.has('share') || active.parents.length > 1;
   report.append(
     el('summary', 'Creative credits'),
-    el('p', 'Check every source, including small fixes and ideas. Add missing names, roles and links under Intent, credits and handoff.', 'small'),
-    el('pre', creditReport(active)),
+    el('p', 'Check every source, including small fixes and ideas. Ask people how they want to be credited.', 'small'),
+    byline,
     button('Copy credits', () => copyText(creditReport(active), report)),
   );
   body.append(
     el('h4', titleOf(state)),
+    el('p', 'Give someone enough to try this without the original chat. Include what you did, who helped and one thing to try next.', 'small'),
     ...summary.slice(1).filter(Boolean).map((text) => el('p', text)),
+  );
+  if (guided && $('answer').value.trim())
+    body.append(el('p', 'Your unsent reply is still in the editor. Send it to include it in the handoff.', 'small'));
+  function handoffField(key, label, name, hint) {
+    const area = el('textarea');
+    area.rows = 3;
+    area.value = state[key] || '';
+    area.placeholder = hint;
+    area.setAttribute('aria-label', name);
+    area.onchange = () => {
+      const previous = active;
+      $(key).value = area.value;
+      dirty = true;
+      commitEdit();
+      if (guided) renderWork();
+      if (previous !== active) return share();
+      byline.textContent = creditReport(active);
+    };
+    const row = el('label', label);
+    row.append(area);
+    return row;
+  }
+  body.append(
+    handoffField('credit', 'Who helped and what did they do?', 'Contributors and sources', 'Preferred name, contribution and link'),
+    handoffField('next', 'One useful next step', 'Next step', 'What should someone try?'),
     report,
     el('p', 'The full handoff includes all revisions, even text you removed. Check the history before sharing.'),
     el('p', 'Design images stay on this device. Save them separately from Designs.', 'small'),
     offerDownload(active),
+    button('Copy short summary', () => {
+      const current = stateOf(active);
+      const authors = credits(active, current);
+      const lines = [...summary, authors && 'Contributors · ' + authors, current.next, 'https://www.branchloom.org/'];
+      copyText([...new Set(lines.filter(Boolean))].join('\n'), body);
+    }),
   );
-  if (authors) summary.push('Contributors · ' + authors);
-  if (guided && $('answer').value.trim())
-    body.append(el('p', 'Your unsent reply is still in the editor. Send it to include it in the handoff.', 'small'));
-  const next = el('textarea');
-  next.rows = 3;
-  next.value = state.next || '';
-  next.placeholder = 'One useful next step (optional)';
-  next.setAttribute('aria-label', 'Next step');
-  next.onchange = () => {
-    $('next').value = next.value;
-    dirty = true;
-    commitEdit();
-    if (guided) renderWork();
-  };
-  body.append(
-    next,
-    button('Copy short summary', () => copyText(
-      [...new Set([...summary, next.value, 'https://www.branchloom.org/'].filter(Boolean))].join('\n'), body)),
-  );
-  if (!guided || guideCanShare()) {
+  if (isIdea(active)) {
+    body.append(el('p', 'This idea can travel as a file. To work on GitHub, choose where it belongs first.', 'small'),
+      button('Choose a path', () => choosePath(active)));
+  } else if (!guided || guideCanShare()) {
     if (state.done.size) body.append(el('p',
       'Push each confirmed stage to ' + branchName(active) + '. ' +
       (active.flow?.visibility && active.flow.visibility !== 'public'
@@ -626,7 +641,7 @@ function workspaceLink(hash) {
   // draft IDs, arbitrary fragments, query parameters or account information.
   if (workspaceOpen() || pilotEnabled) return hash;
   const projectRoute = /^#(?:fork|branch|living)\/(.+)$/.exec(hash);
-  const allowed = /^#(?:home|join|seed|living|loom(?:\/[a-z]+)?|fork|branch)$/.test(hash) ||
+  const allowed = /^#(?:home|join|idea|seed|living|loom(?:\/[a-z]+)?|fork|branch)$/.test(hash) ||
     (projectRoute && validRepo(projectRoute[1]));
   return 'https://pilot.branchloom.org/' + (allowed ? hash : '#home');
 }
@@ -639,7 +654,7 @@ function initNavigation() {
   $('new-project').hidden = pilotEnabled;
   $('setup-nav').hidden = pilotEnabled;
   for (const id of ['open-workspace', 'enter-workspace', 'learn-enter', 'start-guide'])
-    $(id).href = workspaceLink('#seed');
+    $(id).href = workspaceLink('#idea');
   for (const id of ['start-live', 'learn-live']) $(id).href = workspaceLink('#living');
   for (const path of document.querySelectorAll('[data-path]')) path.href = workspaceLink('#' + path.dataset.path);
   if (pilotEnabled) {
@@ -647,7 +662,7 @@ function initNavigation() {
       anchor.href = welcomeLink(anchor.hash);
     $('nav-ideas').hidden = !ready;
     $('nav-studio').textContent = ready ? 'Start an idea' : 'Public work';
-    $('nav-studio').href = ready ? '#seed' : '#living';
+    $('nav-studio').href = ready ? '#idea' : '#living';
     if (ready) $('studio-bar').before($('pilot'));
     else {
       $('to-render').hidden = true;
@@ -659,7 +674,7 @@ function initNavigation() {
   } else if (offlineWorkspace) {
     $('nav-studio').textContent = 'Offline';
     $('nav-studio').href = '#offline';
-    $('start-guide').href = workspaceOrigin + '/#seed';
+    $('start-guide').href = workspaceOrigin + '/#idea';
   }
   if (!ready) {
     $('back-home').href = welcomeLink();
@@ -688,7 +703,7 @@ function showDestination(view, id) {
     $('site-action').textContent = 'Sign in to contribute →';
     $('site-action').href = '#join' + (validRepo(id) ? '/' + id : '');
   } else {
-    $('access-next').textContent = currentView === '#seed' || !currentView ?
+    $('access-next').textContent = currentView === '#idea' || !currentView ?
       'Start with one sentence. The guide will ask a follow-up question and help shape a first version.' :
       currentView.startsWith('#join/') && validRepo(id) ?
       'Return to ' + id + ' after sign-in and choose a version to pin to your idea.' :
@@ -705,12 +720,12 @@ function route() {
   $('modal').close();
   currentView = location.hash;
   // Older invitations use #branch. The handoff format still uses kind: branch.
-  const [, routeName, id] = currentView.match(/^#(welcome|offline|studio|living|join|ideas|about|work|loom|home|learn|seed|fork|branch)(?:\/(.+))?$/) || [];
+  const [, routeName, id] = currentView.match(/^#(welcome|offline|studio|living|join|ideas|about|work|loom|home|learn|idea|seed|fork|branch)(?:\/(.+))?$/) || [];
   const ready = workspaceOpen();
-  const entry = pilotEnabled ? 'seed' : offlineWorkspace ? 'offline' : 'welcome';
+  const entry = pilotEnabled ? 'idea' : offlineWorkspace ? 'offline' : 'welcome';
   let requested = routeName === 'fork' ? 'branch' : (routeName || entry);
   // Legacy entry links must not start a second, unguided idea on the pilot.
-  if (pilotEnabled && requested === 'studio' && (!id || id === 'new')) requested = 'seed';
+  if (pilotEnabled && requested === 'studio' && (!id || id === 'new')) requested = 'idea';
   if (pilotEnabled && ['welcome', 'offline', 'about', 'learn'].includes(requested)) {
     const target = requested === 'learn' && stages.has(id) ? '#learn/' + id : '#' + requested;
     location.replace(welcomeLink(target));
@@ -730,7 +745,7 @@ function route() {
     inspect({ record: active });
     active = null;
   }
-  const setup = page === 'seed' || page === 'branch';
+  const setup = page === 'idea' || page === 'seed' || page === 'branch';
   const view = active ? 'work' : page === 'welcome' ? 'start' :
     ['offline', 'studio', 'living', 'ideas', 'loom', 'learn', 'about', 'signin'].includes(page) ? page : setup ? 'setup' : 'home';
   for (const name of ['start', 'offline', 'studio', 'living', 'ideas', 'about', 'signin', 'work', 'loom', 'home', 'learn', 'setup']) $(name).hidden = name !== view;
@@ -741,7 +756,7 @@ function route() {
   $('studio-bar').hidden = !ready || (!pilotEnabled && ['start', 'offline', 'about', 'learn', 'studio'].includes(view));
   $('nav-live').ariaCurrent = view === 'living' ? 'page' : null;
   $('nav-welcome').ariaCurrent = view === 'start' ? 'page' : null;
-  const studioTab = pilotEnabled ? (ready ? page === 'seed' : view === 'living') :
+  const studioTab = pilotEnabled ? (ready ? page === 'idea' : view === 'living') :
     offlineWorkspace && ['studio', 'offline'].includes(view);
   $('nav-studio').ariaCurrent = studioTab ? 'page' : null;
   $('nav-ideas').ariaCurrent = view === 'ideas' ? 'page' : null;
@@ -769,9 +784,15 @@ function route() {
   } else window.scrollTo(0, 0);
   if (active && awaitingReview === active.id) {
     awaitingReview = null;
-    if (!guided) reviewProject(active);
+    if (!guided) {
+      if (!isIdea(active)) reviewProject(active);
+    }
     else if (deviceUnavailable) guideStatus('Your draft is saved here. Choose Share to download a handoff.');
     else askGuide();
+  }
+  if (pendingChoice) {
+    if (active?.id === pendingChoice) choosePath(active);
+    pendingChoice = null;
   }
 }
 

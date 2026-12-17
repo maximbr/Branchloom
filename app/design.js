@@ -18,7 +18,7 @@ const design = {
   roles: [
     { label: 'Ideas', icon: 'idea', tasks: [
       { project: 'Garden Shifts', title: 'What would help you volunteer?', hint: 'Start with Maya’s question.', stage: 'imagine', href: '#learn/imagine' },
-      { project: 'Branchloom', title: 'Describe a problem', hint: 'Start a project of your own.', stage: 'imagine', href: '#seed' },
+      { project: 'Branchloom', title: 'Describe a problem', hint: 'Explore an idea before choosing a project.', stage: 'imagine', href: '#idea' },
     ] },
     { label: 'Design', icon: 'pencil', tasks: [
       { project: 'Garden Shifts', title: 'Review the Saturday filter', hint: 'Can you still find a weekday?', stage: 'design', href: '#learn/design' },

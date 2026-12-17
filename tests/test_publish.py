@@ -15,6 +15,12 @@ class Publishing(unittest.TestCase):
             'events': [{'id': 'first'}]
         }
 
+    def test_an_idea_cannot_publish_even_with_a_familiar_project_id(self):
+        with patch.object(publish, 'api') as api:
+            with self.assertRaisesRegex(ValueError, 'no destination'):
+                publish.plan({**self.record, 'flow': {'kind': 'idea'}})
+            api.assert_not_called()
+
     def test_reuse(self):
         with patch.object(publish, 'api', return_value={'parent': {'full_name': 'author/repo'},
                                                        'full_name': 'person/repo'}) as api:

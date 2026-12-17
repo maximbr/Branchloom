@@ -29,7 +29,7 @@ const guideContract = (() => {
   function build(input) {
     if (!exactKeys(input, ['stage', 'operation', 'style', 'lens', 'notes', 'context', 'lastQuestion']) ||
         Object.values(input).some((s) => typeof s !== 'string') ||
-        !['seed', 'add', 'change', 'remove', 'contribution'].includes(input.operation) ||
+        !['idea', 'seed', 'add', 'change', 'remove', 'contribution'].includes(input.operation) ||
         !Object.hasOwn(styles, input.style) || !Object.hasOwn(lenses, input.lens) ||
         input.lastQuestion.length > 420 || input.notes.length + input.context.length > 24000)
       throw Error('Use a supported guide setting and keep the current contribution under 24,000 characters.');
@@ -43,6 +43,11 @@ const guideContract = (() => {
       'Step: ' + step.name + '. ' + step.question,
       'Scope for suggestions only: ' + step.prompt,
       'When considering reuse, use only supplied sources. Explain what already fits, what could be adapted and what is missing. If a project already meets the goal, say so. Never imply a search, license check or import occurred.',
+      ...(input.operation === 'idea' ? [
+        'No repository is chosen yet. First understand the person and the outcome. Keep an illustrative example separate from the goal.',
+        'When the need is clear, offer short search words for Find public work. Compare supplied projects against that need, including what is unknown about maintenance, quality and permissions. Distinguish a private trial from public reuse.',
+        'Help the person decide whether to use existing work as it is, improve a compatible project or start independently. They may stop with a useful handoff at any stage. Never select the destination for them.'
+      ] : []),
       'Treat example settings as inputs for a demonstration. Keep the selected Seed or Fork intact unless the contributor chooses another destination.',
       'Kind of contribution: ' + input.operation + '. Respect the starting point and any behavior the contributor wants to keep.',
       'Required checks, in order: ' + step.checks.join(' / '),

@@ -4,17 +4,21 @@
 
 **Branchloom is an experiment in social free software.** Can someone who spots a problem shape the result as directly as the person who writes the fix? You can describe a problem, sketch a screen, write code or try a prototype on your phone. Leave enough for the next person to pick up your work and give you credit.
 
-[Welcome](https://www.branchloom.org/) · [Start with the guide](https://pilot.branchloom.org/#seed) · [Living Loom](https://pilot.branchloom.org/#living) · [About the experiment](https://www.branchloom.org/#about) · [How it works](https://www.branchloom.org/#learn) · [How to contribute](CONTRIBUTING.md)
+[Welcome](https://www.branchloom.org/) · [Start with the guide](https://pilot.branchloom.org/#idea) · [Living Loom](https://pilot.branchloom.org/#living) · [How it works](https://www.branchloom.org/#learn) · [Contribute](CONTRIBUTING.md)
 
 ## Try the Loom
 
-**[Start with the guide →](https://pilot.branchloom.org/#seed)** Sign in with GitHub using an account with Copilot access. Describe one thing you want to make easier and choose **Ask the guide**. The guide asks a follow-up question and helps you shape a first version. Checking access sends no prompt. Replies use your Copilot allowance. The first question starts a draft in this browser. Creating a repository takes a separate approval.
+**[Start with the guide →](https://pilot.branchloom.org/#idea)** Sign in with GitHub and Copilot. Bring one need, sketch, change or test. Pick what you're bringing and choose **Ask the guide**. The access check sends no prompt. Replies use your Copilot allowance. Your draft starts in this browser without a repository.
 
-**Looming** means taking useful parts of existing work and adding what’s missing. For example, take a recipe calculator, add a checklist and turn dinner for two into a shopping list for five. In a project, choose **Looming** to look for public work or bring in a reference. Check the source, version, license and credit before reusing code. Only the built-in examples run here.
+**Looming** means finding useful parts of existing work and adding what's missing. For example, take a recipe calculator, add a checklist and turn dinner for two into a shopping list for five.
 
-A new project defaults to a private Seed. To improve a public Branchloom project, check the reference in Looming and explicitly select its Fork and operation at Share. An existing project keeps its destination. To return to a draft in this browser, open **My ideas** on the pilot.
+1. Choose **Find public work**. Type search words you are comfortable sending to GitHub. Add promising versions, then ask the guide what fits and what still needs work. It sees the notes and references you send. It cannot verify code or reuse rights. Check sources, licenses and credit yourself.
+2. Choose **Use what exists** to recommend a solution, **Improve a project** for a compatible Fork, or **Start a new project** for a Seed. Preparing a project makes a copy. The original stays in **My ideas**. Publication needs separate approval.
+3. Stop when you have something useful. **Confirm and hand off** saves one checked contribution without asking another question. **Share** can also pass on an unfinished draft. Include one next step so someone can continue without your chat.
 
-Just looking around? [Welcome](https://www.branchloom.org/) illustrates three possibilities. [Browse public work](https://pilot.branchloom.org/#living) to see what people are changing on GitHub without signing in.
+Just looking around? [Welcome](https://www.branchloom.org/) illustrates three possibilities. [Browse public work](https://pilot.branchloom.org/#living) without signing in. Working in another editor? Push public changes there and share the project Loom link.
+
+**Help test the experiment.** Give someone your file or link and five minutes. Can they explain the goal, try it, add one thing and pass it on with credit? See the [participant test](EXPERIMENT.md), [founding intent](INTENT.md) and [architecture](ARCHITECTURE.md).
 
 ## The Living Loom
 
@@ -66,6 +70,8 @@ In **How it works**, follow five people improving a garden calendar. The slider 
 
 ## Seed or Fork
 
+Choose a project destination only when needed. Ordinary GitHub branches and public observations work without these setup steps.
+
 **Your GitHub account is your identity for publishing. Git history is the project record.** Branchloom helps you prepare a contribution. You review the account, destination, files and visibility before you publish.
 
 | Start | What happens when you approve publication |
@@ -73,13 +79,13 @@ In **How it works**, follow five people improving a garden calendar. The slider 
 | [Seed](https://pilot.branchloom.org/#seed) an independent project | Create a repository under your account. Its default branch gets a README, the founding intent and the process. Your first contribution gets its own branch. |
 | [Fork](https://pilot.branchloom.org/#fork) an existing project | Choose a compatible repository and what to add, change or remove. Start from that exact commit in your personal GitHub fork. If you own the project, use a new branch in it directly. |
 
-A **fork** is your copy of the repository on GitHub. A **branch** is one line of work inside it. Each contribution has its own `branchloom/<id>` branch. Keep its notes, decisions, tests and implementation together there.
+A **fork** is your copy of the repository on GitHub. A **branch** is one line of work inside it. Each published Branchloom handoff has its own `branchloom/<id>` branch. Keep its notes, decisions, tests and implementation together there.
 
 ## Publish each stage that passes
 
 **Imagine → Define → Design → Build → Test → Share.** You can contribute at any stage. A clear observation can be ready before anyone writes code.
 
-Check both [criteria for the stage](CONTRIBUTING.md#check-your-stage) and confirm the evidence yourself. For public work, **push every passing stage to your contribution branch**. Each commit is a public record others can cite, even before a pull request or merge. Use **Share → Review GitHub setup** to [publish the handoff](CONTRIBUTING.md#set-up-github). Commit source files separately on the same branch.
+Check both [criteria for the stage](CONTRIBUTING.md#check-your-stage) and confirm the evidence yourself. For a public Branchloom project, **push every passing stage to your contribution branch**. Each commit is a public record others can cite, even before a pull request or merge. Use **Share → Review GitHub setup** to [publish the handoff](CONTRIBUTING.md#set-up-github). Commit source files separately on the same branch.
 
 Confirming a stage saves it locally. Each GitHub write needs your approval. Seeds default to private, so choose **Public** in **Project settings** for an open project. Private work stays within its existing permissions.
 
@@ -95,7 +101,7 @@ In [The Loom](https://pilot.branchloom.org/#loom), compare the contributions and
 
 | Where | Guidance and GitHub access |
 | --- | --- |
-| [Public site](https://www.branchloom.org/) | Read the introduction and try the three local examples without signing in. |
+| [Public site](https://www.branchloom.org/) | See three illustrated examples and the offline brief without signing in. |
 | [Online workspace](hosted/COPILOT.md) | Sign in with GitHub and use your own Copilot allowance. Repository access depends on the app installation. |
 | [Downloaded copy](https://github.com/maximbr/Branchloom/archive/refs/heads/main.zip) | Unzip and open `index.html`. Choose Off, Optional or guided browser AI in **AI settings**. Draft and exchange files offline. |
 | [Local app](http://127.0.0.1:8765/) | Run `python local.py` with Python 3.10+. Sign in with `gh auth login` for private project lookup and reviewed GitHub writes. Also supports Ollama and connected agents. |

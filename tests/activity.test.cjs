@@ -36,6 +36,23 @@ function fixture(routes) {
   return { ...app, seen, scan: (discover, prev) => app.publicActivity.scan(repo, signal, discover, prev) };
 }
 
+test('public search uses an explicit anonymous query, filters results and shares rate limits', async () => {
+  const { publicActivity, seen } = fixture({ search: { items: [root, { ...fork, private: true },
+    { ...root, full_name: 'owner/..' }, { ...root, visibility: 'internal' }], incomplete_results: true } });
+  await assert.rejects(publicActivity.search('   ', signal));
+  assert.equal(seen.length, 0);
+  const found = await publicActivity.search('community & garden', signal);
+  assert.deepEqual(found.items.map(item => item.repo), [repo]);
+  assert.ok(found.partial);
+  assert.equal(new URL(seen[0].url).searchParams.get('q'), 'community & garden is:public archived:false');
+  assert.equal(seen[0].options.credentials, 'omit');
+  assert.equal(seen[0].options.referrerPolicy, 'no-referrer');
+  const blocked = fixture({ search: () => new Response('', { status: 429 }) });
+  await assert.rejects(blocked.publicActivity.search('garden', signal));
+  await assert.rejects(blocked.scan(), /limiting/);
+  assert.equal(blocked.seen.length, 1);
+});
+
 test('parallel work is identified by repo, ref and SHA, with no handoff convention', async () => {
   const routes = { forks: [fork], open: [pr], branches: [main, branch('feature/1', b)],
     rae: [main, branch('feature/1', b), branch('extra', b)] };
@@ -66,15 +83,14 @@ test('parallel work is identified by repo, ref and SHA, with no handoff conventi
   }
 });
 
-test('public source, author and exact version survive export without changing the Seed or granting approval', async () => {
+test('public source, author and exact version survive export without choosing a destination or granting approval', async () => {
   const { scan, livingLoom, loomStudio, stateOf } = fixture({ open: [pr] });
   const data = await scan();
   const idea = loomStudio.fresh('', 'Help with daylight.');
   idea.refs.push(livingLoom.reference(data.requests[0], repo));
   const record = loomStudio.makeRecord(idea);
   const state = stateOf(record);
-  assert.equal(record.flow.kind, 'seed');
-  assert.equal(record.flow.visibility, 'private');
+  assert.deepEqual(record.flow, { kind: 'idea' });
   assert.equal(record.parents.length, 0);
   assert.ok(state.source.includes('https://github.com/rae/night/tree/' + b));
   assert.ok(state.source.includes('https://github.com/sky/day/pull/1'));

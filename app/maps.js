@@ -72,10 +72,10 @@ function showGardenInspector() {
   const data = { stage: exampleStage, author: name };
   if (exampleStage === 'test') Object.assign(data, { expected: ['Jun 15'], observed: ['Jun 8', 'Jun 15'] });
   else data.notes = words.slice(1, -1);
-  const build = link('Build on this →', '#seed');
+  const build = link('Build on this →', '#idea');
   build.className = 'button primary';
   build.onclick = () => {
-    // Offer the example as a starting point without replacing an unfinished Seed.
+    // Offer the example as a starting point without replacing an unfinished idea.
     if (!$('thought').value.trim()) $('thought').value = 'Help volunteers find an open Saturday shift.';
   };
   const fields = Object.entries(data).map(([key, value]) =>
@@ -136,7 +136,7 @@ function drawRecord(item) {
       el('p', entry.data.changes?.notes || entry.data.intent || entry.data.changes?.result || entry.data.at),
       el('p', entry.data.credit || credits(record, state), 'workflow-info'),
       el('pre', JSON.stringify(entry.data, null, 2), 'protocol-info'),
-      el('code', branchName(record), 'workflow-info'),
+      el('code', isIdea(record) ? flowLabel(record) : branchName(record), 'workflow-info'),
       button('Inspect handoff', () => inspect(item), 'link'),
       button('Build on this →', () => branchDialog([item]), 'primary'));
     if (locations.length) panel.append(link('View on GitHub ↗', locations[0]));

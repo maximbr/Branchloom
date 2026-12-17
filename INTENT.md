@@ -10,13 +10,15 @@ Our [founding intent](.branchloom/manifest.js) is that anyone can take a softwar
 | Evidence | Can they tell what was tried and what remains uncertain? |
 | Composition | Can they build on two ideas and trace both origins? |
 
-## Two ways to begin
+## A contribution can start anywhere
 
-Seed gives an independent idea its own identity, even if a similar solution exists. Fork preserves the starting repository and revision and records what someone wants to add, change or remove. Either path can end with a useful draft.
+The original [invitation](https://github.com/maximbr/Branchloom/commit/932de2512ac4fa92b6fdc990584385d8f0026396) is to take an idea for free software as far as you want and leave it understandable, testable and open to continuation. The [Living Loom](README.md#the-living-loom) extends that promise to public work created in any editor.
+
+A useful contribution might be a recommendation to use an existing solution. You can hand off an idea without a repository. For a project, Seed gives it an independent identity. Fork preserves the starting repository, revision and intended change. A third person should be able to tell what came from where.
 
 ## A public history of the work
 
-Your GitHub account is the identity you publish under. For open projects, push each stage that meets both checks to your own contribution branch. A reader should be able to trace the work to a Git commit without relying on the original chat. Confirming a draft and approving a push are separate decisions.
+Your GitHub account is the identity you publish under. Any public GitHub branch or fork can carry work. For open projects using a Branchloom handoff, push each stage that meets both checks to your own contribution branch. A reader should be able to trace the work to a Git commit without relying on the original chat. Confirming a draft and approving a push are separate decisions.
 
 When you bring a working prototype together in The Loom, account for everyone whose work shaped it. Credit the question, sketch, implementation, test and improvements alongside their sources. Even a one-line observation can change what gets built.
 
@@ -24,13 +26,8 @@ Online, the guide helps people express their intent, choose an experiment and de
 
 ## The five-minute test
 
-This is a usability goal. Record the device, browser and guide used for each attempt.
-
-1. Give a newcomer a link and a phone. For the full guided test, use a configured [Copilot pilot](hosted/COPILOT.md), a [Worker deployment](hosted/README.md) or a browser with a compatible model. On an unsupported device, test saving a draft and transferring it instead.
-2. Try a Seed and a Fork separately. Can the person give a concrete example, correct a misunderstanding and pass on useful work in five minutes without knowing Git or writing a prompt?
-3. Switch the focus in **Peek & Tweak**. Check that the same evidence is still required. Can the contributor distinguish an observation from a suggestion?
-4. Give the handoff to someone who missed the conversation. Ask what they would do next. Repeat with AI off. Record elapsed time, requests for help and what carried over.
+Can someone who missed the conversation explain, try, add to and pass on the work with credit? Follow the [experiment plan](EXPERIMENT.md#the-five-minute-test) to record time, assistance, blocked attempts and missing context. The [architecture](ARCHITECTURE.md) describes what the current system can carry between people.
 
 ## Revising the promise
 
-Use **Propose a change** under **How it works**. Preserve the previous wording and show a case where the two versions lead to different decisions. The [founding handoff](contributions/founding.json) and [first exercise](contributions/first-handoff.json) are historical v1 records retained for compatibility testing.
+Choose **Propose a change on GitHub** under [How it works](https://www.branchloom.org/#learn). Preserve the previous wording and show a case where the two versions lead to different decisions. The [founding handoff](contributions/founding.json) and [first exercise](contributions/first-handoff.json) are historical v1 records retained for compatibility testing.
