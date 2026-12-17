@@ -8,6 +8,7 @@ from xml.etree import ElementTree
 
 import local
 import publish
+from automation import smoke
 
 
 ROOT = publish.ROOT
@@ -53,11 +54,11 @@ class RepositoryTests(unittest.TestCase):
             self.assertEqual(meta['og:' + key], meta['twitter:' + key])
         self.assertEqual(meta['og:title'], re.search(r'<title>([^<]+)</title>', html)[1])
         self.assertEqual(meta['og:description'], meta['description'])
-        self.assertEqual(meta['og:image'], home + 'branchloom-social.jpg')
+        self.assertEqual(meta['og:image'], home + smoke.SHARE_IMAGE)
         self.assertEqual(meta['og:image:type'], 'image/jpeg')
-        image = (ROOT / 'branchloom-social.jpg').read_bytes()
+        image = (ROOT / smoke.SHARE_IMAGE).read_bytes()
         self.assertTrue(image.startswith(b'\xff\xd8') and image.endswith(b'\xff\xd9'))
-        self.assertLess(len(image), 600_000)
+        self.assertLess(len(image), 100_000)
 
     def test_only_welcome_is_listed_in_the_sitemap(self):
         home = 'https://' + (ROOT / 'CNAME').read_text().strip() + '/'

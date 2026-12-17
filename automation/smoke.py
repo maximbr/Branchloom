@@ -10,6 +10,7 @@ from urllib.request import build_opener, HTTPRedirectHandler, Request
 PAGES = 'https://www.branchloom.org'
 PILOT = 'https://pilot.branchloom.org'
 RECOVERY = 'https://branchloom-pilot.onrender.com'
+SHARE_IMAGE = 'branchloom-sprout.jpg'
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -47,7 +48,7 @@ def check(revision, read, fetch=get):
         raise ValueError('Pages blocks indexing')
     # Only Pages hosts the public discovery files. Clients fetch the preview
     # directly, without a session or the JavaScript application.
-    for path in ('robots.txt', 'sitemap.xml', 'branchloom-social.jpg'):
+    for path in ('robots.txt', 'sitemap.xml', SHARE_IMAGE):
         asset, headers = fetch(PAGES + '/' + path, revision)
         if asset != read(path):
             raise ValueError(f'Pages asset {path} differs from {revision[:12]}')
@@ -68,7 +69,7 @@ def check(revision, read, fetch=get):
                  'app/paths.js', 'app/core.js', 'app/guide.js', 'app/guide-contract.js', 'app/field-guide.js',
                  'app/field-guide.css', 'app/theme.css', 'app/studio.css', 'app/studio.js', 'app/design.js',
                  'app/designs.js', 'app/examples.js', 'app/discovery.js', 'app/activity.js', 'app/living.js', 'app/learn.js',
-                 'app/shore.webp', 'app/examples.webp'):
+                 'branchloom.svg', 'app/field-guide.webp', 'app/shore.webp', 'app/examples.webp'):
         for name, site in (('Pages', PAGES), ('Render', PILOT), ('Recovery', RECOVERY)):
             if fetch(site + '/' + path, revision)[0] != read(path):
                 raise ValueError(f'{name} asset {path} differs from {revision[:12]}')

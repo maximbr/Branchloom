@@ -580,6 +580,22 @@ def exercise(browser, width, sites, revision, copilot):
             const jpg = new Image();
             jpg.src = get('image');
             await jpg.decode();
+            // Simulate a messaging app taking a 64px center square from a wide card.
+            // Reserve four pixels of paper on each side so neither ribbon is clipped.
+            const canvas = document.createElement('canvas');
+            canvas.width = 128;
+            canvas.height = 64;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(jpg, 0, 0, 128, 64);
+            const pixels = ctx.getImageData(0, 0, 128, 64).data;
+            let painted = 0;
+            for (let i = 0; i < pixels.length; i += 4) {
+                if (Math.min(pixels[i], pixels[i+1], pixels[i+2]) >= 200) continue;
+                const x = i / 4 % 128, y = Math.floor(i / 4 / 128);
+                if (x < 36 || x >= 92 || y < 4 || y >= 60) throw Error('Share artwork outside safe square');
+                painted++;
+            }
+            if (painted < 400) throw Error('Share artwork too small for a thumbnail');
             return [jpg.naturalWidth, jpg.naturalHeight, +get('image:width'), +get('image:height')];
         }""")
         assert dimensions == [1280, 640, 1280, 640], dimensions

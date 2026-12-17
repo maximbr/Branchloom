@@ -1,0 +1,71 @@
+{
+  "protocol": "2.0.0",
+  "project": "branchloom",
+  "process": "collaborative-creation@1.0.0",
+  "extensions": [],
+  "id": "share-thumbnail",
+  "parents": [
+    {
+      "id": "branchloom",
+      "revision": "123671a44f50b5a76455035d92c0119e0aa83925",
+      "repository": "maximbr/Branchloom",
+      "relation": "refines",
+      "title": "Branchloom",
+      "credit": "maximbr/Branchloom contributors",
+      "intent": "Anyone can take a software idea as far as they want, then leave it so others can understand, try, extend or combine it.",
+      "location": "https://github.com/maximbr/Branchloom/tree/123671a44f50b5a76455035d92c0119e0aa83925"
+    }
+  ],
+  "events": [
+    {
+      "id": "f8d1105790aceafded63fdbbf5647fa4",
+      "at": "2026-12-17T17:12:08.877Z",
+      "kind": "branch",
+      "stage": "imagine",
+      "changes": {
+        "notes": "A square chat thumbnail clipped the name and reduced the hands and lettering to a blur. The older dark inks also looked out of place beside the coastal watercolors.",
+        "source": "https://github.com/maximbr/Branchloom/tree/123671a44f50b5a76455035d92c0119e0aa83925"
+      }
+    },
+    {
+      "id": "a637ca0eb4210f2b42181e4b82a2672b",
+      "at": "2026-12-17T17:12:08.879Z",
+      "kind": "edit",
+      "stage": "define",
+      "changes": {
+        "title": "A woven sprout for small previews",
+        "intent": "Recognize the whole symbol when a messaging app crops the invitation to a square. Match the colors of the website at every size.",
+        "notes": "Check both a full card and a square crop. Keep lettering in the card title. Keep the two ribbons distinct at the favicon size.",
+        "source": "https://github.com/maximbr/Branchloom/tree/123671a44f50b5a76455035d92c0119e0aa83925\nhttps://github.com/maximbr/Branchloom/tree/branchloom/share-thumbnail",
+        "credit": "maximbr/Branchloom contributors created the site and the original preview. https://github.com/maximbr/Branchloom/tree/123671a44f50b5a76455035d92c0119e0aa83925\nMax Braitmaiere (@maximbr) reported the cropped preview and asked for a simpler symbol and a lighter palette. OpenAI Codex adapted the artwork with image generation, implemented the icon and checked the crops. https://github.com/maximbr/Branchloom/tree/branchloom/share-thumbnail"
+      }
+    },
+    {
+      "id": "c9d06432a63c0da2f6de498e79dd9c2e",
+      "at": "2026-12-17T17:12:08.879Z",
+      "kind": "edit",
+      "stage": "design",
+      "changes": {
+        "notes": "Use sea glass teal and apricot ribbons with open gaps where they cross. The detailed illustration and lettering belong on the full banner. Retain the shore and example cards as palette references."
+      }
+    },
+    {
+      "id": "105971f011059d100464099244111eb9",
+      "at": "2026-12-17T17:12:08.879Z",
+      "kind": "edit",
+      "stage": "test",
+      "changes": {
+        "notes": "Read the Open Graph image URL from index.html. Compare the middle square at 136, 64 and 40 pixels with the uncropped wide image. Check the icon at 16 pixels and all five portrait crops.",
+        "result": "The sprout stayed inside all three square crops. The 64-pixel sample showed both colors and a clear border. The website share image is 36,766 bytes. The square crop is simulated. A fresh messaging preview still needs a deployed page.",
+        "next": "After release, paste https://www.branchloom.org/ into a message draft. Check whether the full sprout appears and whether the title stays readable."
+      }
+    }
+  ],
+  "flow": {
+    "kind": "branch",
+    "repo": "maximbr/Branchloom",
+    "revision": "123671a44f50b5a76455035d92c0119e0aa83925",
+    "visibility": "public",
+    "change": "change"
+  }
+}
