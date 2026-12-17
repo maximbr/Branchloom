@@ -188,9 +188,9 @@ function parseAddress(raw) {
   return value;
 }
 
-async function publicProject(repo) {
+async function publicProject(repo, pinned) {
   if (!validRepo(repo)) throw Error('Check the repository name.');
-  const revision = (await github(repo + '/commits/HEAD')).sha;
+  const revision = pinned ?? (await github(repo + '/commits/HEAD')).sha;
   if (!validSha(revision)) throw Error('Could not identify the current commit.');
   const manifest = await rawFile(repo, revision, 'manifest.js');
   const meta = projectManifest(manifest);

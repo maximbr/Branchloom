@@ -96,6 +96,12 @@ function showGardenTest(firstBuild) {
 }
 
 function initLearn() {
+  for (const row of loomExamples.shifts(false, false, false)) {
+    const item = el('li');
+    if (row.saturday) item.className = row.places ? 'available' : 'full';
+    item.append(el('span', row.label + ' · ' + row.work), loomExamples.quantity(row.places));
+    $('garden-rows').append(item);
+  }
   $('saturdays').onchange = () => showGardenTest(false);
   $('replay').onclick = () => {
     $('saturdays').checked = true;

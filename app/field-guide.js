@@ -73,6 +73,7 @@ function taskRow(task) {
 
 // File paths and literal labels only. Never include draft contents or remote records.
 const editTargets = {
+  start: { 'Welcome, Looming and Designs': 'app/studio.js, app/examples.js, app/designs.js, app/studio.css' },
   about: { 'Public introduction and sign-in': 'index.html, app/field-guide.css, app/workspace.js, app/pilot.js' },
   home: {
     'Homepage and tasks': 'app/design.js, app/field-guide.js, app/field-guide.css',

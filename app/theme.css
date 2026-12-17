@@ -1,23 +1,23 @@
 /* The shared palette, type, artwork and layout knobs for every view. */
 :root {
-  --paper: #fcf6e9;
-  --ink: #102d1b;
-  --pine: #133e22;
-  --muted: #455d4c;
-  --rule: #a8b09b;
-  --wash: #eef0d9;
-  --clay: #af370d;
-  --peach: #f8e7d3;
-  --night: #0d3522;
+  --paper: #fffefa;
+  --ink: #163e48;
+  --pine: #066e70;
+  --muted: #47656f;
+  --rule: #c7deda;
+  --wash: #e1f5ef;
+  --clay: #a44b2c;
+  --peach: #fff3df;
+  --night: #153f4a;
   --mint: #93efcc;
   --violet: #c1b9ff;
   --apricot: #ffcc89;
   --highlight: #ffc14d;
-  --display: Georgia, 'Times New Roman', serif;
-  --body: 'Trebuchet MS', Arial, sans-serif;
-  --page-width: 1460px;
+  --display: system-ui, sans-serif;
+  --body: system-ui, sans-serif;
+  --page-width: 1220px;
   --page-margin: 3%;
-  --radius: 9px;
+  --radius: 14px;
   --task-width: 56%;
   --artwork: url('field-guide.webp');
   font-family: var(--body);
