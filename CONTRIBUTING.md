@@ -6,9 +6,9 @@ To improve Branchloom itself, [choose Fork](https://pilot.branchloom.org/#fork/m
 
 ## Continue from any editor
 
-[Welcome](https://www.branchloom.org/) is the static introduction. Its examples, sketches and drafts stay in your browser. Go to the [Living Loom](https://pilot.branchloom.org/#living) for live projects. Browse without signing in, copy a starting commit and push your changes to any public branch or fork using the coding tool of your choice. The shared project view checks GitHub automatically.
+[Welcome](https://www.branchloom.org/) is the static introduction. [Start with the guide](https://pilot.branchloom.org/#seed) to talk through an idea with GitHub Copilot. Go to the [Living Loom](https://pilot.branchloom.org/#living) for live projects. Browse without signing in, copy a starting commit and push your changes to any public branch or fork using the coding tool of your choice. The shared project view checks GitHub automatically.
 
-Sign in to pin a version or contribute through Branchloom. For a reviewed handoff from Welcome, download the file, sign in to [Explorer](https://pilot.branchloom.org/#home) and choose **Open handoff**. GitHub activity and Branchloom stage confirmations are separate. The process below applies to creating or continuing a Branchloom handoff.
+Sign in to pin a version or contribute through Branchloom. To use another AI, [prepare a brief offline](https://www.branchloom.org/#offline), review it and copy the text into your chat. To bring a reviewed handoff from the offline editor into the pilot, download the file, sign in to [Explorer](https://pilot.branchloom.org/#home) and choose **Open handoff**. GitHub activity and Branchloom stage confirmations are separate. The process below applies to creating or continuing a Branchloom handoff.
 
 ## Choose where the work belongs
 
@@ -93,7 +93,7 @@ python -m automation.pr_smoke
 ```
 
 The test uses the current checkout. It starts a static server and the hosted
-Python app on temporary loopback ports. Chromium exercises the public story,
+Python app on temporary loopback ports. Chromium exercises the path from Welcome to the first guide reply, offline briefs and clipboard fallback,
 denied and successful sign-in, installation and access updates, a repeated
 callback, draft review, Fork, Explorer, The Loom, Seed, sign-out, recovery on the old host and
 an offline handoff at phone and desktop widths. The browser routes each site

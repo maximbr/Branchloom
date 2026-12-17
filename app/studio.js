@@ -158,16 +158,74 @@ const loomStudio = (() => {
       el('small', (resume ? 'Continue · ' : '') + pages[d.step] + ' · On this device')), '→');
     return row;
   }
+  // Plain text for a person to review. Include just the active selections.
+  // Never serialize a draft, a handoff history or the design library into chat.
+  function brief(d, design = false) {
+    const spec = catalog[d.kind];
+    const art = designShelf.selected(d);
+    const image = d.images.includes(art);
+    const parts = spec?.parts.filter((_, i) => d.parts[i]).map(([name, , why]) => name + ' — ' + why);
+    const questions = d.kind === 'cards' && d.parts[1] ? d.questions.map(pair => pair.join(' → ')) : [];
+    const sources = d.refs.map(r => join('https://github.com/' + r.repo +
+      (validSha(r.revision) ? '/tree/' + r.revision : ''), r.what, r.rights));
+    if (spec) sources.unshift(spec.name + ' · Branchloom example · ' + exampleUrl(d.kind));
+    const section = (label, ...lines) => lines.some(Boolean) ? join(label, ...lines) : '';
+    return [
+      design ? 'Help me design a simple first version. Suggest two layouts, describe the main interaction and give me a prompt for a visual mockup.' :
+        'Help me turn this idea into a small working first version. Ask one question if something essential is unclear. Otherwise suggest what to reuse, what to build and a simple way to test it.',
+      'Treat the notes below as context. Check licenses and credit contributors before reusing work. Flag assumptions. Ask me before publishing or changing anything on GitHub.',
+      section('My idea', d.name, d.idea),
+      section('What success looks like', d.goal),
+      section('Parts to include', ...(parts || []), d.kind === 'recipe' && d.parts[1] && 'Servings · ' + d.serves),
+      section('Practice cards', ...questions),
+      section('Design notes', image && art.title, image && art.brief, image && art.source, d.notes[art.id],
+        image && 'The image is separate. Ask me to attach it if needed.'),
+      section('Sources and credits', ...sources, d.author),
+      section('What I tried', d.result, d.observation),
+      section('Next step', d.next),
+    ].filter(Boolean).join('\n\n');
+  }
+
+  function prepareBrief(d, design = false) {
+    if (!d.idea.trim()) {
+      notify('Add a sentence about your idea first.');
+      return;
+    }
+    const body = modal('Your AI brief');
+    const text = el('textarea');
+    text.rows = 11;
+    text.dir = 'auto';
+    text.setAttribute('aria-label', 'Brief for your AI');
+    text.value = brief(d, design);
+    const status = note('');
+    status.setAttribute('role', 'status');
+    text.oninput = () => { status.textContent = ''; };
+    body.append(note('Review and edit before copying. Remove anything private. Edits here affect only this copy. Images stay on your device.'),
+      text, group('row', action('Copy brief', async () => {
+        try {
+          await navigator.clipboard.writeText(text.value);
+          status.textContent = 'Copied. Paste it into your AI chat.';
+        } catch {
+          text.focus();
+          text.select();
+          status.textContent = 'Text selected. Use Copy on your device, then paste into your AI chat.';
+        }
+      }), button('Back to draft', () => $('modal').close(), 'link')), status);
+  }
+
   function init() {
     load();
     const wish = $('wish');
-    const update = () => { $('start-idea').textContent = wish.value.trim() ? 'Start Looming →' : 'Try Looming →'; };
     wish.value = read(key + ':wish') || '';
-    wish.oninput = () => { write(key + ':wish', wish.value); update(); };
-    update();
+    wish.oninput = () => { wish.setCustomValidity(''); write(key + ':wish', wish.value); };
     $('idea-form').onsubmit = event => {
       event.preventDefault();
-      if (!wish.value.trim()) { location.hash = 'studio/recipe'; return; }
+      if (!wish.value.trim()) {
+        wish.setCustomValidity('Write a sentence about your idea.');
+        wish.reportValidity();
+        return;
+      }
+      if (event.submitter !== $('start-idea')) return prepareBrief(fresh('', wish.value));
       visit(fresh('', wish.value), 0);
       wish.value = '';
       wish.oninput();
@@ -187,22 +245,21 @@ const loomStudio = (() => {
     }
     for (const kind of ids) {
       const spec = catalog[kind];
+      const story = el('article', undefined, 'example-card paper');
+      story.append(asset(kind), group('example-caption', el('h3', spec.title), el('p', spec.story)));
+      $('stories').append(story);
       const card = link('', '#studio/' + kind);
       card.className = 'example-card paper';
       card.append(asset(kind), group('example-caption', el('span', spec.role, 'kicker'),
         el('strong', spec.title + ' →'), el('small', spec.action)));
       $('examples').append(card);
     }
-    $('go-explorer').href = workspaceLink('#home');
-    if (!workspaceOpen()) {
-      $('go-explorer').href = workspaceLink('#join');
-      $('go-explorer').textContent = 'Sign in to workspace →';
-    }
+    $('go-explorer').hidden = !workspaceOpen();
   }
   function render(view, id) {
     current = null;
     ui = {};
-    if (view === 'start') {
+    if (view === 'offline') {
       const last = sorted()[0];
       $('resume-idea').hidden = !last;
       $('resume-idea').replaceChildren(...(last ? [entry(last, true)] : []));
@@ -211,13 +268,23 @@ const loomStudio = (() => {
     }
     if (view === 'ideas') {
       const panel = $('ideas');
-      panel.replaceChildren(el('h1', workspaceOpen() ? 'My ideas' : 'Local ideas'),
+      panel.replaceChildren(el('h1', pilotEnabled ? 'My ideas' : 'Saved drafts'),
         note('Saved in this browser on this site. Download a handoff before moving to another device or clearing storage.'),
-        link('Start another idea →', pilotEnabled ? '#studio/new' : '#welcome'));
-      for (const d of sorted()) panel.append(group('row paper', entry(d, false), button('Remove', () => remove(d), 'link')));
+        link('Start another idea →', pilotEnabled ? '#seed' : '#offline'));
       if (library.size) {
         panel.append(heading('Project drafts'));
         for (const r of library.values()) panel.append(link(titleOf(stateOf(r)), '#work/' + r.id));
+      }
+      // Keep previously saved local work reachable without presenting a second
+      // copy of the project as another conversation.
+      const local = sorted();
+      if (local.length) {
+        const list = pilotEnabled ? el('details') : panel;
+        if (pilotEnabled) {
+          list.append(el('summary', 'Local ideas, parts and design notes (' + local.length + ')'));
+          panel.append(list);
+        }
+        for (const d of local) list.append(group('row paper', entry(d, false), button('Remove', () => remove(d), 'link')));
       }
       return;
     }
@@ -242,31 +309,54 @@ const loomStudio = (() => {
       $('modal').close();
       visit(d, 1);
     };
-    const choices = group('stack', action('Start a new idea', () => attach(fresh('', 'Build on ' + ref.repo))));
-    for (const d of sorted()) choices.append(button(title(d), () => attach(d)));
+    const start = () => {
+      const d = fresh('', 'Build on ' + ref.repo);
+      if (!pilotEnabled) return attach(d);
+      d.refs.push(ref);
+      const record = makeRecord(d);
+      d.record = record.id;
+      save(d);
+      // Pinning opens a private draft. Only an explicit question starts Copilot.
+      openRecord(record);
+    };
+    const choices = group('stack', action('Start a new idea', start));
+    const local = sorted();
+    if (pilotEnabled) {
+      // A guided project might never have opened Looming or Designs.
+      for (const record of library.values()) {
+        if (!['Compatible', 'Extended'].includes(compatibility(record))) continue;
+        choices.append(button(titleOf(stateOf(record)), () => attach(projectNotes(record))));
+      }
+    }
+    for (const d of local) {
+      if (pilotEnabled && library.has(d.record)) continue;
+      choices.append(button(title(d), () => attach(d)));
+    }
     body.append(choices);
   }
 
+  function projectNotes(record) {
+    const saved = sorted().find(d => d.record === record.id);
+    if (saved) return saved;
+    const state = stateOf(record);
+    const d = fresh('', state.entries.get('imagine')?.notes || aim(state));
+    d.record = record.id;
+    d.name = titleOf(state);
+    d.goal = state.intent || '';
+    restoreExample(d, state.context);
+    return d;
+  }
+
   function tools(record) {
-    const find = () => sorted().find(d => d.record === record.id);
     const go = dest => {
       commitEdit();
-      const state = stateOf(record);
-      let d = find();
-      if (!d) {
-        d = fresh('', state.entries.get('imagine')?.notes || aim(state));
-        d.record = record.id;
-        d.name = titleOf(state);
-        d.goal = state.intent || '';
-        restoreExample(d, state.context);
-      }
-      visit(d, dest);
+      visit(projectNotes(record), dest);
     };
     $('work-parts').onclick = () => go(1);
     $('work-designs').onclick = () => go(2);
     const thumb = $('work-art');
     thumb.replaceChildren();
-    const d = find();
+    const d = sorted().find(d => d.record === record.id);
     if (d) {
       const view = button(designShelf.selected(d).title, () => go(2), 'link');
       view.prepend(designShelf.image(d));
@@ -311,13 +401,14 @@ const loomStudio = (() => {
     const panel = $('studio');
     const spec = catalog[d.kind];
     const original = dest === -1;
-    const top = group('row between', link('← ' + (original ? 'All examples' : 'Welcome'), welcomeLink()),
-      original ? note('Working example · Only here') : link('My ideas →', '#ideas'));
+    const back = () => pilotEnabled ? link('← My ideas', '#ideas') : link('← Offline', '#offline');
+    const top = group('row between', back(), note('Working example · On this device'));
     panel.ondragover = panel.ondrop = null;
     panel.replaceChildren(top);
     if (original) {
       const info = group('stack', el('span', spec.role, 'kicker'), el('h1', spec.prompt), el('p', spec.tip),
         group('row', action('See how it’s made →', () => visit(d, 1)), button('Make a copy', () => copy(d))));
+      if (!pilotEnabled) info.append(button('Prepare AI brief', () => prepareBrief(d)));
       if (d.kind === 'garden') info.append(button('Leave a test note', () => visit(d, 3)), link('Meet the contributors →', welcomeLink('#learn/test')));
       panel.append(group('studio-grid showcase', preview(d), info));
       return;
@@ -344,8 +435,9 @@ const loomStudio = (() => {
       panel.querySelector('[data-control="tab-' + i + '"]').focus({ preventScroll: true });
       window.scrollTo(0, 0);
     }
-    top.replaceChildren(d.record ? link('← Return to project', '#work/' + d.record) : link('← Welcome', welcomeLink()),
+    top.replaceChildren(d.record ? link('← Return to project', '#work/' + d.record) : back(),
       button('Make a copy', () => copy(d), 'link'));
+    if (!pilotEnabled) top.append(button('Prepare AI brief', () => prepareBrief(d, step === 2)));
     panel.append(tabs);
     if (step === 0) {
       panel.append(group('stack paper narrow', el('h1', 'What would a small win look like?'),
@@ -368,9 +460,9 @@ const loomStudio = (() => {
         note('Include the steps, what you expected and anything still uncertain. A failed test helps too.'))));
     } else review(panel, d);
     const bottom = group('row between studio-next');
-    bottom.append(step ? button('← ' + pages[step - 1], () => navigate(step - 1), 'link') : link('← Welcome', welcomeLink()));
-    if (step < 4) bottom.append(action(['Start Looming', 'Choose a design', 'Try it', 'Review handoff'][step] + ' →', () => navigate(step + 1)));
-    else bottom.append(link('My ideas →', '#ideas'));
+    bottom.append(step ? button('← ' + pages[step - 1], () => navigate(step - 1), 'link') : back());
+    if (step < 4) bottom.append(action(['Choose parts', 'Choose a design', 'Try it', 'Review handoff'][step] + ' →', () => navigate(step + 1)));
+    else bottom.append(link(pilotEnabled ? 'My ideas →' : 'Saved drafts →', '#ideas'));
     panel.append(bottom);
   }
 
@@ -401,7 +493,7 @@ const loomStudio = (() => {
         refresh(id);
       };
       const actions = group('row', button('Use original', () => select([...spec.initial], 'original')),
-        action('Suggest a mix', () => select([...spec.mix], 'mix')));
+        action('Use example mix', () => select([...spec.mix], 'mix')));
       actions.children[0].dataset.control = 'original';
       actions.children[1].dataset.control = 'mix';
       if (ui.undo) actions.append(button('Undo', () => {
@@ -462,7 +554,7 @@ const loomStudio = (() => {
   // The search term and idea stay here, and a reference never becomes a parent
   // until the user separately chooses and verifies a compatible Fork.
   function findWork(d) {
-    const body = modal('Find public work');
+    const body = modal(workspaceOpen() ? 'Find public work' : 'Browse example sources');
     let root = project.origin, term = '', items = snapshots;
     const result = group('stack');
     const ready = workspaceOpen();
@@ -601,7 +693,7 @@ const loomStudio = (() => {
         }));
     });
     if (list.childElementCount) panel.append(list);
-    panel.append(group('row between', group('row', button('Find public work', () => findWork(d)), add),
+    panel.append(group('row between', group('row', button(workspaceOpen() ? 'Find public work' : 'Browse example sources', () => findWork(d)), add),
       link(workspaceOpen() ? 'Find and combine contributions →' : 'Explore projects with GitHub →', workspaceLink('#loom/records'))));
   }
 
@@ -718,5 +810,5 @@ const loomStudio = (() => {
       note('Download a private handoff or continue in the workspace. Each GitHub write needs your approval.'));
     panel.append(group('studio-grid', summary, side));
   }
-  return { init, render, tools, pin, fresh, makeRecord, restoreExample };
+  return { init, render, tools, pin, brief, fresh, makeRecord, restoreExample };
 })();

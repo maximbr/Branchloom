@@ -14,7 +14,11 @@ Try asking for one visible outcome at a time.
 
 ## Welcome and the Loom
 
-Welcome is the static public entry on www. Its examples and drafts run locally. Keep live GitHub reads on pilot.branchloom.org, with clear guest and signed-in states. Account-bound actions open only after sign-in. Keep Welcome, How it works and About linked back to www. Keep a single question above the composer. The three examples make different levels of participation clear through an action. Keep **Use it as it is**, **Make it yours** and **Help improve it** distinct.
+Welcome is the static introduction on www. Give visitors one primary action, **Start with the guide**. Show the outcomes of three examples without an input box or interactive example cards. Link to public work for people who want to browse. Keep **Work offline** secondary.
+
+The guide opens the same first question on pilot.branchloom.org after GitHub sign-in and a Copilot access check. A person must choose **Ask the guide** to send an idea. Live GitHub reads belong on the pilot. Guests can browse public work. Account actions require sign-in. Welcome, How it works, About and the offline brief link back to www.
+
+The offline editor starts at `#offline`. It prepares editable text for someone to paste into their own AI. Include selected notes and sources. Exclude image bytes and draft history. Keep **Use it as it is**, **Make it yours** and **Help improve it** as distinct examples there.
 
 | Area | Files and behavior |
 | --- | --- |
@@ -25,7 +29,7 @@ Welcome is the static public entry on www. Its examples and drafts run locally. 
 | Design versions | [app/designs.js](app/designs.js) holds the selected version, local notes and image previews. The cover in the guide opens this same collection. File bytes live in IndexedDB under a scoped key. No image-generation service is called. |
 | Checks | [Studio tests](tests/studio.test.cjs) and [browser smoke](automation/pr_smoke.py) cover the examples, images, source selection, handoff transfer and older paths. |
 
-The public views organize the conversation. **Idea** informs Imagine and Define. **Looming** is available from any project step. **Design**, **Try it** and **Share** prepare material for Design, Build, Test and Share. The six actual checks still come from the installed process. The local composition can add notes to a project after review. It cannot confirm a step.
+The optional project tools and offline editor organize the supporting material. **Idea** informs Imagine and Define. **Looming** is available from any project step. **Design**, **Try it** and **Share** prepare material for Design, Build, Test and Share. The six actual checks still come from the installed process. The local composition can add notes to a project after review. It cannot confirm a step.
 
 Use a fresh handoff to transfer chosen settings. The readable context includes a version of the settings as plain JSON on one line. The editor restores only allowlisted example inputs. Device IDs, executable code and remote attachments are never loaded from it. The full project history remains available for review, including superseded settings and removed text.
 
@@ -68,4 +72,4 @@ For cumulative learning chapters use `data-min="1"` for Workflow or `data-min="2
 
 Keep [assets.json](app/assets.json) in sync with the scripts, styles and preloads in the entry page. Use relative URLs and deferred scripts so opening a downloaded copy works offline. Keep presentation data local to the checkout. Never load executable customization from scanned projects.
 
-Run the [repository checks](CONTRIBUTING.md#repository-checks). Try the same task at phone and desktop widths, switch detail levels, follow a contributor into The Loom, then open a real record and verify its sources. Reopen [the legacy handoff](contributions/first-handoff.json). Verify Pages opens Welcome, the three examples work signed out, and About links to Render. Check a handoff from a guest in the signed-in workspace. Check the local checkout still offers customization and AI settings. Deployments use [the shared release branch](hosted/COPILOT.md#shared-release-branch).
+Run the [repository checks](CONTRIBUTING.md#repository-checks). Try the same task at phone and desktop widths, switch detail levels, follow a contributor into The Loom, then open a real record and verify its sources. Reopen [the legacy handoff](contributions/first-handoff.json). Follow the main Welcome action through sign-in and the first reply. Check the three offline examples signed out, edit and copy a brief, then test manual selection with clipboard access blocked. Check a handoff from a guest in the signed-in workspace. Check the local checkout still offers customization and AI settings. Deployments use [the shared release branch](hosted/COPILOT.md#shared-release-branch).

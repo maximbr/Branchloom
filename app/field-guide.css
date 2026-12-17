@@ -292,11 +292,8 @@
 #meet .portrait { width: 80%; margin: 0 auto .38em; border: 3px solid var(--night); }
 #meet a:is(:hover,:focus-visible) .portrait { outline: 3px solid var(--highlight); }
 #meet small { display: block; color: var(--mint); font: normal clamp(.76rem,1vw,1rem)/1.4 var(--body); }
-.ways { display: grid; grid-template-columns: repeat(2,1fr); padding: 2.6vw 0; }
-.ways > div { display: flex; align-items: start; flex-direction: column; }
-.ways > div:first-child { padding-right: 4vw; border-right: 1px solid var(--rule); }
-.ways > div + div { padding-left: 4vw; }
-.ways p:not(.eyebrow) { margin-bottom: 1.25rem; max-width: 35em; flex: 1; }
+.ways { display: grid; gap: 1.5rem; padding: max(1.45rem, 2.6vw) 0; }
+.ways p:not(.eyebrow) { margin-bottom: 1.25rem; max-width: 35em; }
 .ways .row { gap: 1rem; }
 .text-link { text-decoration: underline; text-underline-offset: .2em; }
 #recovery, #signin { padding-block: 6vh; }
@@ -320,9 +317,6 @@ body.workspace header nav { gap: 2vw; font-size: clamp(1rem, 1.45vw, 1.38rem); }
 @media (max-width: 780px) {
   #about .hero { padding: 1.5rem 0 .6rem; }
   #about h1, #signin h1 { font-size: clamp(2rem, 10vw, 3.65rem); }
-  .ways { grid-template-columns: 1fr; padding: 0; }
-  .ways > div:first-child, .ways > div + div { padding: 1.45rem 0; border: none; }
-  .ways > div + div { border-top: 1px solid var(--rule); }
   #signin { padding-block: 2rem 1rem; }
   #meet .portrait { width: 100%; }
   #meet small { display: none; }

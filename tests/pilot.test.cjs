@@ -154,15 +154,15 @@ test('public routes and examples never initialize the workspace or follow arbitr
   const win = { addEventListener() {}, scrollTo() {} };
   for (const pilot of [false, true]) {
     const guest = setup(location, doc, win, pilot, false, null);
-    for (const hash of ['', '#welcome', '#studio/recipe', '#ideas', '#about', '#learn', '#seed', '#home', '#branch/a/b', '#fork', '#work/123', '#loom/test', '#living/ada/garden', '#join/ada/garden']) {
+    for (const hash of ['', '#welcome', '#offline', '#studio/recipe', '#ideas', '#about', '#learn', '#seed', '#home', '#branch/a/b', '#fork', '#work/123', '#loom/test', '#living/ada/garden', '#join/ada/garden']) {
       location.hash = hash;
       location.target = '';
       guest.route();
-      if (pilot && ['#welcome', '#about', '#learn'].includes(hash)) {
+      if (pilot && ['#welcome', '#offline', '#about', '#learn'].includes(hash)) {
         assert.equal(location.target, site + '/' + hash);
         continue;
       }
-      const pages = { '': 'start', '#welcome': 'start', '#studio/recipe': 'studio', '#ideas': 'ideas', '#about': 'about', '#learn': 'learn' };
+      const pages = { '': 'start', '#welcome': 'start', '#offline': 'offline', '#studio/recipe': 'studio', '#ideas': 'ideas', '#about': 'about', '#learn': 'learn' };
       const workspace = { '#living/ada/garden': 'living' };
       assert.equal(doc.view, (pilot ? workspace : pages)[hash] || 'signin');
       assert.ok(['home', 'work', 'setup', 'loom'].every(name => elements[name].hidden));

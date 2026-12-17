@@ -16,7 +16,7 @@ from playwright.sync_api import expect, sync_playwright
 from automation import smoke
 from hosted import pilot, preview
 from publish import ROOT
-from tests.test_pilot import auto_catalog, copilot_account, record
+from tests.test_pilot import NOTES, REPLY, auto_catalog, copilot_account, record
 
 REPO = 'maximbr/Branchloom'
 LOOPBACK = '127.0.0.1'
@@ -70,11 +70,25 @@ def try_examples(page, view, revision):
         page.locator('#examples a[href="#studio/' + kind + '"]').click()
         view('studio')
 
-    def home():
+    def offline():
         page.locator('#nav-welcome').click()
         view('start')
+        page.locator('#offline-link').click()
+        view('offline')
 
+    offline()
     page.locator('#wish').fill('Keep this idea while I explore')
+    page.locator('#prepare-brief').click()
+    dialog = page.locator('#modal')
+    brief = dialog.get_by_label('Brief for your AI')
+    expect(brief).to_have_value(re.compile('Keep this idea while I explore'))
+    brief.fill('Reviewed text only')
+    page.evaluate('''() => Object.defineProperty(navigator, 'clipboard', {
+        configurable: true, value: {writeText: async t => {window.copied = t;}}
+    })''')
+    dialog.get_by_role('button', name='Copy brief').click()
+    assert page.evaluate('window.copied') == 'Reviewed text only'
+    page.locator('#close').click()
     example('recipe')
     press('5')
     expect(studio).to_contain_text('600 g')
@@ -87,7 +101,7 @@ def try_examples(page, view, revision):
     expect(studio).to_contain_text('1 of 4 checked')
     press('Make a copy')
     studio.get_by_label('Working title').fill('Meal with friends')
-    press('Start Looming →')
+    press('Choose parts →')
     press('8')
     expect(studio).to_contain_text('960 g')
     press('Design')
@@ -102,6 +116,14 @@ def try_examples(page, view, revision):
     view('studio')
     expect(studio.get_by_label('Notes for A study')).to_have_value('More space for the title')
     expect(studio.locator('.preview-heading canvas')).to_be_visible()
+    press('Prepare AI brief')
+    expect(brief).to_have_value(re.compile('More space for the title'))
+    assert 'base64' not in brief.input_value()
+    page.evaluate("() => Object.defineProperty(navigator, 'clipboard', {value: undefined})")
+    dialog.get_by_role('button', name='Copy brief').click()
+    expect(dialog.get_by_role('status')).to_contain_text('Text selected')
+    assert brief.evaluate('e => e.selectionStart === 0 && e.selectionEnd === e.value.length')
+    page.locator('#close').click()
     press('Share')
     press('Review file and credits →')
     with page.expect_download() as result:
@@ -116,7 +138,7 @@ def try_examples(page, view, revision):
     view('ideas')
     page.locator('#ideas .idea-row').filter(has_text='Chickpea salad').click()
     expect(studio).to_contain_text('600 g')
-    home()
+    offline()
     expect(page.locator('#wish')).to_have_value('Keep this idea while I explore')
 
     example('cards')
@@ -133,7 +155,7 @@ def try_examples(page, view, revision):
     press('Retry missed cards (1)')
     expect(studio.locator('.flash h3')).to_have_text('שלום <input>')
     expect(studio.locator('.flash')).to_contain_text('1 left')
-    home()
+    offline()
 
     example('garden')
     expect(studio.locator('[data-control=shift-8]')).to_be_disabled()
@@ -147,24 +169,28 @@ def try_examples(page, view, revision):
     studio.get_by_label('What happened?').fill('The first version showed a full Saturday.')
     press('Share')
     expect(studio).to_contain_text('The first version showed a full Saturday.')
-    home()
+    offline()
     page.locator('#start-idea').click()
     view('studio')
     expect(studio.get_by_label('Your idea', exact=True)).to_have_value('Keep this idea while I explore')
-    press('Start Looming →')
-    press('Find public work')
+    press('Choose parts →')
+    press('Browse example sources')
     expect(dialog.get_by_role('button', name='Scan GitHub')).to_have_count(0)
     expect(dialog).to_contain_text('Static examples')
     dialog.get_by_role('button', name='Add reference').first.click()
     expect(studio).to_contain_text('Local reference')
     expect(studio.get_by_role('button', name='Check public project')).to_have_count(0)
     expect(studio.get_by_text('See live work →').first).to_have_attribute('href', re.compile('^' + smoke.PILOT + '/#living/'))
-    home()
+    offline()
     return data
 
 
 def try_workspace_sources(page, view, revision):
     page.locator('#nav-studio').click()
+    view('setup')
+    expect(page.locator('#thought')).to_be_visible()
+    # Legacy example links still let a contributor check a source.
+    page.goto(smoke.PILOT + '/#studio/recipe')
     view('studio')
     studio = page.locator('#studio')
     dialog = page.locator('#modal')
@@ -172,8 +198,9 @@ def try_workspace_sources(page, view, revision):
     def press(name):
         studio.get_by_role('button', name=name, exact=True).click()
 
+    press('Make a copy')
     studio.get_by_label('Your idea', exact=True).fill('Explore public work')
-    press('Start Looming →')
+    press('Choose parts →')
     press('Find public work')
     dialog.get_by_role('button', name='Scan GitHub').click()
     expect(dialog.get_by_role('status')).to_contain_text(REPO + ' · ')
@@ -258,8 +285,12 @@ def try_living(browser, width, sites, revision):
         page.clock.install()
         page.goto(smoke.PAGES + '/')
         assert not reads
-        expect(page.locator('#site-label')).to_contain_text('Static examples')
-        expect(page.locator('#site-action')).to_have_attribute('href', smoke.PILOT + '/#join')
+        expect(page.locator('#start-guide')).to_have_attribute('href', smoke.PILOT + '/#seed')
+        expect(page.locator('#start .primary')).to_have_count(1)
+        expect(page.locator('#stories article')).to_have_count(3)
+        expect(page.locator('#stories a, #stories button')).to_have_count(0)
+        expect(page.locator('#idea-form')).to_be_hidden()
+        expect(page.locator('#nav-ideas')).to_be_hidden()
         page.locator('#start-live').click()
         expect(page).to_have_url(smoke.PILOT + '/#living')
         expect(page.locator('#nav-welcome')).to_have_attribute('href', smoke.PAGES + '/#welcome')
@@ -293,6 +324,9 @@ def try_living(browser, width, sites, revision):
         page.locator('#living-query').fill('fix/labels')
         result.get_by_role('button', name='Pin to idea').click()
         page.locator('#modal').get_by_role('button', name='Start a new idea').click()
+        expect(page.locator('#work')).to_be_visible()
+        expect(page.locator('#source')).to_have_value(re.compile(tip))
+        page.locator('#work-parts').click()
         studio = page.locator('#studio')
         expect(studio).to_contain_text('Pinned at ' + tip[:8])
         old = tip
@@ -300,6 +334,20 @@ def try_living(browser, width, sites, revision):
         page.clock.fast_forward(15 * 60000)
         expect(studio).to_contain_text('This branch changed')
         expect(studio.locator(f'a[href$="/tree/{old}"]').first).to_be_visible()
+        # A guided project with no local design board should be a pin target too.
+        handoff = record()
+        handoff['events'][0]['changes']['title'] = 'My existing idea'
+        page.locator('#file').set_input_files(dict(name='existing.json', mimeType='application/json',
+                                                  buffer=json.dumps(handoff).encode()))
+        expect(page).to_have_url(smoke.PILOT + '/#work/garden')
+        page.goto(smoke.PILOT + '/#living/sam/calendar')
+        page.locator('#living-query').fill('fix/labels')
+        result.get_by_role('button', name='Pin to idea').click()
+        page.locator('#modal').get_by_role('button', name='My existing idea').click()
+        expect(studio).to_contain_text('Pinned at ' + tip[:8])
+        studio.get_by_text('← Return to project').click()
+        expect(page).to_have_url(smoke.PILOT + '/#work/garden')
+        expect(page.locator('#source')).not_to_have_value(re.compile(tip))
         page.locator('#nav-welcome').click()
         expect(page.locator('#start')).to_be_visible()
         count = len(reads)
@@ -390,6 +438,36 @@ def exercise(browser, width, sites, revision, copilot):
     def view(name):
         expect(page.locator('body')).to_have_attribute('data-view', name)
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'Overflow at {width}px in {name}'
+        assert not errors, errors
+
+    # Go through the real sign-in and prompt validation routes on our local
+    # builds. Mock only the external GitHub and Copilot boundaries.
+    with browser.new_context(viewport={'width': width, 'height': 850}, service_workers='block') as context:
+        context.route(re.compile(r'^https?://'), intercept)
+        page = context.new_page()
+        page.on('pageerror', lambda error: errors.append(str(error)))
+        page.goto(smoke.PAGES + '/')
+        view('start')
+        page.locator('#start-guide').click()
+        expect(page).to_have_url(smoke.PILOT + '/#seed')
+        view('signin')
+        page.locator('#pilot-login').click()
+        view('setup')
+        expect(page.locator('#thought')).to_be_visible()
+        expect(page.locator('#new-project')).to_be_hidden()
+        expect(page.locator('#setup-nav')).to_be_hidden()
+        expect(page.locator('#seed #guide-privacy')).to_contain_text('GitHub Copilot')
+        expect(page.locator('#visibility')).to_have_value('private')
+        page.locator('#thought').fill(NOTES)
+        assert not actions
+        with patch.object(pilot.copilot_guide, 'reply', return_value=REPLY) as model:
+            page.locator('#start-seed').click()
+            view('work')
+            expect(page.locator('#guide-question')).to_have_text(REPLY['question'])
+            model.assert_called_once()
+            assert model.call_args.args[2] == NOTES
+        assert actions == ['/api/guide'], actions
+        actions.clear()
         assert not errors, errors
 
     with browser.new_context(viewport={'width': width, 'height': 850}, service_workers='block') as context:
@@ -561,7 +639,11 @@ def exercise(browser, width, sites, revision, copilot):
         view('signin')
 
         page.goto((ROOT / 'index.html').as_uri())
-        view('start')
+        view('offline')
+        page.locator('#wish').fill('A tool for a class trip')
+        page.locator('#prepare-brief').click()
+        expect(page.get_by_label('Brief for your AI')).to_have_value(re.compile('A tool for a class trip'))
+        page.locator('#close').click()
         page.locator('#go-explorer').click()
         view('home')
         page.locator('#offline-options').click()
@@ -618,7 +700,7 @@ def exercise(browser, width, sites, revision, copilot):
         expect(page.locator('#keep-guide')).to_be_enabled()
         view('work')
         assert not errors, errors
-    print(f'Welcome, three examples, local designs, handoff transfer, public pages, denied and approved sign-in, installation, updates, replay, Fork, Explorer, Loom, Seed, sign-out, recovery, offline handoff and guided replies passed at {width}px')
+    print(f'Welcome to guide, editable offline briefs, clipboard fallback, three examples, local designs, handoff transfer, public pages, denied and approved sign-in, installation, updates, replay, Fork, Explorer, Loom, Seed, sign-out, recovery, offline handoff and guided replies passed at {width}px')
 
 
 def main():

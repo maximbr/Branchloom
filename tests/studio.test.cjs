@@ -9,6 +9,38 @@ const { examples, studio, project, validate, stateOf, checkpoint } = new Functio
   '\nreturn { examples: loomExamples, studio: loomStudio, project, validate, stateOf, checkpoint };'
 )();
 
+test('a one-sentence offline brief works without an example, account or design', () => {
+  const idea = 'Help our group plan a trip.';
+  const text = studio.brief(studio.fresh('', idea));
+  assert.ok(text.includes(idea));
+  assert.match(text, /what to reuse, what to build/);
+  assert.match(text, /Ask me before publishing/);
+  assert.doesNotMatch(text, /Design notes|Sources and credits|undefined|null|Shoreline/);
+});
+
+test('the editable design brief includes the selected notes and credit, never image data or draft history', () => {
+  const d = studio.fresh('cards');
+  d.parts[1] = true;
+  d.questions.push(['שלום', 'Hello']);
+  d.cover = 'internal-image-id';
+  d.images.push({ id: d.cover, title: 'Two columns', brief: 'Large type', source: 'Artist', bytes: 'data:image/png;base64,abc' },
+    { id: 'unused', title: 'Earlier version', source: 'Other artist' });
+  d.notes = { [d.cover]: 'Allow for longer translations', unused: 'Private note' };
+  d.history = ['Removed text'];
+  d.author = 'Teacher';
+  const revision = 'a'.repeat(40);
+  d.refs.push({ repo: 'maker/deck', revision, what: 'Layout', rights: 'Credit the author' });
+  const before = structuredClone(d);
+  const text = studio.brief(d, true);
+  for (const part of ['Suggest two layouts', 'שלום → Hello', 'Two columns', 'Large type', 'Artist',
+    'Allow for longer translations', 'Teacher', 'https://github.com/maker/deck/tree/' + revision, 'Layout', 'Credit the author'])
+    assert.ok(text.includes(part), part);
+  assert.doesNotMatch(text, /internal-image-id|data:image|Earlier version|Other artist|Private note|Removed text/);
+  assert.deepEqual(d, before);
+  d.parts[1] = false;
+  assert.doesNotMatch(studio.brief(d), /שלום|Hello|\n\nPractice cards\n/);
+});
+
 test('scaling is reversible, independent of shopping state and input order', () => {
   const draft = studio.fresh('recipe');
   draft.bought = [1];

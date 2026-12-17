@@ -57,9 +57,15 @@ function initGuide() {
   $('repo-name').placeholder = 'Suggested from your words';
   $('start-seed').textContent = $('start-branch').textContent = 'Start with the guide';
   $('setup-info').textContent = 'Saved on this device. You decide when to share or make changes on GitHub.';
+  if (guideMode === 'copilot') {
+    $('seed-title').textContent = 'What would you like to make easier?';
+    $('seed-intro').textContent = 'One sentence is enough. The guide will help you decide what to try first.';
+    $('thought').labels[0].textContent = 'Your idea';
+    $('start-seed').textContent = 'Ask the guide →';
+  }
   $('guide-privacy').textContent = {
     browser: 'Your browser’s AI reads this contribution on your device. A compatible browser and a model download may be needed.',
-    copilot: 'Asking or continuing sends your current contribution to GitHub Copilot and uses your Copilot allowance. Leave out secrets. GitHub changes require a separate confirmation.',
+    copilot: 'Asking or continuing sends your draft to GitHub Copilot and uses your allowance. Leave out secrets. Changes on GitHub need your approval.',
     hosted: 'Your replies and current contribution go to Cloudflare Workers AI when you ask or continue. Leave out private details.',
     ollama: 'Your contribution goes to the selected Ollama model on this computer.',
   }[guideMode];
