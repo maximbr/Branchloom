@@ -11,7 +11,7 @@ One observation is enough. Add what helps someone else continue.
 - Who contributed what? Link their work and use their preferred credit.
 - What should the next person try? What remains uncertain?
 
-For a five-minute trial, include device, access mode, time, help needed and where you stopped. Could the next person continue without the chat? For a public update, include the expected commit and what the reader saw.
+For a five-minute trial, include device, access mode, time, help needed and where you stopped. Could the next person continue without the chat? Which step was unclear, and did its example help? For reuse, distinguish finding a source from actually trying it. For a public update, include the expected commit and whether the reader saw it automatically.
 
 For a change to the founding intent, give both wordings and a case where they lead to different decisions.
 

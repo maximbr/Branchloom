@@ -8,7 +8,7 @@ What should change for someone? If you are revising the founding intent, include
 
 ## How to try it
 
-Link the handoff or source. Give a newcomer steps they can follow without the original chat. Identify any required account or permissions.
+Link the handoff or source. Give a newcomer steps they can follow without the original chat. Identify any required account or permissions. For a changed step, say where someone can learn what it means.
 
 ## Evidence
 

@@ -1,7 +1,10 @@
 """Check references shared by the website, local app, documentation and publisher."""
+from html.parser import HTMLParser
+import json
 import re
 import unittest
 from urllib.parse import parse_qs, urlsplit
+from xml.etree import ElementTree
 
 import local
 import publish
@@ -14,7 +17,59 @@ def headings(markdown):
     return re.findall(r'^#+ (.+)$', markdown, re.MULTILINE)
 
 
+class PageHead(HTMLParser):
+    def __init__(self, html):
+        super().__init__()
+        self.tags = {}
+        self.canonicals = []
+        self.feed(html.split('</head>')[0])
+
+    def handle_starttag(self, tag, attrs):
+        fields = dict(attrs)
+        if tag == 'link' and fields.get('rel') == 'canonical':
+            self.canonicals.append(fields['href'])
+        if tag == 'meta' and 'content' in fields:
+            key = fields.get('property') or fields['name']
+            if key in self.tags:
+                raise ValueError('Duplicate metadata ' + key)
+            self.tags[key] = fields['content']
+
+
 class RepositoryTests(unittest.TestCase):
+    def test_public_address_and_share_card_without_javascript(self):
+        html = (ROOT / 'index.html').read_text(encoding='utf-8')
+        home = 'https://' + (ROOT / 'CNAME').read_text().strip() + '/'
+        head = PageHead(html)
+        meta = head.tags
+        self.assertEqual(head.canonicals, [home])
+        self.assertEqual(meta['og:url'], home)
+        self.assertEqual(meta['og:type'], 'website')
+        self.assertNotRegex(meta['robots'].lower(), r'\b(noindex|none)\b')
+        website = json.loads(re.search(r'<script type="application/ld\+json">([^<]+)</script>', html)[1])
+        self.assertEqual((website['@type'], website['name'], website['url']), ('WebSite', 'Branchloom', home))
+        self.assertEqual(meta['twitter:card'], 'summary_large_image')
+        for key in ('title', 'description', 'image', 'image:alt'):
+            self.assertTrue(meta['og:' + key])
+            self.assertEqual(meta['og:' + key], meta['twitter:' + key])
+        self.assertEqual(meta['og:title'], re.search(r'<title>([^<]+)</title>', html)[1])
+        self.assertEqual(meta['og:description'], meta['description'])
+        self.assertEqual(meta['og:image'], home + 'branchloom-social.jpg')
+        self.assertEqual(meta['og:image:type'], 'image/jpeg')
+        image = (ROOT / 'branchloom-social.jpg').read_bytes()
+        self.assertTrue(image.startswith(b'\xff\xd8') and image.endswith(b'\xff\xd9'))
+        self.assertLess(len(image), 600_000)
+
+    def test_only_welcome_is_listed_in_the_sitemap(self):
+        home = 'https://' + (ROOT / 'CNAME').read_text().strip() + '/'
+        rules = (ROOT / 'robots.txt').read_text().splitlines()
+        self.assertIn('User-agent: *', rules)
+        self.assertIn('Allow: /', rules)
+        self.assertNotIn('Disallow: /', rules)
+        self.assertIn('Sitemap: ' + home + 'sitemap.xml', rules)
+        sitemap = ElementTree.parse(ROOT / 'sitemap.xml')
+        ns = {'s': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
+        self.assertEqual([e.text for e in sitemap.findall('s:url/s:loc', ns)], [home])
+
     def test_document_links_and_headings(self):
         docs = [*ROOT.glob('*.md'), *ROOT.glob('.github/**/*.md'), *ROOT.glob('hosted/*.md')]
         for doc in docs:

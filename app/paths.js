@@ -41,7 +41,7 @@ function searchProjects() {
   const { signal } = controller;
   $('modal').addEventListener('close', () => controller.abort(), { once: true });
   const live = () => form.isConnected && $('modal').open && !signal.aborted;
-  const explain = el('p', 'Only the search words go to GitHub. Adding a version saves its link and public details to your draft. This reopens earlier checks. Ask the guide when you’re ready to compare.', 'small');
+  const explain = el('p', 'Search before building to see what you can reuse. Only your search words go to GitHub. Adding a version saves a link to that exact commit and reopens earlier checks. Ask the guide to compare your sources.', 'small');
   form.append(label, explain, submit, status, results);
   body.append(form);
   input.focus();
@@ -116,7 +116,7 @@ function choosePath(record) {
   const state = stateOf(record);
   const pins = ideaPins(state.source);
   const body = modal('Choose a path');
-  const intro = el('p', 'You can stop with a recommendation or make a project copy. Your original idea stays here. Nothing is published.');
+  const intro = el('p', 'Choose what fits your goal, or close this window and keep exploring. A project copy keeps your history and reopens the checks for its new destination. Nothing is published.');
   const options = el('div', undefined, 'stack');
   const details = el('div', undefined, 'stack');
   const message = el('p', '', 'small');
@@ -158,7 +158,7 @@ function choosePath(record) {
     for (const pin of pins) select.add(new Option(pin.repo + ' · ' + pin.revision.slice(0, 8), pin.repo));
     return select;
   };
-  choice('Use what exists', 'Pass on a useful solution without making a repository.', () => {
+  choice('Use what exists', 'It already solves the problem. Pass on a recommendation without creating a repository.', () => {
     const note = el('textarea');
     note.rows = 3;
     note.maxLength = 2000;
@@ -176,7 +176,7 @@ function choosePath(record) {
         share();
       }, 'primary'));
   });
-  choice('Improve a project', 'Fork a compatible public project at an exact version.', () => {
+  choice('Improve a project', 'Build on a specific public version. Prepare a Fork to add, change or remove something.', () => {
     const source = sourceList();
     source.add(new Option('Enter a different project', ''));
     const repo = el('input');
@@ -211,9 +211,9 @@ function choosePath(record) {
           ' You can keep it as a reference or work in your own editor.';
       }
     });
-    details.append(address, el('small', 'Check sends the selected project and version to GitHub. A Fork needs the Branchloom manifest and process.'), check, result);
+    details.append(address, el('small', 'Check sends the project and version to GitHub to look for Branchloom’s project and workflow files. You can still use other projects as references.'), check, result);
   });
-  choice('Start a new project', 'Make an independent Seed with the parts you choose.', () => {
+  choice('Start a new project', 'The idea needs its own home. Prepare an independent Seed, private by default.', () => {
     const name = el('input');
     name.maxLength = 100;
     name.value = titleOf(state).toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 42).replace(/^-|-$/g, '') || 'my-project';

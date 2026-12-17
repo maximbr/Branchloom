@@ -15,6 +15,7 @@ a write, approve a deployment or change a risk decision.
   survive prompt changes, cancellation and failures. Keep browser and Python
   behavior aligned with .branchloom/process.js.
 * Check narrow and wide layouts, keyboard use and offline operation for UI changes.
+  Check step explanations against the installed criteria. Verify that the invitation works without JavaScript and the shared URL excludes account and draft details.
   Keep Pages client-only. Confine pilot sign-in to Render and preserve invitation,
   callback, origin and secret boundaries.
 * Flag changes to CI, deploys, dependencies, authentication, permissions, publishing

@@ -233,8 +233,9 @@ function renderStatus() {
     : hasEntry
       ? whenReady
       : 'Add a note or result to complete this stage.';
-  if (state.done.has(state.stage)) $('verdict').textContent =
-    'Complete on this device. Choose Share to review and push this stage to your GitHub branch.';
+  if (state.done.has(state.stage)) $('verdict').textContent = isIdea(active)
+    ? 'Complete on this device. Choose Share to pass on the file or choose a path.'
+    : 'Complete on this device. Choose Share to review and push this stage to your GitHub branch.';
   $('summary').replaceChildren();
   for (const [id, e] of state.entries) {
     if (e.notes || e.result)
@@ -280,6 +281,7 @@ function renderWork() {
   $('question').textContent = active.flow?.kind === 'branch' && state.stage === steps[0].id
     ? operations.get(active.flow.change).question
     : stages.get(state.stage).question;
+  showStepHelp($('step-help'), stages.get(state.stage));
   $('amendment').hidden = !(
     state.proposal ||
     state.difference ||
@@ -402,6 +404,7 @@ async function copyText(value, container) {
     container.append(el('p', 'Copied', 'copy-status small'));
   } catch {
     const fallback = el('textarea', undefined, 'copy-status');
+    fallback.setAttribute('aria-label', 'Select and copy this text');
     fallback.value = value;
     fallback.readOnly = true;
     container.append(fallback);
@@ -648,6 +651,9 @@ function workspaceLink(hash) {
 
 function initNavigation() {
   const ready = workspaceOpen();
+  // Copy the public invitation only. Never include the current draft, fragment or query.
+  $('copy-welcome').hidden = false;
+  $('copy-welcome').onclick = () => copyText(document.querySelector('link[rel="canonical"]').href, $('welcome-share'));
   document.body.classList.toggle('workspace', ready);
   for (const id of ['nav-explore', 'nav-loom', 'story-link', 'experiment', 'amend']) $(id).hidden = !ready;
   $('workspace-title').hidden = !pilotEnabled;
@@ -675,12 +681,18 @@ function initNavigation() {
     $('nav-studio').textContent = 'Offline';
     $('nav-studio').href = '#offline';
     $('start-guide').href = workspaceOrigin + '/#idea';
+  } else {
+    $('nav-studio').textContent = 'The Loom';
+    $('nav-studio').href = '#studio';
   }
   if (!ready) {
     $('back-home').href = welcomeLink();
     $('back-home').textContent = '← Welcome';
   }
-  if (!pilotEnabled) $('nav-ideas').textContent = 'Saved drafts';
+  if (!pilotEnabled) {
+    $('nav-ideas').hidden = !ready;
+    $('nav-ideas').textContent = 'Saved drafts';
+  }
 }
 
 function showDestination(view, id) {

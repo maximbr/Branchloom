@@ -15,26 +15,27 @@ Sign in to pin a version or contribute through Branchloom. To use another AI, [p
 Start at **What are you bringing?** in the guide. Choose any step, including a test or handoff. Use **Find public work** to search GitHub with your own words. Add a version, inspect its license, then ask the guide to compare what you selected. The guide works from the supplied context. Open **Choose a path** when you are ready.
 
 - **Use what exists** records what fits and one thing to try. You can hand it off without creating a repository.
+- **Improve a project** prepares a **Fork**. Check the intent and selected commit. Pick an operation such as **Add** a filter, **Change** the sort order or **Remove** mandatory registration. On publication the publisher creates or reuses a GitHub fork under your account. Owners work directly in their own repository.
+- **Start a new project** prepares an independent **Seed**. Choose a repository name and **Public** for open collaboration. The default is **Private**. On first publication the publisher creates the repository under your GitHub account.
 
-- **Seed** starts an independent project. In **Project settings**, choose a repository name and **Public** for open collaboration. The default is **Private**. On first publication the publisher creates the repository under your GitHub account.
-- **Fork** starts from an existing project. Check the intent and selected commit. Pick an operation such as **Add** a filter, **Change** the sort order or **Remove** mandatory registration. The publisher creates or reuses a GitHub fork under your account. Owners work directly in their own repository.
+Already in **Looming**? **Check public project** checks that the selected version supports Branchloom handoffs. Check the license and run the code yourself before relying on it. From an undecided idea, choose **Review sources before choosing a path → Review file and credits → Save and choose a path**. For a Fork, select **Improve a project**, verify the revision again and choose **Prepare Fork**. If the project lacks the required files, you can keep a reference or contribute from another editor.
 
 Preparing either project copies the original idea and reopens its checks. Review the destination and confirm again. A published project handoff gets a Git branch named `branchloom/<id>`. Keep updating it for the same contribution. To try another approach, use **Make a variation** in **The Loom** or select a checkpoint in **History**. A variation gets its own ID and keeps a reference to the original.
 
 ## Check your stage
 
-Both checks in the [project process](.branchloom/process.js) must be supported by your work. Here is what that looks like for a garden that already lists volunteer shifts.
+Choose any step. Open **What to include and why** beside the question or follow a step link below to see the garden example. The [project process](.branchloom/process.js) supplies both checks. Use your own words and observations to meet them.
 
 | Stage | First check | Second check |
 | --- | --- | --- |
-| Imagine | Describe a real situation. “I have to open every shift to see its day.” | Say who it affects and why. “I can only volunteer on Saturdays.” |
-| Define | Specify a visible change. “Show open Saturdays.” | Give a success and an edge case. Show the next opening, or say when none are available. |
-| Design | Connect a small experiment to the goal. Sketch a Saturday filter. | Explain a trade-off and test it. Can people still find weekday shifts? |
-| Build | Link the exact source or runnable example. | Give launch steps and what you saw when you ran it. |
-| Test | Record the version, steps, expected and actual results. | Try a full Saturday and state what remains untested. A failure is useful evidence. |
-| Share | Identify the starting point and credit everyone who helped. | Summarize evidence or gaps and give one next action. |
+| [Imagine](https://www.branchloom.org/#learn/imagine) | Describe a real situation. “I have to open every shift to see its day.” | Say who it affects and why. “I can only volunteer on Saturdays.” |
+| [Define](https://www.branchloom.org/#learn/define) | Specify a visible change. “Show open Saturdays.” | Give a success and an edge case. Show the next opening, or say when none are available. |
+| [Design](https://www.branchloom.org/#learn/design) | Connect a small experiment to the goal. Sketch a Saturday filter. | Explain a trade-off and test it. Can people still find weekday shifts? |
+| [Build](https://www.branchloom.org/#learn/build) | Link the exact source or runnable example. | Give launch steps and what you saw when you ran it. |
+| [Test](https://www.branchloom.org/#learn/test) | Record the version, steps, expected and actual results. | Try a full Saturday and state what remains untested. A failure is useful evidence. |
+| [Share](https://www.branchloom.org/#learn/share) | Identify the starting point and credit everyone who helped. | Summarize evidence or gaps and give one next action. |
 
-You can give someone an unfinished file through **Share**. For one checked step, choose **Confirm and hand off** to stop, or **Confirm and continue** for the next question. With the guide, expand each check to see your quoted words. Correct any misunderstanding before confirming. Build and Test also require you to verify what happened. In [manual mode](README.md#choose-how-to-work), check both criteria yourself before choosing **Mark complete**.
+The **Share** step helps you write a handoff. The **Share** button opens a review at any step, even for an unfinished file. For one checked step, choose **Confirm and hand off** to stop, or **Confirm and continue** for the next question. With the guide, expand each check to see your quoted words. Correct any misunderstanding before confirming. Build and Test also require you to verify what happened. In [manual mode](README.md#choose-how-to-work), check both criteria yourself before choosing **Mark complete**.
 
 ## Set up GitHub
 
@@ -61,7 +62,7 @@ Private and internal projects keep their access restrictions. A private push is 
 
 When you bring work together into a prototype or release, **credit every contributor**, however small their contribution.
 
-1. In the **Contribution map**, use **Scan GitHub** for public handoffs and check **Repository coverage** for gaps. Select **Compare** on the records you used, then **Combine**. The new draft keeps source checkpoints and credits. Different project IDs or setup details produce a private Seed, so check the destination.
+1. In the **Contribution map**, use **Scan GitHub** for public handoffs and check **Repository coverage** for gaps. Select **Compare** on the records you used, then **Combine**. The new draft keeps source checkpoints and credits. Combining with an undecided idea leaves the destination open. Combining distinct project destinations produces a private Seed. Check the destination before publishing.
 2. Integrate the actual files on the build branch and run them. Record the runnable commit, launch steps, observed results and outstanding questions.
 3. Open **Share → Creative credits**. Check each entry against the source branches, issues, reviews and offline work. Add missing names, roles and links in Share or under **Intent, credits and handoff**. Respect how people want to be credited.
 4. Choose **Copy credits**. Include the reviewed list with the build and in the pull request. Verify the base branch and diff before submitting. Publishing a stage, opening a pull request and merging are separate actions.
@@ -96,7 +97,7 @@ python -m playwright install --only-shell chromium
 python -m automation.pr_smoke
 ```
 
-The test uses the current checkout. It starts a static server and the hosted
+The test uses the current checkout. It checks Welcome without JavaScript, the preview image, the link copied from a tagged URL and the help for each step. It starts a static server and the hosted
 Python app on temporary loopback ports. Chromium exercises the path from Welcome to a guided idea, search, recommendation, compatible Fork and independent Seed, offline briefs and clipboard fallback,
 denied and successful sign-in, installation and access updates, a repeated
 callback, draft review, Fork, Explorer, The Loom, Seed, sign-out, recovery on the old host and

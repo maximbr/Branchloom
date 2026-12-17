@@ -1,5 +1,7 @@
 # Why Branchloom exists
 
+**Can people with different skills, interests and time to spare create useful free software together, with AI helping them find and combine existing work while everyone keeps their freedom and credit?**
+
 Our [founding intent](.branchloom/manifest.js) is that anyone can take a software idea as far as they want, then leave it so others can understand, try, extend or combine it. This applies to Branchloom itself.
 
 | Principle | What to check |

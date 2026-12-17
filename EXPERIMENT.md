@@ -43,6 +43,19 @@ Count an independent pass only if all four hold within five minutes without help
 
 For the public trial record the two commit IDs, push and first-seen times, refresh method, coverage warnings, and whether opening a direct fork link was necessary. Leave the reader visible for an automatic refresh before trying **Check now**. Test a later change to the same branch too. Never publish private work for a trial. See [coverage limits](README.md#the-living-loom).
 
+## What to count
+
+Record one row per attempt, including blocked attempts. Use participant codes and omit private content.
+
+| Question | Count | Keep separate |
+| --- | --- | --- |
+| Did someone discover useful work? | Attempts that found a relevant source divided by all attempts that began with a need | Already known sources, newly discovered sources and searches with no useful result |
+| Did they use it? | Attempts that tried an existing solution or integrated a part, divided by all need-first attempts | Recommendation only, pin only, tried as-is, adapted and tested. Record the source revision and what ran. |
+| Did the next person find the change? | Expected public commits seen on automatic refresh divided by all public commits in the trial | Manual refresh, direct link, delayed visibility, missing coverage and failed requests |
+| Could they continue? | Independent five-minute passes divided by all handoff attempts | Which step needed help, whether opening in-place help was enough and whether a source credit was lost |
+
+Let the newcomer use built-in explanations without coaching. Ask them what confirming, handing off and publishing would do before approving any write. A test can end with a reviewed file.
+
 ## How we review an experiment
 
 Participants decide what to share. Use the [optional public issue](https://github.com/maximbr/Branchloom/issues/new?template=thought.md) for a sanitized account or keep a private tally. Never attach an unreviewed history, token or personal information. No automatic study reporting is required.

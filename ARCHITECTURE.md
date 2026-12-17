@@ -14,6 +14,12 @@ Branchloom helps people connect a need to existing work, add one contribution an
 
 [Routing](app/workspace.js) and [pilot access](app/pilot.js) separate these views. The [local companion](local.py) and [self-hosted Worker](hosted/README.md) are alternative runtimes. They do not need to be deployed for the public pilot. The [Copilot service](hosted/COPILOT.md) and Pages publish from reviewed changes to `main`. The old Render origin supports draft recovery.
 
+### Public address and sharing
+
+[Welcome](https://www.branchloom.org/) is the canonical page. GitHub Pages serves [the HTML](index.html), [crawler rules](robots.txt), [sitemap](sitemap.xml) and [preview image](branchloom-social.jpg) directly from the repository root. The introduction, examples, Open Graph and large card tags work before any script runs. The sitemap lists only the public root. The hash routes are views of the same document. **Copy welcome link** reads the canonical URL, so a query, draft or session never goes into that link.
+
+**Copy Loom link** shares a changing project view. **Copy starting point** includes a specific Git commit. **Download handoff** includes the contribution history, even superseded text. A general link preview cannot identify the current fragment or stand in for a reviewed handoff.
+
 ## From a need to a handoff
 
 1. **Describe one contribution.** [Setup](app/projects.js) creates an idea with no repository. Any of the [six stages](.branchloom/process.js) can be the first one. Moving between stages never supplies missing evidence. Direct `#seed` and `#fork` links still serve people who know their destination.
@@ -42,4 +48,4 @@ The reader checks on opening, reconnecting, returning after a minute away and pe
 
 ## Verification
 
-[Repository checks](CONTRIBUTING.md#repository-checks) cover local compatibility, the guide, simulated publication and browser flows. [Production smoke](.github/workflows/production.yml) checks deployed versions after release. The [participant test](EXPERIMENT.md#the-five-minute-test) separately checks comprehension, continuity and credit.
+[Repository checks](CONTRIBUTING.md#repository-checks) cover local compatibility, the guide, simulated publication and browser flows. [Production smoke](.github/workflows/production.yml) checks deployed versions after release. It also checks the public homepage for indexing restrictions and verifies the deployed crawler files and preview image. The [participant test](EXPERIMENT.md#the-five-minute-test) separately checks comprehension, continuity and credit.

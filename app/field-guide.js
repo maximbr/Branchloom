@@ -73,7 +73,7 @@ function taskRow(task) {
 
 // File paths and literal labels only. Never include draft contents or remote records.
 const editTargets = {
-  start: { 'Welcome and guided entry': 'index.html, app/workspace.js, app/examples.js, app/studio.css' },
+  start: { 'Welcome, link previews and guided entry': 'index.html, app/workspace.js, app/studio.css, robots.txt, sitemap.xml' },
   offline: { 'Offline briefs, Looming and Designs': 'app/studio.js, app/examples.js, app/designs.js, app/studio.css' },
   living: { 'Public GitHub activity and pins': 'app/activity.js, app/living.js, app/studio.js, app/studio.css' },
   about: { 'Public introduction and sign-in': 'index.html, app/field-guide.css, app/workspace.js, app/pilot.js' },
@@ -86,7 +86,7 @@ const editTargets = {
     'Contribution maps': 'app/maps.js, app/design.js, app/field-guide.css',
     'Comparison and combining': 'app/workspace.js (renderLoom, renderCompare), app/core.js',
   },
-  setup: { 'Seed and Fork': 'app/projects.js, app/workspace.js' },
+  setup: { 'Idea, step help, Seed and Fork': 'app/projects.js, app/learn.js, app/design.js, app/workspace.js' },
   work: {
     'Draft editor and history': 'app/workspace.js (renderWork, showHistory), app/core.js',
     'Share and credit': 'app/workspace.js (share), app/projects.js, app/core.js',

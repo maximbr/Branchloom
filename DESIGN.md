@@ -30,9 +30,19 @@ The offline editor starts at `#offline`. It prepares editable text for someone t
 | Design versions | [app/designs.js](app/designs.js) holds the selected version, local notes and image previews. The cover in the guide opens this same collection. File bytes live in IndexedDB under a scoped key. No image-generation service is called. |
 | Checks | [Studio tests](tests/studio.test.cjs) and [browser smoke](automation/pr_smoke.py) cover the examples, images, source selection, handoff transfer and older paths. |
 
+### Explain one step at a time
+
+Use the expandable **What to include and why** on setup, in the guide and in the manual editor. It should work by touch, click or keyboard. Keep the question visible while help is closed. [design.js](app/design.js) supplies the reason for each step. [learn.js](app/learn.js) reuses the Garden Shifts examples and reads both checks from the [installed process](.branchloom/process.js). Keep explanations and examples out of the contributor’s notes, guide requests and exported history.
+
+**How it works** makes each reason visible at Overview depth. Its two checks can be opened there and expand automatically at Workflow depth. Link to a particular example with `#learn/test` or any installed stage ID. Purpose and checks should still make sense if someone starts with Test.
+
 The optional project tools and offline editor organize the supporting material. **Idea** informs Imagine and Define. **Looming** is available from any project step. **Design**, **Try it** and **Share** prepare material for Design, Build, Test and Share. The six actual checks still come from the installed process. The local composition can add notes to a project after review. It cannot confirm a step.
 
 Use a fresh handoff to transfer chosen settings. The readable context includes a version of the settings as plain JSON on one line. The editor restores only allowlisted example inputs. Device IDs, executable code and remote attachments are never loaded from it. The full project history remains available for review, including superseded settings and removed text.
+
+### Welcome and link previews
+
+Keep the three illustrated Welcome examples in [index.html](index.html) so a reader can see them without JavaScript. Keep their headings aligned with the offline examples in [examples.js](app/examples.js). The [social preview](branchloom-social.jpg) is a 1280 × 640 web copy of the Branchloom artwork. The image sits on Pages, outside the runtime asset list. Use absolute HTTPS links in the head. Coordinate title, description, image, dimensions and alt text across the two card formats. Check the [public address](ARCHITECTURE.md#public-address-and-sharing) against CNAME.
 
 ## Quick edits
 

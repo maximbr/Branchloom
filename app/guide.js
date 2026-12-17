@@ -57,7 +57,7 @@ function initGuide() {
   $('repo-name').placeholder = 'Suggested from your words';
   $('start-seed').textContent = $('start-branch').textContent = 'Start with the guide';
   $('setup-info').textContent = 'Saved on this device. You decide when to share or make changes on GitHub.';
-  $('thought').labels[0].textContent = 'Your contribution';
+  $('guide-reply').before($('step-help'));
   $('guide-tools').append($('work-tools'));
   $('guide-privacy').textContent = {
     browser: 'Your browser’s AI reads this contribution on your device. A compatible browser and a model download may be needed.',
@@ -263,6 +263,7 @@ function updateButtons() {
     (guideTurn?.differences.length > 0 && !$('checked-wording').checked);
   $('keep-guide').textContent = latest(active).stage === steps.at(-1).id ? 'Confirm and share' : 'Confirm and continue';
   $('finish-here').hidden = !ready || latest(active).stage === steps.at(-1).id;
+  $('confirm-tip').hidden = $('finish-here').hidden;
   $('finish-here').disabled = $('keep-guide').disabled;
   $('stop-guide').hidden = !thinking;
   $('send-guide').hidden = thinking;
@@ -375,8 +376,7 @@ function showGuide() {
   $('answer').value = read(answerKey()) || '';
   $('answer').placeholder = entry?.notes ? 'Add a detail or correction, if you like' : 'Reply in your own words';
   $('observed').checked = false;
-  $('guide-stage').textContent = stages.get(state.stage).name + ' · ' +
-    (steps.findIndex(step => step.id === state.stage) + 1) + '/' + steps.length;
+  $('guide-stage').textContent = stages.get(state.stage).name;
   renderConversation(state);
   if (!guideRequest && !guideTurn) restoreSuggestion(state);
   placePeek('work');

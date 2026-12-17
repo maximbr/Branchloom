@@ -6,11 +6,15 @@
 
 [Welcome](https://www.branchloom.org/) · [Start with the guide](https://pilot.branchloom.org/#idea) · [Living Loom](https://pilot.branchloom.org/#living) · [How it works](https://www.branchloom.org/#learn) · [Contribute](CONTRIBUTING.md)
 
+**Inviting someone?** Share [https://www.branchloom.org/](https://www.branchloom.org/) or use **Copy welcome link** on Welcome. The invitation shows three examples and leaves your drafts and account details out. To show a project’s latest public changes, use **Copy Loom link** there instead.
+
 ## Try the Loom
 
 **[Start with the guide →](https://pilot.branchloom.org/#idea)** Sign in with GitHub and Copilot. Bring one need, sketch, change or test. Pick what you're bringing and choose **Ask the guide**. The access check sends no prompt. Replies use your Copilot allowance. Your draft starts in this browser without a repository.
 
-**Looming** means finding useful parts of existing work and adding what's missing. For example, take a recipe calculator, add a checklist and turn dinner for two into a shopping list for five.
+Under **What are you bringing?**, choose the kind of help you can offer. Open **What to include and why** for an example and the two checks. You can explore [all six steps](CONTRIBUTING.md#check-your-stage) without signing in. Opening the explanations uses no AI.
+
+**Looming** means finding useful parts of existing work and planning what to add. For example, take a recipe calculator, add a checklist and turn dinner for two into a shopping list for five. Try the built-in examples in the offline editor. Integrate outside code in your own editor.
 
 1. Choose **Find public work**. Type search words you are comfortable sending to GitHub. Add promising versions, then ask the guide what fits and what still needs work. It sees the notes and references you send. It cannot verify code or reuse rights. Check sources, licenses and credit yourself.
 2. Choose **Use what exists** to recommend a solution, **Improve a project** for a compatible Fork, or **Start a new project** for a Seed. Preparing a project makes a copy. The original stays in **My ideas**. Publication needs separate approval.
@@ -83,7 +87,7 @@ A **fork** is your copy of the repository on GitHub. A **branch** is one line of
 
 ## Publish each stage that passes
 
-**Imagine → Define → Design → Build → Test → Share.** You can contribute at any stage. A clear observation can be ready before anyone writes code.
+**Imagine, Define, Design, Build, Test and Share** each describe one contribution you can make. Start wherever you have evidence. A clear observation can be ready before anyone writes code.
 
 Check both [criteria for the stage](CONTRIBUTING.md#check-your-stage) and confirm the evidence yourself. For a public Branchloom project, **push every passing stage to your contribution branch**. Each commit is a public record others can cite, even before a pull request or merge. Use **Share → Review GitHub setup** to [publish the handoff](CONTRIBUTING.md#set-up-github). Commit source files separately on the same branch.
 

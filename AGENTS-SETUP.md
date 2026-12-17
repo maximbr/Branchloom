@@ -2,7 +2,9 @@
 
 ## Online
 
-Use **About the Experiment** and **How it works** without an account. **Start with the guide** takes you to [GitHub sign-in and an idea](https://pilot.branchloom.org/#idea). No repository choice is required. GitHub Copilot is currently the only fully integrated AI provider online. The [workspace](hosted/COPILOT.md) checks Copilot access before opening Explorer, The Loom and editing tools. A sign-in check sends no project text. Guide requests use your own allowance. When you need repository access, Branchloom takes you to GitHub to confirm your personal account and select repositories. You approve GitHub writes separately back in Branchloom.
+Use [About](https://www.branchloom.org/#about) and [How it works](https://www.branchloom.org/#learn) without an account. **Start with the guide** takes you to [GitHub sign-in and an idea](https://pilot.branchloom.org/#idea). No repository choice is required. GitHub Copilot is currently the only fully integrated AI provider online. The [workspace](hosted/COPILOT.md) checks Copilot access before opening Explorer, The Loom and editing tools. A sign-in check sends no project text. Guide requests use your own allowance. When you need repository access, Branchloom takes you to GitHub to confirm your personal account and select repositories. You approve GitHub writes separately back in Branchloom.
+
+Select a step under **What are you bringing?** and open **What to include and why**. Its example and checks are built in. Changing the selection preserves your words. Reading the help sends no prompt and supplies no evidence.
 
 **Peek & Tweak** shows the next prompt and the last request for the current step. Choose plain language, an example or more detail, then choose what the guide should focus on. Only these preferences change the instructions. Leave the panel open when you confirm a step to preview the next request before sending. With the panel closed, continuing asks the next question automatically. **Confirm and hand off** stops without a follow-up request.
 

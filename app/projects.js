@@ -40,9 +40,11 @@ function showSetup(page, repo) {
       'One sentence is enough. Explore what already exists before choosing a repository.' :
       'A Seed starts a new project. Check its name and visibility below. No repository is created yet.';
     const reflectStage = () => {
-      const stage = $('idea-stage').value;
-      $('thought').placeholder = !idea ? 'What should people be able to do?' : stage === 'imagine' ?
-        'I want to find a volunteer shift that fits my weekends.' : stages.get(stage).question;
+      const stage = stages.get($('idea-stage').value);
+      $('thought-question').textContent = idea ? stage.question : 'What should someone be able to do?';
+      $('thought').placeholder = !idea ? 'I want neighbors to find a garden where they can volunteer.' :
+        stage.id === 'imagine' ? 'I can only help on Saturdays. Which shifts still have room?' : 'Describe it in your own words.';
+      if (idea) showStepHelp($('idea-help'), stage);
     };
     $('idea-stage').onchange = reflectStage;
     reflectStage();
@@ -257,7 +259,7 @@ function reviewProject(record) {
   const setup = el('div');
   const resume = button('Continue in workspace', () => $('modal').close(), 'link');
   body.append(summary, history,
-    el('p', 'The handoff includes earlier edits and removed text. Review it before sharing.', 'small'),
+    el('p', 'Review the history, including removed text. Checking the destination sends the full handoff to the publisher. A separate approval writes it to GitHub.', 'small'),
     setup, resume);
   if (githubConnected()) {
     setup.append(button('Check GitHub destination', () => previewGitHub(record, setup), 'primary'));

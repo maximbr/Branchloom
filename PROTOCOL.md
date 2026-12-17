@@ -27,6 +27,8 @@ Preparing a destination gives the copy a new ID and flow, copies events, parents
 
 Replay events in array order. An edit checkpoints on field change or page exit. Revisiting a stage moves the cursor. Completion is an explicit human decision. Changed evidence reopens affected work. Reviews need exact excerpts from the current stage and a next action. Matching text establishes provenance only.
 
+Stage explanations, example quotes, open help panels and the five local editor views are presentation only. They create no events and supply no evidence. The Share stage records handoff notes. The Share button can export an unfinished draft without marking that stage complete.
+
 ### Guided checkpoints
 
 The mobile guide opens at the latest question. Scroll up for earlier answers, select a phrase to see its source and use **Latest question** to return. A reply in progress and the latest unconfirmed guide response stay on this device. The response is reused only for the same account, draft, checkpoint, provider and preferences. Replying records the guide’s question, an optional suggestion and short phrases separately from the contributor’s own notes. A confirmed review may also contain phrases. The guide never uses a suggestion as evidence.

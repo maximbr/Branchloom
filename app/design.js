@@ -53,3 +53,13 @@ const storyNotes = {
   test: 'Lee shares what happened so Noor can reproduce it.',
   share: 'Noor checks the fix and credits everyone who shaped it.',
 };
+
+// Plain-language context for the story and editors. The two checks belong to process.js.
+const stagePurpose = {
+  imagine: 'Describe a moment that was harder than it needed to be. Knowing who struggled and why helps others look for something that already works.',
+  define: 'Say what someone should see when it works and when there’s no result. That gives everyone the same way to judge a solution.',
+  design: 'Suggest one small change and a way to try it. Naming what might get harder helps people compare alternatives before building.',
+  build: 'Point to the version you ran, how to open it and what you saw. Someone else needs the same starting point to reproduce it.',
+  test: 'Compare what you expected with what happened. Try an unusual case too. A failure can show the next person exactly where to look.',
+  share: 'Leave the source, who helped, what you tried and one open question. The next person should be able to continue without your chat.',
+};

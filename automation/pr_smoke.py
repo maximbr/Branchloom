@@ -189,6 +189,15 @@ def try_idea_paths(page, view, revision, actions):
     idea = page.url
     dialog = page.locator('#modal')
     expect(page.locator('#project-info')).to_contain_text('No repository chosen')
+    history = page.locator('#timeline').inner_text()
+    page.locator('#step-help summary').click()
+    expect(page.locator('#step-help blockquote')).to_contain_text('Saturdays')
+    expect(page.locator('#step-help li')).to_have_count(2)
+    page.locator('#step-help summary').click()
+    page.locator('#work-help summary').click()
+    expect(page.locator('#path-tip')).to_be_visible()
+    page.locator('#work-help summary').click()
+    expect(page.locator('#timeline')).to_have_text(history)
     # Stopping after one contribution must not make a second model request.
     if page.locator('#guide-coverage').is_visible():
         page.locator('#coverage-summary').click()
@@ -257,6 +266,10 @@ def try_idea_paths(page, view, revision, actions):
     page.locator('#close').click()
     page.locator('#journey').get_by_role('button', name='Test').click()
     expect(page.locator('#guide-stage')).to_contain_text('Test')
+    page.locator('#step-help summary').press('Enter')
+    expect(page.locator('#step-help blockquote')).to_contain_text('June 8')
+    expect(page.locator('#step-help li').first).to_contain_text('Expected and observed')
+    view('work')
     expect(page.locator('#journey')).not_to_contain_text('✓ Build')
     # A compatibility check inside Looming must also lead to an actionable choice.
     page.locator('#work-parts').click()
@@ -264,7 +277,7 @@ def try_idea_paths(page, view, revision, actions):
     studio = page.locator('#studio')
     studio.get_by_role('button', name='Check public project').click()
     expect(studio).to_contain_text('Compatible project · ' + revision)
-    studio.get_by_role('button', name='Share', exact=True).click()
+    studio.get_by_role('button', name='Review sources before choosing a path').click()
     studio.get_by_role('button', name='Review file and credits →').click()
     dialog.get_by_role('button', name='Save and choose a path').click()
     view('work')
@@ -538,14 +551,40 @@ def exercise(browser, width, sites, revision, copilot):
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'Overflow at {width}px in {name}'
         assert not errors, errors
 
+    # The public invitation and all three examples are present before scripts run.
+    with browser.new_context(viewport={'width': width, 'height': 850}, java_script_enabled=False) as context:
+        context.route(re.compile(r'^https?://'), intercept)
+        page = context.new_page()
+        page.goto(smoke.PAGES + '/')
+        expect(page.locator('#start h1')).to_be_visible()
+        expect(page.locator('#stories article:visible')).to_have_count(3)
+        expect(page.locator('#start-live')).to_have_attribute('href', smoke.PILOT + '/#living')
+        expect(page.locator('#start-guide')).to_have_attribute('href', smoke.PILOT + '/#idea')
+        expect(page.locator('#signin')).to_be_hidden()
+        assert not errors and not actions, (errors, actions)
+
     # Go through the real sign-in and prompt validation routes on our local
     # builds. Mock only the external GitHub and Copilot boundaries.
     with browser.new_context(viewport={'width': width, 'height': 850}, service_workers='block') as context:
         context.route(re.compile(r'^https?://'), intercept)
         page = context.new_page()
         page.on('pageerror', lambda error: errors.append(str(error)))
-        page.goto(smoke.PAGES + '/')
+        page.goto(smoke.PAGES + '/?source=invite#welcome')
         view('start')
+        dimensions = page.evaluate("""async () => {
+            const get = key => document.querySelector('meta[property="og:' + key + '"]').content;
+            const jpg = new Image();
+            jpg.src = get('image');
+            await jpg.decode();
+            return [jpg.naturalWidth, jpg.naturalHeight, +get('image:width'), +get('image:height')];
+        }""")
+        assert dimensions == [1280, 640, 1280, 640], dimensions
+        page.evaluate("""() => Object.defineProperty(navigator, 'clipboard', {
+            configurable: true, value: {writeText: async text => {window.copied = text;}}
+        })""")
+        page.locator('#copy-welcome').click()
+        expect(page.locator('#welcome-share')).to_contain_text('Copied')
+        assert page.evaluate('window.copied') == smoke.PAGES + '/'
         page.locator('#start-guide').click()
         expect(page).to_have_url(smoke.PILOT + '/#idea')
         view('signin')
@@ -558,6 +597,15 @@ def exercise(browser, width, sites, revision, copilot):
         expect(page.locator('#seed-options')).to_be_hidden()
         expect(page.locator('#idea-stage')).to_be_visible()
         page.locator('#thought').fill(NOTES)
+        page.locator('#idea-help summary').press('Enter')
+        for stage in ('define', 'design', 'build', 'test', 'share', 'imagine'):
+            page.locator('#idea-stage').select_option(stage)
+            expect(page.locator('#idea-help summary')).to_contain_text(stage.title())
+            expect(page.locator('#idea-help blockquote')).to_be_visible()
+            expect(page.locator('#idea-help li')).to_have_count(2)
+            expect(page.locator('#thought')).to_have_value(NOTES)
+            view('setup')
+        page.locator('#idea-help summary').press('Enter')
         assert not actions
         with patch.object(pilot.copilot_guide, 'reply', return_value=REPLY) as model:
             page.locator('#start-seed').click()
@@ -587,6 +635,14 @@ def exercise(browser, width, sites, revision, copilot):
         view('learn')
         page.locator('#portraits button').nth(3).click()
         expect(page.locator('#comparison')).to_be_visible()
+        page.locator('#story-criteria summary').click()
+        for stage in ('imagine', 'define', 'design', 'build', 'test', 'share'):
+            page.locator(f'#story-stages [data-stage="{stage}"]').click()
+            expect(page.locator('#story-stage')).to_have_text(stage.title())
+            expect(page.locator('#story-purpose')).not_to_be_empty()
+            expect(page.locator('#story-checks li:visible')).to_have_count(2)
+            view('learn')
+        assert not actions
 
         page.goto(smoke.PAGES + '/#living/test/garden')
         view('signin')
@@ -755,6 +811,8 @@ def exercise(browser, width, sites, revision, copilot):
         picker.value.set_files(ROOT / 'contributions/first-handoff.json')
         view('work')
         expect(page.locator('#title')).to_have_value('Can a newcomer pick up my idea?')
+        page.locator('#manual #step-help summary').click()
+        expect(page.locator('#manual #step-help li:visible')).to_have_count(2)
         # Replay a guided conversation with a local model double. No AI, GitHub or
         # production requests are needed to exercise scrolling and confirmation.
         page.add_init_script("""Object.defineProperty(window, 'LanguageModel', { value: {

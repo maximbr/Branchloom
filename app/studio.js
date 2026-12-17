@@ -5,6 +5,13 @@
 const loomStudio = (() => {
   const { catalog, ids } = loomExamples;
   const pages = ['Idea', 'Looming', 'Design', 'Try it', 'Share'];
+  const viewHelp = [
+    'Describe a real situation and one change that would make it easier. This gives you a way to judge which parts fit.',
+    'Looming means choosing useful parts and working out what’s missing. You can try the built-in examples here. Outside projects stay linked until you integrate them in your editor.',
+    'Choose a sketch and describe the trade-off you want to test. The handoff carries your selected notes. Send the image separately.',
+    'Try one task in the example or in your own build. Record the version and what surprised you so someone else can repeat the test.',
+    'Review the file, credits and next step before passing them on. These notes don’t confirm a contribution or publish anything.',
+  ];
   const key = 'branchloom:studio:1';
   const settingsMark = 'Example settings · ';
   const drafts = new Map();
@@ -245,9 +252,6 @@ const loomStudio = (() => {
     }
     for (const kind of ids) {
       const spec = catalog[kind];
-      const story = el('article', undefined, 'example-card paper');
-      story.append(asset(kind), group('example-caption', el('h3', spec.title), el('p', spec.story)));
-      $('stories').append(story);
       const card = link('', '#studio/' + kind);
       card.className = 'example-card paper';
       card.append(asset(kind), group('example-caption', el('span', spec.role, 'kicker'),
@@ -369,9 +373,9 @@ const loomStudio = (() => {
     };
     $('work-parts').onclick = () => go(1);
     $('work-designs').onclick = () => go(2);
-    $('work-search').hidden = !pilotEnabled;
+    $('search-tip').hidden = $('work-search').hidden = !pilotEnabled;
     $('work-search').onclick = searchProjects;
-    $('work-path').hidden = !isIdea(record);
+    $('path-tip').hidden = $('work-path').hidden = !isIdea(record);
     $('work-path').onclick = () => choosePath(record);
     const thumb = $('work-art');
     thumb.replaceChildren();
@@ -457,12 +461,12 @@ const loomStudio = (() => {
     top.replaceChildren(d.record ? link('← Return to project', '#work/' + d.record) : back(),
       button('Make a copy', () => copy(d), 'link'));
     if (!pilotEnabled) top.append(button('Prepare AI brief', () => prepareBrief(d, step === 2)));
-    panel.append(tabs);
+    panel.append(tabs, note(viewHelp[step]));
     if (step === 0) {
       panel.append(group('stack paper narrow', el('h1', 'What would a small win look like?'),
         edit(d, 'Your idea', 'idea', 3), edit(d, 'What could someone do?', 'goal', 2),
         edit(d, 'Working title (optional)', 'name'), note('Your words stay in this browser until you choose to share.')));
-    } else if (step === 1) compose(panel, d);
+    } else if (step === 1) compose(panel, d, navigate);
     else if (step === 2) panel.append(group('studio-grid',
       designShelf.board(d, () => save(d), () => { save(d); refresh(); }), preview(d)));
     else if (step === 3) {
@@ -485,7 +489,7 @@ const loomStudio = (() => {
     panel.append(bottom);
   }
 
-  function compose(panel, d) {
+  function compose(panel, d, navigate) {
     const spec = catalog[d.kind];
     const suggested = loomExamples.suggest(d.idea + ' ' + d.goal);
     panel.append(group('stack', el('h1', title(d)), el('p', d.goal || d.idea)));
@@ -566,7 +570,7 @@ const loomStudio = (() => {
           'Combine More weeks and Pick several dates. Hide full dates to keep only the available shifts.';
       panel.append(group('hint', tip), description);
     }
-    sources(panel, d);
+    sources(panel, d, navigate);
   }
 
   // Use Explorer's actual records. Only the chosen repository goes to GitHub.
@@ -636,7 +640,7 @@ const loomStudio = (() => {
     draw();
   }
 
-  function sources(panel, d) {
+  function sources(panel, d, navigate) {
     panel.append(group('row between', heading('Public work'),
       link('Open the Living Loom →', workspaceLink('#living'))));
     // Only a source deliberately pinned in the Living Loom opts into reads.
@@ -654,17 +658,22 @@ const loomStudio = (() => {
     for (const ref of d.refs) {
       const path = 'https://github.com/' + ref.repo + (validSha(ref.revision) ? '/tree/' + ref.revision : '');
       const verified = checks.get(ref);
-      const row = group('stack paper', group('row between', link(ref.repo + ' ↗', path),
+      const sourceLink = link(ref.repo + ' ↗', path);
+      const licenseLink = link('Review source and license ↗', path);
+      const row = group('stack paper', group('row between', sourceLink,
         button('Remove', () => {
           d.refs = d.refs.filter(r => r !== ref);
           save(d);
           refresh();
         }, 'link')), el('p', ref.scope + ' · ' + ref.what), note(ref.rights || 'License and permissions need review.'));
       const status = note(verified ? 'Compatible project · ' + verified.revision :
-        'Check compatibility before starting a Fork. Existing project destinations stay the same.');
+        'Check whether this version supports Branchloom handoffs. You still need to check how it works and whether you can reuse it.');
       status.setAttribute('role', 'status');
+      const reviewSource = button('Review sources before choosing a path →', () => navigate(4));
+      reviewSource.hidden = !verified;
       const check = button('Check public project', async () => {
         check.disabled = true;
+        reviewSource.hidden = true;
         checks.delete(ref);
         status.textContent = 'Checking the manifest and workflow on GitHub…';
         try {
@@ -673,6 +682,8 @@ const loomStudio = (() => {
             checks.set(ref, project);
             ref.revision = project.revision;
             save(d);
+            sourceLink.href = licenseLink.href = 'https://github.com/' + ref.repo + '/tree/' + ref.revision;
+            reviewSource.hidden = false;
             status.textContent = 'Compatible project · ' + project.revision + '\n' + project.meta.intent;
           }
         } catch (error) {
@@ -680,8 +691,10 @@ const loomStudio = (() => {
         } finally { check.disabled = false; }
       });
       const live = link('See live work →', workspaceLink('#living/' + (validRepo(ref.follow) ? ref.follow : ref.repo)));
-      if (workspaceOpen()) row.append(status, group('row', check, link('Review source and license ↗', path), live));
-      else row.append(note('Local reference. Sign in to the workspace to check compatibility.'),
+      if (workspaceOpen()) {
+        row.append(status, group('row', check, licenseLink, live));
+        if (isIdea(library.get(d.record))) row.append(reviewSource);
+      } else row.append(note('Local reference. Sign in to the workspace to check compatibility.'),
         group('row', live, link('Check in workspace →', workspaceLink('#fork/' + ref.repo))));
       list.append(row);
     }
@@ -780,7 +793,7 @@ const loomStudio = (() => {
         'Open the idea to choose a Seed or use an existing solution. Check a project in Looming to add a Fork option here.';
     };
     destination.onchange();
-    if (isIdea(existing)) side.append(note('Review your sources, then add them to the idea. Choose a path to reuse, improve or start a project.'));
+    if (isIdea(existing)) side.append(note('Choose “Review file and credits”, then “Save and choose a path” to recommend a source, improve a compatible version or start a new project.'));
     else if (existing) side.append(note('Add a checkpoint to ' + titleOf(stateOf(existing)) + '. Keep all earlier history and credit.'));
     else if (workspaceOpen()) side.append(where, op, info);
     else side.append(note('This file holds your idea. Choose a path after opening it in the workspace.'));

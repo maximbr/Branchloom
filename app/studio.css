@@ -21,6 +21,11 @@ header nav a[aria-current], .my-ideas[aria-current] { background: var(--wash); c
 #studio-bar [aria-current] { color: var(--sea); text-decoration: underline; text-underline-offset: 5px; }
 .join { font: inherit; font-weight: 600; border-color: var(--rule); gap: .5em; }
 #start, #offline, #ideas, #studio { max-width: 1120px; margin: 0 auto; padding-bottom: 2.2rem; }
+/* Pages opens on Welcome even without scripts. The pilot opens on a separate route. */
+html[data-guide="pilot"] #start { display: none; }
+@media (scripting: none) {
+  header nav, #start .text-link, #offline-link { display: none; }
+}
 #start h1, #offline h1, #studio h1, #ideas h1 {
   font: 650 clamp(1.8rem, 3.3vw, 2.7rem)/1.1 var(--body);
   letter-spacing: -.048em; text-wrap: balance;
@@ -40,6 +45,9 @@ header nav a[aria-current], .my-ideas[aria-current] { background: var(--wash); c
 .welcome-content { margin: 1.8rem 3% 0; display: grid; gap: 1.2rem; }
 .welcome-more { padding-block: .5rem; }
 .welcome-more p { margin: .2rem 0 0; }
+#welcome-share { min-width: 0; }
+#welcome-share .link { color: var(--sea); min-height: 44px; }
+#welcome-share textarea { min-width: 0; width: 100%; }
 #offline { padding: 1.5rem 2%; max-width: 960px; }
 #offline > .stack { gap: 1.35rem; }
 #offline #wish { min-height: 6rem; }
@@ -51,6 +59,16 @@ header nav a[aria-current], .my-ideas[aria-current] { background: var(--wash); c
 #offline-link { padding-block: .75rem; }
 #seed-title { letter-spacing: -.03em; line-height: 1.2; font-size: clamp(1.6rem, 3.2vw, 2.1rem); }
 #start-seed { min-height: 46px; }
+.story-help { max-width: 45em; padding: .8rem 1.15rem; border-radius: var(--radius); background: var(--foam); }
+.story-help p { margin: 0; }
+.step-help { border: 0; padding: 0; margin: .25rem 0; font-size: .92rem; line-height: 1.5; }
+.step-help summary { color: var(--pine); min-height: 44px; padding-block: .7rem; }
+.step-help[open] { padding-bottom: .5rem; }
+.step-help p, .step-help blockquote, .stack .step-help p { margin: 0 0 .75rem; max-width: 55ch; }
+.step-help blockquote { margin-top: .35rem; padding-inline-start: .85rem; border-inline-start: 3px solid var(--pine); }
+.step-help ul { margin: .25rem 0 0; padding-inline-start: 1.25rem; }
+#work-help { flex-basis: 100%; grid-column: 1 / -1; }
+#story-branch { overflow-wrap: anywhere; }
 body[data-view="start"] header nav { margin-left: auto; }
 #body textarea[aria-label="Brief for your AI"] { font-size: .96rem; line-height: 1.4; margin-bottom: 1rem; }
 .paper {

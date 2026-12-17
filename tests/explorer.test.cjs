@@ -129,8 +129,18 @@ test('Explorer finds original constraints even if a later definition narrows the
 
 function viewModel() {
   return new Function([...scripts, 'app/design.js', 'app/maps.js'].map(read).join('\n') +
-    '\nreturn { design, people, stages, garden, storyNotes, recordTimeline, threadPath, snapshots };')();
+    '\nreturn { design, people, stages, garden, storyNotes, stagePurpose, recordTimeline, threadPath, snapshots };')();
 }
+
+test('each selectable contribution has a purpose and a matching example from the story', () => {
+  const { stages, garden, stagePurpose } = viewModel();
+  const options = read('index.html').match(/<select id="idea-stage">([\s\S]+?)<\/select>/)[1];
+  assert.deepEqual([...options.matchAll(/value="(\w+)"/g)].map(match => match[1]), [...stages.keys()]);
+  for (const id of stages.keys()) {
+    assert.ok(stagePurpose[id]?.trim(), id);
+    assert.ok(garden[id][3].trim(), id);
+  }
+});
 
 test('checkout settings refer to real sections, icons, tasks and installed stages', () => {
   const { design, people, garden, storyNotes, stages, threadPath } = viewModel();

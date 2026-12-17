@@ -60,7 +60,7 @@ class SmokeTests(unittest.TestCase):
             for path in ('/live', '/health', '/', '/app/style.css', '/app/explorer.js', '/app/pilot.js',
                          '/app/paths.js', '/app/core.js', '/app/guide.js', '/app/guide-contract.js', '/app/field-guide.js',
                          '/app/projects.js', '/app/workspace.js', '/app/field-guide.css',
-                         '/app/theme.css', '/app/studio.css', '/app/studio.js', '/app/designs.js',
+                         '/app/theme.css', '/app/studio.css', '/app/studio.js', '/app/design.js', '/app/designs.js',
                          '/app/examples.js', '/app/discovery.js', '/app/activity.js', '/app/living.js', '/app/learn.js',
                          '/app/shore.webp', '/app/examples.webp'):
                 status, headers, data = get(self.site, path)
@@ -69,6 +69,9 @@ class SmokeTests(unittest.TestCase):
                 if path not in ('/live', '/health'):
                     self.responses[smoke.RECOVERY + path] = self.responses[smoke.PILOT + path]
                     self.responses[smoke.PAGES + path] = self.read(path[1:] or 'index.html'), {}
+        for path in ('robots.txt', 'sitemap.xml', 'branchloom-social.jpg'):
+            headers = {'Content-Type': 'image/jpeg'} if path.endswith('.jpg') else {}
+            self.responses[smoke.PAGES + '/' + path] = self.read(path), headers
 
     def run_check(self):
         smoke.check(SHA, self.read, lambda url, rev: self.responses[url])
@@ -85,6 +88,19 @@ class SmokeTests(unittest.TestCase):
         for data in (b'{"ready":true}', b'{"ready":true,"access":"invited"}'):
             with patch.dict(self.responses, {smoke.PILOT + '/health': (data, {})}):
                 with self.assertRaisesRegex(ValueError, 'Copilot access'):
+                    self.run_check()
+
+    def test_welcome_must_be_indexable_and_serve_the_preview(self):
+        for path, headers, reason in [
+                ('', {'X-Robots-Tag': 'noindex'}, 'blocks indexing'),
+                ('branchloom-social.jpg', {'Content-Type': 'text/html'}, 'image/jpeg')]:
+            response = self.read(path or 'index.html'), headers
+            with patch.dict(self.responses, {smoke.PAGES + '/' + path: response}):
+                with self.assertRaisesRegex(ValueError, reason):
+                    self.run_check()
+        for path in ('robots.txt', 'sitemap.xml', 'branchloom-social.jpg'):
+            with patch.dict(self.responses, {smoke.PAGES + '/' + path: (b'stale', {})}):
+                with self.assertRaisesRegex(ValueError, 'Pages asset ' + path):
                     self.run_check()
 
     def test_failures(self):
