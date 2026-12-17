@@ -59,6 +59,122 @@ def github(url, method, body, token=None, missing=False):
     raise AssertionError(f'Unexpected GitHub operation {method} {url}')
 
 
+def try_examples(page, view, revision):
+    """A visitor can use, remix and test without a model or a hosted account."""
+    studio = page.locator('#studio')
+
+    def press(name):
+        studio.get_by_role('button', name=name, exact=True).click()
+
+    def example(kind):
+        page.locator('#examples a[href="#studio/' + kind + '"]').click()
+        view('studio')
+
+    def home():
+        page.locator('#nav-welcome').click()
+        view('start')
+
+    page.locator('#wish').fill('Keep this idea while I explore')
+    example('recipe')
+    press('5')
+    expect(studio).to_contain_text('600 g')
+    press('2')
+    expect(studio).to_contain_text('240 g')
+    press('5')
+    press('See how it’s made →')
+    studio.locator('[data-control=part-2]').click()
+    studio.locator('[data-control=buy-0]').click()
+    expect(studio).to_contain_text('1 of 4 checked')
+    press('Make a copy')
+    studio.get_by_label('Working title').fill('Meal with friends')
+    press('Start Looming →')
+    press('8')
+    expect(studio).to_contain_text('960 g')
+    press('Design')
+    press('Add design')
+    dialog = page.locator('#modal')
+    dialog.locator('input[type=file]').set_input_files(ROOT / 'app/examples.webp')
+    dialog.get_by_label('Design name').fill('A study')
+    dialog.get_by_label('Creator, AI model').fill('Test artwork')
+    dialog.get_by_role('button', name='Save this version').click()
+    studio.get_by_label('Notes for A study').fill('More space for the title')
+    page.reload()
+    view('studio')
+    expect(studio.get_by_label('Notes for A study')).to_have_value('More space for the title')
+    expect(studio.locator('.preview-heading canvas')).to_be_visible()
+    press('Share')
+    press('Review file and credits →')
+    with page.expect_download() as result:
+        dialog.get_by_role('button', name='Download handoff').click()
+    data = result.value.path().read_bytes()
+    handoff = json.loads(data)
+    assert handoff['flow']['visibility'] == 'private' and not handoff['parents']
+    assert b'More space for the title' in data and b'base64' not in data
+    assert all(event['kind'] != 'complete' for event in handoff['events'])
+    page.locator('#close').click()
+    page.locator('#nav-ideas').click()
+    view('ideas')
+    page.locator('#ideas .idea-row').filter(has_text='Chickpea salad').click()
+    expect(studio).to_contain_text('600 g')
+    home()
+    expect(page.locator('#wish')).to_have_value('Keep this idea while I explore')
+
+    example('cards')
+    press('Add my own question')
+    studio.get_by_label('Question', exact=True).fill('שלום <input>')
+    studio.get_by_label('Answer', exact=True).fill('Hello')
+    press('Add and practice')
+    expect(studio.locator('.flash h3')).to_have_text('שלום <input>')
+    press('Show answer')
+    press('Try again')
+    for _ in range(2):
+        press('Show answer')
+        press('Got it')
+    press('Retry missed cards (1)')
+    expect(studio.locator('.flash h3')).to_have_text('שלום <input>')
+    expect(studio.locator('.flash')).to_contain_text('1 left')
+    home()
+
+    example('garden')
+    expect(studio.locator('[data-control=shift-8]')).to_be_disabled()
+    press('Try Noor’s fix')
+    expect(studio.locator('[data-control=shift-8]')).to_have_count(0)
+    expect(studio.locator('[data-control=shift-15]')).to_be_enabled()
+    press('What if all shifts fill up?')
+    expect(studio).to_contain_text('All shifts are full')
+    press('Leave a test note')
+    press('Needs a change')
+    studio.get_by_label('What happened?').fill('The first version showed a full Saturday.')
+    press('Share')
+    expect(studio).to_contain_text('The first version showed a full Saturday.')
+    home()
+    page.locator('#start-idea').click()
+    view('studio')
+    expect(studio.get_by_label('Your idea', exact=True)).to_have_value('Keep this idea while I explore')
+    press('Start Looming →')
+    press('Find public work')
+    dialog.get_by_role('button', name='Scan GitHub').click()
+    expect(dialog.get_by_role('status')).to_contain_text(REPO + ' · ')
+    dialog.get_by_role('button', name='Add reference').first.click()
+    expect(studio).to_contain_text('Contribution · ')
+    studio.get_by_role('button', name='Remove', exact=True).click()
+    press('Bring in a project')
+    dialog.get_by_label('Public GitHub project').fill(REPO)
+    dialog.get_by_label('Which part or change?').fill('Improve the examples')
+    dialog.get_by_role('button', name='Add to plan').click()
+    press('Check public project')
+    expect(studio).to_contain_text('Compatible project · ' + revision)
+    press('Share')
+    studio.get_by_label('Where does it belong?').select_option('0')
+    studio.get_by_label('Type of change').select_option('change')
+    press('Review file and credits →')
+    expect(dialog).to_contain_text('Fork · ' + REPO)
+    expect(dialog.locator('pre')).to_contain_text(revision)
+    page.locator('#close').click()
+    home()
+    return data
+
+
 def exercise(browser, width, sites, revision, copilot):
     errors = []
     github.installs = []
@@ -98,6 +214,8 @@ def exercise(browser, width, sites, revision, copilot):
             assert not url.query
             callback = smoke.PILOT + '/?installation_id=82&setup_action=update'
             return route.fulfill(content_type='text/html', body=f'<a href="{callback}">Save selection</a>')
+        if origin == 'https://api.github.com' and url.path == '/repos/' + REPO + '/commits/HEAD':
+            return route.fulfill(json={'sha': revision})
         if origin == 'https://api.github.com' and url.path == '/repos/' + REPO:
             return route.fulfill(json={'default_branch': 'main'})
         if origin == 'https://api.github.com' and url.path == '/repos/' + REPO + '/branches':
@@ -110,6 +228,7 @@ def exercise(browser, width, sites, revision, copilot):
                 f'/{REPO}/{revision}/.branchloom/contributions/'):
             return route.fulfill(path=records / url.path.split('/')[-1], content_type='application/json')
         if origin == 'https://raw.githubusercontent.com' and url.path in (
+                f'/{REPO}/{revision}/.branchloom/manifest.js', f'/{REPO}/{revision}/.branchloom/process.js',
                 f'/{REPO}/main/.branchloom/manifest.js', f'/{REPO}/{revision}/.branchloom/contribution.json'):
             return route.fulfill(path=ROOT / '.branchloom' / url.path.split('/')[-1], content_type='text/plain')
         errors.append(f'Unexpected request to {origin}{url.path}')
@@ -125,6 +244,11 @@ def exercise(browser, width, sites, revision, copilot):
         page = context.new_page()
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.goto(smoke.PAGES + '/')
+        view('start')
+        draft = try_examples(page, view, revision)
+        assert not actions
+        copilot.create_session.assert_not_called()
+        page.locator('#nav-about').click()
         view('about')
         expect(page.locator('.join')).to_have_attribute('href', 'https://github.com/' + REPO)
         expect(page.locator('#nav-explore')).to_be_hidden()
@@ -178,6 +302,18 @@ def exercise(browser, width, sites, revision, copilot):
         view('loom')
         expect(page.locator('#inspector a[href*="/tree/"]')).to_have_attribute('href', re.compile('/tree/' + revision))
         page.locator('#nav-explore').click()
+        # Carry a reviewed guest draft to the guided workspace without copying browser storage.
+        page.locator('#file').set_input_files(dict(name='recipe.json', mimeType='application/json', buffer=draft))
+        view('work')
+        expect(page.locator('#title')).to_have_value('Meal with friends')
+        page.locator('#work-parts').click()
+        view('studio')
+        expect(page.locator('#studio')).to_contain_text('960 g')
+        expect(page.locator('#studio canvas')).to_have_count(0)
+        page.locator('#nav-ideas').click()
+        view('ideas')
+        page.locator('#nav-explore').click()
+        view('home')
         # Access was removed since the lookup. Reconnecting from a confirmed
         # handoff must reopen its review without submitting the handoff again.
         github.installs = []
@@ -264,6 +400,8 @@ def exercise(browser, width, sites, revision, copilot):
         view('signin')
 
         page.goto((ROOT / 'index.html').as_uri())
+        view('start')
+        page.locator('#go-explorer').click()
         view('home')
         page.locator('#offline-options').click()
         page.get_by_label('How to work').select_option('off')
@@ -319,7 +457,7 @@ def exercise(browser, width, sites, revision, copilot):
         expect(page.locator('#keep-guide')).to_be_enabled()
         view('work')
         assert not errors, errors
-    print(f'Public pages, denied and approved sign-in, installation, updates, replay, Fork, Explorer, Loom, Seed, sign-out, recovery, offline handoff and guided replies passed at {width}px')
+    print(f'Welcome, three examples, local designs, handoff transfer, public pages, denied and approved sign-in, installation, updates, replay, Fork, Explorer, Loom, Seed, sign-out, recovery, offline handoff and guided replies passed at {width}px')
 
 
 def main():

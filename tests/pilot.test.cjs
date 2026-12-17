@@ -140,6 +140,7 @@ test('public routes and examples never initialize the workspace or follow arbitr
     function clearAgent() {}
     function resetGuide() {}
     function showFieldGuide(view) { document.view = view; }
+    const loomStudio = { render() {} };
     function openExplorer() { throw Error('Unexpected scan'); }
     function renderLoom() { throw Error('Unexpected Loom'); }
     function showSetup() { throw Error('Unexpected setup'); }
@@ -151,10 +152,10 @@ test('public routes and examples never initialize the workspace or follow arbitr
   const win = { addEventListener() {}, scrollTo() {} };
   for (const pilot of [false, true]) {
     const guest = setup(location, doc, win, pilot, false, null);
-    for (const hash of ['', '#about', '#learn', '#seed', '#home', '#branch/a/b', '#fork', '#work/123', '#loom/test']) {
+    for (const hash of ['', '#welcome', '#studio/recipe', '#ideas', '#about', '#learn', '#seed', '#home', '#branch/a/b', '#fork', '#work/123', '#loom/test']) {
       location.hash = hash;
       guest.route();
-      assert.equal(doc.view, !hash || hash === '#about' ? 'about' : hash === '#learn' ? 'learn' : 'signin');
+      assert.equal(doc.view, ({ '': 'start', '#welcome': 'start', '#studio/recipe': 'studio', '#ideas': 'ideas', '#about': 'about', '#learn': 'learn' })[hash] || 'signin');
       assert.ok(['home', 'work', 'setup', 'loom'].every(name => elements[name].hidden));
     }
     if (!pilot) {
