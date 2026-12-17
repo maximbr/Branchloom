@@ -4,7 +4,25 @@
 
 **Branchloom is an experiment in social free software.** Can someone who spots a problem shape the result as directly as the person who writes the fix? You can describe a problem, sketch a screen, write code or try a prototype on your phone. Leave enough for the next person to pick up your work and give you credit.
 
-[About the Experiment](https://www.branchloom.org/) · [Open workspace](https://pilot.branchloom.org/#home) · [How it works](https://www.branchloom.org/#learn) · [How to contribute](CONTRIBUTING.md) · [Download for offline use](https://github.com/maximbr/Branchloom/archive/refs/heads/main.zip)
+[Welcome](https://www.branchloom.org/) · [About the Experiment](https://www.branchloom.org/#about) · [Open workspace](https://pilot.branchloom.org/#home) · [How it works](https://www.branchloom.org/#learn) · [How to contribute](CONTRIBUTING.md) · [Download for offline use](https://github.com/maximbr/Branchloom/archive/refs/heads/main.zip)
+
+## Try the Loom
+
+Start with a sentence about something you want to make easier. Or try an example without signing in.
+
+| Example | Try this | What you can keep |
+| --- | --- | --- |
+| [Cook for more people](https://www.branchloom.org/#studio/recipe) | Change 2 servings to 5, choose **See how it’s made** and add the shopping list. | The working recipe and an optional checklist |
+| [Learn something new](https://www.branchloom.org/#studio/cards) | Add a question and repeat only the ones you missed. | A practice set with your own words |
+| [Organize volunteers](https://www.branchloom.org/#studio/garden) | Try Noor’s fix, fill all the shifts and leave a test note. | An observation that helps the next contributor |
+
+**Looming** means taking useful parts of existing work and adding what’s missing. Tap a part to see what changes. **Suggest a mix** uses a local preset. **Find public work** searches bundled contributions and can scan a public repository you choose. **Bring in a project** records a whole project or a part for review. Check the source, version, license and credit before copying code. Only the built-in examples run here.
+
+**My ideas** keeps local copies on this browser and site. **Designs** holds the example illustrations and images you add, including sketches or responses from an image tool. Choose a version, keep notes and save its original separately. Clearing site data removes local copies. Use a personal device.
+
+**Share** previews the full handoff, including selected parts, active practice questions, design notes, credits and any test observations. Image files and private design history stay on the device. To move from Welcome to the online workspace, download the handoff, sign in, choose **Open handoff** in Explorer and select **Looming** in the project. Reattach an image if needed. Each host has separate storage.
+
+A new project defaults to a private Seed. To improve a public Branchloom project, check the reference in Looming and explicitly select its Fork and operation at Share. An existing project keeps its destination. Changing steps or downloading a file leaves all confirmations and GitHub writes in your hands.
 
 ## Make this app your own
 
@@ -12,9 +30,9 @@ Open `index.html` in a local checkout. In the footer, choose **Customize this vi
 
 ## Explore and join
 
-**About the Experiment** and **How it works** are open to everyone. Try the Garden Shifts example without an account. **Join on GitHub** opens the [Branchloom repository](https://github.com/maximbr/Branchloom).
+**Welcome**, the public Loom, **About** and **How it works** are open to everyone. **Join on GitHub** opens the [Branchloom repository](https://github.com/maximbr/Branchloom).
 
-Choose **Open workspace** to sign in with GitHub. Branchloom checks that your account has Copilot access before opening Explorer, The Loom, Seed, Fork and the editor. **GitHub Copilot is the only fully integrated AI provider in the online workspace.** The access check sends no prompt. Guide replies use your Copilot allowance.
+Choose **Open workspace** to sign in with GitHub. Branchloom checks that your account has Copilot access before opening Explorer, the full contribution map, project setup and the guided editor. **GitHub Copilot is the only fully integrated AI provider in the online workspace.** The access check sends no prompt. Guide replies use your Copilot allowance.
 
 Explore and draft before installing anything. When you need repository access, choose **Choose repositories on GitHub**. Select your personal account and only the repositories you need. Return to Branchloom to review and approve any write. [How sign-in and data sharing work](hosted/COPILOT.md#sign-in-and-eligibility).
 
