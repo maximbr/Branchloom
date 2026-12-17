@@ -452,6 +452,10 @@ def try_living(browser, width, sites, revision):
         expect(page).to_have_url(smoke.PILOT + '/#work/garden')
         expect(page.locator('#source')).not_to_have_value(re.compile(tip))
         page.locator('#nav-welcome').click()
+        # The static invitation is visible before the application has loaded.
+        # Wait for routing before checking that the previous poller is gone.
+        expect(page.locator('body')).to_have_attribute('data-view', 'start')
+        page.wait_for_load_state('load')
         expect(page.locator('#start')).to_be_visible()
         count = len(reads)
         page.clock.fast_forward(20 * 60000)
