@@ -312,7 +312,6 @@ body.workspace header nav { gap: 2vw; font-size: clamp(1rem, 1.45vw, 1.38rem); }
 @media (max-width: 900px) {
   .example-strip { grid-template-columns: 1fr; gap: 1.4rem; }
   #meet { width: min(100%, 560px); margin-inline: auto; }
-  body.workspace header nav { gap: .6rem; order: 3; width: 100%; justify-content: space-between; }
 }
 @media (max-width: 780px) {
   #about .hero { padding: 1.5rem 0 .6rem; }

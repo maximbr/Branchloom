@@ -8,7 +8,7 @@ import re
 import subprocess
 from threading import Thread
 from unittest.mock import patch
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, urljoin, urlsplit
 from wsgiref.simple_server import make_server, WSGIRequestHandler
 
 from playwright.sync_api import expect, sync_playwright
@@ -494,6 +494,7 @@ def exercise(browser, width, sites, revision, copilot):
     github.installs = []
     actions = []
     recovery_calls = []
+    tree_requests = []
 
     def intercept(route):
         # Preserve the browser's HTTPS origins, PKCE and CSP. Only the transport
@@ -502,6 +503,8 @@ def exercise(browser, width, sites, revision, copilot):
         url = urlsplit(request.url)
         origin = f'{url.scheme}://{url.netloc}'
         if origin in sites:
+            if url.path == '/app/woven-tree-header.webp':
+                tree_requests.append(origin)
             if origin == smoke.RECOVERY and route.request.method == 'POST':
                 recovery_calls.append(url.path)
                 assert url.path == '/auth/recover'
@@ -563,11 +566,31 @@ def exercise(browser, width, sites, revision, copilot):
         expect(page.locator('body')).to_have_attribute('data-view', name)
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'Overflow at {width}px in {name}'
         assert not errors, errors
+        if name == 'offline':
+            check_header()
+
+    def check_header(home='#welcome'):
+        size = page.viewport_size['width']
+        brand = page.locator('header .brand')
+        expect(brand).to_have_accessible_name('Branchloom')
+        expect(brand).to_have_attribute('href', home)
+        image = brand.locator('img')
+        path, pixels = ('branchloom.svg', 36) if size <= 820 else ('app/woven-tree-header.webp', 60)
+        expect(image).to_have_js_property('currentSrc', urljoin(page.url, path))
+        image.evaluate('img => img.decode()')
+        expect(image).to_have_css('width', f'{pixels}px')
+        expect(image).to_have_css('height', f'{pixels}px')
+        mark = brand.bounding_box()
+        nav = page.locator('header nav').bounding_box()
+        assert (nav['y'] >= mark['y'] + mark['height']) == (size <= 820), (size, mark, nav)
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), size
 
     # The public invitation and all three examples are present before scripts run.
     with routed_page(browser, width, intercept, java_script_enabled=False) as page:
         page.goto(smoke.PAGES + '/')
         expect(page.locator('#start h1')).to_be_visible()
+        expect(page.locator('header .brand')).to_be_visible()
+        assert bool(tree_requests) == (width > 820), (width, tree_requests)
         expect(page.locator('#stories article:visible')).to_have_count(3)
         expect(page.locator('#start-live')).to_have_attribute('href', smoke.PILOT + '/#living')
         expect(page.locator('#start-guide')).to_have_attribute('href', smoke.PILOT + '/#idea')
@@ -580,6 +603,13 @@ def exercise(browser, width, sites, revision, copilot):
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.goto(smoke.PAGES + '/?source=invite#welcome')
         view('start')
+        check_header()
+        expect(page.locator('link[rel="icon"]')).to_have_attribute('href', 'branchloom.svg')
+        expect(page.locator('.guide-name img')).to_have_attribute('src', 'branchloom.svg')
+        if width > 820:
+            for size in (820, 821, width):
+                page.set_viewport_size(dict(width=size, height=850))
+                check_header()
         dimensions = page.evaluate("""async () => {
             const get = key => document.querySelector('meta[property="og:' + key + '"]').content;
             const jpg = new Image();
@@ -613,8 +643,14 @@ def exercise(browser, width, sites, revision, copilot):
         page.locator('#start-guide').click()
         expect(page).to_have_url(smoke.PILOT + '/#idea')
         view('signin')
+        check_header(smoke.PAGES + '/#welcome')
         page.locator('#pilot-login').click()
         view('setup')
+        check_header(smoke.PAGES + '/#welcome')
+        if width > 820:
+            page.set_viewport_size(dict(width=821, height=850))
+            check_header(smoke.PAGES + '/#welcome')
+            page.set_viewport_size(dict(width=width, height=850))
         expect(page.locator('#thought')).to_be_visible()
         expect(page.locator('#new-project')).to_be_hidden()
         expect(page.locator('#setup-nav')).to_be_hidden()
@@ -881,7 +917,7 @@ def exercise(browser, width, sites, revision, copilot):
         expect(page.locator('#keep-guide')).to_be_enabled()
         view('work')
         assert not errors, errors
-    print(f'Welcome to guide, editable offline briefs, clipboard fallback, three examples, local designs, handoff transfer, public pages, denied and approved sign-in, installation, updates, replay, Fork, Explorer, Loom, Seed, sign-out, recovery, offline handoff and guided replies passed at {width}px')
+    print(f'Responsive header, Welcome to guide, editable offline briefs, clipboard fallback, three examples, local designs, handoff transfer, public pages, denied and approved sign-in, installation, updates, replay, Fork, Explorer, Loom, Seed, sign-out, recovery, offline handoff and guided replies passed at {width}px')
 
 
 def main():

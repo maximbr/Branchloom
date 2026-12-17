@@ -48,7 +48,13 @@ Use the same absolute HTTPS image URL and alt text in the Open Graph and Twitter
 
 ### Illustration palette
 
-Use the [shore](app/shore.webp) and [example cards](app/examples.webp) as color references. The [tab, header and guide icon](branchloom.svg) uses sea glass teal and sunlit apricot. Leave a clear gap at each crossing so the two ribbons remain distinct at 16 pixels. The [hands and portraits](app/field-guide.webp) and the [README tree](app/woven-tree.webp) use the same watercolor palette with fresh green leaves. Keep the darker ink and link colors in [theme.css](app/theme.css) for legible text.
+Use the [shore](app/shore.webp) and [example cards](app/examples.webp) as color references. The [hands and portraits](app/field-guide.webp) and the [README tree](app/woven-tree.webp) use the same watercolor palette with fresh green leaves. Keep the darker ink and link colors in [theme.css](app/theme.css) for legible text.
+
+Welcome, the pilot and the offline brief share one header. Keep the name as live text beside a decorative `<picture>` so the home link reads “Branchloom” once.
+
+- Above 820 pixels, show the [watercolor tree](app/woven-tree-header.webp) at 60 × 60 pixels. When the README tree changes, export the same artwork at 180 × 180 pixels for sharp high-density displays.
+- At 820 pixels and below, navigation moves to a second row. The fine leaves would blur at 36 pixels, so switch to the [two twisted branches](branchloom.svg). Keep the media query in [index.html](index.html) and [studio.css](app/studio.css) in sync so phones skip the tree download.
+- Use the same teal and apricot sprout for the tab, the guide and the center of the link preview. Leave a clear gap at each crossing so the ribbons remain distinct at 16 pixels.
 
 ## Quick edits
 
