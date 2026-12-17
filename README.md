@@ -4,7 +4,7 @@
 
 **Branchloom is an experiment in social free software.** Can someone who spots a problem shape the result as directly as the person who writes the fix? You can describe a problem, sketch a screen, write code or try a prototype on your phone. Leave enough for the next person to pick up your work and give you credit.
 
-[Welcome](https://www.branchloom.org/) · [About the Experiment](https://www.branchloom.org/#about) · [Open workspace](https://pilot.branchloom.org/#home) · [How it works](https://www.branchloom.org/#learn) · [How to contribute](CONTRIBUTING.md) · [Download for offline use](https://github.com/maximbr/Branchloom/archive/refs/heads/main.zip)
+[Welcome](https://www.branchloom.org/) · [Living Loom](https://www.branchloom.org/#living) · [About the Experiment](https://www.branchloom.org/#about) · [Open workspace](https://pilot.branchloom.org/#home) · [How it works](https://www.branchloom.org/#learn) · [How to contribute](CONTRIBUTING.md) · [Download for offline use](https://github.com/maximbr/Branchloom/archive/refs/heads/main.zip)
 
 ## Try the Loom
 
@@ -23,6 +23,20 @@ Start with a sentence about something you want to make easier. Or try an example
 **Share** previews the full handoff, including selected parts, active practice questions, design notes, credits and any test observations. Image files and private design history stay on the device. To move from Welcome to the online workspace, download the handoff, sign in, choose **Open handoff** in Explorer and select **Looming** in the project. Reattach an image if needed. Each host has separate storage.
 
 A new project defaults to a private Seed. To improve a public Branchloom project, check the reference in Looming and explicitly select its Fork and operation at Share. An existing project keeps its destination. Changing steps or downloading a file leaves all confirmations and GitHub writes in your hands.
+
+## The Living Loom
+
+Open the [Living Loom](https://www.branchloom.org/#living) and enter any public GitHub repository. **Copy Loom link** gives everyone a view of the same project. No account, Copilot subscription, special branch name or Branchloom files are needed to see public changes.
+
+1. **Find a starting point.** Look at the default branch, compare a parallel branch, or open a pull request. **Copy starting point** gives you a GitHub link at the exact commit, the branch name and the shared Loom link. Take them to any editor or coding assistant.
+2. **Keep working anywhere.** Commit and push to a public branch or GitHub fork. Other visitors see the work when the Loom checks GitHub, even before a pull request. Project history includes recent commits, merges and closed requests. Matching branches inherited by a fork are folded away.
+3. **Keep a version.** Choose **Pin to idea** to save a source, revision and available attribution with a local idea. On the website, Looming follows the most recently pinned project while that step is open. Later pushes leave the pin intact. Review the license and contributors before reuse. A pin never confirms a stage or authorizes a write.
+
+For a separate project, share its own Loom link. The [Branchloom view](https://www.branchloom.org/#living/maximbr/Branchloom) also looks for recently updated public projects mentioning Branchloom in their README. New public Seeds include a link automatically. Search depends on GitHub indexing. A detached copy with no public connection cannot be associated reliably with its origin.
+
+**What updates automatically?** The page checks GitHub at open, on return after a minute away and on reconnect. While visible it checks roughly every 10–27 minutes depending on request volume. **Check now** requests an earlier check. Closing the page stops polling. GitHub holds the history. Local edits, private repositories and unpushed changes stay outside this view.
+
+Large projects show a window of the activity. Each check reads up to 300 branches per inspected repository, 200 open and 100 recent closed requests, six recent default-branch commits and up to 200 listed forks. It inspects branches in the six most recently pushed of those forks, with a total budget of 20 requests. Other listed forks have their own links. When GitHub limits access or only part of the network could be read, check the coverage message and use the direct GitHub links.
 
 ## Make this app your own
 

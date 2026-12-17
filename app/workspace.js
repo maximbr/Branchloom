@@ -8,7 +8,7 @@ const chosen = new Map();
 let network = null;
 let active = null;
 let dirty = false;
-let currentView;
+let currentView, liveSubscription;
 let temporary = false;
 let taskVersion = 0;
 
@@ -648,16 +648,18 @@ function initNavigation() {
 }
 
 function route() {
+  liveSubscription?.stop();
+  liveSubscription = null;
   commitEdit();
   resetGuide();
   clearAgent();
   $('modal').close();
   currentView = location.hash;
   // Older invitations use #branch. The handoff format still uses kind: branch.
-  const [, routeName, id] = currentView.match(/^#(welcome|studio|ideas|about|work|loom|home|learn|seed|fork|branch)(?:\/(.+))?$/) || [];
+  const [, routeName, id] = currentView.match(/^#(welcome|studio|living|ideas|about|work|loom|home|learn|seed|fork|branch)(?:\/(.+))?$/) || [];
   const ready = workspaceOpen();
   const requested = routeName === 'fork' ? 'branch' : (routeName || 'welcome');
-  const publicPage = ['welcome', 'studio', 'ideas', 'learn', 'about'].includes(requested);
+  const publicPage = ['welcome', 'studio', 'living', 'ideas', 'learn', 'about'].includes(requested);
   const page = ready || publicPage ? requested : 'signin';
   if (page === 'signin' && !pilotEnabled) $('to-render').href = workspaceLink(currentView);
   active = page === 'work' ? library.get(id) : null;
@@ -667,13 +669,14 @@ function route() {
   }
   const setup = page === 'seed' || page === 'branch';
   const view = active ? 'work' : page === 'welcome' ? 'start' :
-    ['studio', 'ideas', 'loom', 'learn', 'about', 'signin'].includes(page) ? page : setup ? 'setup' : 'home';
-  for (const name of ['start', 'studio', 'ideas', 'about', 'signin', 'work', 'loom', 'home', 'learn', 'setup']) $(name).hidden = name !== view;
+    ['studio', 'living', 'ideas', 'loom', 'learn', 'about', 'signin'].includes(page) ? page : setup ? 'setup' : 'home';
+  for (const name of ['start', 'studio', 'living', 'ideas', 'about', 'signin', 'work', 'loom', 'home', 'learn', 'setup']) $(name).hidden = name !== view;
   showFieldGuide(view, id);
   $('studio-bar').hidden = !ready || ['start', 'about', 'learn', 'studio'].includes(view);
   $('nav-welcome').ariaCurrent = view === 'start' ? 'page' : null;
-  $('nav-studio').ariaCurrent = ['studio', 'work', 'loom', 'setup'].includes(view) ? 'page' : null;
+  $('nav-studio').ariaCurrent = ['studio', 'living', 'work', 'loom', 'setup'].includes(view) ? 'page' : null;
   $('nav-ideas').ariaCurrent = view === 'ideas' ? 'page' : null;
+  if (view === 'living') liveSubscription = livingLoom.show(id);
   if (['start', 'studio', 'ideas'].includes(view)) loomStudio.render(view, id);
   if (active) {
     chosen.clear();

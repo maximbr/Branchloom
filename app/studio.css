@@ -195,3 +195,33 @@ header nav a[aria-current], .my-ideas[aria-current] { background: var(--wash); c
   .example-card { transition: none; }
   .example-card:hover { transform: none; }
 }
+
+/* Public GitHub activity shares the Loom's shore and thread colours. */
+#living { max-width: 960px; margin: auto; padding: 1.4rem 0 2.5rem; overflow-wrap: anywhere; }
+#living h1 { font: 650 clamp(2rem, 4vw, 2.8rem)/1.08 var(--body); letter-spacing: -.045em; }
+#living h2 { font: 650 1.22rem/1.3 var(--body); letter-spacing: -.025em; }
+.living-intro {
+  padding: clamp(1.25rem, 4vw, 2.3rem);
+  background: linear-gradient(95deg, #fffefa 10%, #fffefae8 45%, transparent 85%), url(shore.webp) 77% 65% / cover;
+}
+.living-intro p, #living-form { max-width: min(100%, 34rem); }
+#living :is(input, #living-status) { flex: 1 1 14rem; }
+#living select { width: auto; }
+#living-project { display: grid; gap: .3rem; font-size: 1.1rem; }
+#living-project:empty, #living-related:empty { display: none; }
+#living-project button, .living-card .row { font-size: .88rem; }
+.living-list { border: 1px solid var(--rule); border-radius: 18px; background: #fff; }
+.living-card { padding: 1.1rem clamp(1rem, 2.5vw, 1.5rem); }
+.living-card + .living-card { border-top: 1px solid var(--rule); }
+.living-card h3 { font-size: 1.12rem; margin: .32rem 0; }
+.living-card .row:last-child:not(:empty) { margin-top: .75rem; gap: .6rem 1rem; }
+.living-card .row button:first-of-type { margin-left: auto; background: var(--foam); color: var(--sea); }
+.living-card a, #living-related a, #living-result > .row a { color: var(--sea); }
+#living-related { border-top: 1px solid var(--rule); padding-top: 1.25rem; }
+#studio .hint, #body { overflow-wrap: anywhere; }
+@media (max-width: 680px) {
+  .living-intro { background: var(--foam); }
+  #living-form button, #living select { width: 100%; }
+  .living-card .row button:first-of-type { margin-left: 0; }
+  #living { gap: .8rem; }
+}

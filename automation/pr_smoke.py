@@ -175,6 +175,112 @@ def try_examples(page, view, revision):
     return data
 
 
+def try_living(browser, width, sites, revision):
+    """Two independent readers see external pushes. No account, manifest or handoff."""
+    project = dict(full_name=REPO, default_branch='trunk', private=False)
+    fork = dict(full_name='lee/garden', default_branch='trunk', private=False)
+    other = dict(full_name='sam/calendar', default_branch='stable', private=False)
+    tip, fork_tip = 'a' * 40, 'b' * 40
+    errors, reads = [], []
+    hidden = False
+
+    def intercept(route):
+        request = route.request
+        url = urlsplit(request.url)
+        if 'https://' + url.netloc == smoke.PAGES:
+            return route.fulfill(response=route.fetch(url=sites[smoke.PAGES] + url.path))
+        assert url.netloc == 'api.github.com' and request.method == 'GET', request.url
+        assert not {'cookie', 'authorization', 'referer'} & request.all_headers().keys()
+        reads.append(url.path)
+        if url.path == '/search/repositories':
+            assert 'in:readme' in parse_qs(url.query)['q'][0]
+            return route.fulfill(json={'items': [project, other]})
+        if url.path.endswith('/commits') and parse_qs(url.query)['per_page'] == ['1']:
+            sha = parse_qs(url.query)['sha'][0]
+            return route.fulfill(json=[dict(sha=sha, author=dict(login='jay'),
+                                            commit=dict(message='Update map' if sha == fork_tip else 'Improve text'))])
+        if url.path == '/repos/lee/garden/branches':
+            return route.fulfill(json=[dict(name='trunk', commit=dict(sha=revision)),
+                                       dict(name='maps', commit=dict(sha=fork_tip))])
+        if url.path == '/repos/' + REPO and hidden:
+            return route.fulfill(status=404, json={})
+        root = other if url.path.startswith('/repos/sam/calendar') else project
+        suffix = url.path.removeprefix('/repos/' + root['full_name'])
+        primary = root['default_branch']
+        data = {
+            '': root,
+            '/forks': [fork] if root == project else [],
+            '/branches': [dict(name=primary, commit=dict(sha=revision)), dict(name='fix/labels', commit=dict(sha=tip))],
+            '/pulls': [dict(number=15, draft=True, title='Try a shared schedule', state='open',
+                            user=dict(login='lee'), head=dict(repo=fork, sha='c' * 40, ref='schedule'),
+                            base=dict(ref=primary))] if parse_qs(url.query).get('state') == ['open'] else [],
+            '/commits': [dict(sha=revision, author=dict(login='sam'),
+                              commit=dict(message='Share a garden calendar', committer=dict(date='2026-06-01T12:00:00Z')))],
+        }
+        if suffix not in data:
+            errors.append(request.url)
+            return route.abort()
+        route.fulfill(json=data[suffix])
+
+    with browser.new_context(viewport={'width': width, 'height': 850}, service_workers='block') as context:
+        context.route(re.compile(r'^https?://'), intercept)
+        page = context.new_page()
+        page.on('pageerror', lambda error: errors.append(str(error)))
+        page.clock.install()
+        page.goto(smoke.PAGES + '/')
+        assert not reads
+        page.locator('#start a[href="#living"]').click()
+        result = page.locator('#living-result')
+        expect(result).to_contain_text('Share a garden calendar')
+        expect(result).to_contain_text('Draft · #15')
+        expect(result).to_contain_text('maps')
+        expect(result).to_contain_text('fix/labels')
+        expect(page.locator('#living-related')).to_contain_text('sam/calendar')
+        expect(page.locator('#living-status')).not_to_contain_text('Partial')
+        for size in (320, 768, width):
+            page.set_viewport_size(dict(width=size, height=850))
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), size
+        page.locator('#living-query').fill('maps')
+        expect(result).not_to_contain_text('fix/labels')
+        fork_tip = 'd' * 40
+        page.clock.fast_forward(15 * 60000)
+        expect(result).to_contain_text(fork_tip[:8])
+        expect(page.locator('#living-query')).to_have_value('maps')
+        page.locator('#living-query').fill('fix/labels')
+        result.get_by_role('button', name='Pin to idea').click()
+        page.locator('#modal').get_by_role('button', name='Start a new idea').click()
+        studio = page.locator('#studio')
+        expect(studio).to_contain_text('Pinned at ' + tip[:8])
+        old = tip
+        tip = 'e' * 40
+        page.clock.fast_forward(15 * 60000)
+        expect(studio).to_contain_text('This branch changed')
+        expect(studio.locator(f'a[href$="/tree/{old}"]').first).to_be_visible()
+        page.locator('#nav-welcome').click()
+        expect(page.locator('#start')).to_be_visible()
+        count = len(reads)
+        page.clock.fast_forward(20 * 60000)
+        assert len(reads) == count
+        assert not errors, errors
+
+    with browser.new_context(viewport={'width': width, 'height': 850}, service_workers='block') as context:
+        context.route(re.compile(r'^https?://'), intercept)
+        page = context.new_page()
+        page.on('pageerror', lambda error: errors.append(str(error)))
+        page.goto(smoke.PAGES + '/#living/' + REPO)
+        expect(page.locator('#living-result')).to_contain_text(tip[:8])
+        expect(page.locator('#living-result')).to_contain_text(fork_tip[:8])
+        hidden = True
+        page.locator('#living-refresh').click()
+        expect(page.locator('#living-status')).to_contain_text('No public repository')
+        expect(page.locator('#living-result')).to_be_empty()
+        page.locator('#living-repo').fill('https://github.com/sam/calendar.git')
+        page.locator('#living-form button').click()
+        expect(page.locator('#living-result')).to_contain_text('Latest on stable')
+        assert not errors, errors
+    print(f'Living Loom public pushes, parallel fork, pin and independent reader passed at {width}px')
+
+
 def exercise(browser, width, sites, revision, copilot):
     errors = []
     github.installs = []
@@ -480,6 +586,7 @@ def main():
             browser = playwright.chromium.launch(executable_path=os.getenv('CHROMIUM_EXECUTABLE'),
                                                  args=['--host-resolver-rules=MAP * ~NOTFOUND'])
             for width in (390, 1360):
+                try_living(browser, width, sites, revision)
                 exercise(browser, width, sites, revision, copilot)
                 assert sdk.CopilotClient.call_args.kwargs['github'] == {'token': 'test-token', 'use_logged_in_user': False}
             browser.close()

@@ -20,6 +20,8 @@
     <script defer src=".branchloom/process.js"></script>
     <script defer src="app/core.js"></script>
     <script defer src="app/discovery.js"></script>
+    <script defer src="app/activity.js"></script>
+    <script defer src="app/living.js"></script>
     <script defer src="app/workspace.js"></script>
     <script defer src="app/agent.js"></script>
     <script defer src="app/pilot.js"></script>
@@ -92,11 +94,44 @@
           </div>
           <div id="examples"></div>
           <div class="row between">
-            <a class="text-link" id="go-explorer" href="#home">Explore public work →</a>
+            <a class="text-link" href="#living">Explore the Living Loom →</a>
+            <a class="text-link" id="go-explorer" href="#home">Open Explorer →</a>
             <a href="#about">About the experiment</a>
           </div>
         </div>
       </div>
+      <section id="living" class="stack" hidden aria-labelledby="living-title">
+        <div class="row between">
+          <a href="#welcome">← Welcome</a>
+          <a href="#ideas">My ideas →</a>
+        </div>
+        <div class="living-intro paper stack">
+          <h1 id="living-title">The Living Loom</h1>
+          <p>See what people are building together. Push to a public branch or fork from any tool and the work shows up here.</p>
+          <form id="living-form" class="row">
+            <label for="living-repo" class="sr">Public GitHub repository</label>
+            <input id="living-repo" dir="ltr" placeholder="owner/repository or GitHub URL" required />
+            <button class="primary">Open project</button>
+          </form>
+        </div>
+        <div id="living-project"></div>
+        <div class="row between">
+          <p id="living-status" role="status" class="small"></p>
+          <button id="living-refresh" class="link">Check now</button>
+        </div>
+        <div id="living-controls" class="row" hidden>
+          <select id="living-filter" aria-label="Show public work">
+            <option value="active">Latest &amp; in progress</option>
+            <option value="history">Project history</option>
+            <option value="forks">Forks</option>
+            <option value="all">All changes</option>
+          </select>
+          <input id="living-query" type="search" placeholder="Find a change, branch or person" aria-label="Filter this view" />
+        </div>
+        <div id="living-result" class="stack"></div>
+        <div id="living-related" class="stack"></div>
+        <p class="small">GitHub supplies the public activity. Pin a version to keep it with your idea. Check the source, license and credits before using someone’s work.</p>
+      </section>
       <section id="studio" hidden></section>
       <div id="studio-live" class="sr" role="status"></div>
       <section id="ideas" hidden></section>
@@ -234,6 +269,7 @@
         <section class="explorer" id="records" aria-labelledby="explorer-title">
           <div class="row between">
             <h2 id="explorer-title">Branchloom Explorer</h2>
+            <a id="explorer-live" href="#living">See public work →</a>
             <button data-import title="Open handoff"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5q0 2 2 2h12q2 0 2-2v-5"/></svg>Open handoff</button>
           </div>
           <div class="explore-tools">
@@ -548,6 +584,7 @@
         </div>
         <div class="row between" id="map-tools">
           <select id="map-source" aria-label="Contribution to map"></select>
+          <a id="map-live" href="#living">Living Loom →</a>
           <a href="#loom/records" id="to-records">Compare contributions ↓</a>
         </div>
         <div id="loom-records">

@@ -88,6 +88,15 @@ class ProjectTests(unittest.TestCase):
                        'flow': {'kind': 'branch', 'repo': 'green/garden', 'revision': 'b' * 40,
                                 'visibility': 'public', 'change': 'remove'}}
 
+    def test_living_loom_link_only_for_public_seeds(self):
+        def readme():
+            return publish.seed_files(self.seed, 'ada/garden')['README.md']
+
+        self.assertNotIn('#living', readme())
+        self.seed['flow']['visibility'] = 'public'
+        self.assertIn('https://www.branchloom.org/#living/ada/garden', readme())
+        self.assertIn('https://www.branchloom.org/#fork/ada/garden', readme())
+
     def test_seed_review_create_repeat_and_update(self):
         gh = GitHub()
         with patch.object(publish, 'api', gh):

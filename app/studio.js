@@ -193,7 +193,7 @@ const loomStudio = (() => {
       $('examples').append(card);
     }
     $('go-explorer').href = workspaceLink('#home');
-    if (!workspaceOpen()) $('go-explorer').textContent = 'Explore projects with GitHub →';
+    if (!workspaceOpen()) $('go-explorer').textContent = 'Open workspace →';
   }
   function render(view, id) {
     current = null;
@@ -224,6 +224,22 @@ const loomStudio = (() => {
       return;
     }
     show(d || fresh('', $('wish').value), d?.step || 0);
+  }
+
+  function pin(ref) {
+    const body = modal('Pin to an idea');
+    body.append(el('strong', ref.repo + ' · ' + ref.revision.slice(0, 8)), note(ref.what),
+      note('Keep this exact version as a reference. Looming will check the public project for updates while you work. Your draft stays here.'));
+    const attach = d => {
+      if (!d.refs.some(r => r.repo === ref.repo && r.revision === ref.revision &&
+          r.branch === ref.branch && r.follow === ref.follow))
+        d.refs.push(ref);
+      $('modal').close();
+      visit(d, 1);
+    };
+    const choices = group('stack', action('Start a new idea', () => attach(fresh('', 'Build on ' + ref.repo))));
+    for (const d of sorted()) choices.append(button(title(d), () => attach(d)));
+    body.append(choices);
   }
 
   function tools(record) {
@@ -283,6 +299,10 @@ const loomStudio = (() => {
   function show(d, dest, inplace = false) {
     current = d;
     step = dest;
+    if (dest !== 1 && liveSubscription) {
+      liveSubscription.stop();
+      liveSubscription = null;
+    }
     const panel = $('studio');
     const spec = catalog[d.kind];
     const original = dest === -1;
@@ -480,13 +500,33 @@ const loomStudio = (() => {
             'https://github.com/' + item.repo + '/tree/' + revision), add)));
       }
     }
-    body.append(note('Search by goal, contributor or project. Only a scan sends the repository name to GitHub. Open Explorer to include forks and combine histories.'),
-      field('Public repository', root, value => { root = value; }),
+    const live = link('Browse branches and forks in the Living Loom →', '#living');
+    body.append(note('Search local records by goal, contributor or project. Scan GitHub for handoffs or open the Living Loom for public activity.'),
+      field('Public repository', root, value => {
+        root = value;
+        let repo;
+        try { repo = parseAddress(root); } catch { /* Wait for a complete repository name. */ }
+        live.hidden = !validRepo(repo);
+        if (!live.hidden) live.href = '#living/' + repo;
+      }), live,
       scan, status, field('Search these records', '', value => { term = value; draw(); }), result);
     draw();
   }
 
   function sources(panel, d) {
+    panel.append(group('row between', heading('Public work'),
+      link('Open the Living Loom →', '#living')));
+    // Only a source deliberately pinned in the Living Loom opts into reads.
+    // Never send a manually typed name, imported handoff or private draft.
+    const followed = d.refs.findLast(r => validRepo(r.follow) && validSha(r.revision));
+    if (liveSubscription?.pin !== followed) {
+      liveSubscription?.stop();
+      liveSubscription = null;
+    }
+    if (followed && location.protocol === 'https:') {
+      liveSubscription ||= livingLoom.preview(followed);
+      panel.append(liveSubscription.node);
+    }
     const list = group('stack');
     for (const ref of d.refs) {
       const path = 'https://github.com/' + ref.repo + (validSha(ref.revision) ? '/tree/' + ref.revision : '');
@@ -516,7 +556,8 @@ const loomStudio = (() => {
           status.textContent = lookupError(error) + ' You can keep the reference.';
         } finally { check.disabled = false; }
       });
-      row.append(status, group('row', check, link('Review source and license ↗', path)));
+      row.append(status, group('row', check, link('Review source and license ↗', path),
+        link('See live work →', '#living/' + (validRepo(ref.follow) ? ref.follow : ref.repo))));
       list.append(row);
     }
     const add = button('Bring in a project', () => {
@@ -662,5 +703,5 @@ const loomStudio = (() => {
       note('Download a private handoff or continue in the workspace. Each GitHub write needs your approval.'));
     panel.append(group('studio-grid', summary, side));
   }
-  return { init, render, tools, fresh, makeRecord, restoreExample };
+  return { init, render, tools, pin, fresh, makeRecord, restoreExample };
 })();

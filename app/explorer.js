@@ -103,6 +103,7 @@ async function loadNetwork(address, automatic = false) {
   try {
     const root = parseAddress(address);
     if (!validRepo(root)) throw Error('Enter a GitHub repository as owner/repo.');
+    $('explorer-live').href = $('map-live').href = '#living/' + root;
     scanStarted = true;
     const result = await scanNetwork((repo) => status('Checking ' + repo + '…'), root, automatic);
     if (!result.items.length && result.errors.length) {

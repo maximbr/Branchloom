@@ -368,6 +368,9 @@ def seed_files(record, repo):
     readme = (f'# {name}\n\n{intent}\n\n## Contribute\n\n{invitation} '
               'Describe what to add, change or remove. Record your evidence and credits. '
               'Push each confirmed stage to your contribution branch under your GitHub account.\n')
+    if record['flow']['visibility'] == 'public':
+        readme += (f'\n[See public work in the Living Loom](https://www.branchloom.org/#living/{repo}). '
+                   'Push to a public branch or fork from any editor to share your progress.\n')
     return {'README.md': readme, MANIFEST_FILE: 'const project = ' + serialize(meta).strip() + ';\n',
             PROCESS_FILE: PROCESS}
 
