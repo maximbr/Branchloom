@@ -325,6 +325,19 @@ def try_workspace_sources(page, view, revision):
     page.locator('#close').click()
 
 
+@contextmanager
+def routed_page(browser, width, intercept, *, java_script_enabled=True):
+    with browser.new_context(viewport={'width': width, 'height': 850}, service_workers='block',
+                             java_script_enabled=java_script_enabled) as context:
+        context.route(re.compile(r'^https?://'), intercept)
+        try:
+            yield context.new_page()
+        finally:
+            # Image preloads can outlive the page load event. Let the local
+            # fetches finish before the context disposes their request client.
+            context.unroute_all(behavior='wait')
+
+
 def try_living(browser, width, sites, revision):
     """Two independent readers see external pushes. No account, manifest or handoff."""
     project = dict(full_name=REPO, default_branch='trunk', private=False)
@@ -381,9 +394,7 @@ def try_living(browser, width, sites, revision):
             return route.abort()
         route.fulfill(json=data[suffix])
 
-    with browser.new_context(viewport={'width': width, 'height': 850}, service_workers='block') as context:
-        context.route(re.compile(r'^https?://'), intercept)
-        page = context.new_page()
+    with routed_page(browser, width, intercept) as page:
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.clock.install()
         page.goto(smoke.PAGES + '/')
@@ -462,9 +473,7 @@ def try_living(browser, width, sites, revision):
         assert len(reads) == count
         assert not errors, errors
 
-    with browser.new_context(viewport={'width': width, 'height': 850}, service_workers='block') as context:
-        context.route(re.compile(r'^https?://'), intercept)
-        page = context.new_page()
+    with routed_page(browser, width, intercept) as page:
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.goto(smoke.PILOT + '/#living/' + REPO)
         expect(page.locator('#living-result')).to_contain_text(tip[:8])
@@ -556,9 +565,7 @@ def exercise(browser, width, sites, revision, copilot):
         assert not errors, errors
 
     # The public invitation and all three examples are present before scripts run.
-    with browser.new_context(viewport={'width': width, 'height': 850}, java_script_enabled=False) as context:
-        context.route(re.compile(r'^https?://'), intercept)
-        page = context.new_page()
+    with routed_page(browser, width, intercept, java_script_enabled=False) as page:
         page.goto(smoke.PAGES + '/')
         expect(page.locator('#start h1')).to_be_visible()
         expect(page.locator('#stories article:visible')).to_have_count(3)
@@ -569,9 +576,7 @@ def exercise(browser, width, sites, revision, copilot):
 
     # Go through the real sign-in and prompt validation routes on our local
     # builds. Mock only the external GitHub and Copilot boundaries.
-    with browser.new_context(viewport={'width': width, 'height': 850}, service_workers='block') as context:
-        context.route(re.compile(r'^https?://'), intercept)
-        page = context.new_page()
+    with routed_page(browser, width, intercept) as page:
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.goto(smoke.PAGES + '/?source=invite#welcome')
         view('start')
@@ -590,7 +595,7 @@ def exercise(browser, width, sites, revision, copilot):
             const pixels = ctx.getImageData(0, 0, 128, 64).data;
             let painted = 0;
             for (let i = 0; i < pixels.length; i += 4) {
-                if (Math.min(pixels[i], pixels[i+1], pixels[i+2]) >= 200) continue;
+                if (Math.min(pixels[i], pixels[i + 1], pixels[i + 2]) >= 200) continue;
                 const x = i / 4 % 128, y = Math.floor(i / 4 / 128);
                 if (x < 36 || x >= 92 || y < 4 || y >= 60) throw Error('Share artwork outside safe square');
                 painted++;
@@ -638,9 +643,7 @@ def exercise(browser, width, sites, revision, copilot):
         actions.clear()
         assert not errors, errors
 
-    with browser.new_context(viewport={'width': width, 'height': 850}, service_workers='block') as context:
-        context.route(re.compile(r'^https?://'), intercept)
-        page = context.new_page()
+    with routed_page(browser, width, intercept) as page:
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.goto(smoke.PAGES + '/')
         view('start')
