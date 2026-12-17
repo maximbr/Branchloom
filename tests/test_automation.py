@@ -62,14 +62,14 @@ class SmokeTests(unittest.TestCase):
                          '/app/projects.js', '/app/workspace.js', '/app/field-guide.css',
                          '/app/theme.css', '/app/studio.css', '/app/studio.js', '/app/design.js', '/app/designs.js',
                          '/app/examples.js', '/app/discovery.js', '/app/activity.js', '/app/living.js', '/app/learn.js',
-                         '/app/shore.webp', '/app/examples.webp'):
+                         '/branchloom.svg', '/app/field-guide.webp', '/app/shore.webp', '/app/examples.webp'):
                 status, headers, data = get(self.site, path)
                 self.assertEqual(status, 200)
                 self.responses[smoke.PILOT + path] = data.replace(SITE.encode(), smoke.PILOT.encode()), headers
                 if path not in ('/live', '/health'):
                     self.responses[smoke.RECOVERY + path] = self.responses[smoke.PILOT + path]
                     self.responses[smoke.PAGES + path] = self.read(path[1:] or 'index.html'), {}
-        for path in ('robots.txt', 'sitemap.xml', 'branchloom-social.jpg'):
+        for path in ('robots.txt', 'sitemap.xml', smoke.SHARE_IMAGE):
             headers = {'Content-Type': 'image/jpeg'} if path.endswith('.jpg') else {}
             self.responses[smoke.PAGES + '/' + path] = self.read(path), headers
 
@@ -93,12 +93,12 @@ class SmokeTests(unittest.TestCase):
     def test_welcome_must_be_indexable_and_serve_the_preview(self):
         for path, headers, reason in [
                 ('', {'X-Robots-Tag': 'noindex'}, 'blocks indexing'),
-                ('branchloom-social.jpg', {'Content-Type': 'text/html'}, 'image/jpeg')]:
+                (smoke.SHARE_IMAGE, {'Content-Type': 'text/html'}, 'image/jpeg')]:
             response = self.read(path or 'index.html'), headers
             with patch.dict(self.responses, {smoke.PAGES + '/' + path: response}):
                 with self.assertRaisesRegex(ValueError, reason):
                     self.run_check()
-        for path in ('robots.txt', 'sitemap.xml', 'branchloom-social.jpg'):
+        for path in ('robots.txt', 'sitemap.xml', smoke.SHARE_IMAGE):
             with patch.dict(self.responses, {smoke.PAGES + '/' + path: (b'stale', {})}):
                 with self.assertRaisesRegex(ValueError, 'Pages asset ' + path):
                     self.run_check()

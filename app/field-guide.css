@@ -60,8 +60,8 @@
   line-height: 1.25;
 }
 .task-row:first-child { background: linear-gradient(90deg,transparent,var(--wash)); }
-.task-art { width: 100%; aspect-ratio: 1.25; background-color: #ede7cc; border-radius: var(--radius); }
-.plant { background-size: 282%; background-position: 48% 0; background-blend-mode: multiply; }
+.task-art { width: 100%; aspect-ratio: 1.25; background-color: var(--wash); border-radius: var(--radius); }
+.plant { background-size: 282%; background-position: 48% 0; }
 .task-row .eyebrow { font-size: .79em; margin-bottom: .15em; }
 .task-row h3 { font-size: 1.43em; line-height: 1.1; margin-bottom: .15em; }
 .task-row .button { font-size: 1.1em; padding: .4em .65em; }

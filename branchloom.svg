@@ -1,23 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="350 395 1348 1300" fill="none" stroke-width="38" stroke-linejoin="round">
-  <title>Branchloom — woven branches</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="136 158 976 976">
+  <title>Branchloom — woven sprout</title>
   <defs>
-    <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
-      <stop stop-color="#22664f"/><stop offset="1" stop-color="#7fa45a"/>
+    <linearGradient id="sea" gradientUnits="userSpaceOnUse" x1="400" y1="195" x2="490" y2="920">
+      <stop stop-color="#71d1bf"/>
+      <stop offset=".55" stop-color="#20aaa6"/>
+      <stop offset="1" stop-color="#049597"/>
     </linearGradient>
-    <linearGradient id="clay" x1="0" y1="0" x2="1" y2="1">
-      <stop stop-color="#e59a3f"/><stop offset="1" stop-color="#ba4e32"/>
+    <linearGradient id="sun" gradientUnits="userSpaceOnUse" x1="980" y1="215" x2="1060" y2="680">
+      <stop stop-color="#ffbf60"/>
+      <stop offset="1" stop-color="#fc8056"/>
     </linearGradient>
   </defs>
-  <g stroke="url(#leaf)">
-    <path d="M1085 785C950 656 898 557 950 453M977 667C875 554 769 659 730 500" stroke-linecap="round"/>
-    <path d="M848 902L1002 748M951 846L1103 1000M846 1099L1000 945M945 1048L1098 1200"/>
-    <path d="M799 1146C698 1247 838 1342 922 1247L1000 1152"/>
-    <path d="M779 967Q563 1179 410 1025M688 1040C562 1114 641 1275 456 1255M1270 1080L1383 968Q1504 858 1609 883M1383 968C1492 874 1375 735 1534 699" stroke-linecap="round"/>
-    <path d="M955 1275Q1024 1340 1024 1442V1627M1024 1442Q1024 1335 1182 1166M910 1330C980 1482 925 1611 815 1627M1138 1330C1068 1482 1123 1611 1233 1627" stroke-linecap="round"/>
+  <!-- Each stem passes over once and under once. Leave open gaps at icon size. -->
+  <g fill="url(#sea)">
+    <path d="M169 193C306 240 372 196 509 298C572 345 602 417 602 488C600 548 644 569 701 628C778 707 793 831 703 927Q652 886 615 845C685 767 656 719 553 610C506 562 481 556 429 547C236 514 204 369 169 193Z"/>
+    <path d="M207 982Q327 1063 481 922Q523 973 569 1011C408 1148 241 1124 207 982Z"/>
   </g>
-  <g stroke="url(#clay)">
-    <path d="M1060 680C1121 592 1136 530 1097 453M1077 656C1166 559 1284 656 1318 500" stroke-linecap="round"/>
-    <path d="M902 800C799 702 706 824 808 915L897 1000M1048 897L1148 796C1243 708 1338 814 1249 902M1146 846L1306 999M1048 1103L1202 950M1151 1048L1253 1150C1340 1240 1228 1345 1145 1250M740 1045L902 1200"/>
-    <path d="M670 977Q538 857 438 883M670 977C547 861 688 752 514 699M1373 1044Q1532 1135 1638 1025M1390 1053C1468 1109 1404 1274 1591 1255" stroke-linecap="round"/>
+  <g fill="url(#sun)">
+    <path d="M703 604C660 568 632 542 634 495C639 355 757 259 890 230C955 218 1015 214 1079 189C1049 353 1023 509 812 546Q751 554 703 604Z"/>
+    <path d="M539 619Q578 653 603 686C537 756 547 804 636 894C761 1021 920 1045 1024 975C983 1148 735 1167 520 943C405 824 426 724 539 619Z"/>
   </g>
 </svg>

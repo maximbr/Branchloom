@@ -16,7 +16,7 @@ Branchloom helps people connect a need to existing work, add one contribution an
 
 ### Public address and sharing
 
-[Welcome](https://www.branchloom.org/) is the canonical page. GitHub Pages serves [the HTML](index.html), [crawler rules](robots.txt), [sitemap](sitemap.xml) and [preview image](branchloom-social.jpg) directly from the repository root. The introduction, examples, Open Graph and large card tags work before any script runs. The sitemap lists only the public root. The hash routes are views of the same document. **Copy welcome link** reads the canonical URL, so a query, draft or session never goes into that link.
+[Welcome](https://www.branchloom.org/) is the canonical page. GitHub Pages serves [the HTML](index.html), [crawler rules](robots.txt), [sitemap](sitemap.xml) and [preview image](branchloom-sprout.jpg) directly from the repository root. The introduction, examples, Open Graph and large card tags work before any script runs. The sitemap lists only the public root. The hash routes are views of the same document. **Copy welcome link** reads the canonical URL, so a query, draft or session never goes into that link.
 
 **Copy Loom link** shares a changing project view. **Copy starting point** includes a specific Git commit. **Download handoff** includes the contribution history, even superseded text. A general link preview cannot identify the current fragment or stand in for a reviewed handoff.
 

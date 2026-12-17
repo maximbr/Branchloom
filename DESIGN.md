@@ -42,7 +42,13 @@ Use a fresh handoff to transfer chosen settings. The readable context includes a
 
 ### Welcome and link previews
 
-Keep the three illustrated Welcome examples in [index.html](index.html) so a reader can see them without JavaScript. Keep their headings aligned with the offline examples in [examples.js](app/examples.js). The [social preview](branchloom-social.jpg) is a 1280 × 640 web copy of the Branchloom artwork. The image sits on Pages, outside the runtime asset list. Use absolute HTTPS links in the head. Coordinate title, description, image, dimensions and alt text across the two card formats. Check the [public address](ARCHITECTURE.md#public-address-and-sharing) against CNAME.
+Keep the three illustrated Welcome examples in [index.html](index.html) so a reader can see them without JavaScript. Keep their headings aligned with the offline examples in [examples.js](app/examples.js). The [share image](branchloom-sprout.jpg) sits on Pages, outside the runtime asset list. Messaging apps can crop a 1280 × 640 card to its middle 640 × 640 square. Keep the whole sprout inside that square with room to spare. Check the crop at 40, 64 and 136 pixels. Let the card title carry the name. Reserve the [banner with lettering](branchloom-social.jpg) for full-width displays such as the GitHub repository preview.
+
+Use the same absolute HTTPS image URL and alt text in the Open Graph and Twitter tags. Check the [public address](ARCHITECTURE.md#public-address-and-sharing) against CNAME.
+
+### Illustration palette
+
+Use the [shore](app/shore.webp) and [example cards](app/examples.webp) as color references. The [tab, header and guide icon](branchloom.svg) uses sea glass teal and sunlit apricot. Leave a clear gap at each crossing so the two ribbons remain distinct at 16 pixels. The [hands and portraits](app/field-guide.webp) and the [README tree](app/woven-tree.webp) use the same watercolor palette with fresh green leaves. Keep the darker ink and link colors in [theme.css](app/theme.css) for legible text.
 
 ## Quick edits
 
@@ -57,7 +63,7 @@ columns: ['tasks'],
 
 The middle phrase is emphasized. The last line hides the map preview. Use `['preview', 'tasks']` to put the map first. Reordering moves the actual elements, including keyboard navigation. Keep at least one role. Each task needs a project, title, hint, installed stage ID and either an internal hash link or the existing `experiment` action. The task list is curated in the checkout. The records below it use real GitHub data and local drafts.
 
-In [theme.css](app/theme.css), try changing `--clay`, `--display`, `--page-width` or `--task-width`. The [artwork](app/field-guide.webp) contains only the illustration and portraits. Its upper 1536 × 600 area supplies the hero. The five 288-pixel portraits use the centers in `people`. Adjust their map coordinates there and change the paths in `threads`. The screens, words, buttons and map connections are HTML, CSS and SVG.
+In [theme.css](app/theme.css), try changing `--clay`, `--display`, `--page-width` or `--task-width`. The [artwork](app/field-guide.webp) contains only the illustration and portraits. Its upper 1536 × 600 area supplies the recovery illustration and the garden task thumbnail. The five 288-pixel portraits use the centers in `people`. Adjust their map coordinates there and change the paths in `threads`. The screens, words, buttons and map connections are HTML, CSS and SVG.
 
 ## Find a feature
 
