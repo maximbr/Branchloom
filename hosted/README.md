@@ -1,6 +1,6 @@
 # Hosting the AI guide
 
-The [online workspace](COPILOT.md) on Render uses GitHub sign-in and checks Copilot access. GitHub Pages serves the public introduction and interactive story. The Worker described below is a separate, independently hosted alternative.
+The [online workspace](COPILOT.md) on Render uses GitHub sign-in and checks Copilot access. GitHub Pages serves the static introduction, illustrated story and offline brief. The [pilot](../ARCHITECTURE.md) also serves the anonymous public activity view. The Worker described below is a separate, independently hosted alternative.
 
 ## Cloudflare Workers AI
 
@@ -33,7 +33,7 @@ This publishes the configured Worker and assets to Cloudflare. Keep the producti
 
 ## Review before rollout
 
-- Check Seed and all three Fork operations on a phone. Confirm the guide asks about the intended outcome, preserves corrections and asks for one missing detail at a time.
+- Start with an idea, hand it off, then check Seed and all three Fork operations on a phone. Confirm the guide asks about the intended outcome, preserves corrections and asks for one missing detail at a time.
 - Inspect **Peek & Tweak**. Change a preference, send and compare the last prompt. Ensure the contributor sees the provider notice before sending. Requests contain project text and can include names and source links. Avoid private data. The Worker sets no-store responses and does not log prompts in application code. Review the provider's data policies separately.
 - Verify that unsupported evidence, a provider failure or a cancelled request leaves a recoverable draft. Try a failure in Test. A failed experiment with an honest observation can still be valuable.
 - Confirm that an AI reply alone cannot advance a step or publish to GitHub. The Worker has no GitHub credentials or execution tools. Use the [existing GitHub workflow](../CONTRIBUTING.md#set-up-github) for writes.

@@ -21,6 +21,7 @@ function renderProjectInfo(record) {
 }
 
 function showSetup(page, repo) {
+  const idea = page === 'idea';
   if (page === 'branch' && validRepo(repo)) {
     $('address').value = repo;
     $('picker').hidden = false;
@@ -28,9 +29,30 @@ function showSetup(page, repo) {
     $('matches').replaceChildren();
     $('lookup-status').textContent = 'Choose Find to check this repository.';
   }
-  $('seed').hidden = page !== 'seed';
+  $('seed').hidden = page === 'branch';
   $('branch').hidden = page !== 'branch';
-  if (guided) placePeek(page);
+  $('idea-options').hidden = !idea;
+  $('seed-options').hidden = idea;
+  $('repo-name').disabled = $('visibility').disabled = idea;
+  if (page !== 'branch') {
+    $('seed-title').textContent = idea ? 'What would you like to make easier?' : 'Start an independent project';
+    $('seed-intro').textContent = idea ?
+      'One sentence is enough. Explore what already exists before choosing a repository.' :
+      'A Seed starts a new project. Check its name and visibility below. No repository is created yet.';
+    const reflectStage = () => {
+      const stage = stages.get($('idea-stage').value);
+      $('thought-question').textContent = idea ? stage.question : 'What should someone be able to do?';
+      $('thought').placeholder = !idea ? 'I want neighbors to find a garden where they can volunteer.' :
+        stage.id === 'imagine' ? 'I can only help on Saturdays. Which shifts still have room?' : 'Describe it in your own words.';
+      if (idea) showStepHelp($('idea-help'), stage);
+    };
+    $('idea-stage').onchange = reflectStage;
+    reflectStage();
+    $('start-seed').textContent = guided ? (deviceUnavailable ? 'Save draft for later' : 'Ask the guide →') :
+      idea ? 'Save my idea' : 'Review seed';
+    if (!idea) $('seed-options').open = true;
+  }
+  if (guided) placePeek(idea ? 'seed' : page);
   for (const anchor of $('setup').querySelectorAll('nav a')) {
     if (anchor.hash === (page === 'branch' ? '#fork' : '#' + page)) anchor.setAttribute('aria-current', 'page');
     else anchor.removeAttribute('aria-current');
@@ -205,6 +227,7 @@ function initProjects() {
     event.preventDefault();
     if (!filled($('thought'))) return;
     submitProject(seedFromForm());
+    $('idea-stage').value = steps[0].id;
     $('thought').value = $('repo-name').value = '';
     $('visibility').value = 'private';
     write('branchloom:thought', '');
@@ -218,6 +241,7 @@ function initProjects() {
 }
 
 function reviewProject(record) {
+  if (isIdea(record)) return choosePath(record);
   const seed = record.flow?.kind === 'seed';
   const body = modal(seed ? 'Review seed' : 'Review fork');
   const summary = el('div', undefined, 'selection');
@@ -235,7 +259,7 @@ function reviewProject(record) {
   const setup = el('div');
   const resume = button('Continue in workspace', () => $('modal').close(), 'link');
   body.append(summary, history,
-    el('p', 'The handoff includes earlier edits and removed text. Review it before sharing.', 'small'),
+    el('p', 'Review the history, including removed text. Checking the destination sends the full handoff to the publisher. A separate approval writes it to GitHub.', 'small'),
     setup, resume);
   if (githubConnected()) {
     setup.append(button('Check GitHub destination', () => previewGitHub(record, setup), 'primary'));
@@ -271,6 +295,7 @@ function reviewProject(record) {
 }
 
 function agentSetup(record) {
+  if (isIdea(record)) throw Error('Choose a destination before preparing a GitHub task.');
   const f = record.flow;
   const repo = f?.repo || project.origin;
   const seed = f?.kind === 'seed';
@@ -342,6 +367,7 @@ async function previewGitHub(record, panel) {
 
 function seedFromForm() {
   const thought = $('thought').value.trim();
+  if (!$('idea-options').hidden) return ideaRecord(thought, $('idea-stage').value);
   const slug = thought.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 42).replace(/^-|-$/g, '');
   return seedProject($('repo-name').value || slug || 'my-project', thought, $('visibility').value);
 }

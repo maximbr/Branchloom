@@ -130,7 +130,7 @@ def try_examples(page, view, revision):
         dialog.get_by_role('button', name='Download handoff').click()
     data = result.value.path().read_bytes()
     handoff = json.loads(data)
-    assert handoff['flow']['visibility'] == 'private' and not handoff['parents']
+    assert handoff['flow'] == {'kind': 'idea'} and not handoff['parents']
     assert b'More space for the title' in data and b'base64' not in data
     assert all(event['kind'] != 'complete' for event in handoff['events'])
     page.locator('#close').click()
@@ -185,6 +185,109 @@ def try_examples(page, view, revision):
     return data
 
 
+def try_idea_paths(page, view, revision, actions):
+    idea = page.url
+    dialog = page.locator('#modal')
+    expect(page.locator('#project-info')).to_contain_text('No repository chosen')
+    history = page.locator('#timeline').inner_text()
+    page.locator('#step-help summary').click()
+    expect(page.locator('#step-help blockquote')).to_contain_text('Saturdays')
+    expect(page.locator('#step-help li')).to_have_count(2)
+    page.locator('#step-help summary').click()
+    page.locator('#work-help summary').click()
+    expect(page.locator('#path-tip')).to_be_visible()
+    page.locator('#work-help summary').click()
+    expect(page.locator('#timeline')).to_have_text(history)
+    # Stopping after one contribution must not make a second model request.
+    if page.locator('#guide-coverage').is_visible():
+        page.locator('#coverage-summary').click()
+        page.locator('#checked-wording').check()
+    page.locator('#finish-here').click()
+    expect(dialog).to_contain_text('Pass it on')
+    expect(dialog.get_by_text('Review GitHub setup')).to_have_count(0)
+    dialog.get_by_label('Contributors and sources').fill('Lee found the full shift.')
+    dialog.get_by_label('Next step').fill('Check capacity.')
+    with page.expect_download() as idea_file:
+        dialog.get_by_role('button', name='Download handoff').click()
+    saved_idea = json.loads(idea_file.value.path().read_bytes())
+    assert saved_idea['flow'] == {'kind': 'idea'}
+    assert saved_idea['events'][-2]['changes']['credit'] == 'Lee found the full shift.'
+    assert saved_idea['events'][-1]['changes']['next'] == 'Check capacity.'
+    page.locator('#close').click()
+    page.locator('#work-search').click()
+    field = dialog.get_by_label('Search GitHub for public projects')
+    expect(field).to_have_value('')
+    field.fill('calendar')
+    dialog.get_by_role('button', name='Search GitHub').click()
+    expect(dialog).to_contain_text('A calendar tool')
+    expect(dialog).not_to_contain_text('private/hidden')
+    dialog.get_by_text('Add this version').click()
+    expect(dialog).to_contain_text('Added · ' + revision[:8])
+    page.locator('#close').click()
+    expect(page.locator('#source')).to_have_value(re.compile(revision))
+    page.locator('#work-path').click()
+    dialog.get_by_role('button', name='Improve a project').click()
+    dialog.get_by_role('button', name='Check project').click()
+    expect(dialog).to_contain_text(revision)
+    assert dialog.evaluate('e => e.scrollWidth <= e.clientWidth')
+    dialog.get_by_label('Type of change').select_option('change')
+    dialog.get_by_role('button', name='Prepare Fork').click()
+    expect(page.locator('#project-info')).to_contain_text('Fork · ' + REPO)
+    assert idea != page.url
+    page.locator('#handoff').click()
+    expect(dialog.get_by_text('Review GitHub setup')).to_have_count(0)
+    with page.expect_download() as saved:
+        dialog.get_by_role('button', name='Download handoff').click()
+    draft = json.loads(saved.value.path().read_bytes())
+    assert draft['flow'] == dict(kind='branch', change='change', repo=REPO, revision=revision, visibility='public')
+    assert draft['parents'][0]['revision'] == revision
+    assert draft['events'][0]['changes']['notes'] == NOTES
+    assert draft['events'][:len(saved_idea['events'])] == saved_idea['events']
+    assert any(e['kind'] == 'complete' for e in draft['events'])
+    assert any(e['kind'] == 'reopen' for e in draft['events'])
+    page.locator('#close').click()
+    page.goto(idea)
+    expect(page.locator('#project-info')).to_contain_text('No repository chosen')
+    page.locator('#work-path').click()
+    dialog.get_by_role('button', name='Start a new project').click()
+    expect(dialog.get_by_label('Who should see it?')).to_have_value('private')
+    dialog.get_by_label('New repository name').fill('open-calendar')
+    dialog.get_by_label('Who should see it?').select_option('public')
+    dialog.get_by_role('button', name='Prepare Seed').click()
+    expect(page.locator('#project-info')).to_contain_text('Seed · open-calendar · public')
+    page.goto(idea)
+    expect(page.locator('#project-info')).to_contain_text('No repository chosen')
+    page.locator('#work-path').click()
+    dialog.get_by_role('button', name='Use what exists').click()
+    dialog.get_by_label('What fits, and what should someone try next?').fill('Test the Saturday filter.')
+    dialog.get_by_role('button', name='Save recommendation and hand off').click()
+    expect(dialog.get_by_label('Next step')).to_have_value(re.compile('Test the Saturday filter'))
+    expect(dialog.get_by_label('Next step')).to_have_value(re.compile(revision))
+    page.locator('#close').click()
+    page.locator('#journey').get_by_role('button', name='Test').click()
+    expect(page.locator('#guide-stage')).to_contain_text('Test')
+    page.locator('#step-help summary').press('Enter')
+    expect(page.locator('#step-help blockquote')).to_contain_text('June 8')
+    expect(page.locator('#step-help li').first).to_contain_text('Expected and observed')
+    view('work')
+    expect(page.locator('#journey')).not_to_contain_text('✓ Build')
+    # A compatibility check inside Looming must also lead to an actionable choice.
+    page.locator('#work-parts').click()
+    view('studio')
+    studio = page.locator('#studio')
+    studio.get_by_role('button', name='Check public project').click()
+    expect(studio).to_contain_text('Compatible project · ' + revision)
+    studio.get_by_role('button', name='Review sources before choosing a path').click()
+    studio.get_by_role('button', name='Review file and credits →').click()
+    dialog.get_by_role('button', name='Save and choose a path').click()
+    view('work')
+    dialog.get_by_role('button', name='Improve a project').click()
+    dialog.get_by_role('button', name='Check project').click()
+    expect(dialog).to_contain_text(revision)
+    page.locator('#close').click()
+    assert actions == ['/api/guide'], actions
+
+
 def try_workspace_sources(page, view, revision):
     page.locator('#nav-studio').click()
     view('setup')
@@ -201,7 +304,7 @@ def try_workspace_sources(page, view, revision):
     press('Make a copy')
     studio.get_by_label('Your idea', exact=True).fill('Explore public work')
     press('Choose parts →')
-    press('Find public work')
+    press('Find public handoffs')
     dialog.get_by_role('button', name='Scan GitHub').click()
     expect(dialog.get_by_role('status')).to_contain_text(REPO + ' · ')
     dialog.get_by_role('button', name='Add reference').first.click()
@@ -285,7 +388,7 @@ def try_living(browser, width, sites, revision):
         page.clock.install()
         page.goto(smoke.PAGES + '/')
         assert not reads
-        expect(page.locator('#start-guide')).to_have_attribute('href', smoke.PILOT + '/#seed')
+        expect(page.locator('#start-guide')).to_have_attribute('href', smoke.PILOT + '/#idea')
         expect(page.locator('#start .primary')).to_have_count(1)
         expect(page.locator('#stories article')).to_have_count(3)
         expect(page.locator('#stories a, #stories button')).to_have_count(0)
@@ -349,6 +452,10 @@ def try_living(browser, width, sites, revision):
         expect(page).to_have_url(smoke.PILOT + '/#work/garden')
         expect(page.locator('#source')).not_to_have_value(re.compile(tip))
         page.locator('#nav-welcome').click()
+        # The static invitation is visible before the application has loaded.
+        # Wait for routing before checking that the previous poller is gone.
+        expect(page.locator('body')).to_have_attribute('data-view', 'start')
+        page.wait_for_load_state('load')
         expect(page.locator('#start')).to_be_visible()
         count = len(reads)
         page.clock.fast_forward(20 * 60000)
@@ -382,7 +489,8 @@ def exercise(browser, width, sites, revision, copilot):
     def intercept(route):
         # Preserve the browser's HTTPS origins, PKCE and CSP. Only the transport
         # goes to local servers. No request falls through to a public host.
-        url = urlsplit(route.request.url)
+        request = route.request
+        url = urlsplit(request.url)
         origin = f'{url.scheme}://{url.netloc}'
         if origin in sites:
             if origin == smoke.RECOVERY and route.request.method == 'POST':
@@ -415,6 +523,13 @@ def exercise(browser, width, sites, revision, copilot):
         if origin in ('https://api.github.com', 'https://raw.githubusercontent.com') and page.url.startswith(smoke.PAGES):
             errors.append('Unexpected GitHub read on Welcome')
             return route.abort()
+        if origin == 'https://api.github.com' and url.path == '/search/repositories':
+            assert request.method == 'GET' and page.url.startswith(smoke.PILOT)
+            assert not {'cookie', 'authorization', 'referer'} & request.all_headers().keys()
+            assert parse_qs(url.query) == {'q': ['calendar is:public archived:false'], 'per_page': ['6']}
+            return route.fulfill(json={'items': [dict(full_name=REPO, private=False, description='A calendar tool',
+                                                     language='JavaScript', license=dict(spdx_id='MIT')),
+                                                dict(full_name='private/hidden', private=True)]})
         if origin == 'https://api.github.com' and url.path == '/repos/' + REPO + '/commits/HEAD':
             return route.fulfill(json={'sha': revision})
         if origin == 'https://api.github.com' and url.path == '/repos/' + REPO:
@@ -440,16 +555,42 @@ def exercise(browser, width, sites, revision, copilot):
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'Overflow at {width}px in {name}'
         assert not errors, errors
 
+    # The public invitation and all three examples are present before scripts run.
+    with browser.new_context(viewport={'width': width, 'height': 850}, java_script_enabled=False) as context:
+        context.route(re.compile(r'^https?://'), intercept)
+        page = context.new_page()
+        page.goto(smoke.PAGES + '/')
+        expect(page.locator('#start h1')).to_be_visible()
+        expect(page.locator('#stories article:visible')).to_have_count(3)
+        expect(page.locator('#start-live')).to_have_attribute('href', smoke.PILOT + '/#living')
+        expect(page.locator('#start-guide')).to_have_attribute('href', smoke.PILOT + '/#idea')
+        expect(page.locator('#signin')).to_be_hidden()
+        assert not errors and not actions, (errors, actions)
+
     # Go through the real sign-in and prompt validation routes on our local
     # builds. Mock only the external GitHub and Copilot boundaries.
     with browser.new_context(viewport={'width': width, 'height': 850}, service_workers='block') as context:
         context.route(re.compile(r'^https?://'), intercept)
         page = context.new_page()
         page.on('pageerror', lambda error: errors.append(str(error)))
-        page.goto(smoke.PAGES + '/')
+        page.goto(smoke.PAGES + '/?source=invite#welcome')
         view('start')
+        dimensions = page.evaluate("""async () => {
+            const get = key => document.querySelector('meta[property="og:' + key + '"]').content;
+            const jpg = new Image();
+            jpg.src = get('image');
+            await jpg.decode();
+            return [jpg.naturalWidth, jpg.naturalHeight, +get('image:width'), +get('image:height')];
+        }""")
+        assert dimensions == [1280, 640, 1280, 640], dimensions
+        page.evaluate("""() => Object.defineProperty(navigator, 'clipboard', {
+            configurable: true, value: {writeText: async text => {window.copied = text;}}
+        })""")
+        page.locator('#copy-welcome').click()
+        expect(page.locator('#welcome-share')).to_contain_text('Copied')
+        assert page.evaluate('window.copied') == smoke.PAGES + '/'
         page.locator('#start-guide').click()
-        expect(page).to_have_url(smoke.PILOT + '/#seed')
+        expect(page).to_have_url(smoke.PILOT + '/#idea')
         view('signin')
         page.locator('#pilot-login').click()
         view('setup')
@@ -457,8 +598,18 @@ def exercise(browser, width, sites, revision, copilot):
         expect(page.locator('#new-project')).to_be_hidden()
         expect(page.locator('#setup-nav')).to_be_hidden()
         expect(page.locator('#seed #guide-privacy')).to_contain_text('GitHub Copilot')
-        expect(page.locator('#visibility')).to_have_value('private')
+        expect(page.locator('#seed-options')).to_be_hidden()
+        expect(page.locator('#idea-stage')).to_be_visible()
         page.locator('#thought').fill(NOTES)
+        page.locator('#idea-help summary').press('Enter')
+        for stage in ('define', 'design', 'build', 'test', 'share', 'imagine'):
+            page.locator('#idea-stage').select_option(stage)
+            expect(page.locator('#idea-help summary')).to_contain_text(stage.title())
+            expect(page.locator('#idea-help blockquote')).to_be_visible()
+            expect(page.locator('#idea-help li')).to_have_count(2)
+            expect(page.locator('#thought')).to_have_value(NOTES)
+            view('setup')
+        page.locator('#idea-help summary').press('Enter')
         assert not actions
         with patch.object(pilot.copilot_guide, 'reply', return_value=REPLY) as model:
             page.locator('#start-seed').click()
@@ -467,6 +618,7 @@ def exercise(browser, width, sites, revision, copilot):
             model.assert_called_once()
             assert model.call_args.args[2] == NOTES
         assert actions == ['/api/guide'], actions
+        try_idea_paths(page, view, revision, actions)
         actions.clear()
         assert not errors, errors
 
@@ -487,6 +639,14 @@ def exercise(browser, width, sites, revision, copilot):
         view('learn')
         page.locator('#portraits button').nth(3).click()
         expect(page.locator('#comparison')).to_be_visible()
+        page.locator('#story-criteria summary').click()
+        for stage in ('imagine', 'define', 'design', 'build', 'test', 'share'):
+            page.locator(f'#story-stages [data-stage="{stage}"]').click()
+            expect(page.locator('#story-stage')).to_have_text(stage.title())
+            expect(page.locator('#story-purpose')).not_to_be_empty()
+            expect(page.locator('#story-checks li:visible')).to_have_count(2)
+            view('learn')
+        assert not actions
 
         page.goto(smoke.PAGES + '/#living/test/garden')
         view('signin')
@@ -655,6 +815,8 @@ def exercise(browser, width, sites, revision, copilot):
         picker.value.set_files(ROOT / 'contributions/first-handoff.json')
         view('work')
         expect(page.locator('#title')).to_have_value('Can a newcomer pick up my idea?')
+        page.locator('#manual #step-help summary').click()
+        expect(page.locator('#manual #step-help li:visible')).to_have_count(2)
         # Replay a guided conversation with a local model double. No AI, GitHub or
         # production requests are needed to exercise scrolling and confirmation.
         page.add_init_script("""Object.defineProperty(window, 'LanguageModel', { value: {

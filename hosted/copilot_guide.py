@@ -13,9 +13,12 @@ VERIFY = Path(__file__).with_name('verify.mjs')
 
 def verify(operation, data):
     """Use the exact JS checks deployed with the browser and Peek & Tweak."""
+    # Windows needs SystemRoot to initialize Node's crypto provider. Keep the
+    # verifier isolated from account credentials and other provider settings.
+    env = {key: os.environ[key] for key in ('PATH', 'SystemRoot') if key in os.environ}
     result = subprocess.run(
         ['node', str(VERIFY), operation], input=json.dumps(data), capture_output=True,
-        text=True, encoding='utf-8', env={'PATH': os.environ['PATH']}, timeout=5)
+        text=True, encoding='utf-8', env=env, timeout=5)
     if result.returncode:
         raise ValueError('Check the contribution and guide settings.')
     return json.loads(result.stdout)

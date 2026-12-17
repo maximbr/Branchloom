@@ -126,7 +126,7 @@ function consumeLogin(params) {
   if (!pending || params.getAll('state').length !== 1 || params.get('state') !== pending.state ||
       params.getAll('code').length > 1 || !Number.isFinite(pending.at) || Date.now() - pending.at > 600000)
     throw Error('Sign-in expired or started in another tab. Try again here.');
-  history.replaceState(null, '', '/' + (pending.route?.startsWith('#') ? pending.route : '#home'));
+  history.replaceState(null, '', '/' + (pending.route?.startsWith('#') ? pending.route : '#idea'));
   if (params.has('error') || !params.get('code')) throw Error('GitHub sign-in was cancelled.');
   return { code: params.get('code'), verifier: pending.verifier };
 }

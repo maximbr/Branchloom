@@ -29,5 +29,6 @@
   "app/studio.css",
   "app/examples.js",
   "app/designs.js",
-  "app/studio.js"
+  "app/studio.js",
+  "app/paths.js"
 ]

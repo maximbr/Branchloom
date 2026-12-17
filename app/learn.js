@@ -5,10 +5,23 @@ const garden = {
   imagine: ['Maya', 'Volunteer', 'weekends', '“I can only help on Saturdays. Which shifts still have room?”'],
   define: ['Maya', 'Volunteer', 'weekends', '“Show the next open Saturday. If they’re all full, tell me so I can try another week.”'],
   design: ['Jo', 'Designer', 'sketch', '“A checkbox keeps the full calendar within reach. Can people still find the Friday shift when they clear it?”'],
-  build: ['Sam', 'Developer', 'filter', '“I added a Saturday filter. When I switched it on, I saw both June 8 and June 15.”'],
+  build: ['Sam', 'Developer', 'filter', '“In Garden Shifts, replay the first build to turn on my filter. I saw both June 8 and June 15.”'],
   test: ['Lee', 'First-time tester', 'full-shift', '“June 8 is full, but it still shows up. I expected only June 15. What if every Saturday fills up?”'],
-  share: ['Noor', 'Maintainer', 'prototype', '“I fixed the filter and checked that only June 15 remains. I credited everyone. Can someone try it with a screen reader?”'],
+  share: ['Noor', 'Maintainer', 'prototype', '“Try my fix in Garden Shifts. Only June 15 remains. Maya asked, Jo sketched, Sam built and Lee found the bug. Can someone try it with a screen reader?”'],
 };
+
+function showStepHelp(panel, stage) {
+  const [name, , , example] = garden[stage.id];
+  const checks = el('ul');
+  checks.append(...stage.checks.map(check => el('li', check)));
+  panel.replaceChildren(
+    el('summary', stage.name + ' · What to include and why'),
+    el('p', stagePurpose[stage.id]),
+    el('strong', 'Garden Shifts example · ' + name),
+    el('blockquote', example),
+    el('strong', 'Before you confirm'), checks,
+  );
+}
 
 function gardenBranch(name, branch) {
   return name.toLowerCase() + '/garden · branchloom/' + branch;
@@ -26,6 +39,7 @@ function showStage(stage) {
   $('story-person').textContent = name + ' · ' + role;
   $('story-action').textContent = stage.id === 'test' ? '“June 8 is full, but it still shows up.”' : words;
   $('story-summary').textContent = storyNotes[stage.id];
+  $('story-purpose').textContent = stagePurpose[stage.id];
   $('comparison').hidden = stage.id !== 'test';
   if (workspaceOpen()) $('story-link').href = '#loom/' + stage.id;
   const next = steps[(steps.indexOf(stage) + 1) % steps.length];
@@ -73,6 +87,7 @@ function setDepth(level, preserve = true) {
     $(target).scrollIntoView();
   };
   $('depth').value = level;
+  $('story-criteria').open = level > 0;
   document.documentElement.dataset.depth = level;
   for (const choice of guide.querySelectorAll('[data-depth]')) {
     const selected = Number(choice.dataset.depth) === level;

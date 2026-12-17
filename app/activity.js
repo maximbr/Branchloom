@@ -20,6 +20,43 @@ const publicActivity = (() => {
       date: text(c.commit?.committer?.date) };
   }
 
+  async function readPublic(url, signal) {
+    if (signal.aborted) throw signal.reason;
+    if (Date.now() < limitedUntil) throw Error('GitHub is limiting requests.');
+    const response = await fetch('https://api.github.com/' + url, {
+      credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error', cache: 'no-store',
+      signal: AbortSignal.any([signal, AbortSignal.timeout(12000)]),
+    });
+    const retry = Number(response.headers.get('retry-after'));
+    const exhausted = response.headers.get('x-ratelimit-remaining') === '0';
+    if (response.status === 429 || response.status === 403 || exhausted) {
+      const reset = exhausted && Number(response.headers.get('x-ratelimit-reset')) * 1000;
+      limitedUntil = Math.max(limitedUntil, reset || 0, Date.now() + (retry || 60) * 1000);
+    }
+    if (!response.ok) throw Error('GitHub ' + response.status);
+    return { data: await response.json(), more: /rel="next"/.test(response.headers.get('link') || '') };
+  }
+
+  // The query is typed separately. Never turn an idea or handoff into a
+  // public search request. Results are descriptions, not executable inputs.
+  async function search(words, signal) {
+    const query = words.trim();
+    if (!query || query.length > 120) throw Error('Enter up to 120 characters.');
+    const { data } = await readPublic('search/repositories?q=' +
+      encodeURIComponent(query + ' is:public archived:false') + '&per_page=6', signal);
+    return { partial: !!data.incomplete_results, items: data.items.filter(visible).slice(0, 6).map(r => ({
+      repo: r.full_name, description: text(r.description), pushed: text(r.pushed_at).slice(0, 10),
+      license: text(r.license?.spdx_id), language: text(r.language),
+    })) };
+  }
+
+  async function pinHead(repo, signal) {
+    if (!validRepo(repo)) throw Error('Invalid project.');
+    const { data } = await readPublic('repos/' + repo + '/commits/HEAD', signal);
+    if (!validSha(data.sha)) throw Error('No commit available.');
+    return data.sha;
+  }
+
   async function scan(root, signal, discover = false, previous) {
     if (!validRepo(root)) throw Error('Enter a public GitHub repository as owner/repository.');
     const gaps = new Set();
@@ -27,22 +64,9 @@ const publicActivity = (() => {
     const path = repo => 'repos/' + repo;
 
     async function get(url) {
-      if (signal.aborted) throw signal.reason;
-      if (Date.now() < limitedUntil) throw Error('GitHub is limiting requests.');
       if (count >= budget) throw Error('Request budget reached.');
       count++;
-      const response = await fetch('https://api.github.com/' + url, {
-        credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error', cache: 'no-store',
-        signal: AbortSignal.any([signal, AbortSignal.timeout(12000)]),
-      });
-      const retry = Number(response.headers.get('retry-after'));
-      const exhausted = response.headers.get('x-ratelimit-remaining') === '0';
-      if (response.status === 429 || response.status === 403 || exhausted) {
-        const reset = exhausted && Number(response.headers.get('x-ratelimit-reset')) * 1000;
-        limitedUntil = Math.max(limitedUntil, reset || 0, Date.now() + (retry || 60) * 1000);
-      }
-      if (!response.ok) throw Error('GitHub ' + response.status);
-      return { data: await response.json(), more: /rel="next"/.test(response.headers.get('link') || '') };
+      return readPublic(url, signal);
     }
 
     // Follow pagination only on our fixed endpoint. Never fetch a supplied URL.
@@ -226,5 +250,5 @@ const publicActivity = (() => {
     refresh();
     return { refresh, stop() { controller.abort(); clearTimeout(timer); } };
   }
-  return { scan, watch };
+  return { scan, watch, search, pinHead };
 })();

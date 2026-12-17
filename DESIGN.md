@@ -16,7 +16,7 @@ Try asking for one visible outcome at a time.
 
 Welcome is the static introduction on www. Give visitors one primary action, **Start with the guide**. Show the outcomes of three examples without an input box or interactive example cards. Link to public work for people who want to browse. Keep **Work offline** secondary.
 
-The guide opens the same first question on pilot.branchloom.org after GitHub sign-in and a Copilot access check. A person must choose **Ask the guide** to send an idea. Live GitHub reads belong on the pilot. Guests can browse public work. Account actions require sign-in. Welcome, How it works, About and the offline brief link back to www.
+The guide starts with a contribution at `#idea` on pilot.branchloom.org after GitHub sign-in and a Copilot access check. A person must choose **Ask the guide** to send an idea. Live GitHub reads belong on the pilot. Guests can browse public work. Account actions require sign-in. Welcome, How it works, About and the offline brief link back to www.
 
 The offline editor starts at `#offline`. It prepares editable text for someone to paste into their own AI. Include selected notes and sources. Exclude image bytes and draft history. Keep **Use it as it is**, **Make it yours** and **Help improve it** as distinct examples there.
 
@@ -24,14 +24,25 @@ The offline editor starts at `#offline`. It prepares editable text for someone t
 | --- | --- |
 | Entry, navigation, approved artwork | [index.html](index.html), [app/studio.css](app/studio.css), [app/theme.css](app/theme.css), [shore](app/shore.webp) and [three example illustrations](app/examples.webp). These watercolors were generated for the Branchloom concept. |
 | Working examples | [app/examples.js](app/examples.js) contains the built-in parts and local presets. [app/learn.js](app/learn.js) shares the volunteer fixture. Keep the three cards distinct and their examples usable without a network request. |
+| First contribution and choices | [projects.js](app/projects.js) starts a draft at any stage. [paths.js](app/paths.js) handles search, recommendations and project choices. [core.js](app/core.js) creates separate project copies. Keep the original idea available. |
 | Living Loom | [app/activity.js](app/activity.js) reads public GitHub activity. [app/living.js](app/living.js) renders the shared view and the preview in Looming. [Tests](tests/activity.test.cjs) exercise visibility, revisions, credit and request limits. Keep remote text inert, the activity separate from validated handoffs and each pin tied to its original commit. |
 | Personal copies, sources, handoff bridge | [app/studio.js](app/studio.js) owns the five views. [app/discovery.js](app/discovery.js) reads public records and verifies pinned targets. The existing Compare and Combine flow handles combining actual record histories. |
 | Design versions | [app/designs.js](app/designs.js) holds the selected version, local notes and image previews. The cover in the guide opens this same collection. File bytes live in IndexedDB under a scoped key. No image-generation service is called. |
 | Checks | [Studio tests](tests/studio.test.cjs) and [browser smoke](automation/pr_smoke.py) cover the examples, images, source selection, handoff transfer and older paths. |
 
+### Explain one step at a time
+
+Use the expandable **What to include and why** on setup, in the guide and in the manual editor. It should work by touch, click or keyboard. Keep the question visible while help is closed. [design.js](app/design.js) supplies the reason for each step. [learn.js](app/learn.js) reuses the Garden Shifts examples and reads both checks from the [installed process](.branchloom/process.js). Keep explanations and examples out of the contributor’s notes, guide requests and exported history.
+
+**How it works** makes each reason visible at Overview depth. Its two checks can be opened there and expand automatically at Workflow depth. Link to a particular example with `#learn/test` or any installed stage ID. Purpose and checks should still make sense if someone starts with Test.
+
 The optional project tools and offline editor organize the supporting material. **Idea** informs Imagine and Define. **Looming** is available from any project step. **Design**, **Try it** and **Share** prepare material for Design, Build, Test and Share. The six actual checks still come from the installed process. The local composition can add notes to a project after review. It cannot confirm a step.
 
 Use a fresh handoff to transfer chosen settings. The readable context includes a version of the settings as plain JSON on one line. The editor restores only allowlisted example inputs. Device IDs, executable code and remote attachments are never loaded from it. The full project history remains available for review, including superseded settings and removed text.
+
+### Welcome and link previews
+
+Keep the three illustrated Welcome examples in [index.html](index.html) so a reader can see them without JavaScript. Keep their headings aligned with the offline examples in [examples.js](app/examples.js). The [social preview](branchloom-social.jpg) is a 1280 × 640 web copy of the Branchloom artwork. The image sits on Pages, outside the runtime asset list. Use absolute HTTPS links in the head. Coordinate title, description, image, dimensions and alt text across the two card formats. Check the [public address](ARCHITECTURE.md#public-address-and-sharing) against CNAME.
 
 ## Quick edits
 
@@ -72,4 +83,4 @@ For cumulative learning chapters use `data-min="1"` for Workflow or `data-min="2
 
 Keep [assets.json](app/assets.json) in sync with the scripts, styles and preloads in the entry page. Use relative URLs and deferred scripts so opening a downloaded copy works offline. Keep presentation data local to the checkout. Never load executable customization from scanned projects.
 
-Run the [repository checks](CONTRIBUTING.md#repository-checks). Try the same task at phone and desktop widths, switch detail levels, follow a contributor into The Loom, then open a real record and verify its sources. Reopen [the legacy handoff](contributions/first-handoff.json). Follow the main Welcome action through sign-in and the first reply. Check the three offline examples signed out, edit and copy a brief, then test manual selection with clipboard access blocked. Check a handoff from a guest in the signed-in workspace. Check the local checkout still offers customization and AI settings. Deployments use [the shared release branch](hosted/COPILOT.md#shared-release-branch).
+Check the [participant task](EXPERIMENT.md#the-five-minute-test) against the [architecture](ARCHITECTURE.md). Run the [repository checks](CONTRIBUTING.md#repository-checks). Try the same task at phone and desktop widths, switch detail levels, follow a contributor into The Loom, then open a real record and verify its sources. Reopen [the legacy handoff](contributions/first-handoff.json). Follow the main Welcome action through sign-in and the first reply. Check the three offline examples signed out, edit and copy a brief, then test manual selection with clipboard access blocked. Check a handoff from a guest in the signed-in workspace. Check the local checkout still offers customization and AI settings. Deployments use [the shared release branch](hosted/COPILOT.md#shared-release-branch).

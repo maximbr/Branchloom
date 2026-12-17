@@ -13,7 +13,6 @@ const loomExamples = (() => {
   ];
   const catalog = {
     recipe: {
-      story: 'Turn a recipe for two into a shopping list for five by combining a serving calculator with a checklist.',
       title: 'Cook for more people', role: 'Use it as it is', action: 'Scale a recipe from 2 to 5 servings.',
       name: 'Chickpea salad', idea: 'Our recipe serves two. Five of us are eating tonight.',
       goal: 'Change the servings and see how much of each ingredient to use.',
@@ -29,7 +28,6 @@ const loomExamples = (() => {
       initial: [true, true, false, false], mix: [true, true, true, true],
     },
     cards: {
-      story: 'Use an open flashcard viewer, add your own questions and practice just the ones you missed.',
       title: 'Learn something new', role: 'Make it yours', action: 'Add a question and try it out.',
       name: 'Practice cards', idea: 'I want to practice my own questions and repeat the ones I miss.',
       goal: 'Write a card, reveal its answer and practice only the questions I missed.',
@@ -45,7 +43,6 @@ const loomExamples = (() => {
       initial: [true, true, true, false], mix: [true, true, true, true],
     },
     garden: {
-      story: 'Adapt a shared calendar so volunteers can find Saturday shifts that still have room.',
       title: 'Organize volunteers', role: 'Help improve it', action: 'See if a full shift still shows up.',
       name: 'Garden shifts', idea: 'I can only help on Saturdays. Which shifts still have room?',
       goal: 'See only the Saturdays that have room for a volunteer.',

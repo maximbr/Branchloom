@@ -40,8 +40,19 @@ def check(revision, read, fetch=get):
     html = read('index.html')
     if b'data-guide="browser" data-copilot-api="" data-github-client=""' not in html:
         raise ValueError('Pages must be client-only')
-    if fetch(PAGES + '/', revision)[0] != html:
+    page, headers = fetch(PAGES + '/', revision)
+    if page != html:
         raise ValueError(f'Pages HTML differs from {revision[:12]}')
+    if re.search(r'\b(noindex|none)\b', headers.get('X-Robots-Tag', ''), re.I):
+        raise ValueError('Pages blocks indexing')
+    # Only Pages hosts the public discovery files. Clients fetch the preview
+    # directly, without a session or the JavaScript application.
+    for path in ('robots.txt', 'sitemap.xml', 'branchloom-social.jpg'):
+        asset, headers = fetch(PAGES + '/' + path, revision)
+        if asset != read(path):
+            raise ValueError(f'Pages asset {path} differs from {revision[:12]}')
+        if path.endswith('.jpg') and headers.get('Content-Type', '').split(';')[0] != 'image/jpeg':
+            raise ValueError('Pages preview must be served as image/jpeg')
     expected = (html.replace(b'src=".branchloom/', b'src="definitions/')
                 .replace(b'data-guide="browser"', b'data-guide="pilot"')
                 .replace(b'content="no-referrer"', b'content="strict-origin"')
@@ -54,7 +65,8 @@ def check(revision, read, fetch=get):
         if count != 1 or normalized != expected:
             raise ValueError(f'{name} HTML or sign-in configuration differs from {revision[:12]}')
     for path in ('app/explorer.js', 'app/pilot.js', 'app/projects.js', 'app/workspace.js', 'app/style.css',
-                 'app/field-guide.css', 'app/theme.css', 'app/studio.css', 'app/studio.js',
+                 'app/paths.js', 'app/core.js', 'app/guide.js', 'app/guide-contract.js', 'app/field-guide.js',
+                 'app/field-guide.css', 'app/theme.css', 'app/studio.css', 'app/studio.js', 'app/design.js',
                  'app/designs.js', 'app/examples.js', 'app/discovery.js', 'app/activity.js', 'app/living.js', 'app/learn.js',
                  'app/shore.webp', 'app/examples.webp'):
         for name, site in (('Pages', PAGES), ('Render', PILOT), ('Recovery', RECOVERY)):

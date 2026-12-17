@@ -82,6 +82,8 @@ def validate(record):
     flow = record.get('flow', {})
     if 'flow' not in record and record['project'] == MANIFEST['id']:
         pass  # Existing Branchloom handoffs retain their original destination.
+    elif flow.get('kind') == 'idea':
+        raise ValueError('This idea has no destination. Open it in Branchloom and choose a Seed or Fork.')
     elif flow.get('kind') == 'seed':
         if (not re.fullmatch(NAME, flow.get('name', '')) or
                 flow.get('visibility') not in ('private', 'public')):

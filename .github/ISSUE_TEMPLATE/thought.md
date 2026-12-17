@@ -1,14 +1,18 @@
 ---
 name: A thought or observation
-about: Share an idea, a problem or something you tried
+about: Share a need, a source, a sketch, a test or an experiment result
 ---
-What did you notice or wish you could do?
+What did you notice or wish you could do? Who would benefit?
 
-Add any details that help someone else pick it up.
+One observation is enough. Add what helps someone else continue.
 
-- Would you Seed an independent project or Fork an existing one? For Fork, what would you add, change or remove?
-- Who would benefit, and what would they see?
-- What did you try, and what happened?
-- What should the next person check?
+- What link, version or idea did you start from? Which part could someone use?
+- What did you expect, what did you try and what happened?
+- Who contributed what? Link their work and use their preferred credit.
+- What should the next person try? What remains uncertain?
 
-Leave out credentials and private information. Review any attached handoff for earlier edits.
+For a five-minute trial, include device, access mode, time, help needed and where you stopped. Could the next person continue without the chat? Which step was unclear, and did its example help? For reuse, distinguish finding a source from actually trying it. For a public update, include the expected commit and whether the reader saw it automatically.
+
+For a change to the founding intent, give both wordings and a case where they lead to different decisions.
+
+This issue is public. Leave out private details and credentials. Review earlier edits before attaching a handoff. Only share someone else's work with permission.

@@ -154,7 +154,7 @@ test('public routes and examples never initialize the workspace or follow arbitr
   const win = { addEventListener() {}, scrollTo() {} };
   for (const pilot of [false, true]) {
     const guest = setup(location, doc, win, pilot, false, null);
-    for (const hash of ['', '#welcome', '#offline', '#studio/recipe', '#ideas', '#about', '#learn', '#seed', '#home', '#branch/a/b', '#fork', '#work/123', '#loom/test', '#living/ada/garden', '#join/ada/garden']) {
+    for (const hash of ['', '#welcome', '#offline', '#studio/recipe', '#ideas', '#about', '#learn', '#idea', '#seed', '#home', '#branch/a/b', '#fork', '#work/123', '#loom/test', '#living/ada/garden', '#join/ada/garden']) {
       location.hash = hash;
       location.target = '';
       guest.route();

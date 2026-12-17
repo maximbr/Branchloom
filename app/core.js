@@ -16,6 +16,7 @@ const uid = () =>
 const now = () => new Date().toISOString();
 const latest = (record) => record.events.at(-1);
 const branchName = (record) => 'branchloom/' + record.id;
+const isIdea = record => record?.flow?.kind === 'idea';
 
 if (
   !steps.length ||
@@ -71,9 +72,21 @@ const validSha = (s) => isText(s) && /^[a-f0-9]{40}$/.test(s);
 function validFlow(record) {
   const f = record.flow;
   if (!validId(record.project) || !f) return false;
+  if (isIdea(record)) return Object.keys(f).length === 1;
   if (f.kind === 'seed') return validName(f.name) && ['public', 'private'].includes(f.visibility);
   return f.kind === 'branch' && validRepo(f.repo) && validSha(f.revision) &&
     ['public', 'private', 'internal'].includes(f.visibility) && operations.has(f.change);
+}
+
+// An idea is portable but has no publication target. Old records without
+// flow retain their meaning (a contribution to Branchloom itself).
+function ideaRecord(thought, stage = steps[0].id) {
+  const record = createRecord();
+  record.project = record.id;
+  record.flow = { kind: 'idea' };
+  if (!stages.has(stage)) throw Error('Unknown stage.');
+  checkpoint(record, stage, { notes: thought }, 'create');
+  return validate(record);
 }
 
 function seedProject(name, thought, visibility) {
@@ -97,7 +110,38 @@ function branchProject({ repo, revision, visibility, meta }, change, thought) {
   return validate(record);
 }
 
+// Never rewrite the destination of a published line, or change a portable
+// file in place. A project copy starts a new line with the full event prefix.
+function planFromIdea(idea, target) {
+  if (!isIdea(idea) || !['Compatible', 'Extended'].includes(compatibility(validate(idea))))
+    throw Error('Start from a compatible idea without a destination.');
+  const state = stateOf(idea);
+  const thought = state.entries.get('imagine')?.notes || aim(state);
+  const fork = target.kind === 'branch';
+  if (!fork && target.kind !== 'seed') throw Error('Choose a Seed or Fork.');
+  const copy = fork ? branchProject(target.project, target.change, thought) :
+    seedProject(target.name, thought, target.visibility);
+  for (const ext of idea.extensions) {
+    if (!copy.extensions.some(e => canonical(e) === canonical(ext))) copy.extensions.push(structuredClone(ext));
+  }
+  for (const parent of idea.parents) {
+    if (!copy.parents.some(p => p.id === parent.id && p.revision === parent.revision))
+      copy.parents.push(structuredClone(parent));
+  }
+  copy.events = structuredClone(idea.events);
+  const source = fork ? copy.parents[0].location : '';
+  const changes = source && !state.source?.includes(source) ?
+    { source: [state.source, source].filter(Boolean).join('\n') } : {};
+  // The new destination requires a fresh check, even when no text changed.
+  checkpoint(copy, steps[0].id, changes, 'reopen');
+  const resume = state.entries.get(state.stage)?.notes ? state.stage :
+    idea.events.findLast(e => e.kind === 'complete' || e.changes.notes)?.stage;
+  if (resume && resume !== steps[0].id) checkpoint(copy, resume, {}, 'visit');
+  return validate(copy);
+}
+
 function flowLabel(record) {
+  if (isIdea(record)) return 'Idea · No repository chosen';
   const f = record.flow;
   if (!f) return '';
   return f.kind === 'seed' ? 'Seed · ' + f.name + ' · ' + f.visibility :
@@ -150,6 +194,7 @@ function stateOf(record, until = record.events.length) {
 }
 
 function confirmedForSetup(record) {
+  if (isIdea(record)) return false;
   // Follow the same metadata exclusions as the checkpoint replay.
   const event = record.events.findLast((e) => e.kind !== 'visit' &&
     !(e.kind === 'edit' && !changesEvidence(e.changes)));
@@ -223,7 +268,7 @@ function credits(record, state) {
 function creditReport(record) {
   const state = stateOf(record);
   const byline = (value) => (isText(value) && value.trim()) || 'Credit needed';
-  const entries = [[titleOf(state), byline(state.credit), branchName(record)]];
+  const entries = [[titleOf(state), byline(state.credit), isIdea(record) ? 'Idea · ' + record.id : branchName(record)]];
   for (const parent of record.parents) {
     entries.push([
       parent.title, byline(parent.credit),
@@ -250,7 +295,10 @@ function derive(items, relation, thought, stage = steps[0].id) {
   const parents = items.map(({ record, location }) => reference(record, relation, location));
   const child = createRecord(uid(), parents);
   const first = items[0].record;
-  if (items.every(({ record }) => record.project === first.project &&
+  if (items.some(({ record }) => isIdea(record))) {
+    child.project = child.id;
+    child.flow = { kind: 'idea' };
+  } else if (items.every(({ record }) => record.project === first.project &&
       canonical(record.flow) === canonical(first.flow)) && ['Compatible', 'Extended'].includes(compatibility(first))) {
     child.project = first.project;
     const { repo, location } = items[0];
