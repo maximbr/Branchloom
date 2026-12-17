@@ -1,4 +1,4 @@
-/* The shared app shell and the local, public Loom. */
+/* Welcome, the shared app shell and offline drafts. */
 :root {
   --sea: #066e70;
   --foam: #eff8f6;
@@ -20,21 +20,39 @@ header nav a[aria-current], .my-ideas[aria-current] { background: var(--wash); c
 #studio-bar a { padding-block: .55rem; }
 #studio-bar [aria-current] { color: var(--sea); text-decoration: underline; text-underline-offset: 5px; }
 .join { font: inherit; font-weight: 600; border-color: var(--rule); gap: .5em; }
-#start, #ideas, #studio { max-width: 1120px; margin: 0 auto; padding-bottom: 2.2rem; }
-#start h1, #studio h1, #ideas h1 {
+#start, #offline, #ideas, #studio { max-width: 1120px; margin: 0 auto; padding-bottom: 2.2rem; }
+#start h1, #offline h1, #studio h1, #ideas h1 {
   font: 650 clamp(1.8rem, 3.3vw, 2.7rem)/1.1 var(--body);
   letter-spacing: -.048em; text-wrap: balance;
 }
 #start h1 { font-size: clamp(2.3rem, 5.1vw, 3.7rem); max-width: 10.8em; }
-#start h2, #studio h2, #ideas h2, .five-minutes h2 { font-size: clamp(1.32rem, 2.4vw, 1.68rem); line-height: 1.2; }
+#start h2, #offline h2, #studio h2, #ideas h2, .five-minutes h2 { font-size: clamp(1.32rem, 2.4vw, 1.68rem); line-height: 1.2; }
 #start em, #about-title em { font-style: normal; color: var(--sea); }
 .coast {
-  padding: clamp(36px, 5vw, 70px) 5% 94px;
-  background: linear-gradient(90deg, #fffefa96 0%, transparent 70%), url(shore.webp) center / cover no-repeat;
+  padding: clamp(32px, 4vw, 58px) 5%;
+  background: linear-gradient(90deg, #fffefae6 0%, #fffefac9 36%, transparent 70%), url(shore.webp) center / cover no-repeat;
   border-radius: 24px; margin-top: 1rem;
 }
 .coast p { font-size: clamp(1rem, 1.62vw, 1.22rem); max-width: min(46%, 24em); margin: 1em 0 0; }
-.welcome-content { position: relative; margin: -3.7rem 5% 0; display: grid; gap: 1.4rem; }
+.guide-entry { display: grid; justify-items: start; gap: .6rem; margin-top: 1.55rem; }
+#start-guide { font-size: 1.1rem; line-height: 1.4; padding: .9rem 1.45rem; border-radius: 30px; }
+.guide-entry small { color: var(--depth); }
+.welcome-content { margin: 1.8rem 3% 0; display: grid; gap: 1.2rem; }
+.welcome-more { padding-block: .5rem; }
+.welcome-more p { margin: .2rem 0 0; }
+#offline { padding: 1.5rem 2%; max-width: 960px; }
+#offline > .stack { gap: 1.35rem; }
+#offline #wish { min-height: 6rem; }
+#stories h3 { font: 650 1.13rem/1.2 var(--body); letter-spacing: -.022em; }
+#stories p { font-size: .93rem; line-height: 1.42; color: var(--muted); margin: .2rem 0 0; }
+#stories .art-frame { height: 130px; }
+#stories article { box-shadow: none; }
+#start-live { color: var(--sea); }
+#offline-link { padding-block: .75rem; }
+#seed-title { letter-spacing: -.03em; line-height: 1.2; font-size: clamp(1.6rem, 3.2vw, 2.1rem); }
+#start-seed { min-height: 46px; }
+body[data-view="start"] header nav { margin-left: auto; }
+#body textarea[aria-label="Brief for your AI"] { font-size: .96rem; line-height: 1.4; margin-bottom: 1rem; }
 .paper {
   background: #fff; border: 1px solid var(--rule); box-shadow: var(--quiet-shadow);
   padding: clamp(1rem, 2vw, 1.5rem); border-radius: 20px;
@@ -42,12 +60,12 @@ header nav a[aria-current], .my-ideas[aria-current] { background: var(--wash); c
 #idea-form { padding: 1rem 1.25rem; }
 #idea-form textarea { background: white; padding: 6px; border: 0; font-size: 1.14rem; margin-bottom: .38rem; }
 #starters { padding: .5rem 0 1rem; }
-#examples { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+#stories, #examples { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
 .example-card {
   display: flex; flex-direction: column; padding: 0; overflow: hidden;
   transition: border-color .2s, transform .2s;
 }
-.example-card:hover { border-color: var(--sea); text-decoration: none; transform: translateY(-2px); }
+a.example-card:hover { border-color: var(--sea); text-decoration: none; transform: translateY(-2px); }
 .art-frame {
   display: block; overflow: hidden; background-color: #fff8ed; text-align: center;
   font-size: .85rem; color: var(--muted); border-radius: 12px;
@@ -149,10 +167,10 @@ header nav a[aria-current], .my-ideas[aria-current] { background: var(--wash); c
   header nav a { padding-inline: .5rem; }
 }
 @media (max-width: 760px) {
-  #examples, .studio-grid { grid-template-columns: minmax(0, 1fr); gap: .85rem; }
+  #examples, #stories, .studio-grid { grid-template-columns: minmax(0, 1fr); gap: .85rem; }
   .example-card { flex-direction: row; align-items: stretch; }
   .example-caption { padding: .85rem; }
-  .example-card .art-frame { height: auto; width: 26%; flex: none; }
+  .example-card .art-frame, #stories .art-frame { height: auto; width: 26%; flex: none; }
   .parts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
   .part { padding: .75rem; gap: .1rem; }
   .part strong { font-size: .92rem; }
@@ -161,7 +179,8 @@ header nav a[aria-current], .my-ideas[aria-current] { background: var(--wash); c
   .studio-steps button { padding-inline: .55rem; }
   #about .hero { background: linear-gradient(#fffefa 28%, #fffefacf 60%, transparent 84%), url(shore.webp) right bottom / cover; }
   #about .hero .weaving { margin: 0; height: 135px; }
-  .coast h1 { max-width: 65%; }
+  .coast p { max-width: 56%; }
+  #start .coast h1 { max-width: 65%; }
   .welcome-content { margin-inline: 3%; }
   .showcase { gap: 1.5rem; }
 }
@@ -169,10 +188,17 @@ header nav a[aria-current], .my-ideas[aria-current] { background: var(--wash); c
   header nav, body.workspace header nav { font-size: clamp(.78rem, 3.6vw, .93rem); gap: 0; }
   header nav a { padding-inline: .32rem; }
   #start h1 { font-size: clamp(1.8rem, 7.8vw, 2.45rem); max-width: 100%; }
-  .coast { padding: 1.5rem 5% 145px; margin-top: .5rem;
-    background: linear-gradient(#fffefa 18%, #fffefae6 42%, transparent 63%), url(shore.webp) 87% 100% / auto 70% no-repeat; }
+  #start .coast h1 { max-width: 100%; }
+  .coast { padding: 1.1rem 5% 152px; margin-top: .5rem;
+    background: linear-gradient(#fffefa 37%, #fffefaf5 55%, transparent 76%), url(shore.webp) 86% 100% / auto 56% no-repeat; }
   .coast p { max-width: 100%; font-size: .97rem; margin-top: .7rem; }
-  .welcome-content { margin: -2.3rem 0 0; gap: 1rem; }
+  .guide-entry { margin-top: 1rem; }
+  .guide-entry small { font-size: .8rem; }
+  #start-guide { font-size: 1rem; padding: .7rem 1.3rem; }
+  #stories p { font-size: .86rem; }
+  #stories h3 { font-size: 1rem; }
+  #offline { padding-inline: 0; }
+  .welcome-content { margin: 1.15rem 0 0; gap: .8rem; }
   #idea-form { padding: .8rem; }
   #idea-form textarea { font-size: 1rem; }
   #idea-form .row { gap: .4rem; }
@@ -193,5 +219,54 @@ header nav a[aria-current], .my-ideas[aria-current] { background: var(--wash); c
 }
 @media (prefers-reduced-motion: reduce) {
   .example-card { transition: none; }
-  .example-card:hover { transform: none; }
+  a.example-card:hover { transform: none; }
+}
+
+/* Public GitHub activity shares the Loom's shore and thread colours. */
+#living { max-width: 960px; margin: auto; padding: 1.4rem 0 2.5rem; overflow-wrap: anywhere; }
+#living h1 { font: 650 clamp(2rem, 4vw, 2.8rem)/1.08 var(--body); letter-spacing: -.045em; }
+#living h2 { font: 650 1.22rem/1.3 var(--body); letter-spacing: -.025em; }
+.living-intro {
+  padding: clamp(1.25rem, 4vw, 2.3rem);
+  background: linear-gradient(95deg, #fffefa 10%, #fffefae8 45%, transparent 85%), url(shore.webp) 77% 65% / cover;
+}
+.living-intro p, #living-form { max-width: min(100%, 34rem); }
+#living :is(input, #living-status) { flex: 1 1 14rem; }
+#living select { width: auto; }
+#living-project { display: grid; gap: .3rem; font-size: 1.1rem; }
+#living-project:empty, #living-related:empty { display: none; }
+#living-project button, .living-card .row { font-size: .88rem; }
+.living-list { border: 1px solid var(--rule); border-radius: 18px; background: #fff; }
+.living-card { padding: 1.1rem clamp(1rem, 2.5vw, 1.5rem); }
+.living-card + .living-card { border-top: 1px solid var(--rule); }
+.living-card h3 { font-size: 1.12rem; margin: .32rem 0; }
+.living-card .row:last-child:not(:empty) { margin-top: .75rem; gap: .6rem 1rem; }
+.living-card .row button:first-of-type { margin-left: auto; background: var(--foam); color: var(--sea); }
+.living-card a, #living-related a, #living-result > .row a { color: var(--sea); }
+#living-related { border-top: 1px solid var(--rule); padding-top: 1.25rem; }
+#studio .hint, #body { overflow-wrap: anywhere; }
+@media (max-width: 680px) {
+  .living-intro { background: var(--foam); }
+  #living-form button, #living select { width: 100%; }
+  .living-card .row button:first-of-type { margin-left: 0; }
+  #living { gap: .8rem; }
+}
+
+/* The same shell marks the boundary between the example site and GitHub. */
+#site-mode { margin: .85rem 0; padding: .85rem 1.1rem; border-radius: 16px; background: var(--foam); }
+#site-mode strong { color: var(--sea); font-size: .96rem; }
+#site-mode p { margin: .15rem 0 0; }
+#site-mode > div:first-child { flex: 1 1 22rem; }
+#site-mode .row, #site-mode .button { font-size: .9rem; }
+#site-mode .row { gap: .9rem; }
+#site-mode a { min-height: 42px; display: inline-flex; align-items: center; }
+#site-mode .primary { padding: .62rem .94rem; }
+#studio-bar { border-bottom: 1px solid var(--rule); }
+#setup + #studio-bar { max-width: 640px; margin: 1.5rem auto 0; border-top: 1px solid var(--rule); border-bottom: 0; }
+@media (max-width: 620px) {
+  #site-mode { padding: .75rem 1rem; gap: .35rem; }
+  #site-mode .row { width: 100%; justify-content: space-between; gap: .3rem; }
+  #site-mode .row, #site-mode .button { font-size: .83rem; }
+  #site-mode .primary { padding: .5rem .7rem; }
+  #studio-bar { gap: .35rem .85rem; }
 }

@@ -4,25 +4,41 @@
 
 **Branchloom is an experiment in social free software.** Can someone who spots a problem shape the result as directly as the person who writes the fix? You can describe a problem, sketch a screen, write code or try a prototype on your phone. Leave enough for the next person to pick up your work and give you credit.
 
-[Welcome](https://www.branchloom.org/) · [About the Experiment](https://www.branchloom.org/#about) · [Open workspace](https://pilot.branchloom.org/#home) · [How it works](https://www.branchloom.org/#learn) · [How to contribute](CONTRIBUTING.md) · [Download for offline use](https://github.com/maximbr/Branchloom/archive/refs/heads/main.zip)
+[Welcome](https://www.branchloom.org/) · [Start with the guide](https://pilot.branchloom.org/#seed) · [Living Loom](https://pilot.branchloom.org/#living) · [About the experiment](https://www.branchloom.org/#about) · [How it works](https://www.branchloom.org/#learn) · [How to contribute](CONTRIBUTING.md)
 
 ## Try the Loom
 
-Start with a sentence about something you want to make easier. Or try an example without signing in.
+**[Start with the guide →](https://pilot.branchloom.org/#seed)** Sign in with GitHub using an account with Copilot access. Describe one thing you want to make easier and choose **Ask the guide**. The guide asks a follow-up question and helps you shape a first version. Checking access sends no prompt. Replies use your Copilot allowance. The first question starts a draft in this browser. Creating a repository takes a separate approval.
 
-| Example | Try this | What you can keep |
-| --- | --- | --- |
-| [Cook for more people](https://www.branchloom.org/#studio/recipe) | Change 2 servings to 5, choose **See how it’s made** and add the shopping list. | The working recipe and an optional checklist |
-| [Learn something new](https://www.branchloom.org/#studio/cards) | Add a question and repeat only the ones you missed. | A practice set with your own words |
-| [Organize volunteers](https://www.branchloom.org/#studio/garden) | Try Noor’s fix, fill all the shifts and leave a test note. | An observation that helps the next contributor |
+**Looming** means taking useful parts of existing work and adding what’s missing. For example, take a recipe calculator, add a checklist and turn dinner for two into a shopping list for five. In a project, choose **Looming** to look for public work or bring in a reference. Check the source, version, license and credit before reusing code. Only the built-in examples run here.
 
-**Looming** means taking useful parts of existing work and adding what’s missing. Tap a part to see what changes. **Suggest a mix** uses a local preset. **Find public work** searches bundled contributions and can scan a public repository you choose. **Bring in a project** records a whole project or a part for review. Check the source, version, license and credit before copying code. Only the built-in examples run here.
+A new project defaults to a private Seed. To improve a public Branchloom project, check the reference in Looming and explicitly select its Fork and operation at Share. An existing project keeps its destination. To return to a draft in this browser, open **My ideas** on the pilot.
 
-**My ideas** keeps local copies on this browser and site. **Designs** holds the example illustrations and images you add, including sketches or responses from an image tool. Choose a version, keep notes and save its original separately. Clearing site data removes local copies. Use a personal device.
+Just looking around? [Welcome](https://www.branchloom.org/) illustrates three possibilities. [Browse public work](https://pilot.branchloom.org/#living) to see what people are changing on GitHub without signing in.
 
-**Share** previews the full handoff, including selected parts, active practice questions, design notes, credits and any test observations. Image files and private design history stay on the device. To move from Welcome to the online workspace, download the handoff, sign in, choose **Open handoff** in Explorer and select **Looming** in the project. Reattach an image if needed. Each host has separate storage.
+## The Living Loom
 
-A new project defaults to a private Seed. To improve a public Branchloom project, check the reference in Looming and explicitly select its Fork and operation at Share. An existing project keeps its destination. Changing steps or downloading a file leaves all confirmations and GitHub writes in your hands.
+Open the [Living Loom](https://pilot.branchloom.org/#living) and enter any public GitHub repository. **Copy Loom link** gives everyone a view of the same project. No account, Copilot subscription, special branch name or Branchloom files are needed to see public changes.
+
+1. **Find a starting point.** Look at the default branch, compare a parallel branch, or open a pull request. **Copy starting point** gives you a GitHub link at the exact commit, the branch name and the shared Loom link. Take them to any editor or coding assistant.
+2. **Keep working anywhere.** Commit and push to a public branch or GitHub fork. Other visitors see the work when the Loom checks GitHub, even before a pull request. Project history includes recent commits, merges and closed requests. Matching branches inherited by a fork are folded away.
+3. **Keep a version.** Choose **Sign in to contribute** to return to this project after sign-in. Choose **Pin to idea** to save a source, revision and available attribution with a local idea. On the website, Looming follows the most recently pinned project while that step is open. Later pushes leave the pin intact. Review the license and contributors before reuse. A pin never confirms a stage or authorizes a write.
+
+For a separate project, share its own Loom link. The [Branchloom view](https://pilot.branchloom.org/#living/maximbr/Branchloom) also looks for recently updated public projects mentioning Branchloom in their README. New public Seeds include a link automatically. Search depends on GitHub indexing. A detached copy with no public connection cannot be associated reliably with its origin.
+
+**What updates automatically?** The page checks GitHub at open, on return after a minute away and on reconnect. While visible it checks roughly every 10–27 minutes depending on request volume. **Check now** requests an earlier check. Closing the page stops polling. GitHub holds the history. Local edits, private repositories and unpushed changes stay outside this view.
+
+Large projects show a window of the activity. Each check reads up to 300 branches per inspected repository, 200 open and 100 recent closed requests, six recent default-branch commits and up to 200 listed forks. It inspects branches in the six most recently pushed of those forks, with a total budget of 20 requests. Other listed forks have their own links. When GitHub limits access or only part of the network could be read, check the coverage message and use the direct GitHub links.
+
+## Use your own AI offline
+
+[Prepare a brief offline](https://www.branchloom.org/#offline) without an account. To work without a connection, [download the ZIP](https://github.com/maximbr/Branchloom/archive/refs/heads/main.zip), extract it and open `index.html`.
+
+1. Write one sentence and choose **Prepare AI brief**. For more context, choose **Add details or designs**. You can also adapt a [recipe](https://www.branchloom.org/#studio/recipe), [practice cards](https://www.branchloom.org/#studio/cards) or a [volunteer schedule](https://www.branchloom.org/#studio/garden). **Use example mix** applies a built-in preset.
+2. Review the text, remove anything private and choose **Copy brief**. Paste into your preferred AI tool yourself. The offline editor sends nothing to a model. Edits in the preview affect only the copy.
+3. For visual ideas, open **Design** and prepare the brief there to request two layouts and a mockup prompt. You can add a returned image as a design version and keep notes. Only the selected notes and credit go into the text. Attach an image separately if you choose.
+
+**Saved drafts** stay in this browser. Each site and local copy has separate storage. Keep your original images and download a handoff before clearing site data. To continue online, review the handoff under **Share**, download it and choose **Open handoff** in [Explorer](https://pilot.branchloom.org/#home). The file carries selected parts, active practice questions, design notes, credits and observations. Image files and earlier design versions stay on this device.
 
 ## Make this app your own
 
@@ -30,9 +46,9 @@ Open `index.html` in a local checkout. In the footer, choose **Customize this vi
 
 ## Explore and join
 
-**Welcome**, the public Loom, **About** and **How it works** are open to everyone. **Join on GitHub** opens the [Branchloom repository](https://github.com/maximbr/Branchloom).
+**Welcome**, **About**, **How it works** and the offline editor use the static site. The public Living Loom reads live GitHub data on the pilot. **Join on GitHub** opens the [Branchloom repository](https://github.com/maximbr/Branchloom).
 
-Choose **Open workspace** to sign in with GitHub. Branchloom checks that your account has Copilot access before opening Explorer, the full contribution map, project setup and the guided editor. **GitHub Copilot is the only fully integrated AI provider in the online workspace.** The access check sends no prompt. Guide replies use your Copilot allowance.
+Choose **Start with the guide** and sign in with GitHub. Branchloom checks that your account has Copilot access before opening Explorer, the full contribution map, project setup and the guided editor. **GitHub Copilot is the only fully integrated AI provider in the online workspace.** The access check sends no prompt. Guide replies use your Copilot allowance.
 
 Explore and draft before installing anything. When you need repository access, choose **Choose repositories on GitHub**. Select your personal account and only the repositories you need. Return to Branchloom to review and approve any write. [How sign-in and data sharing work](hosted/COPILOT.md#sign-in-and-eligibility).
 
@@ -40,7 +56,7 @@ Used the old pilot? Open [draft recovery](https://branchloom-pilot.onrender.com/
 
 Prefer ChatGPT, Gemini, a local model or no AI? [Run a local copy](AGENTS-SETUP.md#offline). You can exchange prompts and replies with the account you already use.
 
-**Open tasks** offers suggested ways to participate. Filter by project or choose Ideas, Design, Code or Testing. Garden Shifts is an interactive example. Its five illustrated contributors teach the workflow. Select **Map** on a public or local record to see its actual sources and checkpoints in The Loom. Use **Compare contributions** to combine records.
+**Suggested tasks** offers suggested ways to participate. Filter by project or choose Ideas, Design, Code or Testing. Garden Shifts is an interactive example. Its five illustrated contributors teach the workflow. Select **Map** on a public or local record to see its actual sources and checkpoints in The Loom. Use **Compare contributions** to combine records.
 
 Search public contributions by branch, person or goal. Filter by current stage and open a record to see the evidence and next step. Choose the repository name to explore another public project. **On this device** shows local drafts.
 
@@ -54,8 +70,8 @@ In **How it works**, follow five people improving a garden calendar. The slider 
 
 | Start | What happens when you approve publication |
 | --- | --- |
-| [Seed](https://www.branchloom.org/#seed) an independent project | Create a repository under your account. Its default branch gets a README, the founding intent and the process. Your first contribution gets its own branch. |
-| [Fork](https://www.branchloom.org/#fork) an existing project | Choose a compatible repository and what to add, change or remove. Start from that exact commit in your personal GitHub fork. If you own the project, use a new branch in it directly. |
+| [Seed](https://pilot.branchloom.org/#seed) an independent project | Create a repository under your account. Its default branch gets a README, the founding intent and the process. Your first contribution gets its own branch. |
+| [Fork](https://pilot.branchloom.org/#fork) an existing project | Choose a compatible repository and what to add, change or remove. Start from that exact commit in your personal GitHub fork. If you own the project, use a new branch in it directly. |
 
 A **fork** is your copy of the repository on GitHub. A **branch** is one line of work inside it. Each contribution has its own `branchloom/<id>` branch. Keep its notes, decisions, tests and implementation together there.
 
@@ -71,7 +87,7 @@ Confirming a stage saves it locally. Each GitHub write needs your approval. Seed
 
 A volunteer asks, “I can only help on Saturdays. Which shifts have room?” A designer sketches a filter. A developer builds it. A first-time tester spots a full Saturday listed as available. The maintainer fixes it and verifies the result.
 
-In [The Loom](https://www.branchloom.org/#loom), compare the contributions and combine the ones you used. When you bring them together into working software, **publish the prototype with its creative credits**. Name everyone who shaped the result, describe what they contributed and link their work. The person who asked the question belongs alongside the person who wrote the code.
+In [The Loom](https://pilot.branchloom.org/#loom), compare the contributions and combine the ones you used. When you bring them together into working software, **publish the prototype with its creative credits**. Name everyone who shaped the result, describe what they contributed and link their work. The person who asked the question belongs alongside the person who wrote the code.
 
 **Share → Creative credits** lists recorded credits and source checkpoints. The person sharing the build [checks for omissions](CONTRIBUTING.md#loom-in-a-prototype) and links the runnable version. Credits tell the story of who made it. The [MIT license](LICENSE) covers reuse of Branchloom itself.
 
@@ -79,7 +95,7 @@ In [The Loom](https://www.branchloom.org/#loom), compare the contributions and c
 
 | Where | Guidance and GitHub access |
 | --- | --- |
-| [Public site](https://www.branchloom.org/) | Read the introduction and try the interactive example without signing in. |
+| [Public site](https://www.branchloom.org/) | Read the introduction and try the three local examples without signing in. |
 | [Online workspace](hosted/COPILOT.md) | Sign in with GitHub and use your own Copilot allowance. Repository access depends on the app installation. |
 | [Downloaded copy](https://github.com/maximbr/Branchloom/archive/refs/heads/main.zip) | Unzip and open `index.html`. Choose Off, Optional or guided browser AI in **AI settings**. Draft and exchange files offline. |
 | [Local app](http://127.0.0.1:8765/) | Run `python local.py` with Python 3.10+. Sign in with `gh auth login` for private project lookup and reviewed GitHub writes. Also supports Ollama and connected agents. |

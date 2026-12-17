@@ -79,7 +79,7 @@ test('the story covers every installed stage and Join opens the project reposito
   const { garden, steps, project } = load();
   assert.deepEqual(Object.keys(garden), steps.map(stage => stage.id));
   assert.equal(new Set(Object.values(garden).map(([name]) => name)).size, 5);
-  const join = read('index.html').match(/<a [^>]*class="button primary join"[^>]*href="([^"]+)"/);
+  const join = read('index.html').match(/<a [^>]*class="button join"[^>]*href="([^"]+)"/);
   assert.equal(join[1], 'https://github.com/' + project.origin);
   assert.ok(read('.github/ISSUE_TEMPLATE/thought.md').includes('observation'));
 });

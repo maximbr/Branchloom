@@ -8,7 +8,7 @@ const chosen = new Map();
 let network = null;
 let active = null;
 let dirty = false;
-let currentView;
+let currentView, liveSubscription;
 let temporary = false;
 let taskVersion = 0;
 
@@ -617,12 +617,18 @@ function workspaceOpen() {
     (pilotEnabled && pilotAccount?.provider === 'copilot' && pilotAccount.expires > Date.now());
 }
 
+function welcomeLink(hash = '#welcome') {
+  return pilotEnabled ? 'https://www.branchloom.org/' + hash : hash;
+}
+
 function workspaceLink(hash) {
-  // Only forward recognized project routes to the fixed workspace host.
+  // Cross the host boundary only with a recognized destination. Never forward
+  // draft IDs, arbitrary fragments, query parameters or account information.
   if (workspaceOpen() || pilotEnabled) return hash;
-  const target = /^#(home|seed|loom(?:\/[a-z]+)?|(?:fork|branch)(?:\/[\w.-]+\/[\w.-]+)?)$/.test(hash)
-    ? hash : '#home';
-  return 'https://pilot.branchloom.org/' + target;
+  const projectRoute = /^#(?:fork|branch|living)\/(.+)$/.exec(hash);
+  const allowed = /^#(?:home|join|seed|living|loom(?:\/[a-z]+)?|fork|branch)$/.test(hash) ||
+    (projectRoute && validRepo(projectRoute[1]));
+  return 'https://pilot.branchloom.org/' + (allowed ? hash : '#home');
 }
 
 function initNavigation() {
@@ -630,34 +636,93 @@ function initNavigation() {
   document.body.classList.toggle('workspace', ready);
   for (const id of ['nav-explore', 'nav-loom', 'story-link', 'experiment', 'amend']) $(id).hidden = !ready;
   $('workspace-title').hidden = !pilotEnabled;
-  $('learn-enter').hidden = ready;
-  $('open-workspace').href = $('enter-workspace').href = $('learn-enter').href = workspaceLink('#home');
-  if (ready) {
-    $('nav-about').textContent = 'About';
-    $('studio-bar').hidden = false;
-    $('open-workspace').textContent = $('enter-workspace').textContent = 'Open Explorer →';
-  } else {
-    $('back-home').href = '#welcome';
-    $('back-home').textContent = '← Welcome';
-    for (const path of document.querySelectorAll('[data-path]')) path.removeAttribute('href');
-    if (pilotEnabled) {
+  $('new-project').hidden = pilotEnabled;
+  $('setup-nav').hidden = pilotEnabled;
+  for (const id of ['open-workspace', 'enter-workspace', 'learn-enter', 'start-guide'])
+    $(id).href = workspaceLink('#seed');
+  for (const id of ['start-live', 'learn-live']) $(id).href = workspaceLink('#living');
+  for (const path of document.querySelectorAll('[data-path]')) path.href = workspaceLink('#' + path.dataset.path);
+  if (pilotEnabled) {
+    for (const anchor of document.querySelectorAll('a[href="#welcome"], a[href="#offline"], a[href="#about"], a[href^="#learn"]'))
+      anchor.href = welcomeLink(anchor.hash);
+    $('nav-ideas').hidden = !ready;
+    $('nav-studio').textContent = ready ? 'Start an idea' : 'Public work';
+    $('nav-studio').href = ready ? '#seed' : '#living';
+    if (ready) $('studio-bar').before($('pilot'));
+    else {
       $('to-render').hidden = true;
       $('sign-in-actions').append($('pilot'));
     }
+  } else if (!ready) {
+    $('nav-studio').textContent = 'Public work';
+    $('nav-studio').href = workspaceLink('#living');
+  } else if (offlineWorkspace) {
+    $('nav-studio').textContent = 'Offline';
+    $('nav-studio').href = '#offline';
+    $('start-guide').href = workspaceOrigin + '/#seed';
+  }
+  if (!ready) {
+    $('back-home').href = welcomeLink();
+    $('back-home').textContent = '← Welcome';
+  }
+  if (!pilotEnabled) $('nav-ideas').textContent = 'Saved drafts';
+}
+
+function showDestination(view, id) {
+  if (!pilotEnabled) {
+    $('nav-ideas').hidden = !['offline', 'studio', 'ideas'].includes(view);
+    if (view !== 'signin') return;
+    const liveLink = /^#living(?:\/|$)/.test(currentView);
+    $('access-details').hidden = liveLink;
+    $('access-title').textContent = liveLink ? 'Open the Living Loom' : 'Continue to the workspace';
+    $('to-render').textContent = liveLink ? 'View public work →' : 'Continue to sign in →';
+    $('access-next').textContent = liveLink ? 'Live projects are on pilot.branchloom.org. Browse public work without signing in.' :
+      'GitHub sign-in and project work happen on pilot.branchloom.org. Your local drafts stay here.';
+    return;
+  }
+  const live = view === 'living';
+  $('site-mode').hidden = !live;
+  if (live) {
+    $('site-label').textContent = 'Live on GitHub · Public view';
+    $('site-hint').textContent = 'Sign in to pin a version or contribute.';
+    $('site-action').textContent = 'Sign in to contribute →';
+    $('site-action').href = '#join' + (validRepo(id) ? '/' + id : '');
+  } else {
+    $('access-next').textContent = currentView === '#seed' || !currentView ?
+      'Start with one sentence. The guide will ask a follow-up question and help shape a first version.' :
+      currentView.startsWith('#join/') && validRepo(id) ?
+      'Return to ' + id + ' after sign-in and choose a version to pin to your idea.' :
+      'Start an idea, bring in public work or continue a handoff. Choose what to publish later.';
   }
 }
 
 function route() {
+  liveSubscription?.stop();
+  liveSubscription = null;
   commitEdit();
   resetGuide();
   clearAgent();
   $('modal').close();
   currentView = location.hash;
   // Older invitations use #branch. The handoff format still uses kind: branch.
-  const [, routeName, id] = currentView.match(/^#(welcome|studio|ideas|about|work|loom|home|learn|seed|fork|branch)(?:\/(.+))?$/) || [];
+  const [, routeName, id] = currentView.match(/^#(welcome|offline|studio|living|join|ideas|about|work|loom|home|learn|seed|fork|branch)(?:\/(.+))?$/) || [];
   const ready = workspaceOpen();
-  const requested = routeName === 'fork' ? 'branch' : (routeName || 'welcome');
-  const publicPage = ['welcome', 'studio', 'ideas', 'learn', 'about'].includes(requested);
+  const entry = pilotEnabled ? 'seed' : offlineWorkspace ? 'offline' : 'welcome';
+  let requested = routeName === 'fork' ? 'branch' : (routeName || entry);
+  // Legacy entry links must not start a second, unguided idea on the pilot.
+  if (pilotEnabled && requested === 'studio' && (!id || id === 'new')) requested = 'seed';
+  if (pilotEnabled && ['welcome', 'offline', 'about', 'learn'].includes(requested)) {
+    const target = requested === 'learn' && stages.has(id) ? '#learn/' + id : '#' + requested;
+    location.replace(welcomeLink(target));
+    return;
+  }
+  if (ready && requested === 'join') {
+    requested = 'living';
+    currentView = '#living' + (validRepo(id) ? '/' + id : '');
+    history.replaceState(null, '', currentView);
+  }
+  const publicPage = pilotEnabled ? requested === 'living' :
+    ['welcome', 'offline', 'studio', 'ideas', 'learn', 'about'].includes(requested);
   const page = ready || publicPage ? requested : 'signin';
   if (page === 'signin' && !pilotEnabled) $('to-render').href = workspaceLink(currentView);
   active = page === 'work' ? library.get(id) : null;
@@ -667,14 +732,21 @@ function route() {
   }
   const setup = page === 'seed' || page === 'branch';
   const view = active ? 'work' : page === 'welcome' ? 'start' :
-    ['studio', 'ideas', 'loom', 'learn', 'about', 'signin'].includes(page) ? page : setup ? 'setup' : 'home';
-  for (const name of ['start', 'studio', 'ideas', 'about', 'signin', 'work', 'loom', 'home', 'learn', 'setup']) $(name).hidden = name !== view;
+    ['offline', 'studio', 'living', 'ideas', 'loom', 'learn', 'about', 'signin'].includes(page) ? page : setup ? 'setup' : 'home';
+  for (const name of ['start', 'offline', 'studio', 'living', 'ideas', 'about', 'signin', 'work', 'loom', 'home', 'learn', 'setup']) $(name).hidden = name !== view;
   showFieldGuide(view, id);
-  $('studio-bar').hidden = !ready || ['start', 'about', 'learn', 'studio'].includes(view);
+  if (!ready) showDestination(view, id);
+  // Put the first question ahead of secondary project links, including in tab order.
+  if (pilotEnabled && ready) (setup ? $('setup') : $('pilot')).after($('studio-bar'));
+  $('studio-bar').hidden = !ready || (!pilotEnabled && ['start', 'offline', 'about', 'learn', 'studio'].includes(view));
+  $('nav-live').ariaCurrent = view === 'living' ? 'page' : null;
   $('nav-welcome').ariaCurrent = view === 'start' ? 'page' : null;
-  $('nav-studio').ariaCurrent = ['studio', 'work', 'loom', 'setup'].includes(view) ? 'page' : null;
+  const studioTab = pilotEnabled ? (ready ? page === 'seed' : view === 'living') :
+    offlineWorkspace && ['studio', 'offline'].includes(view);
+  $('nav-studio').ariaCurrent = studioTab ? 'page' : null;
   $('nav-ideas').ariaCurrent = view === 'ideas' ? 'page' : null;
-  if (['start', 'studio', 'ideas'].includes(view)) loomStudio.render(view, id);
+  if (view === 'living') liveSubscription = livingLoom.show(id);
+  if (['offline', 'studio', 'ideas'].includes(view)) loomStudio.render(view, id);
   if (active) {
     chosen.clear();
     $('details').open =

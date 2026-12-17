@@ -11,6 +11,10 @@ function renderProjectInfo(record) {
   const panel = $('project-info');
   panel.textContent = flowLabel(record);
   const savedRepo = read('branchloom:published:' + record.id);
+  if (record.flow?.visibility === 'public') {
+    const root = record.flow.kind === 'branch' ? record.flow.repo : savedRepo;
+    if (validRepo(root)) panel.append(' · ', link('Living Loom →', '#living/' + root));
+  }
   if (validRepo(savedRepo)) {
     panel.append(' · ', link('View on GitHub', 'https://github.com/' + savedRepo + '/tree/' + branchName(record)));
   }
@@ -312,7 +316,8 @@ async function previewGitHub(record, panel) {
         if (result.review) links.append(link('Review pull request on GitHub', result.review));
         if (result.repository) links.append(link('Open repository', result.repository));
         if (plan.visibility === 'public') {
-          const startUrl = 'https://www.branchloom.org/#fork/' + plan.origin;
+          const startUrl = 'https://pilot.branchloom.org/#fork/' + plan.origin;
+          links.append(link('See public work →', '#living/' + plan.origin));
           links.append(button('Copy invitation', () => copyText(startUrl, panel)));
         }
         panel.replaceChildren(el('p', result.message), links);

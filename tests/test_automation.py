@@ -60,7 +60,7 @@ class SmokeTests(unittest.TestCase):
             for path in ('/live', '/health', '/', '/app/style.css', '/app/explorer.js', '/app/pilot.js',
                          '/app/projects.js', '/app/workspace.js', '/app/field-guide.css',
                          '/app/theme.css', '/app/studio.css', '/app/studio.js', '/app/designs.js',
-                         '/app/examples.js', '/app/discovery.js', '/app/learn.js',
+                         '/app/examples.js', '/app/discovery.js', '/app/activity.js', '/app/living.js', '/app/learn.js',
                          '/app/shore.webp', '/app/examples.webp'):
                 status, headers, data = get(self.site, path)
                 self.assertEqual(status, 200)

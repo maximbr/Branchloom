@@ -16,7 +16,7 @@ from playwright.sync_api import expect, sync_playwright
 from automation import smoke
 from hosted import pilot, preview
 from publish import ROOT
-from tests.test_pilot import auto_catalog, copilot_account, record
+from tests.test_pilot import NOTES, REPLY, auto_catalog, copilot_account, record
 
 REPO = 'maximbr/Branchloom'
 LOOPBACK = '127.0.0.1'
@@ -70,11 +70,25 @@ def try_examples(page, view, revision):
         page.locator('#examples a[href="#studio/' + kind + '"]').click()
         view('studio')
 
-    def home():
+    def offline():
         page.locator('#nav-welcome').click()
         view('start')
+        page.locator('#offline-link').click()
+        view('offline')
 
+    offline()
     page.locator('#wish').fill('Keep this idea while I explore')
+    page.locator('#prepare-brief').click()
+    dialog = page.locator('#modal')
+    brief = dialog.get_by_label('Brief for your AI')
+    expect(brief).to_have_value(re.compile('Keep this idea while I explore'))
+    brief.fill('Reviewed text only')
+    page.evaluate('''() => Object.defineProperty(navigator, 'clipboard', {
+        configurable: true, value: {writeText: async t => {window.copied = t;}}
+    })''')
+    dialog.get_by_role('button', name='Copy brief').click()
+    assert page.evaluate('window.copied') == 'Reviewed text only'
+    page.locator('#close').click()
     example('recipe')
     press('5')
     expect(studio).to_contain_text('600 g')
@@ -87,7 +101,7 @@ def try_examples(page, view, revision):
     expect(studio).to_contain_text('1 of 4 checked')
     press('Make a copy')
     studio.get_by_label('Working title').fill('Meal with friends')
-    press('Start Looming →')
+    press('Choose parts →')
     press('8')
     expect(studio).to_contain_text('960 g')
     press('Design')
@@ -102,6 +116,14 @@ def try_examples(page, view, revision):
     view('studio')
     expect(studio.get_by_label('Notes for A study')).to_have_value('More space for the title')
     expect(studio.locator('.preview-heading canvas')).to_be_visible()
+    press('Prepare AI brief')
+    expect(brief).to_have_value(re.compile('More space for the title'))
+    assert 'base64' not in brief.input_value()
+    page.evaluate("() => Object.defineProperty(navigator, 'clipboard', {value: undefined})")
+    dialog.get_by_role('button', name='Copy brief').click()
+    expect(dialog.get_by_role('status')).to_contain_text('Text selected')
+    assert brief.evaluate('e => e.selectionStart === 0 && e.selectionEnd === e.value.length')
+    page.locator('#close').click()
     press('Share')
     press('Review file and credits →')
     with page.expect_download() as result:
@@ -116,7 +138,7 @@ def try_examples(page, view, revision):
     view('ideas')
     page.locator('#ideas .idea-row').filter(has_text='Chickpea salad').click()
     expect(studio).to_contain_text('600 g')
-    home()
+    offline()
     expect(page.locator('#wish')).to_have_value('Keep this idea while I explore')
 
     example('cards')
@@ -133,7 +155,7 @@ def try_examples(page, view, revision):
     press('Retry missed cards (1)')
     expect(studio.locator('.flash h3')).to_have_text('שלום <input>')
     expect(studio.locator('.flash')).to_contain_text('1 left')
-    home()
+    offline()
 
     example('garden')
     expect(studio.locator('[data-control=shift-8]')).to_be_disabled()
@@ -147,11 +169,38 @@ def try_examples(page, view, revision):
     studio.get_by_label('What happened?').fill('The first version showed a full Saturday.')
     press('Share')
     expect(studio).to_contain_text('The first version showed a full Saturday.')
-    home()
+    offline()
     page.locator('#start-idea').click()
     view('studio')
     expect(studio.get_by_label('Your idea', exact=True)).to_have_value('Keep this idea while I explore')
-    press('Start Looming →')
+    press('Choose parts →')
+    press('Browse example sources')
+    expect(dialog.get_by_role('button', name='Scan GitHub')).to_have_count(0)
+    expect(dialog).to_contain_text('Static examples')
+    dialog.get_by_role('button', name='Add reference').first.click()
+    expect(studio).to_contain_text('Local reference')
+    expect(studio.get_by_role('button', name='Check public project')).to_have_count(0)
+    expect(studio.get_by_text('See live work →').first).to_have_attribute('href', re.compile('^' + smoke.PILOT + '/#living/'))
+    offline()
+    return data
+
+
+def try_workspace_sources(page, view, revision):
+    page.locator('#nav-studio').click()
+    view('setup')
+    expect(page.locator('#thought')).to_be_visible()
+    # Legacy example links still let a contributor check a source.
+    page.goto(smoke.PILOT + '/#studio/recipe')
+    view('studio')
+    studio = page.locator('#studio')
+    dialog = page.locator('#modal')
+
+    def press(name):
+        studio.get_by_role('button', name=name, exact=True).click()
+
+    press('Make a copy')
+    studio.get_by_label('Your idea', exact=True).fill('Explore public work')
+    press('Choose parts →')
     press('Find public work')
     dialog.get_by_role('button', name='Scan GitHub').click()
     expect(dialog.get_by_role('status')).to_contain_text(REPO + ' · ')
@@ -171,8 +220,157 @@ def try_examples(page, view, revision):
     expect(dialog).to_contain_text('Fork · ' + REPO)
     expect(dialog.locator('pre')).to_contain_text(revision)
     page.locator('#close').click()
-    home()
-    return data
+
+
+def try_living(browser, width, sites, revision):
+    """Two independent readers see external pushes. No account, manifest or handoff."""
+    project = dict(full_name=REPO, default_branch='trunk', private=False)
+    fork = dict(full_name='lee/garden', default_branch='trunk', private=False)
+    other = dict(full_name='sam/calendar', default_branch='stable', private=False)
+    tip, fork_tip = 'a' * 40, 'b' * 40
+    errors, reads = [], []
+    hidden = False
+
+    def intercept(route):
+        request = route.request
+        url = urlsplit(request.url)
+        origin = 'https://' + url.netloc
+        if origin in sites:
+            assert url.path not in ('/api/guide', '/github/publish')
+            return route.fulfill(response=route.fetch(url=sites[origin] + url.path, max_redirects=0))
+        if origin == 'https://github.com' and url.path == '/login/oauth/authorize':
+            params = parse_qs(url.query)
+            assert params['redirect_uri'] == [smoke.PILOT + '/']
+            callback = smoke.PILOT + '/?code=test-code&state=' + params['state'][0]
+            return route.fulfill(content_type='text/html',
+                                 body=f'<script>location.replace({json.dumps(callback)})</script>')
+        assert page.url.startswith(smoke.PILOT + '/')
+        assert url.netloc == 'api.github.com' and request.method == 'GET', request.url
+        assert not {'cookie', 'authorization', 'referer'} & request.all_headers().keys()
+        reads.append(url.path)
+        if url.path == '/search/repositories':
+            assert 'in:readme' in parse_qs(url.query)['q'][0]
+            return route.fulfill(json={'items': [project, other]})
+        if url.path.endswith('/commits') and parse_qs(url.query)['per_page'] == ['1']:
+            sha = parse_qs(url.query)['sha'][0]
+            return route.fulfill(json=[dict(sha=sha, author=dict(login='jay'),
+                                            commit=dict(message='Update map' if sha == fork_tip else 'Improve text'))])
+        if url.path == '/repos/lee/garden/branches':
+            return route.fulfill(json=[dict(name='trunk', commit=dict(sha=revision)),
+                                       dict(name='maps', commit=dict(sha=fork_tip))])
+        if url.path == '/repos/' + REPO and hidden:
+            return route.fulfill(status=404, json={})
+        root = other if url.path.startswith('/repos/sam/calendar') else project
+        suffix = url.path.removeprefix('/repos/' + root['full_name'])
+        primary = root['default_branch']
+        data = {
+            '': root,
+            '/forks': [fork] if root == project else [],
+            '/branches': [dict(name=primary, commit=dict(sha=revision)), dict(name='fix/labels', commit=dict(sha=tip))],
+            '/pulls': [dict(number=15, draft=True, title='Try a shared schedule', state='open',
+                            user=dict(login='lee'), head=dict(repo=fork, sha='c' * 40, ref='schedule'),
+                            base=dict(ref=primary))] if parse_qs(url.query).get('state') == ['open'] else [],
+            '/commits': [dict(sha=revision, author=dict(login='sam'),
+                              commit=dict(message='Share a garden calendar', committer=dict(date='2026-06-01T12:00:00Z')))],
+        }
+        if suffix not in data:
+            errors.append(request.url)
+            return route.abort()
+        route.fulfill(json=data[suffix])
+
+    with browser.new_context(viewport={'width': width, 'height': 850}, service_workers='block') as context:
+        context.route(re.compile(r'^https?://'), intercept)
+        page = context.new_page()
+        page.on('pageerror', lambda error: errors.append(str(error)))
+        page.clock.install()
+        page.goto(smoke.PAGES + '/')
+        assert not reads
+        expect(page.locator('#start-guide')).to_have_attribute('href', smoke.PILOT + '/#seed')
+        expect(page.locator('#start .primary')).to_have_count(1)
+        expect(page.locator('#stories article')).to_have_count(3)
+        expect(page.locator('#stories a, #stories button')).to_have_count(0)
+        expect(page.locator('#idea-form')).to_be_hidden()
+        expect(page.locator('#nav-ideas')).to_be_hidden()
+        page.locator('#start-live').click()
+        expect(page).to_have_url(smoke.PILOT + '/#living')
+        expect(page.locator('#nav-welcome')).to_have_attribute('href', smoke.PAGES + '/#welcome')
+        result = page.locator('#living-result')
+        expect(result).to_contain_text('Share a garden calendar')
+        expect(result).to_contain_text('Draft · #15')
+        expect(result).to_contain_text('maps')
+        expect(result).to_contain_text('fix/labels')
+        expect(page.locator('#living-related')).to_contain_text('sam/calendar')
+        expect(page.locator('#living-status')).not_to_contain_text('Partial')
+        for size in (320, 768, width):
+            page.set_viewport_size(dict(width=size, height=850))
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), size
+        page.locator('#living-query').fill('maps')
+        expect(result).not_to_contain_text('fix/labels')
+        fork_tip = 'd' * 40
+        page.clock.fast_forward(15 * 60000)
+        expect(result).to_contain_text(fork_tip[:8])
+        expect(page.locator('#living-query')).to_have_value('maps')
+        expect(result.get_by_role('button', name='Pin to idea')).to_have_count(0)
+        expect(page.locator('#site-label')).to_contain_text('Public view')
+        page.locator('#living-related a').first.click()
+        expect(result).to_contain_text('Latest on stable')
+        page.locator('#site-action').click()
+        expect(page.locator('#signin')).to_be_visible()
+        expect(page.locator('#access-next')).to_contain_text('sam/calendar')
+        page.locator('#pilot-login').click()
+        expect(page.locator('#pilot-user')).to_contain_text('@garden-demo')
+        expect(page).to_have_url(smoke.PILOT + '/#living/sam/calendar')
+        expect(result).to_contain_text('Latest on stable')
+        page.locator('#living-query').fill('fix/labels')
+        result.get_by_role('button', name='Pin to idea').click()
+        page.locator('#modal').get_by_role('button', name='Start a new idea').click()
+        expect(page.locator('#work')).to_be_visible()
+        expect(page.locator('#source')).to_have_value(re.compile(tip))
+        page.locator('#work-parts').click()
+        studio = page.locator('#studio')
+        expect(studio).to_contain_text('Pinned at ' + tip[:8])
+        old = tip
+        tip = 'e' * 40
+        page.clock.fast_forward(15 * 60000)
+        expect(studio).to_contain_text('This branch changed')
+        expect(studio.locator(f'a[href$="/tree/{old}"]').first).to_be_visible()
+        # A guided project with no local design board should be a pin target too.
+        handoff = record()
+        handoff['events'][0]['changes']['title'] = 'My existing idea'
+        page.locator('#file').set_input_files(dict(name='existing.json', mimeType='application/json',
+                                                  buffer=json.dumps(handoff).encode()))
+        expect(page).to_have_url(smoke.PILOT + '/#work/garden')
+        page.goto(smoke.PILOT + '/#living/sam/calendar')
+        page.locator('#living-query').fill('fix/labels')
+        result.get_by_role('button', name='Pin to idea').click()
+        page.locator('#modal').get_by_role('button', name='My existing idea').click()
+        expect(studio).to_contain_text('Pinned at ' + tip[:8])
+        studio.get_by_text('← Return to project').click()
+        expect(page).to_have_url(smoke.PILOT + '/#work/garden')
+        expect(page.locator('#source')).not_to_have_value(re.compile(tip))
+        page.locator('#nav-welcome').click()
+        expect(page.locator('#start')).to_be_visible()
+        count = len(reads)
+        page.clock.fast_forward(20 * 60000)
+        assert len(reads) == count
+        assert not errors, errors
+
+    with browser.new_context(viewport={'width': width, 'height': 850}, service_workers='block') as context:
+        context.route(re.compile(r'^https?://'), intercept)
+        page = context.new_page()
+        page.on('pageerror', lambda error: errors.append(str(error)))
+        page.goto(smoke.PILOT + '/#living/' + REPO)
+        expect(page.locator('#living-result')).to_contain_text(tip[:8])
+        expect(page.locator('#living-result')).to_contain_text(fork_tip[:8])
+        hidden = True
+        page.locator('#living-refresh').click()
+        expect(page.locator('#living-status')).to_contain_text('No public repository')
+        expect(page.locator('#living-result')).to_be_empty()
+        page.locator('#living-repo').fill('https://github.com/sam/calendar.git')
+        page.locator('#living-form button').click()
+        expect(page.locator('#living-result')).to_contain_text('Latest on stable')
+        assert not errors, errors
+    print(f'Living Loom public pushes, parallel fork, pin and independent reader passed at {width}px')
 
 
 def exercise(browser, width, sites, revision, copilot):
@@ -214,6 +412,9 @@ def exercise(browser, width, sites, revision, copilot):
             assert not url.query
             callback = smoke.PILOT + '/?installation_id=82&setup_action=update'
             return route.fulfill(content_type='text/html', body=f'<a href="{callback}">Save selection</a>')
+        if origin in ('https://api.github.com', 'https://raw.githubusercontent.com') and page.url.startswith(smoke.PAGES):
+            errors.append('Unexpected GitHub read on Welcome')
+            return route.abort()
         if origin == 'https://api.github.com' and url.path == '/repos/' + REPO + '/commits/HEAD':
             return route.fulfill(json={'sha': revision})
         if origin == 'https://api.github.com' and url.path == '/repos/' + REPO:
@@ -239,6 +440,36 @@ def exercise(browser, width, sites, revision, copilot):
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'Overflow at {width}px in {name}'
         assert not errors, errors
 
+    # Go through the real sign-in and prompt validation routes on our local
+    # builds. Mock only the external GitHub and Copilot boundaries.
+    with browser.new_context(viewport={'width': width, 'height': 850}, service_workers='block') as context:
+        context.route(re.compile(r'^https?://'), intercept)
+        page = context.new_page()
+        page.on('pageerror', lambda error: errors.append(str(error)))
+        page.goto(smoke.PAGES + '/')
+        view('start')
+        page.locator('#start-guide').click()
+        expect(page).to_have_url(smoke.PILOT + '/#seed')
+        view('signin')
+        page.locator('#pilot-login').click()
+        view('setup')
+        expect(page.locator('#thought')).to_be_visible()
+        expect(page.locator('#new-project')).to_be_hidden()
+        expect(page.locator('#setup-nav')).to_be_hidden()
+        expect(page.locator('#seed #guide-privacy')).to_contain_text('GitHub Copilot')
+        expect(page.locator('#visibility')).to_have_value('private')
+        page.locator('#thought').fill(NOTES)
+        assert not actions
+        with patch.object(pilot.copilot_guide, 'reply', return_value=REPLY) as model:
+            page.locator('#start-seed').click()
+            view('work')
+            expect(page.locator('#guide-question')).to_have_text(REPLY['question'])
+            model.assert_called_once()
+            assert model.call_args.args[2] == NOTES
+        assert actions == ['/api/guide'], actions
+        actions.clear()
+        assert not errors, errors
+
     with browser.new_context(viewport={'width': width, 'height': 850}, service_workers='block') as context:
         context.route(re.compile(r'^https?://'), intercept)
         page = context.new_page()
@@ -257,8 +488,13 @@ def exercise(browser, width, sites, revision, copilot):
         page.locator('#portraits button').nth(3).click()
         expect(page.locator('#comparison')).to_be_visible()
 
+        page.goto(smoke.PAGES + '/#living/test/garden')
+        view('signin')
+        expect(page.locator('#to-render')).to_have_attribute('href', smoke.PILOT + '/#living/test/garden')
+        expect(page.locator('#access-details')).to_be_hidden()
         page.goto(smoke.PAGES + '/#fork/test/garden')
         view('signin')
+        expect(page.locator('#access-details')).to_be_visible()
         page.locator('#to-render').click()
         expect(page).to_have_url(smoke.PILOT + '/#fork/test/garden')
         view('signin')
@@ -302,6 +538,9 @@ def exercise(browser, width, sites, revision, copilot):
         view('loom')
         expect(page.locator('#inspector a[href*="/tree/"]')).to_have_attribute('href', re.compile('/tree/' + revision))
         page.locator('#nav-explore').click()
+        try_workspace_sources(page, view, revision)
+        page.locator('#nav-explore').click()
+        view('home')
         # Carry a reviewed guest draft to the guided workspace without copying browser storage.
         page.locator('#file').set_input_files(dict(name='recipe.json', mimeType='application/json', buffer=draft))
         view('work')
@@ -400,7 +639,11 @@ def exercise(browser, width, sites, revision, copilot):
         view('signin')
 
         page.goto((ROOT / 'index.html').as_uri())
-        view('start')
+        view('offline')
+        page.locator('#wish').fill('A tool for a class trip')
+        page.locator('#prepare-brief').click()
+        expect(page.get_by_label('Brief for your AI')).to_have_value(re.compile('A tool for a class trip'))
+        page.locator('#close').click()
         page.locator('#go-explorer').click()
         view('home')
         page.locator('#offline-options').click()
@@ -457,7 +700,7 @@ def exercise(browser, width, sites, revision, copilot):
         expect(page.locator('#keep-guide')).to_be_enabled()
         view('work')
         assert not errors, errors
-    print(f'Welcome, three examples, local designs, handoff transfer, public pages, denied and approved sign-in, installation, updates, replay, Fork, Explorer, Loom, Seed, sign-out, recovery, offline handoff and guided replies passed at {width}px')
+    print(f'Welcome to guide, editable offline briefs, clipboard fallback, three examples, local designs, handoff transfer, public pages, denied and approved sign-in, installation, updates, replay, Fork, Explorer, Loom, Seed, sign-out, recovery, offline handoff and guided replies passed at {width}px')
 
 
 def main():
@@ -480,6 +723,8 @@ def main():
             browser = playwright.chromium.launch(executable_path=os.getenv('CHROMIUM_EXECUTABLE'),
                                                  args=['--host-resolver-rules=MAP * ~NOTFOUND'])
             for width in (390, 1360):
+                copilot.rpc.models.list.return_value = auto_catalog(True)
+                try_living(browser, width, sites, revision)
                 exercise(browser, width, sites, revision, copilot)
                 assert sdk.CopilotClient.call_args.kwargs['github'] == {'token': 'test-token', 'use_logged_in_user': False}
             browser.close()

@@ -9,6 +9,8 @@
   ".branchloom/process.js",
   "app/core.js",
   "app/discovery.js",
+  "app/activity.js",
+  "app/living.js",
   "app/workspace.js",
   "app/agent.js",
   "app/pilot.js",

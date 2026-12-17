@@ -7,12 +7,10 @@ const workspaceOrigin = 'https://pilot.branchloom.org';
 const recoveryOrigin = 'https://branchloom-pilot.onrender.com';
 const recoveryOnly = location.origin === recoveryOrigin && pilotConfig.guide === 'pilot' &&
   pilotConfig.copilotApi === workspaceOrigin;
-const previewPilot = pilotConfig.guide === 'pilot' &&
+const pilotEnabled = pilotConfig.guide === 'pilot' &&
   (location.origin === workspaceOrigin ||
     (location.origin !== recoveryOrigin && /^https:\/\/[a-z0-9-]+\.onrender\.com$/.test(location.origin))) &&
   pilotConfig.copilotApi === location.origin;
-const pilotEnabled = previewPilot || (location.origin === 'https://www.branchloom.org' &&
-  pilotConfig.guide === 'browser' && !!pilotConfig.copilotApi);
 const pendingLogin = 'branchloom:oauth';
 const sessionKey = 'branchloom:pilot';
 let pilotAccount;
@@ -41,7 +39,7 @@ function githubConnected() {
 function showAccount(message) {
   const user = pilotAccount?.login;
   const provider = pilotAccount?.autoOnly ? 'GitHub Copilot Auto' : 'GitHub Copilot';
-  $('pilot-user').textContent = user ? '@' + user + ' · ' + provider : 'GitHub Copilot';
+  $('pilot-user').textContent = user ? 'Workspace · @' + user + ' · ' + provider : 'GitHub Copilot';
   $('pilot-note').textContent = message || (user
     ? 'Each reply uses your Copilot allowance. You approve GitHub changes separately.'
     : '');

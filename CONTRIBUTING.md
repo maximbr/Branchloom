@@ -2,7 +2,13 @@
 
 Bring one useful piece of work. A question, a sketch, a translation or a failed test can move a project forward. You can stop after one stage and leave someone else a clear next step.
 
-To improve Branchloom itself, [choose Fork](https://www.branchloom.org/#fork/maximbr/Branchloom) and select **Find**, or [leave an observation](https://github.com/maximbr/Branchloom/issues/new?template=thought.md).
+To improve Branchloom itself, [choose Fork](https://pilot.branchloom.org/#fork/maximbr/Branchloom) and select **Find**, or [leave an observation](https://github.com/maximbr/Branchloom/issues/new?template=thought.md).
+
+## Continue from any editor
+
+[Welcome](https://www.branchloom.org/) is the static introduction. [Start with the guide](https://pilot.branchloom.org/#seed) to talk through an idea with GitHub Copilot. Go to the [Living Loom](https://pilot.branchloom.org/#living) for live projects. Browse without signing in, copy a starting commit and push your changes to any public branch or fork using the coding tool of your choice. The shared project view checks GitHub automatically.
+
+Sign in to pin a version or contribute through Branchloom. To use another AI, [prepare a brief offline](https://www.branchloom.org/#offline), review it and copy the text into your chat. To bring a reviewed handoff from the offline editor into the pilot, download the file, sign in to [Explorer](https://pilot.branchloom.org/#home) and choose **Open handoff**. GitHub activity and Branchloom stage confirmations are separate. The process below applies to creating or continuing a Branchloom handoff.
 
 ## Choose where the work belongs
 
@@ -51,7 +57,7 @@ Private and internal projects keep their access restrictions. A private push is 
 
 When you bring work together into a prototype or release, **credit every contributor**, however small their contribution.
 
-1. In **The Loom**, use **Scan GitHub** for public work and check **Repository coverage** for gaps. Select **Compare** on the records you used, then **Combine**. The new draft keeps source checkpoints and credits. Different project IDs or setup details produce a private Seed, so check the destination.
+1. In the **Contribution map**, use **Scan GitHub** for public handoffs and check **Repository coverage** for gaps. Select **Compare** on the records you used, then **Combine**. The new draft keeps source checkpoints and credits. Different project IDs or setup details produce a private Seed, so check the destination.
 2. Integrate the actual files on the build branch and run them. Record the runnable commit, launch steps, observed results and outstanding questions.
 3. Open **Share → Creative credits**. Check each entry against the source branches, issues, reviews and offline work. Add missing names, roles and links under **Intent, credits and handoff**. Respect how people want to be credited.
 4. Choose **Copy credits**. Include the reviewed list with the build and in the pull request. Verify the base branch and diff before submitting. Publishing a stage, opening a pull request and merging are separate actions.
@@ -87,7 +93,7 @@ python -m automation.pr_smoke
 ```
 
 The test uses the current checkout. It starts a static server and the hosted
-Python app on temporary loopback ports. Chromium exercises the public story,
+Python app on temporary loopback ports. Chromium exercises the path from Welcome to the first guide reply, offline briefs and clipboard fallback,
 denied and successful sign-in, installation and access updates, a repeated
 callback, draft review, Fork, Explorer, The Loom, Seed, sign-out, recovery on the old host and
 an offline handoff at phone and desktop widths. The browser routes each site
