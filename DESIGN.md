@@ -14,7 +14,7 @@ Try asking for one visible outcome at a time.
 
 ## Welcome and the Loom
 
-Welcome is the public entry. Keep a single question above the composer. The three examples make different levels of participation clear through an action. Keep **Use it as it is**, **Make it yours** and **Help improve it** distinct.
+Welcome is the static public entry on www. Its examples and drafts run locally. Keep live GitHub reads on pilot.branchloom.org, with clear guest and signed-in states. Account-bound actions open only after sign-in. Keep Welcome, How it works and About linked back to www. Keep a single question above the composer. The three examples make different levels of participation clear through an action. Keep **Use it as it is**, **Make it yours** and **Help improve it** distinct.
 
 | Area | Files and behavior |
 | --- | --- |

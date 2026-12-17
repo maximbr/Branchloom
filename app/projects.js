@@ -316,7 +316,7 @@ async function previewGitHub(record, panel) {
         if (result.review) links.append(link('Review pull request on GitHub', result.review));
         if (result.repository) links.append(link('Open repository', result.repository));
         if (plan.visibility === 'public') {
-          const startUrl = 'https://www.branchloom.org/#fork/' + plan.origin;
+          const startUrl = 'https://pilot.branchloom.org/#fork/' + plan.origin;
           links.append(link('See public work →', '#living/' + plan.origin));
           links.append(button('Copy invitation', () => copyText(startUrl, panel)));
         }

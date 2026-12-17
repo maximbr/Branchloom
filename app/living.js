@@ -3,7 +3,7 @@
 const livingLoom = (() => {
   const githubURL = repo => 'https://github.com/' + repo;
   const address = repo => '#living/' + repo;
-  const share = repo => 'https://www.branchloom.org/' + address(repo);
+  const share = repo => 'https://pilot.branchloom.org/' + address(repo);
   const group = (style, ...items) => {
     const node = el('div', undefined, style);
     node.append(...items);
@@ -50,8 +50,8 @@ const livingLoom = (() => {
       const base = data.commits[0]?.sha;
       if (kind === 'branch' && base && sha !== base)
         actions.append(link('Compare', githubURL(data.repo) + '/compare/' + base + '...' + sha));
-      actions.append(button('Pin to idea', () => loomStudio.pin(pin)),
-        button('Copy starting point', () => copyText([url, 'Branch · ' + ref,
+      if (workspaceOpen()) actions.append(button('Pin to idea', () => loomStudio.pin(pin)));
+      actions.append(button('Copy starting point', () => copyText([url, 'Branch · ' + ref,
           'Public project · ' + share(data.repo)].join('\n'), box), 'link'));
     }
     box.append(actions);

@@ -225,3 +225,21 @@ header nav a[aria-current], .my-ideas[aria-current] { background: var(--wash); c
   .living-card .row button:first-of-type { margin-left: 0; }
   #living { gap: .8rem; }
 }
+
+/* The same shell marks the boundary between the example site and GitHub. */
+#site-mode { margin: .85rem 0; padding: .85rem 1.1rem; border-radius: 16px; background: var(--foam); }
+#site-mode strong { color: var(--sea); font-size: .96rem; }
+#site-mode p { margin: .15rem 0 0; }
+#site-mode > div:first-child { flex: 1 1 22rem; }
+#site-mode .row, #site-mode .button { font-size: .9rem; }
+#site-mode .row { gap: .9rem; }
+#site-mode a { min-height: 42px; display: inline-flex; align-items: center; }
+#site-mode .primary { padding: .62rem .94rem; }
+#studio-bar { border-bottom: 1px solid var(--rule); }
+@media (max-width: 620px) {
+  #site-mode { padding: .75rem 1rem; gap: .35rem; }
+  #site-mode .row { width: 100%; justify-content: space-between; gap: .3rem; }
+  #site-mode .row, #site-mode .button { font-size: .83rem; }
+  #site-mode .primary { padding: .5rem .7rem; }
+  #studio-bar { gap: .35rem .85rem; }
+}

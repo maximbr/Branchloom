@@ -5,9 +5,9 @@ const { createHash } = require('node:crypto');
 const { resolve } = require('node:path');
 const script = readFileSync(resolve(__dirname, '../app/pilot.js'), 'utf8');
 const site = 'https://www.branchloom.org';
-const service = 'https://pilot.example.org';
+const service = 'https://pilot.branchloom.org';
 
-function tab(origin = site, api = service, guide = 'browser') {
+function tab(origin = service, api = service, guide = 'pilot') {
   const values = new Map();
   const requests = [];
   const sessionStorage = {
@@ -31,10 +31,11 @@ function tab(origin = site, api = service, guide = 'browser') {
   return { ...flow, location, history, requests, values, respond: fn => reply = fn };
 }
 
-test('only a configured Pages build can use the pilot', async () => {
+test('Pages cannot use the pilot even with a configured API', async () => {
   for (const context of [
     tab('file://'), tab('http://127.0.0.1:8765'), tab('https://example.org'),
-    tab(site, ''), tab(site, service, 'hosted'),
+    tab(site, ''), tab(site, service, 'hosted'), tab(site, service, 'browser'),
+    tab(site, site, 'pilot'), tab(site, 'https://example.org', 'browser'),
   ]) {
     assert.equal(context.pilotEnabled, false);
     await assert.rejects(context.pilotPost('/auth/login', {}));
@@ -47,7 +48,7 @@ test('the GitHub callback is single use, checks state and resumes the same proje
   await client.beginLogin();
   const { origin, pathname, searchParams } = client.location.url;
   assert.equal(origin + pathname, 'https://github.com/login/oauth/authorize');
-  assert.equal(searchParams.get('redirect_uri'), site + '/');
+  assert.equal(searchParams.get('redirect_uri'), service + '/');
   assert.equal(searchParams.get('code_challenge_method'), 'S256');
   const callback = new URLSearchParams({ code: 'demo', state: searchParams.get('state') });
   await client.finishLogin(callback);
@@ -81,7 +82,7 @@ test('an unexpected state clears the URL and never redeems the code', async () =
 test('the Render preview only contacts its own HTTPS origin', async () => {
   const origin = 'https://branchloom-pilot-test.onrender.com';
   for (const page of [tab(origin, service, 'pilot'), tab(origin, origin, 'browser'),
-    tab(service, service, 'pilot'), tab(origin, origin, 'hosted')]) {
+    tab('https://pilot.example.org', 'https://pilot.example.org', 'pilot'), tab(origin, origin, 'hosted')]) {
     assert.equal(page.pilotEnabled, false);
   }
   const page = tab(origin, origin, 'pilot');
@@ -135,8 +136,9 @@ test('public routes and examples never initialize the workspace or follow arbitr
   for (const id of ['home', 'work', 'setup', 'loom', 'nav-explore', 'nav-loom', 'experiment', 'amend'])
     assert.match(html, new RegExp('id="' + id + '"[^>]* hidden'));
   const setup = new Function('location', 'document', 'window', 'pilotEnabled', 'offlineWorkspace',
-    'pilotAccount', read('app/workspace.js') + `
-    const guided = false, stages = new Map();
+    'pilotAccount', ['.branchloom/manifest.js', '.branchloom/process.js', 'app/core.js', 'app/workspace.js'].map(read).join('\n') + `
+    const guided = false;
+    const livingLoom = { show() {} };
     function clearAgent() {}
     function resetGuide() {}
     function showFieldGuide(view) { document.view = view; }
@@ -145,21 +147,31 @@ test('public routes and examples never initialize the workspace or follow arbitr
     function renderLoom() { throw Error('Unexpected Loom'); }
     function showSetup() { throw Error('Unexpected setup'); }
     return { route, workspaceOpen, workspaceLink };`);
-  const location = {};
+  const location = { replace(url) { this.target = url; } };
   const elements = { modal: { close() {} } };
   const doc = { documentElement: { dataset: { guide: 'browser' } },
     getElementById: id => elements[id] ??= {} };
   const win = { addEventListener() {}, scrollTo() {} };
   for (const pilot of [false, true]) {
     const guest = setup(location, doc, win, pilot, false, null);
-    for (const hash of ['', '#welcome', '#studio/recipe', '#ideas', '#about', '#learn', '#seed', '#home', '#branch/a/b', '#fork', '#work/123', '#loom/test']) {
+    for (const hash of ['', '#welcome', '#studio/recipe', '#ideas', '#about', '#learn', '#seed', '#home', '#branch/a/b', '#fork', '#work/123', '#loom/test', '#living/ada/garden', '#join/ada/garden']) {
       location.hash = hash;
+      location.target = '';
       guest.route();
-      assert.equal(doc.view, ({ '': 'start', '#welcome': 'start', '#studio/recipe': 'studio', '#ideas': 'ideas', '#about': 'about', '#learn': 'learn' })[hash] || 'signin');
+      if (pilot && ['#welcome', '#about', '#learn'].includes(hash)) {
+        assert.equal(location.target, site + '/' + hash);
+        continue;
+      }
+      const pages = { '': 'start', '#welcome': 'start', '#studio/recipe': 'studio', '#ideas': 'ideas', '#about': 'about', '#learn': 'learn' };
+      const workspace = { '#living/ada/garden': 'living' };
+      assert.equal(doc.view, (pilot ? workspace : pages)[hash] || 'signin');
       assert.ok(['home', 'work', 'setup', 'loom'].every(name => elements[name].hidden));
     }
     if (!pilot) {
       assert.equal(guest.workspaceLink('#fork/a/b'), 'https://pilot.branchloom.org/#fork/a/b');
+      assert.equal(guest.workspaceLink('#living/a/b'), service + '/#living/a/b');
+      for (const invalid of ['#living/a/..', '#living/a/b?q=private', '#living/a/b#bad', '#studio/local', '#join/a/b'])
+        assert.equal(guest.workspaceLink(invalid), service + '/#home');
       assert.equal(guest.workspaceLink('#work/private'), 'https://pilot.branchloom.org/#home');
       assert.equal(guest.workspaceLink('//example.org'), 'https://pilot.branchloom.org/#home');
     }

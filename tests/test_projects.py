@@ -94,8 +94,8 @@ class ProjectTests(unittest.TestCase):
 
         self.assertNotIn('#living', readme())
         self.seed['flow']['visibility'] = 'public'
-        self.assertIn('https://www.branchloom.org/#living/ada/garden', readme())
-        self.assertIn('https://www.branchloom.org/#fork/ada/garden', readme())
+        self.assertIn('https://pilot.branchloom.org/#living/ada/garden', readme())
+        self.assertIn('https://pilot.branchloom.org/#fork/ada/garden', readme())
 
     def test_seed_review_create_repeat_and_update(self):
         gh = GitHub()

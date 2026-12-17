@@ -65,7 +65,18 @@
       <a class="button my-ideas" href="#ideas" id="nav-ideas">My ideas</a>
     </header>
     <main>
+      <div id="site-mode" class="row between" hidden>
+        <div>
+          <strong id="site-label"></strong>
+          <p id="site-hint" class="small"></p>
+        </div>
+        <div class="row">
+          <a id="site-live" href="#living">Living Loom →</a>
+          <a id="site-action" class="button primary" href="#home">Sign in →</a>
+        </div>
+      </div>
       <div id="studio-bar" class="row" hidden>
+        <a id="nav-live" href="#living">Living Loom</a>
         <a id="nav-explore" href="#home" hidden>Explorer</a>
         <a id="nav-loom" href="#loom" hidden>Contribution map</a>
         <a href="#seed">New project</a>
@@ -94,20 +105,16 @@
           </div>
           <div id="examples"></div>
           <div class="row between">
-            <a class="text-link" href="#living">Explore the Living Loom →</a>
+            <a class="text-link" id="start-live" href="#living">Explore the Living Loom →</a>
             <a class="text-link" id="go-explorer" href="#home">Open Explorer →</a>
             <a href="#about">About the experiment</a>
           </div>
         </div>
       </div>
       <section id="living" class="stack" hidden aria-labelledby="living-title">
-        <div class="row between">
-          <a href="#welcome">← Welcome</a>
-          <a href="#ideas">My ideas →</a>
-        </div>
         <div class="living-intro paper stack">
           <h1 id="living-title">The Living Loom</h1>
-          <p>See what people are building together. Push to a public branch or fork from any tool and the work shows up here.</p>
+          <p>Push from any tool to a public GitHub branch or fork. See what others are building alongside you.</p>
           <form id="living-form" class="row">
             <label for="living-repo" class="sr">Public GitHub repository</label>
             <input id="living-repo" dir="ltr" placeholder="owner/repository or GitHub URL" required />
@@ -188,7 +195,7 @@
           <div>
             <p class="eyebrow">Online</p>
             <h2>Work with GitHub Copilot</h2>
-            <p>Try Looming without an account. Sign in with GitHub for the guided workspace and Explorer. GitHub Copilot is currently the only fully integrated AI provider online. Guide replies use your own allowance.</p>
+            <p>Try the examples here. Sign in at pilot.branchloom.org to pin public work, open a handoff or use the guide. GitHub Copilot is currently the only fully integrated AI provider online. Guide replies use your own allowance.</p>
             <a class="button primary" id="enter-workspace" href="#home">Continue with GitHub →</a>
           </div>
           <div>
@@ -204,13 +211,15 @@
       </div>
       <section id="signin" class="hero" hidden aria-labelledby="access-title">
         <div>
-          <p class="eyebrow">Online workspace</p>
+          <p class="eyebrow">Workspace · pilot.branchloom.org</p>
           <h1 id="access-title">Sign in with <em>GitHub.</em></h1>
-          <p class="lead">Continue a handoff, explore public contributions or work with the guide.</p>
-          <p>Use a GitHub account with Copilot. We check access without sending a prompt. Guide replies use your own Copilot allowance.</p>
-          <p>You can explore and draft before installing the app. To connect repositories, choose what to share on GitHub. You review each change before publishing.</p>
+          <p id="access-next" class="lead">Continue a handoff, contribute to a project or work with the guide.</p>
+          <div id="access-details">
+            <p>Use a GitHub account with Copilot. Checking access sends no prompt. Guide replies use your Copilot allowance.</p>
+            <p>You choose which repositories to connect and review every write.</p>
+          </div>
           <div id="sign-in-actions">
-            <a id="to-render" class="button primary" href="https://pilot.branchloom.org/#home">Continue to sign in →</a>
+            <a id="to-render" class="button primary" href="https://pilot.branchloom.org/#home">Continue to workspace →</a>
           </div>
           <details>
             <summary>What does Branchloom keep?</summary>
@@ -253,7 +262,7 @@
         <section id="opportunities" aria-labelledby="tasks-title">
           <div id="tasks">
             <div class="row between">
-              <h2 id="tasks-title">Open tasks</h2>
+              <h2 id="tasks-title">Suggested tasks</h2>
               <select id="task-project" aria-label="Filter tasks by project"><option value="">All projects</option></select>
             </div>
             <div id="roles" role="group" aria-label="Ways to contribute"></div>
@@ -263,7 +272,7 @@
             <p class="eyebrow">Garden Shifts · Example</p>
             <h3>One question. Five contributors.</h3>
             <div id="mini-map"></div>
-            <a id="open-map" href="#loom/test">Explore The Loom →</a>
+            <a id="open-map" href="#loom/test">Explore the example map →</a>
           </aside>
         </section>
         <section class="explorer" id="records" aria-labelledby="explorer-title">
@@ -274,7 +283,7 @@
           </div>
           <div class="explore-tools">
             <div class="row" role="group" aria-label="Explore contributions">
-              <button id="public-work" aria-pressed="true">Public branches</button>
+              <button id="public-work" aria-pressed="true">Public handoffs</button>
               <button id="my-work" aria-pressed="false">On this device</button>
             </div>
             <div class="query">
@@ -307,7 +316,7 @@
           <div id="results"></div>
           <div class="row between explore-foot">
             <p class="small" id="result-count" role="status"></p>
-            <a href="#loom/records">Compare in The Loom →</a>
+            <a href="#loom/records">Compare handoffs →</a>
           </div>
         </section>
       </div>
@@ -471,9 +480,10 @@
         <section class="invite">
           <div>
             <h2>Try the experiment</h2>
-            <p>Can someone pick up your work in five minutes? Try the workspace or explore Branchloom on GitHub.</p>
+            <p>See live work in the Living Loom. Sign in to the workspace to contribute, then keep building with any tool and push to GitHub.</p>
           </div>
           <div class="row">
+            <a id="learn-live" href="#living">See live projects →</a>
             <a class="button" id="learn-enter" href="#home">Open workspace →</a>
             <button id="experiment" hidden>Add an observation</button>
             <a class="button primary" id="learn-join" target="_blank" rel="noopener noreferrer">Join on GitHub</a>
@@ -592,7 +602,7 @@
           <h2>Compare contributions</h2>
           <div class="row"><a class="button" href="#seed">Seed</a><a class="button primary" href="#fork">Fork</a></div>
         </div>
-        <p>Select Compare on two or more contributions to combine their records and credits. You’ll integrate the files and verify the prototype separately.</p>
+        <p>For code pushed from any editor, open the Living Loom. Select Compare on two or more contributions to combine their records and credits. You’ll integrate the files and verify the prototype separately.</p>
         <div class="filters">
           <input
             type="search"
@@ -628,7 +638,7 @@
       </section>
       <section id="work" hidden>
         <div class="row between">
-          <a href="#loom">The Loom</a>
+          <a href="#loom">Contribution map</a>
           <div class="row">
             <button id="vary">Vary draft</button><button id="handoff" class="primary">Share</button>
           </div>
