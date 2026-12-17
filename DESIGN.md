@@ -12,9 +12,25 @@ Try asking for one visible outcome at a time.
 - “Add a Documentation task that opens the Branchloom Fork flow. Reuse the pencil icon and give it a one-sentence hint.”
 - “In The Loom, show the selected checkpoint’s timestamp at Workflow depth. Keep raw JSON at Protocol depth.”
 
+## Welcome and the Loom
+
+Welcome is the public entry. Keep a single question above the composer. The three examples make different levels of participation clear through an action. Keep **Use it as it is**, **Make it yours** and **Help improve it** distinct.
+
+| Area | Files and behavior |
+| --- | --- |
+| Entry, navigation, approved artwork | [index.html](index.html), [app/studio.css](app/studio.css), [app/theme.css](app/theme.css), [shore](app/shore.webp) and [three example illustrations](app/examples.webp). These watercolors were generated for the Branchloom concept. |
+| Working examples | [app/examples.js](app/examples.js) contains the built-in parts and local presets. [app/learn.js](app/learn.js) shares the volunteer fixture. Keep the three cards distinct and their examples usable without a network request. |
+| Personal copies, sources, handoff bridge | [app/studio.js](app/studio.js) owns the five views. [app/discovery.js](app/discovery.js) reads public records and verifies pinned targets. The existing Compare and Combine flow handles combining actual record histories. |
+| Design versions | [app/designs.js](app/designs.js) holds the selected version, local notes and image previews. The cover in the guide opens this same collection. File bytes live in IndexedDB under a scoped key. No image-generation service is called. |
+| Checks | [Studio tests](tests/studio.test.cjs) and [browser smoke](automation/pr_smoke.py) cover the examples, images, source selection, handoff transfer and older paths. |
+
+The public views organize the conversation. **Idea** informs Imagine and Define. **Looming** is available from any project step. **Design**, **Try it** and **Share** prepare material for Design, Build, Test and Share. The six actual checks still come from the installed process. The local composition can add notes to a project after review. It cannot confirm a step.
+
+Use a fresh handoff to transfer chosen settings. The readable context includes a version of the settings as plain JSON on one line. The editor restores only allowlisted example inputs. Device IDs, executable code and remote attachments are never loaded from it. The full project history remains available for review, including superseded settings and removed text.
+
 ## Quick edits
 
-Change [design.js](app/design.js) for the order and content of the homepage. The following are alternative properties inside the existing `design` object.
+Change [design.js](app/design.js) for the order and content of Explorer. The following are alternative properties inside the existing `design` object.
 
 ```js
 headline: ['What would ', 'you', ' change?'],
@@ -51,4 +67,4 @@ For cumulative learning chapters use `data-min="1"` for Workflow or `data-min="2
 
 Keep [assets.json](app/assets.json) in sync with the scripts, styles and preloads in the entry page. Use relative URLs and deferred scripts so opening a downloaded copy works offline. Keep presentation data local to the checkout. Never load executable customization from scanned projects.
 
-Run the [repository checks](CONTRIBUTING.md#repository-checks). Try the same task at phone and desktop widths, switch detail levels, follow a contributor into The Loom, then open a real record and verify its sources. Reopen [the legacy handoff](contributions/first-handoff.json). Verify Pages opens About with a link to Render. Guests can try the learning story, while workspace links require sign-in. Check the local checkout still offers customization and AI settings. Deployments use [the shared release branch](hosted/COPILOT.md#shared-release-branch).
+Run the [repository checks](CONTRIBUTING.md#repository-checks). Try the same task at phone and desktop widths, switch detail levels, follow a contributor into The Loom, then open a real record and verify its sources. Reopen [the legacy handoff](contributions/first-handoff.json). Verify Pages opens Welcome, the three examples work signed out, and About links to Render. Check a handoff from a guest in the signed-in workspace. Check the local checkout still offers customization and AI settings. Deployments use [the shared release branch](hosted/COPILOT.md#shared-release-branch).

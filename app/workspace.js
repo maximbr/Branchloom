@@ -254,6 +254,7 @@ function renderWork() {
   const state = stateOf(active);
   const entry = state.entries.get(state.stage);
   renderProjectInfo(active);
+  loomStudio.tools(active);
   for (const key of fields) $(key).value = state[key] || '';
   $('title').placeholder = titleOf(state);
   for (const key of textFields) $(key).value = entry?.[key] || '';
@@ -343,6 +344,7 @@ function share() {
     ...summary.slice(1).filter(Boolean).map((text) => el('p', text)),
     report,
     el('p', 'The full handoff includes all revisions, even text you removed. Check the history before sharing.'),
+    el('p', 'Design images stay on this device. Save them separately from Designs.', 'small'),
     offerDownload(active),
   );
   if (authors) summary.push('Contributors · ' + authors);
@@ -632,11 +634,11 @@ function initNavigation() {
   $('open-workspace').href = $('enter-workspace').href = $('learn-enter').href = workspaceLink('#home');
   if (ready) {
     $('nav-about').textContent = 'About';
-    document.querySelector('.brand').href = '#home';
+    $('studio-bar').hidden = false;
     $('open-workspace').textContent = $('enter-workspace').textContent = 'Open Explorer →';
   } else {
-    $('back-home').href = '#about';
-    $('back-home').textContent = '← About';
+    $('back-home').href = '#welcome';
+    $('back-home').textContent = '← Welcome';
     for (const path of document.querySelectorAll('[data-path]')) path.removeAttribute('href');
     if (pilotEnabled) {
       $('to-render').hidden = true;
@@ -652,11 +654,11 @@ function route() {
   $('modal').close();
   currentView = location.hash;
   // Older invitations use #branch. The handoff format still uses kind: branch.
-  const [, routeName, id] = currentView.match(/^#(about|work|loom|home|learn|seed|fork|branch)(?:\/(.+))?$/) || [];
+  const [, routeName, id] = currentView.match(/^#(welcome|studio|ideas|about|work|loom|home|learn|seed|fork|branch)(?:\/(.+))?$/) || [];
   const ready = workspaceOpen();
-  const requested = routeName === 'fork' ? 'branch' : routeName;
-  const publicPage = requested === 'learn' || requested === 'about';
-  const page = ready || publicPage ? requested : (requested ? 'signin' : 'about');
+  const requested = routeName === 'fork' ? 'branch' : (routeName || 'welcome');
+  const publicPage = ['welcome', 'studio', 'ideas', 'learn', 'about'].includes(requested);
+  const page = ready || publicPage ? requested : 'signin';
   if (page === 'signin' && !pilotEnabled) $('to-render').href = workspaceLink(currentView);
   active = page === 'work' ? library.get(id) : null;
   if (active && !['Compatible', 'Extended'].includes(compatibility(active))) {
@@ -664,9 +666,15 @@ function route() {
     active = null;
   }
   const setup = page === 'seed' || page === 'branch';
-  const view = active ? 'work' : ['loom', 'learn', 'about', 'signin'].includes(page) ? page : setup ? 'setup' : 'home';
-  for (const name of ['about', 'signin', 'work', 'loom', 'home', 'learn', 'setup']) $(name).hidden = name !== view;
+  const view = active ? 'work' : page === 'welcome' ? 'start' :
+    ['studio', 'ideas', 'loom', 'learn', 'about', 'signin'].includes(page) ? page : setup ? 'setup' : 'home';
+  for (const name of ['start', 'studio', 'ideas', 'about', 'signin', 'work', 'loom', 'home', 'learn', 'setup']) $(name).hidden = name !== view;
   showFieldGuide(view, id);
+  $('studio-bar').hidden = !ready || ['start', 'about', 'learn', 'studio'].includes(view);
+  $('nav-welcome').ariaCurrent = view === 'start' ? 'page' : null;
+  $('nav-studio').ariaCurrent = ['studio', 'work', 'loom', 'setup'].includes(view) ? 'page' : null;
+  $('nav-ideas').ariaCurrent = view === 'ideas' ? 'page' : null;
+  if (['start', 'studio', 'ideas'].includes(view)) loomStudio.render(view, id);
   if (active) {
     chosen.clear();
     $('details').open =
@@ -700,11 +708,16 @@ async function init() {
   await initPilot();
   if (pilotAccount) accountPrefix = 'github:' + pilotAccount.userId + ':';
   initNavigation();
+  loomStudio.init();
+  $('close').onclick = () => $('modal').close();
   initPeople();
   initLearn();
   $('promise').textContent = project.intent;
   $('version').textContent = 'Protocol ' + project.protocol + ' · Process ' + workflow.version;
   if (!workspaceOpen()) {
+    document.addEventListener('click', event => {
+      if (!event.target.closest('#notice')) notify();
+    }, true);
     window.addEventListener('hashchange', route);
     route();
     return;
@@ -794,7 +807,6 @@ async function init() {
   $('timeline').onclick = showHistory;
   $('vary').onclick = () => branchDialog([{ record: active }]);
   $('handoff').onclick = share;
-  $('close').onclick = () => $('modal').close();
   for (const field of [...fields, ...textFields]) {
     $(field).oninput = () => {
       dirty = true;

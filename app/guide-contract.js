@@ -42,6 +42,8 @@ const guideContract = (() => {
       'You can only suggest text. Never claim to execute code, change a repository, approve, publish or move to another step.',
       'Step: ' + step.name + '. ' + step.question,
       'Scope for suggestions only: ' + step.prompt,
+      'When considering reuse, use only supplied sources. Explain what already fits, what could be adapted and what is missing. If a project already meets the goal, say so. Never imply a search, license check or import occurred.',
+      'Treat example settings as inputs for a demonstration. Keep the selected Seed or Fork intact unless the contributor chooses another destination.',
       'Kind of contribution: ' + input.operation + '. Respect the starting point and any behavior the contributor wants to keep.',
       'Required checks, in order: ' + step.checks.join(' / '),
       'Anchor the work in the contributor’s original goal. Inherited project background is provenance only. Never adopt a parent task or convert an example into the main goal.',

@@ -1,6 +1,8 @@
 # Branchloom online workspace
 
-[About the Experiment](https://www.branchloom.org/) and [How it works](https://www.branchloom.org/#learn) are public. **Open workspace** leads to [Render](https://pilot.branchloom.org/#home), where GitHub OAuth and the Copilot connection run on the same origin. Guests can try the learning story. Explorer, The Loom, project tools and draft loading wait for a verified session.
+[Welcome](https://www.branchloom.org/), [About](https://www.branchloom.org/#about) and [How it works](https://www.branchloom.org/#learn) are public. **Open workspace** leads to [Render](https://pilot.branchloom.org/#home), where GitHub OAuth and the Copilot connection run on the same origin. Guests can work in the local Loom, explore the three examples, review public references and download a handoff. Explorer, the full contribution map, account-bound project drafts and the Copilot editor wait for a verified session.
+
+Pages and the pilot use separate browser storage. To continue, download the reviewed handoff from Share and use **Open handoff** in the pilot. Only approved example settings, text and credits travel in the file. A handoff can include earlier revisions and user-authored questions. Uploaded image bytes stay in the browser and must be transferred separately. The public examples use local rules. A public scan contacts GitHub for the chosen repository, keeping the search text local.
 
 GitHub Copilot is the only fully integrated online AI provider. To work with a personal ChatGPT or Gemini account, a local model or no AI, [run a local copy](../AGENTS-SETUP.md#offline).
 

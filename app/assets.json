@@ -21,5 +21,11 @@
   "app/design.js",
   "app/learn.js",
   "app/maps.js",
-  "app/field-guide.js"
+  "app/field-guide.js",
+  "app/shore.webp",
+  "app/examples.webp",
+  "app/studio.css",
+  "app/examples.js",
+  "app/designs.js",
+  "app/studio.js"
 ]
