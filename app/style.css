@@ -74,9 +74,6 @@ header nav {
   align-items: center;
   gap: 9px;
 }
-.brand img {
-  width: 46px;
-}
 h1,
 h2,
 .title {
@@ -609,9 +606,6 @@ dialog .row {
     font-size: 1.22rem;
     gap: 4px;
   }
-  .brand img {
-    width: 32px;
-  }
   header nav {
     gap: 10px;
     font-size: 0.83rem;
@@ -675,7 +669,6 @@ dialog .row {
 @media (max-width: 440px) {
   header { width: 94%; gap: 4px; }
   .brand { font-size: 1.1rem; }
-  .brand img { width: 27px; }
   header nav { font-size: 0.81rem; gap: 8px; }
   header button { padding: 6px; }
   .paths a { font-size: 0.9rem; }

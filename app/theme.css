@@ -34,7 +34,6 @@ h1 { font-size: clamp(2rem, 4.6vw, 4.3rem); }
 button, .button { border-radius: var(--radius); gap: .42em; }
 header { padding: .55rem 0; border-color: var(--ink); }
 .brand { font-size: clamp(1.6rem, 3.85vw, 3.6rem); line-height: 1; }
-.brand img { width: 1.12em; }
 header nav { gap: 3.8vw; font-size: clamp(1.1rem, 1.93vw, 1.8rem); letter-spacing: -.015em; }
 header nav a { padding: .3em 0; border-bottom: 4px solid transparent; }
 header nav a[aria-current] { border-color: var(--clay); }

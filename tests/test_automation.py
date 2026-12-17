@@ -62,7 +62,8 @@ class SmokeTests(unittest.TestCase):
                          '/app/projects.js', '/app/workspace.js', '/app/field-guide.css',
                          '/app/theme.css', '/app/studio.css', '/app/studio.js', '/app/design.js', '/app/designs.js',
                          '/app/examples.js', '/app/discovery.js', '/app/activity.js', '/app/living.js', '/app/learn.js',
-                         '/branchloom.svg', '/app/field-guide.webp', '/app/shore.webp', '/app/examples.webp'):
+                         '/branchloom.svg', '/app/woven-tree-header.webp', '/app/field-guide.webp',
+                         '/app/shore.webp', '/app/examples.webp'):
                 status, headers, data = get(self.site, path)
                 self.assertEqual(status, 200)
                 self.responses[smoke.PILOT + path] = data.replace(SITE.encode(), smoke.PILOT.encode()), headers

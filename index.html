@@ -76,7 +76,13 @@
       </svg>
     </template>
     <header>
-      <a href="#welcome" class="brand"><img src="branchloom.svg" alt="" />Branchloom</a>
+      <a href="#welcome" class="brand">
+        <picture>
+          <source media="(max-width: 820px)" srcset="branchloom.svg" />
+          <img src="app/woven-tree-header.webp" width="60" height="60" alt="" />
+        </picture>
+        Branchloom
+      </a>
       <nav aria-label="Main">
         <a id="nav-welcome" href="#welcome">Welcome</a>
         <a id="nav-studio" href="https://pilot.branchloom.org/#living">Public work</a>

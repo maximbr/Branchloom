@@ -97,7 +97,7 @@ python -m playwright install --only-shell chromium
 python -m automation.pr_smoke
 ```
 
-The test uses the current checkout. It checks Welcome without JavaScript, the preview image, the link copied from a tagged URL and the help for each step. It starts a static server and the hosted
+The test uses the current checkout. It checks Welcome without JavaScript, the header artwork on both sides of the navigation breakpoint, the preview image, the link copied from a tagged URL and the help for each step. It starts a static server and the hosted
 Python app on temporary loopback ports. Chromium exercises the path from Welcome to a guided idea, search, recommendation, compatible Fork and independent Seed, offline briefs and clipboard fallback,
 denied and successful sign-in, installation and access updates, a repeated
 callback, draft review, Fork, Explorer, The Loom, Seed, sign-out, recovery on the old host and

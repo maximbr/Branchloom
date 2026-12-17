@@ -1,0 +1,62 @@
+{
+  "protocol": "2.0.0",
+  "project": "branchloom",
+  "process": "collaborative-creation@1.0.0",
+  "extensions": [],
+  "id": "responsive-header",
+  "parents": [
+    {
+      "id": "branchloom",
+      "revision": "bc82b06676caf38c614d5f399808ecc711ee0179",
+      "repository": "maximbr/Branchloom",
+      "relation": "refines",
+      "title": "Branchloom",
+      "credit": "maximbr/Branchloom contributors",
+      "intent": "Anyone can take a software idea as far as they want, then leave it so others can understand, try, extend or combine it.",
+      "location": "https://github.com/maximbr/Branchloom/tree/bc82b06676caf38c614d5f399808ecc711ee0179"
+    }
+  ],
+  "events": [
+    {
+      "id": "b1f18816ba8f8aa144b70c025d58f4b9",
+      "at": "2026-12-17T17:40:32.037Z",
+      "kind": "branch",
+      "stage": "imagine",
+      "changes": {
+        "notes": "The header uses the compact sprout at every width. The new watercolor tree appears only in the README.",
+        "source": "https://github.com/maximbr/Branchloom/tree/bc82b06676caf38c614d5f399808ecc711ee0179"
+      }
+    },
+    {
+      "id": "a23ca9afde25acfa830d44b7a13e44ba",
+      "at": "2026-12-17T17:40:32.038Z",
+      "kind": "edit",
+      "stage": "define",
+      "changes": {
+        "title": "A tree for wide headers and twisted branches for small screens",
+        "intent": "Recognize Branchloom on the welcome page, in the pilot and in an offline brief. Keep the home link readable at every width.",
+        "notes": "Switch the artwork when navigation moves below the name. Keep the name as text and the artwork decorative.",
+        "source": "https://github.com/maximbr/Branchloom/tree/bc82b06676caf38c614d5f399808ecc711ee0179\nhttps://github.com/maximbr/Branchloom/tree/branchloom/responsive-header",
+        "credit": "maximbr/Branchloom contributors created the watercolor tree, the woven sprout and the shared header. https://github.com/maximbr/Branchloom/tree/bc82b06676caf38c614d5f399808ecc711ee0179\nMax Braitmaiere (@maximbr) suggested matching the mark to the available space. OpenAI Codex prepared the small tree export, implemented the responsive header and added browser checks. https://github.com/maximbr/Branchloom/tree/branchloom/responsive-header"
+      }
+    },
+    {
+      "id": "06ba46c99db4ac78338ac132ded0f571",
+      "at": "2026-12-17T17:40:32.038Z",
+      "kind": "edit",
+      "stage": "test",
+      "changes": {
+        "notes": "Compare the tree and sprout at 36 pixels. Resize Welcome across 820 and 821 pixels and follow the guide. Check the name and destination of the home link.",
+        "result": "At 36 pixels the individual leaves and roots were hard to distinguish. The two colored branches remained clear. At 60 pixels the tree showed the woven trunk and separate leaves. The hosted build included the 25,514-byte tree export. The PR checks exercise the header in Chromium.",
+        "next": "After release, open Welcome on a phone and a wide screen. Check whether a first-time visitor recognizes the same project in the shared link, the header and the guide."
+      }
+    }
+  ],
+  "flow": {
+    "kind": "branch",
+    "repo": "maximbr/Branchloom",
+    "revision": "bc82b06676caf38c614d5f399808ecc711ee0179",
+    "visibility": "public",
+    "change": "change"
+  }
+}

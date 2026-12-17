@@ -69,7 +69,7 @@ def check(revision, read, fetch=get):
                  'app/paths.js', 'app/core.js', 'app/guide.js', 'app/guide-contract.js', 'app/field-guide.js',
                  'app/field-guide.css', 'app/theme.css', 'app/studio.css', 'app/studio.js', 'app/design.js',
                  'app/designs.js', 'app/examples.js', 'app/discovery.js', 'app/activity.js', 'app/living.js', 'app/learn.js',
-                 'branchloom.svg', 'app/field-guide.webp', 'app/shore.webp', 'app/examples.webp'):
+                 'branchloom.svg', 'app/woven-tree-header.webp', 'app/field-guide.webp', 'app/shore.webp', 'app/examples.webp'):
         for name, site in (('Pages', PAGES), ('Render', PILOT), ('Recovery', RECOVERY)):
             if fetch(site + '/' + path, revision)[0] != read(path):
                 raise ValueError(f'{name} asset {path} differs from {revision[:12]}')
