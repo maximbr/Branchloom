@@ -6,7 +6,7 @@ To [test the experiment](EXPERIMENT.md), give your file or link to someone who m
 
 ## Continue from any editor
 
-[Welcome](https://www.branchloom.org/) is the static introduction. [Start with the guide](https://pilot.branchloom.org/#idea) to talk through an idea with GitHub Copilot. Go to the [Living Loom](https://pilot.branchloom.org/#living) for live projects. Browse without signing in, copy a starting commit and push your changes to any public branch or fork using the coding tool of your choice. The shared project view checks GitHub automatically.
+[Welcome](https://www.branchloom.org/) is the static introduction. [Start with the guide](https://pilot.branchloom.org/#idea) to talk through an idea using your GitHub account’s AI allowance. Go to the [Living Loom](https://pilot.branchloom.org/#living) for live projects. Browse without signing in, copy a starting commit and push your changes to any public branch or fork using the coding tool of your choice. The shared project view checks GitHub automatically.
 
 Sign in to pin a version or contribute through Branchloom. To use another AI, [prepare a brief offline](https://www.branchloom.org/#offline), review it and copy the text into your chat. To bring a reviewed handoff from the offline editor into the pilot, download the file, sign in to [Explorer](https://pilot.branchloom.org/#home) and choose **Open handoff**. GitHub activity and Branchloom stage confirmations are separate. The process below applies to creating or continuing a Branchloom handoff.
 

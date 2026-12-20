@@ -16,7 +16,9 @@ Try asking for one visible outcome at a time.
 
 Welcome is the static introduction on www. Give visitors one primary action, **Start with the guide**. Show the outcomes of three examples without an input box or interactive example cards. Link to public work for people who want to browse. Keep **Work offline** secondary.
 
-The guide starts with a contribution at `#idea` on pilot.branchloom.org after GitHub sign-in and a Copilot access check. A person must choose **Ask the guide** to send an idea. Live GitHub reads belong on the pilot. Guests can browse public work. Account actions require sign-in. Welcome, How it works, About and the offline brief link back to www.
+The guide starts with a contribution at `#idea` on pilot.branchloom.org after one GitHub sign-in and an AI access check. A person must choose **Ask the guide** to send an idea. Live GitHub reads belong on the pilot. Guests can browse public work. Account actions require sign-in. Welcome, How it works, About and the offline brief link back to www.
+
+Keep the latest exchange together. Show who answers, a cancellable status during the request and one follow-up question when it finishes. Respect reduced motion. Use the provider names, disclosure text and optional local SVG marks in [design.js](app/design.js). Keep older replies provider-neutral because handoffs do not record which provider wrote them. Changing presentation must never select a service or change account access.
 
 The offline editor starts at `#offline`. It prepares editable text for someone to paste into their own AI. Include selected notes and sources. Exclude image bytes and draft history. Keep **Use it as it is**, **Make it yours** and **Help improve it** as distinct examples there.
 
@@ -32,7 +34,9 @@ The offline editor starts at `#offline`. It prepares editable text for someone t
 
 ### Explain one step at a time
 
-Use the expandable **What to include and why** on setup, in the guide and in the manual editor. It should work by touch, click or keyboard. Keep the question visible while help is closed. [design.js](app/design.js) supplies the reason for each step. [learn.js](app/learn.js) reuses the Garden Shifts examples and reads both checks from the [installed process](.branchloom/process.js). Keep explanations and examples out of the contributor’s notes, guide requests and exported history.
+Use the expandable **What to include and why** on setup, in the guide and in the manual editor. It should work by touch, click or keyboard. Keep the question visible while help is closed. [design.js](app/design.js) supplies the reason for each step. [learn.js](app/learn.js) reuses the Garden Shifts examples and reads both checks from the [installed process](.branchloom/process.js). Keep explanations and examples out of the contributor's notes, guide requests and exported history.
+
+In the **Loom Guide**, keep the answered question immediately above the contributor’s right-aligned apricot bubble. A short recap connects the last decision to the next question. Give that question the largest type and label the reply box with it. Keep draft wording and evidence available below the composer. Show the entire proposed wording above the question before confirmation. A recap is for display only and stays out of the handoff.
 
 **How it works** makes each reason visible at Overview depth. Its two checks can be opened there and expand automatically at Workflow depth. Link to a particular example with `#learn/test` or any installed stage ID. Purpose and checks should still make sense if someone starts with Test.
 

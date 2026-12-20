@@ -6,7 +6,7 @@ The [Living Loom](https://pilot.branchloom.org/#living) is the public view on th
 
 Pages and the pilot use separate browser storage. To continue, download the reviewed handoff from Share and use **Open handoff** in the pilot. Only approved example settings, text and credits travel in the file. A handoff can include earlier revisions and user-authored questions. Uploaded image bytes stay in the browser and must be transferred separately. The Living Loom sends repository names to GitHub and searches for public READMEs mentioning Branchloom. Living Loom filters stay on the device. **Find public work** sends the search words entered by the contributor to GitHub. Adding a result pins a revision. The next guide request includes the saved reference. The [coverage notes](../README.md#the-living-loom) describe the polling interval and limits.
 
-GitHub Copilot is the only fully integrated online AI provider. To work with a personal ChatGPT or Gemini account, a local model or no AI, [run a local copy](../AGENTS-SETUP.md#offline).
+The pilot calls its guide provider **GitHub AI**. It uses the signed-in person’s GitHub Copilot access through the SDK. The [GitHub agent overview](https://docs.github.com/en/copilot/concepts/agent-capabilities/about-agents/about-github-copilot-agents) describes other capabilities available on GitHub. Branchloom gives the guide no execution tools. To work with a personal ChatGPT or Gemini account, a local model or no AI, [run a local copy](../AGENTS-SETUP.md#offline).
 
 ## How it works
 
@@ -61,7 +61,7 @@ To retire a preview, remove its callback from GitHub **before** releasing the Re
 
 The server verifies GitHub identity and checks Copilot SDK authentication and model availability with that user's token before issuing a session. This does not generate a completion. Policy, remaining quota or service availability can still affect a later guide request. Validation failures leave the public pages and local download available. No personal provider keys are collected.
 
-GitHub offers [automatic model selection](https://docs.github.com/en/copilot/how-tos/copilot-on-github/set-up-copilot/configure-access-to-ai-models) on Copilot Free and Student. The guide requests `auto`. If Copilot lists no chat models, Branchloom checks the [Auto settings in the same SDK response](https://github.com/microsoft/copilot-sdk/blob/main/docs/features/session-persistence.md#auto-tier-persistence). The workspace shows **GitHub Copilot Auto** when the provider's enabled default is the only evidence of access. Missing or disabled defaults cannot be replaced by a different tier. An explicit policy blocking Auto still prevents sign-in.
+GitHub offers [automatic model selection](https://docs.github.com/en/copilot/how-tos/copilot-on-github/set-up-copilot/configure-access-to-ai-models) on Copilot Free and Student. The guide requests `auto`. If Copilot lists no chat models, Branchloom checks the [Auto settings in the same SDK response](https://github.com/microsoft/copilot-sdk/blob/main/docs/features/session-persistence.md#auto-tier-persistence). When the provider’s enabled default is the only evidence of access, the account note explains that GitHub chooses the model automatically. Missing or disabled defaults cannot be replaced by a different tier. An explicit policy blocking Auto still prevents sign-in.
 
 **Connecting repositories**
 

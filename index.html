@@ -112,10 +112,10 @@
       <div id="start">
         <section class="coast">
           <h1>What would you like to <em>make easier?</em></h1>
-          <p>Build free software together. Bring a problem, a sketch or a quick test. Find what others have made, compare it with an AI guide and pass it on with credit.</p>
+          <p>Build free software together. Bring a problem, a sketch or a quick test. Talk it through with a guide, find projects on GitHub and share your work with credit.</p>
           <div class="guide-entry">
             <a id="start-guide" class="button primary" href="https://pilot.branchloom.org/#idea">Start with the guide →</a>
-            <small>Sign in with GitHub · Copilot access required</small>
+            <small id="guide-entry-note">Sign in with a GitHub account that has AI access.<br>The guide may take a moment to open. <a class="text-link" href="https://docs.github.com/en/copilot/concepts/agent-capabilities/about-agents/about-github-copilot-agents" target="_blank" rel="noopener noreferrer">About GitHub AI agents ↗</a></small>
           </div>
         </section>
         <div class="welcome-content">
@@ -188,7 +188,7 @@
       <section id="living" class="stack" hidden aria-labelledby="living-title">
         <div class="living-intro paper stack">
           <h1 id="living-title">The Living Loom</h1>
-          <p>Push from any tool to a public GitHub branch or fork. See what others are building alongside you.</p>
+          <p>Follow a public GitHub project and see what people are changing, even before their work is merged. Paste a project link to explore it.</p>
           <details class="step-help">
             <summary>Which link should I keep?</summary>
             <p><strong>Copy Loom link</strong> shares this project’s changing public activity. The page checks for updates while open. A missing update may be outside the latest results.</p>
@@ -226,10 +226,13 @@
       </noscript>
       <div id="pilot" class="row between" hidden>
         <div>
-          <strong id="pilot-user">GitHub Copilot</strong>
+          <strong id="pilot-user">GitHub</strong>
           <p class="small" id="pilot-note" role="status"></p>
         </div>
-        <button id="pilot-login" class="primary">Sign in with GitHub</button>
+        <button id="pilot-login" class="primary">
+          <span id="login-mark"><svg viewBox="0 0 16 16" aria-hidden="true" width="20" height="20" fill="currentColor"><use href="#github-mark"/></svg></span>
+          <span id="login-label">Sign in with GitHub</span>
+        </button>
       </div>
       <section id="recovery" class="hero" hidden aria-labelledby="recovery-title">
         <div>
@@ -239,7 +242,7 @@
           <a class="button primary" id="continue-workspace" href="https://pilot.branchloom.org/#home">Open workspace →</a>
           <h2>Have drafts here?</h2>
           <p>Use the same browser and GitHub account to find them. Download a handoff, then choose <strong>Open handoff</strong> in the new workspace. Your drafts stay here until you clear browser storage.</p>
-          <p class="small">Handoffs include earlier edits. Keep the files private. Finding drafts uses no Copilot allowance.</p>
+          <p class="small">Handoffs include earlier edits. Keep the files private. Finding drafts uses no AI.</p>
           <button id="recover-drafts">Find drafts with GitHub</button>
           <p id="recovery-note" role="status"></p>
           <div id="old-drafts"></div>
@@ -275,8 +278,9 @@
         <section class="ways" aria-label="Start an idea">
           <div>
             <p class="eyebrow">Online</p>
-            <h2>Work with GitHub Copilot</h2>
-            <p>Sign in to the pilot to talk through your idea. The guide uses your GitHub Copilot allowance. You decide how far to take it and what to publish.</p>
+            <h2>Talk through your idea</h2>
+            <p>Sign in once with GitHub. The guide uses your account’s AI allowance to suggest wording and ask follow-up questions. You can start without connecting a project.</p>
+            <p>GitHub keeps a history of the work you publish. You choose the project, check who can see it and approve each change.</p>
             <a class="button primary" id="enter-workspace" href="#idea">Start with the guide →</a>
           </div>
           <details>
@@ -291,24 +295,32 @@
       </div>
       <section id="signin" class="hero" hidden aria-labelledby="access-title">
         <div>
-          <p class="eyebrow">Workspace · pilot.branchloom.org</p>
+          <p class="eyebrow">Branchloom workspace</p>
           <h1 id="access-title">Sign in with <em>GitHub.</em></h1>
           <p id="access-next" class="lead">Continue a handoff, contribute to a project or work with the guide.</p>
           <div id="access-details">
-            <p>Use a GitHub account with Copilot. Checking access sends no prompt. Guide replies use your Copilot allowance.</p>
-            <p>You choose which repositories to connect and review every write.</p>
+            <p><strong>Sign in once.</strong> We check your GitHub AI access without sending your idea. You don’t need to connect a project to start.</p>
+            <p><strong>Talk it through.</strong> When you ask the guide, your words and project context go to GitHub AI. Replies count toward your account’s AI allowance.</p>
+            <p><strong>Share when ready.</strong> Your draft stays in this browser. You choose a project and approve each change before Branchloom publishes it on GitHub.</p>
           </div>
           <div id="sign-in-actions">
             <a id="to-render" class="button primary" href="https://pilot.branchloom.org/#home">Continue to workspace →</a>
           </div>
+          <p id="access-links" class="small">
+            <a class="text-link" href="https://docs.github.com/en/copilot/concepts/agent-capabilities/about-agents/about-github-copilot-agents" target="_blank" rel="noopener noreferrer">How GitHub AI agents work ↗</a>
+            <a class="text-link" href="https://github.com/settings/copilot/features" target="_blank" rel="noopener noreferrer">My AI settings on GitHub ↗</a>
+          </p>
           <details>
             <summary>What does Branchloom keep?</summary>
             <p class="small">Used the old pilot? <a href="https://branchloom-pilot.onrender.com/" rel="noreferrer">Recover drafts from the old address</a> in the same browser.</p>
             <p class="small">Drafts and earlier edits stay in this browser after sign-out. Use a personal device. Sessions last up to one hour.</p>
-            <p class="small">Guide requests send your project context to Copilot. Publishing review sends the full handoff to Branchloom, including removed text. Keep secrets out of both.</p>
+            <p class="small">The guide can suggest text and ask questions. It can’t run code or publish changes. Checking a GitHub destination sends the full handoff to Branchloom, including removed text. Keep secrets out of the conversation and the handoff.</p>
             <a href="https://github.com/maximbr/Branchloom/blob/main/hosted/COPILOT.md#data-and-limits">Data and permissions</a> · <a href="https://github.com/maximbr/Branchloom/issues">Get help</a>
           </details>
-          <a href="#offline" class="text-link">Using another AI? Prepare an offline brief →</a>
+          <div class="signin-alternatives">
+            <a id="browse-guest" href="#living" class="text-link">Browse public work without signing in →</a>
+            <a href="#offline" class="text-link">Using another AI? Prepare an offline brief →</a>
+          </div>
         </div>
         <div class="weaving" role="img" aria-label="Woven threads become a sprout by the sea"></div>
       </section>
@@ -455,6 +467,7 @@
           <p class="eyebrow">01 &nbsp; / &nbsp; The handoff</p>
           <h2>What can the next person <em>pick up?</em></h2>
           <p>A handoff is a file with your goal, sources, notes, credits and one next step. Someone else can open it without your chat. You can start at any of the six steps above and stop after one.</p>
+          <p>You can open a handoff or <a id="learn-browse" class="text-link" href="https://pilot.branchloom.org/#living">browse public projects</a> without signing in. GitHub keeps track of who changed what in a project. The online guide needs a GitHub account with AI access. Talking to the guide never publishes a change.</p>
           <div class="level-summary" role="status">
             <p class="small" id="depth-summary"></p>
             <button class="link" id="jump-detail"></button>
@@ -574,7 +587,7 @@
             <a class="button primary" id="learn-enter" href="#idea">Start with the guide →</a>
             <button id="experiment" hidden>Add an observation</button>
             <a class="text-link" href="https://github.com/maximbr/Branchloom/issues/new?template=thought.md">Leave a public observation on GitHub →</a>
-            <a class="button" id="learn-join" target="_blank" rel="noopener noreferrer">Join on GitHub</a>
+            <a class="button" id="learn-join" target="_blank" rel="noopener noreferrer">Branchloom on GitHub</a>
           </div>
         </section>
         <section class="intent">
@@ -769,48 +782,83 @@
         <div id="lineage"></div>
         <div id="guide" hidden>
           <ol id="journey" aria-label="Contribution progress"></ol>
-          <section id="guide-history" aria-label="Captured conversation" hidden>
-            <div class="trail-heading">
-              <strong>Earlier answers</strong>
-              <button class="link" id="jump-latest" type="button">Latest question ↓</button>
-            </div>
-            <div id="captured"></div>
-          </section>
           <div class="guide-layout">
             <div id="guide-focus" tabindex="-1">
               <section id="intent-strip" aria-label="Your intent">
                 <div class="intent-heading">
                   <span class="eyebrow">Your intent</span>
-                  <button class="link" type="button" id="see-earlier" aria-controls="captured">↑ Earlier answers</button>
+                  <button class="link" type="button" id="see-earlier" aria-controls="captured" aria-expanded="false">Earlier answers</button>
                 </div>
-                <h2 id="intent-title"></h2>
+                <h2 id="intent-title" dir="auto"></h2>
                 <div id="intent-phrases"></div>
               </section>
+              <section id="guide-history" aria-label="Conversation" hidden>
+                <div class="trail-heading" hidden>
+                  <strong>Earlier answers</strong>
+                  <button class="link" id="jump-latest" type="button">Latest question ↓</button>
+                </div>
+                <div id="captured"></div>
+              </section>
               <div class="guide-card">
-                <div class="guide-name"><img src="branchloom.svg" alt="" width="30" />
-                  Branchloom guide <span id="guide-stage"></span></div>
-                <div id="guide-reply" aria-live="polite"></div>
-                <details id="guide-checks" hidden>
-                  <summary>Check the evidence</summary>
-                  <div id="guide-evidence"></div>
-                </details>
-                <details id="guide-coverage" hidden>
-                  <summary id="coverage-summary"></summary>
-                  <p>These details may have changed or been left out. Reword them in your reply or confirm that the proposal works as written.</p>
-                  <ul id="coverage-list"></ul>
-                  <label><input id="checked-wording" type="checkbox" /> I’ve reviewed these differences.</label>
-                </details>
-                <p id="guide-status" role="status" hidden></p>
+                <div class="guide-voice">
+                  <div class="guide-name">
+                    <img src="branchloom.svg" alt="" width="36" height="36" />
+                    <div class="guide-byline">
+                      <strong>Loom Guide</strong>
+                      <div id="guide-provider">
+                        <svg viewBox="0 0 16 16" aria-hidden="true" width="15" height="15" fill="currentColor"><use/></svg>
+                        <span id="provider-label"></span>
+                      </div>
+                    </div>
+                    <span id="guide-stage"></span>
+                  </div>
+                  <div id="guide-feedback">
+                    <span id="guide-dots" aria-hidden="true" hidden><i></i><i></i><i></i></span>
+                    <span id="guide-status" role="status"></span>
+                    <button type="button" id="stop-guide" hidden>Cancel</button>
+                  </div>
+                  <div id="guide-response" tabindex="-1" aria-live="polite" aria-atomic="true">
+                    <div class="guide-lead">
+                      <svg class="guide-thread" viewBox="0 0 16 72" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M5 2C5 23 13 25 13 40S8 57 8 72" fill="none" stroke="#5cb7ab" vector-effect="non-scaling-stroke"/>
+                        <path d="M12 2Q12 12 10 18M7 26C-1 44 4 52 8 63" fill="none" stroke="#efa460" vector-effect="non-scaling-stroke"/>
+                      </svg>
+                      <div id="guide-reply" dir="auto"></div>
+                      <div id="guide-wording"></div>
+                    </div>
+                    <label id="guide-question" for="answer" dir="auto"></label>
+                  </div>
+                </div>
                 <form id="guide-form">
-                  <label id="guide-question" for="answer"></label>
-                  <textarea rows="2" id="answer" maxlength="6000" placeholder="Reply in your own words"></textarea>
+                  <div class="reply-composer">
+                    <textarea rows="2" id="answer" dir="auto" aria-describedby="guide-reply" maxlength="6000" placeholder="Reply in your own words"></textarea>
+                    <button id="send-guide" class="primary">
+                      <span id="send-label">Ask the guide</span>
+                      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12m-6-6 6 6-6 6"/></svg>
+                    </button>
+                  </div>
+                  <div class="guide-review">
+                    <details id="guide-draft" hidden>
+                      <summary>Suggested wording</summary>
+                      <p dir="auto" id="guide-draft-text"></p>
+                    </details>
+                    <details id="guide-checks" hidden>
+                      <summary>Check the evidence</summary>
+                      <div id="guide-evidence"></div>
+                    </details>
+                    <button type="button" class="link" id="ask-again" hidden>Ask again</button>
+                  </div>
+                  <details id="guide-coverage" hidden>
+                    <summary id="coverage-summary"></summary>
+                    <p>These details may have changed or been left out. Reword them in your reply or confirm that the proposal works as written.</p>
+                    <ul id="coverage-list"></ul>
+                    <label><input id="checked-wording" type="checkbox" /> I've reviewed these differences.</label>
+                  </details>
                   <label id="observed-label" hidden><input id="observed" type="checkbox" />
                     I’ve checked that the observations match what actually happened.</label>
                   <div class="row">
-                    <button id="send-guide" class="primary">Ask the guide</button>
                     <button type="button" id="keep-guide" class="primary" hidden>Confirm and continue</button>
                     <button type="button" id="finish-here" hidden>Confirm and hand off</button>
-                    <button type="button" id="stop-guide" hidden>Cancel</button>
                   </div>
                   <p class="small" id="confirm-tip" hidden>Hand off to stop here without another AI request. Continue asks the next question automatically unless you open Peek &amp; Tweak to review the prompt first.</p>
                 </form>
@@ -945,8 +993,8 @@
     <footer>
       <button id="customize" class="link" hidden>Customize this view with AI</button>
       <a class="button join" title="Open the Branchloom repository on GitHub" href="https://github.com/maximbr/Branchloom" target="_blank" rel="noopener noreferrer">
-        <svg viewBox="0 0 16 16" aria-hidden="true" width="19" height="19" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8a8.01 8.01 0 0 0 5.47 7.6c.4.07.55-.18.55-.39v-1.49c-2.23.49-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.71 1.22 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.96 0-.87.31-1.59.82-2.15-.08-.2-.35-1.02.08-2.12 0 0 .67-.22 2.2.82a7.7 7.7 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.43 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.08-1.87 3.75-3.66 3.95.29.25.55.74.55 1.49v2.32c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg>
-        Join on GitHub <svg class="external icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+        <svg viewBox="0 0 16 16" aria-hidden="true" width="19" height="19" fill="currentColor"><path id="github-mark" d="M8 0C3.58 0 0 3.58 0 8a8.01 8.01 0 0 0 5.47 7.6c.4.07.55-.18.55-.39v-1.49c-2.23.49-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.71 1.22 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.96 0-.87.31-1.59.82-2.15-.08-.2-.35-1.02.08-2.12 0 0 .67-.22 2.2.82a7.7 7.7 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.43 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.08-1.87 3.75-3.66 3.95.29.25.55.74.55 1.49v2.32c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg>
+        Branchloom on GitHub <svg class="external icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
       </a>
       <a href="https://github.com/maximbr/Branchloom/blob/main/CONTRIBUTING.md">How to contribute</a>
       <button class="link" id="offline-options" hidden>AI settings</button><span id="version"></span>

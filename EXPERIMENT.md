@@ -15,7 +15,7 @@ Bring one real need, a link you have permission to share or something you tried.
 | A few minutes to try it | Device, version, steps, expected and actual result, including failures |
 | Time to bring pieces together | An integrated version, what you verified, unresolved gaps and the credits for each part |
 
-[Start with the guide](https://pilot.branchloom.org/#idea) if you have GitHub and Copilot. You can also [browse public work](https://pilot.branchloom.org/#living) without an account, [leave a public observation](https://github.com/maximbr/Branchloom/issues/new?template=thought.md) on GitHub, or share a reviewed file privately. An [offline brief](https://www.branchloom.org/#offline) is optional for your own AI.
+[Start with the guide](https://pilot.branchloom.org/#idea) if your GitHub account has AI access. You can also [browse public work](https://pilot.branchloom.org/#living) without an account, [leave a public observation](https://github.com/maximbr/Branchloom/issues/new?template=thought.md) on GitHub, or share a reviewed file privately. An [offline brief](https://www.branchloom.org/#offline) is optional for your own AI.
 
 **Before passing it on**, name the outcome, the version or draft, what you actually tried, one uncertainty, one next step and who contributed what. Keep sources and permissions with reused material. Ask how people want to be credited. Omit private details. A downloaded handoff includes old edits. Review the history and send any image separately with permission.
 

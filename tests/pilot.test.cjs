@@ -121,7 +121,7 @@ test('saved tab data cannot supply the identity or the provider', async () => {
     session: 'demo', userId: 1, login: 'untrusted', provider: 'copilot', expires: Date.now() + 60000,
   }));
   client.respond(() => Response.json({ userId: 2, login: 'ben', ttl: 60 }));
-  await assert.rejects(client.resumeLogin(), /Copilot/);
+  await assert.rejects(client.resumeLogin(), /GitHub account that has AI access/);
   assert.ok(!client.account());
   await assert.rejects(client.pilotPost('/github/plan', {}), /Sign in/);
   client.respond(() => Response.json({ userId: 2, login: 'ben', provider: 'copilot', ttl: 60 }));

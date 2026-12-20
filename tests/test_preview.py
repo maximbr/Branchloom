@@ -43,7 +43,7 @@ class PreviewTests(unittest.TestCase):
                 self.assertEqual(params['setup_url'], [SITE + '/'])
                 self.assertEqual(params['setup_on_update'], ['true'])
                 self.assertEqual(params['request_oauth_on_install'], ['false'])
-                self.assertIn('Copilot', params['description'][0])
+                self.assertIn('GitHub AI allowance', params['description'][0])
                 self.assertNotIn('wrong.invalid', html)
                 self.assertNotIn('ignored', html)
                 path.return_value.is_file.return_value = True

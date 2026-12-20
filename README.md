@@ -10,7 +10,11 @@
 
 ## Try the Loom
 
-**[Start with the guide →](https://pilot.branchloom.org/#idea)** Sign in with GitHub and Copilot. Bring one need, sketch, change or test. Pick what you're bringing and choose **Ask the guide**. The access check sends no prompt. Replies use your Copilot allowance. Your draft starts in this browser without a repository.
+**[Start with the guide →](https://pilot.branchloom.org/#idea)** Sign in once with a GitHub account that has AI access. The check sends no prompt. Choose **Ask the guide** to send your idea and project context to GitHub AI. Replies use your account’s AI allowance. You can start without connecting a project.
+
+The **Loom Guide** gives a short recap and asks one question at a time. Your answer appears beneath the question in a reply bubble. **Earlier answers** reopens the conversation. **Cancel** stops waiting and keeps your words in the draft. A request already sent may still count toward your allowance.
+
+Open **Suggested wording** to see the draft as you go. Before you confirm, you’ll see the full proposed wording. Confirming saves that wording in this browser. Publishing to GitHub takes separate approval.
 
 Under **What are you bringing?**, choose the kind of help you can offer. Open **What to include and why** for an example and the two checks. You can explore [all six steps](CONTRIBUTING.md#check-your-stage) without signing in. Opening the explanations uses no AI.
 
@@ -26,7 +30,7 @@ Just looking around? [Welcome](https://www.branchloom.org/) illustrates three po
 
 ## The Living Loom
 
-Open the [Living Loom](https://pilot.branchloom.org/#living) and enter any public GitHub repository. **Copy Loom link** gives everyone a view of the same project. No account, Copilot subscription, special branch name or Branchloom files are needed to see public changes.
+Open the [Living Loom](https://pilot.branchloom.org/#living) and enter any public GitHub repository. **Copy Loom link** gives everyone a view of the same project. No account, AI access, special branch name or Branchloom files are needed to see public changes.
 
 1. **Find a starting point.** Look at the default branch, compare a parallel branch, or open a pull request. **Copy starting point** gives you a GitHub link at the exact commit, the branch name and the shared Loom link. Take them to any editor or coding assistant.
 2. **Keep working anywhere.** Commit and push to a public branch or GitHub fork. Other visitors see the work when the Loom checks GitHub, even before a pull request. Project history includes recent commits, merges and closed requests. Matching branches inherited by a fork are folded away.
@@ -54,9 +58,9 @@ Open `index.html` in a local checkout. In the footer, choose **Customize this vi
 
 ## Explore and join
 
-**Welcome**, **About**, **How it works** and the offline editor use the static site. The public Living Loom reads live GitHub data on the pilot. **Join on GitHub** opens the [Branchloom repository](https://github.com/maximbr/Branchloom).
+**Welcome**, **About**, **How it works** and the offline editor use the static site. The public Living Loom reads live GitHub data on the pilot. **Branchloom on GitHub** opens the [project repository](https://github.com/maximbr/Branchloom).
 
-Choose **Start with the guide** and sign in with GitHub. Branchloom checks that your account has Copilot access before opening Explorer, the full contribution map, project setup and the guided editor. **GitHub Copilot is the only fully integrated AI provider in the online workspace.** The access check sends no prompt. Guide replies use your Copilot allowance.
+The online workspace checks GitHub AI access before opening Explorer, the contribution map, project setup and the guide. GitHub calls this service **GitHub Copilot** in [account settings](https://github.com/settings/copilot/features). The guide can suggest text and ask questions. It cannot run code or publish changes. [Learn how GitHub AI agents work](https://docs.github.com/en/copilot/concepts/agent-capabilities/about-agents/about-github-copilot-agents).
 
 Explore and draft before installing anything. When you need repository access, choose **Choose repositories on GitHub**. Select your personal account and only the repositories you need. Return to Branchloom to review and approve any write. [How sign-in and data sharing work](hosted/COPILOT.md#sign-in-and-eligibility).
 
@@ -102,6 +106,8 @@ In [The Loom](https://pilot.branchloom.org/#loom), compare the contributions and
 **Share → Creative credits** lists recorded credits and source checkpoints. The person sharing the build [checks for omissions](CONTRIBUTING.md#loom-in-a-prototype) and links the runnable version. Credits tell the story of who made it. The [MIT license](LICENSE) covers reuse of Branchloom itself.
 
 ## Choose how to work
+
+The online guide shows **GitHub AI** beside its replies. The table below uses the service name you’ll see in your GitHub account settings. Connecting a repository is a separate step.
 
 | Where | Guidance and GitHub access |
 | --- | --- |

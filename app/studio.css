@@ -42,7 +42,8 @@ html[data-guide="pilot"] #start { display: none; }
 .coast p { font-size: clamp(1rem, 1.62vw, 1.22rem); max-width: min(46%, 24em); margin: 1em 0 0; }
 .guide-entry { display: grid; justify-items: start; gap: .6rem; margin-top: 1.55rem; }
 #start-guide { font-size: 1.1rem; line-height: 1.4; padding: .9rem 1.45rem; border-radius: 30px; }
-.guide-entry small { color: var(--depth); }
+.guide-entry small { color: var(--depth); line-height: 1.65; max-width: 30rem; }
+.guide-entry a.text-link { display: inline-block; color: var(--pine); }
 .welcome-content { margin: 1.8rem 3% 0; display: grid; gap: 1.2rem; }
 .welcome-more { padding-block: .5rem; }
 .welcome-more p { margin: .2rem 0 0; }
@@ -219,6 +220,7 @@ a.example-card:hover { border-color: var(--sea); text-decoration: none; transfor
   #about .hero { background: linear-gradient(#fffefa 28%, #fffefacf 60%, transparent 84%), url(shore.webp) right bottom / cover; }
   #about .hero .weaving { margin: 0; height: 135px; }
   .coast p { max-width: 56%; }
+  .guide-entry small { max-width: 62%; }
   #start .coast h1 { max-width: 65%; }
   .welcome-content { margin-inline: 3%; }
   .showcase { gap: 1.5rem; }
@@ -232,7 +234,7 @@ a.example-card:hover { border-color: var(--sea); text-decoration: none; transfor
     background: linear-gradient(#fffefa 37%, #fffefaf5 55%, transparent 76%), url(shore.webp) 86% 100% / auto 56% no-repeat; }
   .coast p { max-width: 100%; font-size: .97rem; margin-top: .7rem; }
   .guide-entry { margin-top: 1rem; }
-  .guide-entry small { font-size: .8rem; }
+  .guide-entry small { font-size: .8rem; max-width: 100%; }
   #start-guide { font-size: 1rem; padding: .7rem 1.3rem; }
   #stories p { font-size: .86rem; }
   #stories h3 { font-size: 1rem; }

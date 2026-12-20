@@ -324,7 +324,7 @@ const loomStudio = (() => {
       const record = makeRecord(d);
       d.record = record.id;
       save(d);
-      // Pinning opens an idea. Only an explicit question starts Copilot.
+      // Pinning opens an idea. Only an explicit question starts the guide.
       openRecord(record);
     };
     const choices = group('stack', action('Start a new idea', start));
@@ -385,7 +385,7 @@ const loomStudio = (() => {
       view.prepend(designShelf.image(d));
       thumb.append(view);
     }
-    (guided ? $('guide-history') : $('work-tools')).after(thumb);
+    (guided ? $('guide-tools') : $('work-tools')).after(thumb);
   }
 
   function refresh(focus) {

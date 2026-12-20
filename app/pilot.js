@@ -22,7 +22,7 @@ let retryLogin = false;
 function acceptSession(account, expires) {
   if (!account?.session || !account.login || !Number.isSafeInteger(account.userId) ||
       account.userId < 1 || account.provider !== 'copilot' || !Number.isFinite(expires) || expires <= Date.now())
-    throw Error('Sign in with GitHub and check your Copilot access.');
+    throw Error('Sign in again with a GitHub account that has AI access.');
   pilotAccount = { ...account, expires };
   clearTimeout(expiryTimer);
   expiryTimer = setTimeout(checkExpiry, expires - Date.now());
@@ -38,12 +38,12 @@ function githubConnected() {
 
 function showAccount(message) {
   const user = pilotAccount?.login;
-  const provider = pilotAccount?.autoOnly ? 'GitHub Copilot Auto' : 'GitHub Copilot';
-  $('pilot-user').textContent = user ? 'Workspace · @' + user + ' · ' + provider : 'GitHub Copilot';
+  $('pilot-user').textContent = user ? 'GitHub · @' + user : 'GitHub';
   $('pilot-note').textContent = message || (user
-    ? 'Each reply uses your Copilot allowance. You approve GitHub changes separately.'
+    ? 'Guide replies use your GitHub AI allowance.' + (pilotAccount.autoOnly ? ' GitHub chooses the model automatically.' : '')
     : '');
-  $('pilot-login').textContent = user ? 'Sign out' : 'Sign in with GitHub';
+  $('login-mark').hidden = !!user;
+  $('login-label').textContent = user ? 'Sign out' : 'Sign in with GitHub';
   $('pilot-login').classList.toggle('primary', !user);
   $('pilot-login').hidden = false;
   $('pilot-login').disabled = false;
@@ -336,7 +336,7 @@ async function initPilot() {
       return;
     } else if (params.has('code') || params.has('error')) {
       retryLogin = true;
-      $('pilot-note').textContent = 'Checking your GitHub account and Copilot access…';
+      $('pilot-note').textContent = 'Checking your GitHub account and AI access…';
       await finishLogin(params);
     } else {
       $('pilot-note').textContent = 'Checking for an existing session…';

@@ -19,6 +19,7 @@ from publish import ROOT
 from tests.test_pilot import NOTES, REPLY, auto_catalog, copilot_account, record
 
 REPO = 'maximbr/Branchloom'
+AGENT_DOCS = 'https://docs.github.com/en/copilot/concepts/agent-capabilities/about-agents/about-github-copilot-agents'
 LOOPBACK = '127.0.0.1'
 
 
@@ -431,6 +432,7 @@ def try_living(browser, width, sites, revision):
         page.locator('#site-action').click()
         expect(page.locator('#signin')).to_be_visible()
         expect(page.locator('#access-next')).to_contain_text('sam/calendar')
+        expect(page.locator('#browse-guest')).to_have_attribute('href', '#living/sam/calendar')
         page.locator('#pilot-login').click()
         expect(page.locator('#pilot-user')).to_contain_text('@garden-demo')
         expect(page).to_have_url(smoke.PILOT + '/#living/sam/calendar')
@@ -640,10 +642,16 @@ def exercise(browser, width, sites, revision, copilot):
         page.locator('#copy-welcome').click()
         expect(page.locator('#welcome-share')).to_contain_text('Copied')
         assert page.evaluate('window.copied') == smoke.PAGES + '/'
+        expect(page.locator('#guide-entry-note a')).to_have_attribute('href', AGENT_DOCS)
+        expect(page.locator('#start')).not_to_contain_text('Copilot')
         page.locator('#start-guide').click()
         expect(page).to_have_url(smoke.PILOT + '/#idea')
         view('signin')
         check_header(smoke.PAGES + '/#welcome')
+        expect(page.locator('#access-details')).to_contain_text('approve each change')
+        expect(page.locator('#access-links a').first).to_have_attribute('href', AGENT_DOCS)
+        expect(page.locator('#login-mark')).to_be_visible()
+        expect(page.locator('#signin')).not_to_contain_text('Copilot')
         page.locator('#pilot-login').click()
         view('setup')
         check_header(smoke.PAGES + '/#welcome')
@@ -654,7 +662,8 @@ def exercise(browser, width, sites, revision, copilot):
         expect(page.locator('#thought')).to_be_visible()
         expect(page.locator('#new-project')).to_be_hidden()
         expect(page.locator('#setup-nav')).to_be_hidden()
-        expect(page.locator('#seed #guide-privacy')).to_contain_text('GitHub Copilot')
+        expect(page.locator('#seed #guide-privacy')).to_contain_text('GitHub AI')
+        expect(page.locator('#login-mark')).to_be_hidden()
         expect(page.locator('#seed-options')).to_be_hidden()
         expect(page.locator('#idea-stage')).to_be_visible()
         page.locator('#thought').fill(NOTES)
@@ -672,6 +681,12 @@ def exercise(browser, width, sites, revision, copilot):
             page.locator('#start-seed').click()
             view('work')
             expect(page.locator('#guide-question')).to_have_text(REPLY['question'])
+            expect(page.locator('#guide-provider')).to_have_text('GitHub AI')
+            expect(page.locator('#guide-provider use')).to_have_attribute('href', '#github-mark')
+            expect(page.locator('.current-turn .captured-text')).to_have_text(NOTES)
+            expect(page.locator('#send-guide')).to_be_disabled()
+            expect(page.locator('#ask-again')).to_be_visible()
+            expect(page.locator('#guide-dots')).to_be_hidden()
             model.assert_called_once()
             assert model.call_args.args[2] == NOTES
         assert actions == ['/api/guide'], actions
@@ -715,12 +730,13 @@ def exercise(browser, width, sites, revision, copilot):
         view('signin')
         copilot.rpc.models.list.return_value = auto_catalog(False)
         page.locator('#pilot-login').click()
-        expect(page.locator('#pilot-note')).to_contain_text('default Copilot Auto option is unavailable')
+        expect(page.locator('#pilot-note')).to_contain_text('GitHub AI can’t choose a model')
         expect(page.locator('#nav-loom')).to_be_hidden()
         copilot.rpc.models.list.return_value = auto_catalog(True)
         page.locator('#pilot-login').click()
         view('setup')
-        expect(page.locator('#pilot-user')).to_contain_text('GitHub Copilot Auto')
+        expect(page.locator('#pilot-user')).to_contain_text('GitHub · @garden-demo')
+        expect(page.locator('#pilot-note')).to_contain_text('GitHub chooses the model automatically')
         copilot.create_session.assert_not_called()
         expect(page.locator('#address')).to_have_value('test/garden')
         assert not actions, actions
@@ -878,11 +894,17 @@ def exercise(browser, width, sites, revision, copilot):
           availability: async () => 'available',
           create: async () => ({
             destroy() {},
-            prompt: async () => JSON.stringify({
-              proposal: 'Build a school signup form.', question: 'Does this cover your goal?',
-              quote1: 'school', quote2: 'signup', gap: '', action: 'Try it on a phone.',
-              phrases: 'school signup'
-            }),
+            prompt: async (text) => {
+              if (window.holdReply) await new Promise(resolve => { window.finishReply = resolve; });
+              if (window.failReply) throw Error('invalid response');
+              window.sent = JSON.parse(text);
+              return JSON.stringify({
+                recap: 'The school form is one example of the comparison.',
+                proposal: 'Build a school signup form.', question: 'Does this cover your goal?',
+                quote1: 'school', quote2: 'signup', gap: '', action: 'Try it on a phone.',
+                phrases: 'school signup'
+              });
+            },
           })
         }});""")
         page.evaluate("""() => {
@@ -896,11 +918,26 @@ def exercise(browser, width, sites, revision, copilot):
         }""")
         page.reload()
         view('work')
+        expect(page.locator('#guide-provider')).to_contain_text('Browser AI')
+        expect(page.locator('#guide-provider svg')).to_have_count(0)
         page.locator('#send-guide').click()
         expect(page.locator('#guide-question')).to_have_text('Does this cover your goal?')
+        expect(page.locator('#guide-reply')).to_have_text('The school form is one example of the comparison.')
+        expect(page.locator('#guide-wording p')).to_have_text('Build a school signup form.')
+        expect(page.locator('#guide-draft')).to_be_hidden()
+        assert page.evaluate("""() => {
+            const [context, wording, question, answer] = ['guide-reply', 'guide-wording', 'guide-question', 'answer']
+              .map(id => document.getElementById(id));
+            const rect = node => node.getBoundingClientRect();
+            return rect(context).bottom <= rect(wording).top && rect(wording).bottom <= rect(question).top &&
+              rect(question).bottom <= rect(answer).top && question.control === answer &&
+              parseFloat(getComputedStyle(question).fontSize) > parseFloat(getComputedStyle(context).fontSize);
+        }"""), width
         expect(page.locator('#answer')).to_be_in_viewport()
         expect(page.locator('#keep-guide')).to_be_disabled()
         page.locator('#answer').fill('Compare components first.')
+        expect(page.locator('#send-guide')).to_be_enabled()
+        expect(page.locator('#ask-again')).to_be_hidden()
         page.locator('.intent-phrase').first.click()
         expect(page.locator('#captured mark')).to_be_in_viewport()
         page.locator('#jump-latest').click()
@@ -908,7 +945,43 @@ def exercise(browser, width, sites, revision, copilot):
         page.reload()
         expect(page.locator('#answer')).to_have_value('Compare components first.')
         expect(page.locator('#guide-question')).to_have_text('Does this cover your goal?')
+        page.evaluate('window.holdReply = true')
         page.locator('#send-guide').click()
+        page.wait_for_function('!!window.finishReply')
+        expect(page.locator('#guide-dots')).to_be_in_viewport()
+        expect(page.locator('#guide-status')).to_have_text('Thinking about your reply')
+        expect(page.locator('#guide-response')).to_have_attribute('aria-busy', 'true')
+        expect(page.locator('#answer')).to_be_hidden()
+        expect(page.locator('.current-turn .previous-guide')).to_contain_text('Does this cover your goal?')
+        expect(page.locator('.current-turn .captured-text')).to_have_text('Compare components first.')
+        assert page.evaluate("""() => {
+            const question = document.querySelector('.current-turn .answered-question').getBoundingClientRect();
+            const reply = document.querySelector('.current-turn .user-turn').getBoundingClientRect();
+            const guide = document.querySelector('.guide-voice').getBoundingClientRect();
+            return question.bottom <= reply.top && reply.bottom <= guide.top &&
+              Math.abs(guide.right - reply.right) < 2 && document.documentElement.scrollWidth <= innerWidth;
+        }"""), width
+        page.emulate_media(reduced_motion='reduce')
+        expect(page.locator('#guide-dots i').first).to_have_css('animation-name', 'none')
+        page.locator('#stop-guide').click()
+        page.evaluate('() => { window.finishReply(); window.holdReply = false; window.failReply = true; }')
+        expect(page.locator('#guide-status')).to_contain_text('Stopped')
+        expect(page.locator('#guide-dots')).to_be_hidden()
+        expect(page.locator('#keep-guide')).to_be_hidden()
+        page.locator('#send-guide').click()
+        expect(page.locator('#guide-status')).to_contain_text('No step was confirmed')
+        expect(page.locator('#guide-dots')).to_be_hidden()
+        page.evaluate('window.failReply = false')
+        page.locator('#send-guide').click()
+        expect(page.locator('#guide-question')).to_have_text('Does this cover your goal?')
+        assert page.evaluate('window.sent.previousQuestion') == 'Does this cover your goal?'
+        assert page.evaluate('window.sent.currentNotes').count('Compare components first.') == 1
+        expect(page.locator('#guide-response')).to_have_attribute('aria-busy', 'false')
+        expect(page.locator('#guide-dots')).to_be_hidden()
+        page.locator('#see-earlier').click()
+        expect(page.locator('#captured .user-turn:visible')).to_have_count(3)
+        page.locator('#jump-latest').click()
+        expect(page.locator('#captured .user-turn:visible')).to_have_count(1)
         expect(page.locator('#captured .captured-text').last).to_have_text('Compare components first.')
         expect(page.locator('#keep-guide')).to_be_disabled()
         page.locator('#coverage-summary').click()

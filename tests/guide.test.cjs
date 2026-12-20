@@ -26,6 +26,24 @@ function turn(record) {
     reply: answer(inputOf(record).notes) };
 }
 
+test('a recap can explain a question but cannot become evidence, approved text or handoff content', () => {
+  const record = seed();
+  const { notes } = inputOf(record);
+  const recap = 'A weekday swap is still possible.';
+  const approved = turn(record);
+  const value = { ...approved.reply, recap };
+  assert.ok(contract.schema.required.includes('recap'));
+  assert.equal(contract.check(value, notes).recap, recap);
+  assert.equal(contract.check({ ...value, quote1: recap }, notes).quote1, '');
+  assert.throws(() => contract.check({ ...value, recap: { html: true } }, notes));
+  assert.equal(contract.check({ ...value, recap: 'x'.repeat(240) }, notes).recap, '');
+  assert.equal(contract.check({ ...value, recap: 'First line\nSecond line' }, notes).recap, '');
+  assert.ok(api.acceptGuideTurn(record, { ...approved, reply: value }, false, true));
+  assert.equal(api.stateOf(record).confirmed.get('imagine'), value.proposal);
+  assert.ok(!JSON.stringify(record).includes(recap));
+  api.validate(record);
+});
+
 test('any stage can start a portable idea, with no implicit approvals or GitHub task', () => {
   for (const { id } of api.steps) {
     const record = api.ideaRecord('A Saturday shift.', id);

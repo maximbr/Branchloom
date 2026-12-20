@@ -37,7 +37,7 @@ function showSetup(page, repo) {
   if (page !== 'branch') {
     $('seed-title').textContent = idea ? 'What would you like to make easier?' : 'Start an independent project';
     $('seed-intro').textContent = idea ?
-      'One sentence is enough. Explore what already exists before choosing a repository.' :
+      'One sentence is enough. You can start without creating a GitHub project.' :
       'A Seed starts a new project. Check its name and visibility below. No repository is created yet.';
     const reflectStage = () => {
       const stage = stages.get($('idea-stage').value);
@@ -188,7 +188,7 @@ function initProjects() {
     ? 'My GitHub repositories uses your signed-in GitHub CLI session, including accessible private projects. We check the manifest on each default branch. Your selection is saved with the draft.'
     : 'Search a public account or paste a public repository URL. To include private projects and write directly, run gh auth login, then python local.py in the downloaded Branchloom folder and open the local workspace.';
   if (pilotEnabled) {
-    $('access-info').textContent = 'Paste a public project link or connect your personal account to find shared repositories. On GitHub, select only the ones you need. Drafts stay on this device after sign-out.';
+    $('access-info').textContent = 'Paste a public project link to start. For private projects or publishing, choose which repositories the Branchloom app can access on GitHub. It can create projects and edit files. You review and approve each change separately.';
     $('access').append(accessButton($('access'), {}));
   } else if (!companion) $('access').append(link('Get Branchloom', downloadUrl));
   $('lookup').onsubmit = (event) => {
@@ -259,7 +259,7 @@ function reviewProject(record) {
   const setup = el('div');
   const resume = button('Continue in workspace', () => $('modal').close(), 'link');
   body.append(summary, history,
-    el('p', 'Review the history, including removed text. Checking the destination sends the full handoff to the publisher. A separate approval writes it to GitHub.', 'small'),
+    el('p', 'Check the history, including removed text. Checking the destination sends this full handoff to the publisher for review. Nothing is published until you approve the account, project and visibility.', 'small'),
     setup, resume);
   if (githubConnected()) {
     setup.append(button('Check GitHub destination', () => previewGitHub(record, setup), 'primary'));
