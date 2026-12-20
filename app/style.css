@@ -1116,7 +1116,7 @@ dialog .row {
 .previous-guide details[open], .answered-question { flex-basis: 100%; }
 .previous-guide .answered-question { font-weight: 550; line-height: 1.4; }
 .previous-guide summary { font-weight: 500; }
-#thread-bar:has(#see-earlier[aria-expanded=false]) ~ #guide-history .previous-guide :is(small, details) { display: none; }
+#thread-bar:has(#see-earlier:not([hidden])[aria-expanded=false]) ~ #guide-history .previous-guide :is(small, details) { display: none; }
 .previous-guide .answered-question { color: #3f626a; }
 .captured-turn .previous-guide { border-color: #92ccc1; }
 @media (prefers-reduced-motion: no-preference) {
@@ -1138,7 +1138,7 @@ dialog .row {
 .short-turn { color: var(--ink); font-size: 1rem; font-weight: normal; }
 .captured-turn details[open] .short-turn { display: none; }
 .captured-turn mark, #guide-coverage mark { background: var(--apricot); color: var(--ink); }
-#intent-strip { margin-bottom: 1.1rem; border-bottom: 1px solid var(--rule); padding-bottom: .55rem; }
+#intent-strip { padding-bottom: .55rem; }
 #intent-title { font: 580 1.08rem/1.3 var(--display); letter-spacing: -.015em; }
 #intent-phrases { display: flex; flex-wrap: wrap; gap: 0 .8rem; }
 .intent-phrase {

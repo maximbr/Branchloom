@@ -215,6 +215,12 @@ def try_idea_paths(page, view, revision, actions):
     expect(page.locator('#step-help li')).to_have_count(2)
     page.locator('#step-help summary').click()
     guide_branch(page, 'explore')
+    # Even when small-screen row spacing applies, leave room for the leaf.
+    assert page.locator('#work-search').evaluate("""button => {
+        const leaf = getComputedStyle(button, '::before');
+        return parseFloat(getComputedStyle(button).paddingLeft) >=
+            parseFloat(leaf.left) + parseFloat(leaf.width) + 4;
+    }""")
     page.locator('#work-help summary').click()
     expect(page.locator('#path-tip')).to_be_visible()
     page.locator('#work-help summary').click()

@@ -60,6 +60,24 @@ html[data-guide="pilot"] #start { display: none; }
 #start-live { color: var(--sea); }
 #offline-link { padding-block: .75rem; }
 #seed-title { letter-spacing: -.03em; line-height: 1.2; font-size: clamp(1.6rem, 3.2vw, 2.1rem); }
+#seed-opening:has(#first-turn:not([hidden])) {
+  padding: 1.2rem clamp(1.1rem, 3vw, 1.65rem);
+  border-radius: 6px 36px 36px;
+  background: linear-gradient(124deg, #dff5ed, #eff8f4 82%);
+}
+#first-turn { display: flex; align-items: center; gap: .7rem; color: var(--pine); }
+#first-turn img { padding: 6px; border-radius: 50%; background: var(--paper); }
+#first-turn:not([hidden]) ~ #seed-title { margin-block: .7rem .3rem; font-size: clamp(1.36rem, 3vw, 1.9rem); text-wrap: balance; }
+#first-turn:not([hidden]) ~ #seed-intro { margin: .5rem 0 0; color: var(--muted); }
+#seed:has(#first-turn:not([hidden])) #thought {
+  margin: 1rem 0 0 auto;
+  border-radius: 22px 22px 6px 22px;
+  background: white;
+  border-color: #a9c9c5;
+  box-shadow: var(--quiet-shadow);
+}
+#seed:has(#first-turn:not([hidden])) #start-seed { display: flex; margin-left: auto; border-radius: 30px; }
+#seed #guide-privacy a { color: var(--pine); }
 #idea-options, #begin > #peek { padding: 0; margin-block: .45rem; border: 0; }
 #idea-options summary, #begin > #peek summary { font-size: .91rem; color: var(--pine); padding-block: .65rem; min-height: 44px; }
 #setup:has(#idea-options:not([hidden])) #setup-info { display: none; }
@@ -183,7 +201,7 @@ a.example-card:hover { border-color: var(--sea); text-decoration: none; transfor
 #guide-tools { margin-top: 1rem; }
 #guide-tools #work-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
 #guide-tools button, #journey button.link { min-height: 44px; }
-#guide-tools button {
+#guide-tools #work-tools > button {
   position: relative; display: block; text-align: start; line-height: 1.35;
   padding: .85rem .8rem .85rem 2rem; border-radius: 5px 22px 22px;
 }
@@ -196,7 +214,7 @@ a.example-card:hover { border-color: var(--sea); text-decoration: none; transfor
 .path-option[aria-pressed=true] { background: var(--foam); border-color: var(--sea); }
 @media (max-width: 480px) {
   #guide-tools #work-tools { grid-template-columns: minmax(0, 1fr); gap: .25rem; }
-  #guide-tools button { padding-block: .55rem; border-color: transparent; }
+  #guide-tools #work-tools > button { padding-block: .55rem; border-color: transparent; }
   #guide-tools button::before { top: .8rem; }
 }
 #ideas a small, .path-option small { display: block; color: var(--muted); font-weight: 400; margin-top: .25rem; }

@@ -602,8 +602,11 @@
           <div class="row"><a href="#idea">New idea</a><a href="#fork">Improve a project</a></div>
         </nav>
         <div id="seed">
-          <h2 id="seed-title">Seed a project</h2>
-          <p id="seed-intro">Start an independent project. Seeds are private by default. Choose Public in Project settings to let anyone follow your work.</p>
+          <div id="seed-opening">
+            <div id="first-turn" hidden><img src="branchloom.svg" width="36" height="36" alt="" /><strong>Loom Guide</strong></div>
+            <h2 id="seed-title">Seed a project</h2>
+            <p id="seed-intro">Start an independent project. Seeds are private by default. Choose Public in Project settings to let anyone follow your work.</p>
+          </div>
           <form id="begin">
             <label id="thought-question" for="thought">What should someone be able to do?</label>
             <textarea id="thought" rows="3" required maxlength="12000"
@@ -896,11 +899,11 @@
                   </details>
                   <div id="your-words"></div>
                   <details id="edit-words">
-                    <summary>Edit your words</summary>
+                    <summary>Edit notes and title</summary>
                     <label for="notes">Your notes for this step</label>
                     <p class="small">Edits reopen affected steps. Older wording stays in the handoff history.</p>
                   </details>
-                  <div id="guide-details"></div>
+                  <details id="guide-details"><summary>Project details and credits</summary></details>
                   <div class="row" id="draft-actions"></div>
                 </div>
               </div>

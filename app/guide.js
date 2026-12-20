@@ -61,7 +61,8 @@ function initGuide() {
   $('guide-tools').append($('work-tools'));
   $('thread-bar').append($('handoff'));
   $('draft-actions').append($('work-map'), $('vary'));
-  $('guide-notes').append($('project-info'), $('lineage'), $('work-status'));
+  $('guide-details').append($('project-info'), $('lineage'));
+  $('guide-notes').append($('work-status'));
   initGuideBranches();
   const provider = guideProviders[guideMode];
   $('guide-privacy').textContent = provider.disclosure;
@@ -75,7 +76,7 @@ function initGuide() {
   if (guideMode === 'browser') checkDevice();
   $('guide-details').append($('details'), $('summary').parentElement);
   $('edit-words').append($('notes'));
-  $('guide-details').append($('title').previousElementSibling, $('title'));
+  $('edit-words').append($('title').previousElementSibling, $('title'));
   $('title').className = '';
   $('title').previousElementSibling.className = 'small';
   $('title').previousElementSibling.textContent = 'Working title';
@@ -316,6 +317,7 @@ function invalidateGuide() {
   resetGuide();
   guideContext();
   $('guide-question').textContent = $('question').textContent;
+  $('hint-line').textContent = stagePurpose[latest(active).stage].split(/(?<=\.) /)[0];
   $('guide-evidence').replaceChildren();
   $('guide-checks').hidden = $('guide-coverage').hidden = true;
   $('checked-wording').checked = false;
@@ -483,6 +485,7 @@ function showGuide() {
   disclosure('thread-progress', 'journey', false);
   disclosure('guide-provider', 'provider-details', false);
   $('edit-words').open = false;
+  $('guide-details').open = false;
   $('journey').replaceChildren();
   $('thread-knots').replaceChildren();
   for (const step of steps) {
@@ -505,11 +508,6 @@ function showGuide() {
     $('your-words').append(el('strong', 'Starting point'), el('p', state.intent || state.entries.get(steps[0].id)?.notes || titleOf(state)));
   }
   const entry = state.entries.get(state.stage);
-  if (entry?.notes) {
-    const notes = el('details');
-    notes.append(el('summary', 'All your words for this step'), el('p', entry.notes));
-    $('your-words').append(notes);
-  }
   if (entry?.result) $('your-words').append(el('strong', 'Saved result'), el('p', entry.result));
   const approved = state.confirmed.get(state.stage);
   if (approved)
@@ -563,6 +561,7 @@ function displayTurn(reply, input) {
       'I’ve drafted some wording. One detail is still open.';
   }
   guideContext(recap, reply.proposal, report.ready);
+  if (reply.action && reply.action.length <= 160) $('hint-line').textContent = reply.action;
   const checks = $('guide-evidence');
   checks.replaceChildren();
   if (input.notes) {

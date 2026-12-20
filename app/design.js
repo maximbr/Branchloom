@@ -5,7 +5,7 @@
 const guideProviders = {
   copilot: {
     name: 'GitHub AI', mark: 'github-mark', help: 'access-links',
-    disclosure: 'The guide sends your draft and project context to GitHub AI and uses your AI allowance. Keep secrets out. Publishing needs your approval.',
+    disclosure: 'GitHub AI reads your draft and project context and uses your AI allowance. Leave out secrets.',
   },
   browser: {
     name: 'Browser AI · on this device',

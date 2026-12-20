@@ -32,6 +32,7 @@ function showSetup(page, repo) {
   $('seed').hidden = page === 'branch';
   $('branch').hidden = page !== 'branch';
   $('idea-options').hidden = !idea;
+  $('first-turn').hidden = !idea || !guided;
   if (idea) $('start-seed').after($('idea-options'));
   $('seed-options').hidden = idea;
   $('repo-name').disabled = $('visibility').disabled = idea;
