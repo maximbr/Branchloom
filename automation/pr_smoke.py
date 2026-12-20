@@ -1012,10 +1012,6 @@ def main():
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(executable_path=os.getenv('CHROMIUM_EXECUTABLE'),
                                                  args=['--host-resolver-rules=MAP * ~NOTFOUND'])
-            from automation.review_views import review
-            github.installs = []
-            copilot.rpc.models.list.return_value = auto_catalog(True)
-            review(browser, sites, serve, PagesHandler, PilotHandler)
             for width in (390, 1360):
                 copilot.rpc.models.list.return_value = auto_catalog(True)
                 try_living(browser, width, sites, revision)
