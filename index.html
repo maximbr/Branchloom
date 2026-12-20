@@ -112,10 +112,10 @@
       <div id="start">
         <section class="coast">
           <h1>What would you like to <em>make easier?</em></h1>
-          <p>Build free software together. Bring a problem, a sketch or a quick test. Talk it through with a guide, find projects on GitHub and share your work with credit.</p>
+          <p>Build free software together. Bring a problem, a sketch or a test. The Loom Guide helps you take the next step.</p>
           <div class="guide-entry">
             <a id="start-guide" class="button primary" href="https://pilot.branchloom.org/#idea">Start with the guide →</a>
-            <small id="guide-entry-note">Sign in with a GitHub account that has AI access.<br>The guide may take a moment to open. <a class="text-link" href="https://docs.github.com/en/copilot/concepts/agent-capabilities/about-agents/about-github-copilot-agents" target="_blank" rel="noopener noreferrer">About GitHub AI agents ↗</a></small>
+            <small id="guide-entry-note">Requires a GitHub account with AI access.<br><a class="text-link" href="https://docs.github.com/en/copilot/concepts/agent-capabilities/about-agents/about-github-copilot-agents" target="_blank" rel="noopener noreferrer">About GitHub AI agents&nbsp;↗</a></small>
           </div>
         </section>
         <div class="welcome-content">
@@ -299,19 +299,18 @@
           <h1 id="access-title">Sign in with <em>GitHub.</em></h1>
           <p id="access-next" class="lead">Continue a handoff, contribute to a project or work with the guide.</p>
           <div id="access-details">
-            <p><strong>Sign in once.</strong> We check your GitHub AI access without sending your idea. You don’t need to connect a project to start.</p>
-            <p><strong>Talk it through.</strong> When you ask the guide, your words and project context go to GitHub AI. Replies count toward your account’s AI allowance.</p>
-            <p><strong>Share when ready.</strong> Your draft stays in this browser. You choose a project and approve each change before Branchloom publishes it on GitHub.</p>
+            <p>Sign in to check your <strong>GitHub AI access</strong>. When you ask the guide, GitHub AI receives your words and project context and uses your account’s AI allowance.</p>
+            <p>You approve each change before it goes on GitHub.</p>
           </div>
           <div id="sign-in-actions">
             <a id="to-render" class="button primary" href="https://pilot.branchloom.org/#home">Continue to workspace →</a>
           </div>
           <p id="access-links" class="small">
             <a class="text-link" href="https://docs.github.com/en/copilot/concepts/agent-capabilities/about-agents/about-github-copilot-agents" target="_blank" rel="noopener noreferrer">How GitHub AI agents work&nbsp;↗</a>
-            <a class="text-link" href="https://github.com/settings/copilot/features" target="_blank" rel="noopener noreferrer">My AI settings on GitHub ↗</a>
           </p>
           <details>
-            <summary>What does Branchloom keep?</summary>
+            <summary>Account, privacy and permissions</summary>
+            <p class="small">Signing in checks access without sending your idea. <a class="text-link" href="https://github.com/settings/copilot/features" target="_blank" rel="noopener noreferrer">My AI settings on GitHub&nbsp;↗</a></p>
             <p class="small">Used the old pilot? <a href="https://branchloom-pilot.onrender.com/" rel="noreferrer">Recover drafts from the old address</a> in the same browser.</p>
             <p class="small">Drafts and earlier edits stay in this browser after sign-out. Use a personal device. Sessions last up to one hour.</p>
             <p class="small">The guide can suggest text and ask questions. It can’t run code or publish changes. Checking a GitHub destination sends the full handoff to Branchloom, including removed text. Keep secrets out of the conversation and the handoff.</p>
@@ -609,7 +608,8 @@
             <label id="thought-question" for="thought">What should someone be able to do?</label>
             <textarea id="thought" rows="3" required maxlength="12000"
               placeholder="I want neighbors to find a garden where they can volunteer."></textarea>
-            <div id="idea-options" hidden>
+            <details id="idea-options" hidden>
+              <summary id="idea-step">Change starting step</summary>
               <label for="idea-stage">What are you bringing?</label>
               <select id="idea-stage">
                 <option value="imagine">A need or an idea</option>
@@ -621,7 +621,7 @@
               </select>
               <p class="small">Start anywhere. You can hand off just this step.</p>
               <details id="idea-help" class="step-help"></details>
-            </div>
+            </details>
             <details id="seed-options" open>
               <summary>Project settings</summary>
               <label for="repo-name">New repository name</label>
@@ -753,16 +753,16 @@
       </section>
       <section id="work" hidden>
         <div class="row between">
-          <a href="#loom">Contribution map</a>
+          <a href="#loom" id="work-map">Contribution map</a>
           <div class="row">
             <button id="vary">Vary draft</button><button id="handoff" class="primary">Share</button>
           </div>
         </div>
         <div class="row" id="work-tools">
-          <button id="work-search">Find public work</button>
-          <button id="work-path" hidden>Choose a path</button>
-          <button id="work-parts">Looming</button>
-          <button id="work-designs">Designs</button>
+          <button id="work-search">Find public work<small>Look for a project on GitHub</small></button>
+          <button id="work-path" hidden>Choose a path<small>Recommend, improve or start fresh</small></button>
+          <button id="work-parts">Looming<small>Compare sources side by side</small></button>
+          <button id="work-designs">Designs<small>Try a sketch or collect references</small></button>
           <span id="work-art"></span>
           <details class="step-help" id="work-help">
             <summary>What do these tools do?</summary>
@@ -776,22 +776,21 @@
         <div id="project-info" class="small"></div>
         <label class="sr" for="title">Working title</label>
         <input id="title" class="title" placeholder="Give this work a title" />
-        <div class="row between">
+        <div class="row between" id="work-status">
           <small id="status" role="status"></small><button id="timeline" class="link">History</button>
         </div>
         <div id="lineage"></div>
         <div id="guide" hidden>
-          <ol id="journey" aria-label="Contribution progress"></ol>
           <div class="guide-layout">
             <div id="guide-focus" tabindex="-1">
-              <section id="intent-strip" aria-label="Your intent">
-                <div class="intent-heading">
-                  <span class="eyebrow">Your intent</span>
-                  <button class="link" type="button" id="see-earlier" aria-controls="captured" aria-expanded="false">Earlier answers</button>
-                </div>
-                <h2 id="intent-title" dir="auto"></h2>
-                <div id="intent-phrases"></div>
-              </section>
+              <div id="thread-bar">
+                <button class="link" type="button" id="thread-progress" aria-controls="journey" aria-expanded="false">
+                  <span id="thread-knots" aria-hidden="true"></span>
+                  <span id="guide-stage"></span><span class="sr"> · Change step</span>
+                </button>
+                <button class="link" type="button" id="see-earlier" aria-controls="captured" aria-expanded="false">Earlier answers</button>
+              </div>
+              <ol id="journey" aria-label="Contribution progress" hidden></ol>
               <section id="guide-history" aria-label="Conversation" hidden>
                 <div class="trail-heading" hidden>
                   <strong>Earlier answers</strong>
@@ -799,19 +798,19 @@
                 </div>
                 <div id="captured"></div>
               </section>
-              <div class="guide-card">
+              <div id="guide-card" class="guide-card">
                 <div class="guide-voice">
                   <div class="guide-name">
                     <img src="branchloom.svg" alt="" width="36" height="36" />
                     <div class="guide-byline">
                       <strong>Loom Guide</strong>
-                      <div id="guide-provider">
+                      <button type="button" class="link" id="guide-provider" aria-controls="provider-details" aria-expanded="false">
                         <svg viewBox="0 0 16 16" aria-hidden="true" width="15" height="15" fill="currentColor"><use/></svg>
                         <span id="provider-label"></span>
-                      </div>
+                      </button>
                     </div>
-                    <span id="guide-stage"></span>
                   </div>
+                  <div id="provider-details" hidden></div>
                   <div id="guide-feedback">
                     <span id="guide-dots" aria-hidden="true" hidden><i></i><i></i><i></i></span>
                     <span id="guide-status" role="status"></span>
@@ -837,17 +836,6 @@
                       <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12m-6-6 6 6-6 6"/></svg>
                     </button>
                   </div>
-                  <div class="guide-review">
-                    <details id="guide-draft" hidden>
-                      <summary>Suggested wording</summary>
-                      <p dir="auto" id="guide-draft-text"></p>
-                    </details>
-                    <details id="guide-checks" hidden>
-                      <summary>Check the evidence</summary>
-                      <div id="guide-evidence"></div>
-                    </details>
-                    <button type="button" class="link" id="ask-again" hidden>Ask again</button>
-                  </div>
                   <details id="guide-coverage" hidden>
                     <summary id="coverage-summary"></summary>
                     <p>These details may have changed or been left out. Reword them in your reply or confirm that the proposal works as written.</p>
@@ -860,22 +848,63 @@
                     <button type="button" id="keep-guide" class="primary" hidden>Confirm and continue</button>
                     <button type="button" id="finish-here" hidden>Confirm and hand off</button>
                   </div>
-                  <p class="small" id="confirm-tip" hidden>Hand off to stop here without another AI request. Continue asks the next question automatically unless you open Peek &amp; Tweak to review the prompt first.</p>
+                  <p class="small" id="confirm-tip" hidden>Continue asks the guide again. Hand off stops here.</p>
                 </form>
               </div>
-              <div id="guide-tools"></div>
-              <div id="work-peek"></div>
+              <div id="guide-branches" role="group" aria-label="Alongside your reply">
+                <svg class="branch-strands" viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M0 46C42 46 60 17 100 28S163 53 204 31S258 12 300 28S355 53 400 31S461 9 500 28S556 47 600 25"/>
+                  <path d="M0 31C38 47 63 44 100 28S160 7 204 31S260 48 300 28S359 8 400 31S459 47 500 28S562 7 600 37"/>
+                  <path d="M0 38Q39 52 100 28T204 24T300 28T400 34T500 28T600 33"/>
+                </svg>
+                <button type="button" id="thread-hints" aria-expanded="false" aria-controls="guide-hints">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16c0-3-4-4-4-8a7 7 0 0 1 14 0c0 4-4 5-4 8ZM10 19h4m-3 3h2M8 8c0-2 1-3 3-4"/></svg>Hints
+                </button>
+                <button type="button" id="thread-explore" aria-expanded="false" aria-controls="guide-explore">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 22C20 12 10 9 6 6m7 9C12 8 18 7 19 4M11 11Q3 12 2 3q8 0 9 8Zm3-1q0-8 8-8-1 8-8 8Z"/></svg>Explore
+                </button>
+                <button type="button" id="thread-draft" aria-expanded="false" aria-controls="guide-notes">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16-1 5 5-1L21 7l-4-4Zm10-10 4 4M4 16l4 4M13 21h8"/></svg>My draft
+                </button>
+              </div>
+              <div id="guide-panel" hidden>
+                <div class="trail-heading">
+                  <strong id="guide-panel-title"></strong>
+                  <button id="resume-guide" type="button" class="link">Back to reply ↑</button>
+                </div>
+                <div id="guide-hints" hidden>
+                  <p id="hint-line"></p>
+                  <div id="hint-help"></div>
+                  <div id="work-peek"></div>
+                  <button type="button" id="ask-again" hidden>Ask again</button>
+                </div>
+                <div id="guide-explore" hidden>
+                  <div id="guide-tools"></div>
+                </div>
+                <div id="guide-notes" hidden>
+                  <section id="intent-strip" aria-label="Your intent">
+                    <h2 id="intent-title" dir="auto"></h2>
+                    <div id="intent-phrases"></div>
+                  </section>
+                  <details id="guide-draft" hidden>
+                    <summary>Suggested wording</summary>
+                    <p dir="auto" id="guide-draft-text"></p>
+                  </details>
+                  <details id="guide-checks" hidden>
+                    <summary>Check the evidence</summary>
+                    <div id="guide-evidence"></div>
+                  </details>
+                  <div id="your-words"></div>
+                  <details id="edit-words">
+                    <summary>Edit your words</summary>
+                    <label for="notes">Your notes for this step</label>
+                    <p class="small">Edits reopen affected steps. Older wording stays in the handoff history.</p>
+                  </details>
+                  <div id="guide-details"></div>
+                  <div class="row" id="draft-actions"></div>
+                </div>
+              </div>
             </div>
-            <aside class="guide-notes">
-              <h3>Your contribution</h3>
-              <div id="your-words"></div>
-              <details id="edit-words">
-                <summary>Edit your words</summary>
-                <label for="notes">Your notes for this step</label>
-                <p class="small">Edits reopen affected steps. Older wording remains in the handoff history.</p>
-              </details>
-              <div id="guide-details"></div>
-            </aside>
           </div>
         </div>
         <div id="manual" hidden>

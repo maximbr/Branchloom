@@ -40,6 +40,7 @@ function conversation() {
     const pilotEnabled = true, pilotAccount = {login:'guest'};
     $('guide-style').value = 'plain';
     $('guide-lens').value = 'people';
+    for (const key of Object.keys(guideBranches)) $('thread-' + key).textContent = key;
     initGuide();
     active = ideaRecord(${JSON.stringify(notes)});
     $('notes').value = stateOf(active).entries.get('imagine').notes;
@@ -157,6 +158,32 @@ test('only the active provider owns the waiting indicator and the next question'
   assert.deepEqual(turns().map(t => t.text), [notes, 'Yes.']);
   assert.equal(done(), 0);
   assert.ok(calls.every(call => call.path === '/api/guide'));
+});
+
+test('side paths preserve a reply and never trigger or accept a guide turn', async () => {
+  const { askGuide, calls, nodes, arrivals, turns, done } = conversation();
+  const first = askGuide();
+  await arrivals[0].promise;
+  nodes['thread-hints'].onclick();
+  assert.equal(nodes['guide-hints'].hidden, false);
+  calls[0].resolve(reply);
+  await first;
+  assert.equal(nodes['guide-hints'].hidden, false);
+  nodes.answer.value = 'Keep my place.';
+  nodes.answer.oninput();
+  nodes['thread-explore'].onclick();
+  assert.equal(nodes['guide-hints'].hidden, true);
+  assert.equal(nodes['thread-explore']['aria-expanded'], 'true');
+  nodes['thread-draft'].onclick();
+  assert.equal(nodes['guide-explore'].hidden, true);
+  assert.equal(nodes['guide-notes'].hidden, false);
+  nodes['guide-panel'].onkeydown({ key: 'Escape' });
+  assert.equal(nodes['guide-panel'].hidden, true);
+  assert.equal(nodes['guide-question'].textContent, reply.question);
+  assert.equal(nodes.answer.value, 'Keep my place.');
+  assert.equal(calls.length, 1);
+  assert.equal(done(), 0);
+  assert.deepEqual(turns().map(t => t.text), [notes]);
 });
 
 test('only GitHub uses the GitHub mark and allowance disclosure', () => {

@@ -186,19 +186,57 @@ def try_examples(page, view, revision):
     return data
 
 
+def guide_branch(page, name):
+    control = page.locator('#thread-' + name)
+    if control.get_attribute('aria-expanded') != 'true':
+        control.click()
+    expect(page.locator('#' + control.get_attribute('aria-controls'))).to_be_visible()
+
+
 def try_idea_paths(page, view, revision, actions):
     idea = page.url
     dialog = page.locator('#modal')
     expect(page.locator('#project-info')).to_contain_text('No repository chosen')
+    expect(page.locator('#guide-panel')).to_be_hidden()
+    expect(page.locator('#journey')).to_be_hidden()
+    expect(page.locator('#work-search')).to_be_hidden()
+    expect(page.locator('#provider-details')).to_be_hidden()
+    page.locator('#guide-provider').click()
+    expect(page.locator('#provider-details')).to_contain_text('AI allowance')
+    page.locator('#guide-provider').press('Escape')
+    expect(page.locator('#provider-details')).to_be_hidden()
+    guide_branch(page, 'draft')
     history = page.locator('#timeline').inner_text()
+    guide_branch(page, 'hints')
+    expect(page.locator('#guide-notes')).to_be_hidden()
+    expect(page.locator('#ask-again')).to_be_visible()
     page.locator('#step-help summary').click()
     expect(page.locator('#step-help blockquote')).to_contain_text('Saturdays')
     expect(page.locator('#step-help li')).to_have_count(2)
     page.locator('#step-help summary').click()
+    guide_branch(page, 'explore')
     page.locator('#work-help summary').click()
     expect(page.locator('#path-tip')).to_be_visible()
     page.locator('#work-help summary').click()
     expect(page.locator('#timeline')).to_have_text(history)
+    # Try two real detours. Neither should send the reply or change the checkpoint.
+    draft = 'Keep my reply while I explore.'
+    page.locator('#answer').fill(draft)
+    page.locator('#work-search').click()
+    dialog.get_by_role('button', name='Back to guide').click()
+    expect(page.locator('#answer')).to_be_focused()
+    expect(page.locator('#guide-panel')).to_be_hidden()
+    guide_branch(page, 'explore')
+    page.locator('#work-designs').click()
+    view('studio')
+    page.locator('#studio').get_by_text('← Back to guide').click()
+    view('work')
+    expect(page.locator('#answer')).to_have_value(draft)
+    expect(page.locator('#guide-question')).to_have_text(REPLY['question'])
+    expect(page.locator('#timeline')).to_have_text(history)
+    expect(page.locator('#guide-panel')).to_be_hidden()
+    page.locator('#answer').fill('')
+    assert actions == ['/api/guide'], actions
     # Stopping after one contribution must not make a second model request.
     if page.locator('#guide-coverage').is_visible():
         page.locator('#coverage-summary').click()
@@ -215,6 +253,7 @@ def try_idea_paths(page, view, revision, actions):
     assert saved_idea['events'][-2]['changes']['credit'] == 'Lee found the full shift.'
     assert saved_idea['events'][-1]['changes']['next'] == 'Check capacity.'
     page.locator('#close').click()
+    guide_branch(page, 'explore')
     page.locator('#work-search').click()
     field = dialog.get_by_label('Search GitHub for public projects')
     expect(field).to_have_value('')
@@ -226,6 +265,7 @@ def try_idea_paths(page, view, revision, actions):
     expect(dialog).to_contain_text('Added · ' + revision[:8])
     page.locator('#close').click()
     expect(page.locator('#source')).to_have_value(re.compile(revision))
+    guide_branch(page, 'explore')
     page.locator('#work-path').click()
     dialog.get_by_role('button', name='Improve a project').click()
     dialog.get_by_role('button', name='Check project').click()
@@ -249,6 +289,7 @@ def try_idea_paths(page, view, revision, actions):
     page.locator('#close').click()
     page.goto(idea)
     expect(page.locator('#project-info')).to_contain_text('No repository chosen')
+    guide_branch(page, 'explore')
     page.locator('#work-path').click()
     dialog.get_by_role('button', name='Start a new project').click()
     expect(dialog.get_by_label('Who should see it?')).to_have_value('private')
@@ -258,6 +299,7 @@ def try_idea_paths(page, view, revision, actions):
     expect(page.locator('#project-info')).to_contain_text('Seed · open-calendar · public')
     page.goto(idea)
     expect(page.locator('#project-info')).to_contain_text('No repository chosen')
+    guide_branch(page, 'explore')
     page.locator('#work-path').click()
     dialog.get_by_role('button', name='Use what exists').click()
     dialog.get_by_label('What fits, and what should someone try next?').fill('Test the Saturday filter.')
@@ -265,14 +307,17 @@ def try_idea_paths(page, view, revision, actions):
     expect(dialog.get_by_label('Next step')).to_have_value(re.compile('Test the Saturday filter'))
     expect(dialog.get_by_label('Next step')).to_have_value(re.compile(revision))
     page.locator('#close').click()
+    guide_branch(page, 'progress')
     page.locator('#journey').get_by_role('button', name='Test').click()
     expect(page.locator('#guide-stage')).to_contain_text('Test')
+    guide_branch(page, 'hints')
     page.locator('#step-help summary').press('Enter')
     expect(page.locator('#step-help blockquote')).to_contain_text('June 8')
     expect(page.locator('#step-help li').first).to_contain_text('Expected and observed')
     view('work')
     expect(page.locator('#journey')).not_to_contain_text('✓ Build')
     # A compatibility check inside Looming must also lead to an actionable choice.
+    guide_branch(page, 'explore')
     page.locator('#work-parts').click()
     view('studio')
     studio = page.locator('#studio')
@@ -442,6 +487,7 @@ def try_living(browser, width, sites, revision):
         page.locator('#modal').get_by_role('button', name='Start a new idea').click()
         expect(page.locator('#work')).to_be_visible()
         expect(page.locator('#source')).to_have_value(re.compile(tip))
+        guide_branch(page, 'explore')
         page.locator('#work-parts').click()
         studio = page.locator('#studio')
         expect(studio).to_contain_text('Pinned at ' + tip[:8])
@@ -461,7 +507,7 @@ def try_living(browser, width, sites, revision):
         result.get_by_role('button', name='Pin to idea').click()
         page.locator('#modal').get_by_role('button', name='My existing idea').click()
         expect(studio).to_contain_text('Pinned at ' + tip[:8])
-        studio.get_by_text('← Return to project').click()
+        studio.get_by_text('← Back to guide').click()
         expect(page).to_have_url(smoke.PILOT + '/#work/garden')
         expect(page.locator('#source')).not_to_have_value(re.compile(tip))
         page.locator('#nav-welcome').click()
@@ -665,6 +711,8 @@ def exercise(browser, width, sites, revision, copilot):
         expect(page.locator('#seed #guide-privacy')).to_contain_text('GitHub AI')
         expect(page.locator('#login-mark')).to_be_hidden()
         expect(page.locator('#seed-options')).to_be_hidden()
+        expect(page.locator('#idea-stage')).to_be_hidden()
+        page.locator('#idea-step').click()
         expect(page.locator('#idea-stage')).to_be_visible()
         page.locator('#thought').fill(NOTES)
         page.locator('#idea-help summary').press('Enter')
@@ -685,7 +733,7 @@ def exercise(browser, width, sites, revision, copilot):
             expect(page.locator('#guide-provider use')).to_have_attribute('href', '#github-mark')
             expect(page.locator('.current-turn .captured-text')).to_have_text(NOTES)
             expect(page.locator('#send-guide')).to_be_disabled()
-            expect(page.locator('#ask-again')).to_be_visible()
+            expect(page.locator('#ask-again')).to_be_hidden()
             expect(page.locator('#guide-dots')).to_be_hidden()
             model.assert_called_once()
             assert model.call_args.args[2] == NOTES
@@ -776,6 +824,7 @@ def exercise(browser, width, sites, revision, copilot):
         page.locator('#file').set_input_files(dict(name='recipe.json', mimeType='application/json', buffer=draft))
         view('work')
         expect(page.locator('#title')).to_have_value('Meal with friends')
+        guide_branch(page, 'explore')
         page.locator('#work-parts').click()
         view('studio')
         expect(page.locator('#studio')).to_contain_text('960 g')
@@ -937,7 +986,11 @@ def exercise(browser, width, sites, revision, copilot):
         expect(page.locator('#keep-guide')).to_be_disabled()
         page.locator('#answer').fill('Compare components first.')
         expect(page.locator('#send-guide')).to_be_enabled()
+        guide_branch(page, 'hints')
         expect(page.locator('#ask-again')).to_be_hidden()
+        page.locator('#resume-guide').press('Escape')
+        expect(page.locator('#answer')).to_be_focused()
+        guide_branch(page, 'draft')
         page.locator('.intent-phrase').first.click()
         expect(page.locator('#captured mark')).to_be_in_viewport()
         page.locator('#jump-latest').click()
@@ -1012,6 +1065,10 @@ def main():
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(executable_path=os.getenv('CHROMIUM_EXECUTABLE'),
                                                  args=['--host-resolver-rules=MAP * ~NOTFOUND'])
+            from automation.review_views import review
+            github.installs = []
+            copilot.rpc.models.list.return_value = auto_catalog(True)
+            review(browser, sites, serve, PagesHandler, PilotHandler)
             for width in (390, 1360):
                 copilot.rpc.models.list.return_value = auto_catalog(True)
                 try_living(browser, width, sites, revision)

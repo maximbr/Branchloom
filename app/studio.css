@@ -60,6 +60,10 @@ html[data-guide="pilot"] #start { display: none; }
 #start-live { color: var(--sea); }
 #offline-link { padding-block: .75rem; }
 #seed-title { letter-spacing: -.03em; line-height: 1.2; font-size: clamp(1.6rem, 3.2vw, 2.1rem); }
+#idea-options, #begin > #peek { padding: 0; margin-block: .45rem; border: 0; }
+#idea-options summary, #begin > #peek summary { font-size: .91rem; color: var(--pine); padding-block: .65rem; min-height: 44px; }
+#setup:has(#idea-options:not([hidden])) #setup-info { display: none; }
+#seed #idea-options { margin-top: .85rem; }
 #start-seed { min-height: 46px; }
 .story-help { max-width: 45em; padding: .8rem 1.15rem; border-radius: var(--radius); background: var(--foam); }
 .story-help p { margin: 0; }
@@ -175,10 +179,26 @@ a.example-card:hover { border-color: var(--sea); text-decoration: none; transfor
 #work-art:not(:empty) { display: block; margin-block: .5rem; }
 #work-tools { margin-top: .6rem; }
 #work-tools button { border-color: var(--rule); }
-#guide-tools { margin: 1rem 0; }
+#work > #work-tools small { display: none; }
+#guide-tools { margin-top: 1rem; }
 #guide-tools #work-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
 #guide-tools button, #journey button.link { min-height: 44px; }
-#guide-tools #work-path, .path-option[aria-pressed=true] { background: var(--foam); border-color: var(--sea); }
+#guide-tools button {
+  position: relative; display: block; text-align: start; line-height: 1.35;
+  padding: .85rem .8rem .85rem 2rem; border-radius: 5px 22px 22px;
+}
+#guide-tools button::before {
+  position: absolute; content: ''; left: .8rem; top: 1.1rem; width: .64rem; height: .64rem;
+  border-radius: 85% 8%; background: #41a997;
+}
+#guide-tools button:nth-child(even)::before { background: #ea975d; transform: rotate(90deg); }
+#guide-tools button small { display: block; color: var(--muted); font-weight: 400; margin-top: .2rem; }
+.path-option[aria-pressed=true] { background: var(--foam); border-color: var(--sea); }
+@media (max-width: 480px) {
+  #guide-tools #work-tools { grid-template-columns: minmax(0, 1fr); gap: .25rem; }
+  #guide-tools button { padding-block: .55rem; border-color: transparent; }
+  #guide-tools button::before { top: .8rem; }
+}
 #ideas a small, .path-option small { display: block; color: var(--muted); font-weight: 400; margin-top: .25rem; }
 .path-option { display: block; text-align: start; padding: .8rem 1rem; border-color: var(--rule); }
 .path-option:hover small { color: inherit; }

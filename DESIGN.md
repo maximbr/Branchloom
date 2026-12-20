@@ -36,7 +36,15 @@ The offline editor starts at `#offline`. It prepares editable text for someone t
 
 Use the expandable **What to include and why** on setup, in the guide and in the manual editor. It should work by touch, click or keyboard. Keep the question visible while help is closed. [design.js](app/design.js) supplies the reason for each step. [learn.js](app/learn.js) reuses the Garden Shifts examples and reads both checks from the [installed process](.branchloom/process.js). Keep explanations and examples out of the contributor's notes, guide requests and exported history.
 
-In the **Loom Guide**, keep the answered question immediately above the contributor’s right-aligned apricot bubble. A short recap connects the last decision to the next question. Give that question the largest type and label the reply box with it. Keep draft wording and evidence available below the composer. Show the entire proposed wording above the question before confirmation. A recap is for display only and stays out of the handoff.
+In the **Loom Guide**, keep the answered question immediately above the contributor's right-aligned apricot bubble. A short recap connects the last decision to the next question. Give that question the largest type and label the reply box with it. Always show the entire proposal and required checks before confirmation. A recap is for display only and stays out of the handoff.
+
+Keep one conversation column at every width. The small knots beside the current step open the six steps. The provider name opens the disclosure. The three buttons on the woven strand open one panel at a time.
+
+- **Hints** holds the current step's example, checks, prompt settings and retry.
+- **Explore** opens public search and project choices when available, Looming and Designs. Preserve the draft and provide a way back to the same question. A change to sources or project context requires fresh review.
+- **My draft** holds the goal, linked phrases, suggested wording, evidence, edits and history.
+
+Opening a panel, closing it with Escape or returning from an unchanged project must never submit an answer or start a model request. Keep the thread artwork decorative. The labeled buttons must work without motion and with a keyboard.
 
 **How it works** makes each reason visible at Overview depth. Its two checks can be opened there and expand automatically at Workflow depth. Link to a particular example with `#learn/test` or any installed stage ID. Purpose and checks should still make sense if someone starts with Test.
 

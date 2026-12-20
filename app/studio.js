@@ -458,7 +458,7 @@ const loomStudio = (() => {
       panel.querySelector('[data-control="tab-' + i + '"]').focus({ preventScroll: true });
       window.scrollTo(0, 0);
     }
-    top.replaceChildren(d.record ? link('← Return to project', '#work/' + d.record) : back(),
+    top.replaceChildren(d.record ? link(guided ? '← Back to guide' : '← Return to project', '#work/' + d.record) : back(),
       button('Make a copy', () => copy(d), 'link'));
     if (!pilotEnabled) top.append(button('Prepare AI brief', () => prepareBrief(d, step === 2)));
     panel.append(tabs, note(viewHelp[step]));

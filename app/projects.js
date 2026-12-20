@@ -32,19 +32,25 @@ function showSetup(page, repo) {
   $('seed').hidden = page === 'branch';
   $('branch').hidden = page !== 'branch';
   $('idea-options').hidden = !idea;
+  if (idea) $('start-seed').after($('idea-options'));
   $('seed-options').hidden = idea;
   $('repo-name').disabled = $('visibility').disabled = idea;
   if (page !== 'branch') {
-    $('seed-title').textContent = idea ? 'What would you like to make easier?' : 'Start an independent project';
+    if (!idea) $('seed-title').textContent = 'Start an independent project';
     $('seed-intro').textContent = idea ?
-      'One sentence is enough. You can start without creating a GitHub project.' :
+      'Start with one sentence. No project needed.' :
       'A Seed starts a new project. Check its name and visibility below. No repository is created yet.';
     const reflectStage = () => {
       const stage = stages.get($('idea-stage').value);
       $('thought-question').textContent = idea ? stage.question : 'What should someone be able to do?';
       $('thought').placeholder = !idea ? 'I want neighbors to find a garden where they can volunteer.' :
         stage.id === 'imagine' ? 'I can only help on Saturdays. Which shifts still have room?' : 'Describe it in your own words.';
-      if (idea) showStepHelp($('idea-help'), stage);
+      if (idea) {
+        $('seed-title').textContent = stage.question;
+        $('idea-step').textContent = stage.name + ' · Change starting step';
+        showStepHelp($('idea-help'), stage);
+      }
+      $('thought-question').className = idea ? 'sr' : '';
     };
     $('idea-stage').onchange = reflectStage;
     reflectStage();

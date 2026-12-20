@@ -57,12 +57,18 @@ function initGuide() {
   $('repo-name').placeholder = 'Suggested from your words';
   $('start-seed').textContent = $('start-branch').textContent = 'Start with the guide';
   $('setup-info').textContent = 'Saved on this device. You decide when to share or make changes on GitHub.';
-  $('guide-form').after($('step-help'));
+  $('hint-help').append($('step-help'));
   $('guide-tools').append($('work-tools'));
+  $('thread-bar').append($('handoff'));
+  $('draft-actions').append($('work-map'), $('vary'));
+  $('guide-notes').append($('project-info'), $('lineage'), $('work-status'));
+  initGuideBranches();
   const provider = guideProviders[guideMode];
   $('guide-privacy').textContent = provider.disclosure;
   if (provider.help) $('guide-privacy').append(' ', $(provider.help).querySelector('a').cloneNode(true));
   $('provider-label').textContent = provider.name;
+  $('guide-provider').setAttribute('aria-label', provider.name + ' · How your words are used');
+  $('peek').ontoggle = () => { if (active) updateButtons(); };
   const mark = $('guide-provider').querySelector('svg');
   if (provider.mark) mark.querySelector('use').setAttribute('href', '#' + provider.mark);
   else mark.remove();
@@ -97,7 +103,10 @@ function initGuide() {
     expandConversation(false);
     focusLatest(true);
   };
-  $('see-earlier').onclick = () => expandConversation($('see-earlier').getAttribute('aria-expanded') !== 'true');
+  $('see-earlier').onclick = () => {
+    showGuideBranch();
+    expandConversation($('see-earlier').getAttribute('aria-expanded') !== 'true');
+  };
   for (const id of ['begin', 'contribute']) $(id).addEventListener('input', refreshPeek);
   for (const id of ['guide-style', 'guide-lens']) $(id).onchange = tweakGuide;
   $('reset-tweaks').onclick = () => {
@@ -105,6 +114,52 @@ function initGuide() {
     $('guide-lens').value = 'people';
     tweakGuide();
   };
+}
+
+// These views share the live form. Reading a hint or opening a tool must not
+// rebuild a turn, discard an unsent reply or start a request.
+const guideBranches = { hints: 'guide-hints', explore: 'guide-explore', draft: 'guide-notes' };
+
+function disclosure(control, panel, open) {
+  $(control).setAttribute('aria-expanded', String(open));
+  $(panel).hidden = !open;
+}
+
+function showGuideBranch(name) {
+  for (const [key, id] of Object.entries(guideBranches))
+    disclosure('thread-' + key, id, key === name);
+  $('guide-panel').hidden = !name;
+  if (!name) return;
+  const button = $('thread-' + name);
+  $('guide-panel-title').textContent = button.textContent.trim();
+  $('guide-panel').scrollIntoView({ block: 'nearest' });
+}
+
+function resumeGuide() {
+  showGuideBranch();
+  (guideRequest ? $('stop-guide') : $('answer')).focus({ preventScroll: true });
+  $('guide-card').scrollIntoView({ block: 'nearest' });
+}
+
+function initGuideBranches() {
+  for (const [key, id] of Object.entries(guideBranches)) {
+    $('thread-' + key).onclick = () => {
+      if (!$(id).hidden) return resumeGuide();
+      showGuideBranch(key);
+    };
+  }
+  $('resume-guide').onclick = resumeGuide;
+  $('guide-branches').onkeydown = $('guide-panel').onkeydown = event => {
+    if (event.key === 'Escape' && !$('guide-panel').hidden && !event.defaultPrevented) resumeGuide();
+  };
+  for (const [control, panel] of [['thread-progress', 'journey'], ['guide-provider', 'provider-details']]) {
+    $(control).onclick = () => disclosure(control, panel, $(panel).hidden);
+    $(control).onkeydown = $(panel).onkeydown = event => {
+      if (event.key !== 'Escape' || $(panel).hidden) return;
+      disclosure(control, panel, false);
+      $(control).focus();
+    };
+  }
 }
 
 function offlineOptions() {
@@ -191,6 +246,10 @@ function suggestionKey() {
 
 function placePeek(page) {
   $(page + '-peek').append($('peek-panel'));
+  $('peek-panel').append($('peek'));
+  if (page === 'seed' && !$('idea-options').hidden) $('idea-options').after($('peek'));
+  if (page === 'work') $('provider-details').append($('guide-privacy'));
+  else $('peek-panel').prepend($('guide-privacy'));
   $('peek-panel').hidden = false;
   refreshPeek();
 }
@@ -238,6 +297,7 @@ function showPending(pending) {
   $('guide-dots').hidden = $('stop-guide').hidden = !pending;
   $('guide-form').hidden = $('guide-response').hidden = pending;
   $('guide-response').setAttribute('aria-busy', String(pending));
+  $('resume-guide').textContent = pending ? 'Back to guide ↑' : 'Back to reply ↑';
   for (const id of ['answer', 'guide-style', 'guide-lens', 'reset-tweaks']) $(id).disabled = pending;
 }
 
@@ -284,6 +344,9 @@ function updateButtons() {
   $('keep-guide').textContent = latest(active).stage === steps.at(-1).id ? 'Confirm and share' : 'Confirm and continue';
   $('finish-here').hidden = !ready || latest(active).stage === steps.at(-1).id;
   $('confirm-tip').hidden = $('finish-here').hidden;
+  $('confirm-tip').textContent = $('peek').open
+    ? 'Continue lets you review the next prompt first. Hand off stops here.'
+    : 'Continue asks the guide again. Hand off stops here.';
   $('finish-here').disabled = $('keep-guide').disabled;
   showPending(thinking);
   $('send-label').textContent = writing || guideTurn ? 'Send reply' : 'Ask the guide';
@@ -324,6 +387,7 @@ function renderConversation(state, reply) {
   const nodes = new Map();
   function reveal(turn, phrase) {
     const item = nodes.get(turn);
+    showGuideBranch();
     if (!$('see-earlier').hidden) expandConversation(true);
     for (const mark of $('captured').querySelectorAll('mark')) mark.replaceWith(mark.textContent);
     const body = item.querySelector('.captured-text');
@@ -415,11 +479,17 @@ function guideContext(text = '', proposal = '', ready = false) {
 
 function showGuide() {
   const state = stateOf(active);
+  showGuideBranch();
+  disclosure('thread-progress', 'journey', false);
+  disclosure('guide-provider', 'provider-details', false);
   $('edit-words').open = false;
   $('journey').replaceChildren();
+  $('thread-knots').replaceChildren();
   for (const step of steps) {
     const node = el('li');
     const done = state.done.has(step.id);
+    const knot = el('i', undefined, step.id === state.stage ? 'here' : done ? 'done' : '');
+    $('thread-knots').append(knot);
     const label = (done ? '✓ ' : '') + step.name;
     if (step.id === state.stage) node.setAttribute('aria-current', 'step');
     if (step.id !== state.stage) {
@@ -458,6 +528,7 @@ function showGuide() {
   $('answer').placeholder = entry?.notes ? 'Add a detail or correction, if you like' : 'Reply in your own words';
   $('observed').checked = false;
   $('guide-stage').textContent = stages.get(state.stage).name;
+  $('hint-line').textContent = stagePurpose[state.stage].split(/(?<=\.) /)[0];
   renderConversation(state);
   if (!guideRequest && !guideTurn) restoreSuggestion(state);
   placePeek('work');
@@ -660,6 +731,7 @@ function confirmGuide(stopHere = false) {
   else {
     focusLatest();
     if ($('peek').open) {
+      showGuideBranch('hints');
       guideStatus('The next prompt is ready to review. Choose Ask the guide when you’re ready.');
     } else if (!$('answer').value.trim()) askGuide();
   }

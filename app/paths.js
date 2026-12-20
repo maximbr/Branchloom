@@ -20,6 +20,14 @@ function currentDraft(record, revision) {
     (temporary || !saved || compareHistory(record, JSON.parse(saved)) === 'same');
 }
 
+function offerGuideReturn(body) {
+  if (!guided) return;
+  body.append(button('Back to guide', () => {
+    $('modal').close();
+    resumeGuide();
+  }, 'link'));
+}
+
 function searchProjects() {
   commitEdit();
   const record = active;
@@ -41,9 +49,10 @@ function searchProjects() {
   const { signal } = controller;
   $('modal').addEventListener('close', () => controller.abort(), { once: true });
   const live = () => form.isConnected && $('modal').open && !signal.aborted;
-  const explain = el('p', 'Search before building to see what you can reuse. Only your search words go to GitHub. Adding a version saves a link to that exact commit and reopens earlier checks. Ask the guide to compare your sources.', 'small');
+  const explain = el('p', 'Only your search words go to GitHub. Adding a version saves its link and reopens earlier checks.', 'small');
   form.append(label, explain, submit, status, results);
   body.append(form);
+  offerGuideReturn(body);
   input.focus();
 
   function card(item) {
@@ -230,4 +239,5 @@ function choosePath(record) {
       }, 'primary'));
   });
   body.append(intro, options, details, message);
+  offerGuideReturn(body);
 }

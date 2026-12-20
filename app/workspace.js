@@ -718,7 +718,7 @@ function showDestination(view, id) {
   } else {
     $('browse-guest').href = '#living' + (currentView.startsWith('#join/') && validRepo(id) ? '/' + id : '');
     $('access-next').textContent = currentView === '#idea' || !currentView ?
-      'Start with one sentence. The guide will ask one question at a time.' :
+      'Start with an idea. No project needed.' :
       currentView.startsWith('#join/') && validRepo(id) ?
       'Return to ' + id + ' after sign-in and choose a version to pin to your idea.' :
       'Start an idea, bring in public work or continue a handoff. Choose what to publish later.';
