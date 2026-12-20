@@ -72,7 +72,7 @@ def guide_access(catalog):
     """Return the evidence for access to the guide, which always requests model='auto'."""
     models = [model for model in catalog.models if not model.utility]
     if not models and catalog.auto is None:
-        raise AccessDenied('Copilot returned no chat models or Auto settings. Try again later or run locally.')
+        raise AccessDenied('GitHub couldn’t confirm AI access for this account. Try again later or work offline.')
 
     def enabled(model):
         return model.policy is None or model.policy.state.value == 'enabled'
@@ -80,7 +80,7 @@ def guide_access(catalog):
     # Auto metadata must never override an explicit model restriction.
     if (any(m.id == 'auto' and not enabled(m) for m in models)
             or (models and not any(enabled(m) for m in models))):
-        raise AccessDenied('Copilot has no enabled model for this guide. Try another Copilot account or run locally.')
+        raise AccessDenied('This account can’t use GitHub AI with the guide. Check your AI settings, try another account or work offline.')
 
     auto = catalog.auto
     if auto is not None:
@@ -88,10 +88,10 @@ def guide_access(catalog):
         # substitute for a disabled, missing or ambiguous provider default.
         defaults = [t for t in auto.tiers if t.id == auto.default_tier and t.id.strip()]
         if len(defaults) != 1:
-            raise AccessDenied('Copilot did not identify a default Auto option. Try again later or run locally.')
+            raise AccessDenied('GitHub couldn’t confirm which AI is available to this account. Try again later or work offline.')
         tier = defaults[0]
         if tier.status.enabled is not True or not (tier.type == 'auto' or tier.fusion_tier):
-            raise AccessDenied('The default Copilot Auto option is unavailable. Try another account or run locally.')
+            raise AccessDenied('GitHub AI can’t choose a model for this account. Check your AI settings, try another account or work offline.')
     return 'models' if models else 'auto'
 
 
@@ -103,9 +103,9 @@ def available(token, login):
         async with runtime_client(token) as client:
             status = await client.get_auth_status()
             if not status.is_authenticated:
-                raise AccessDenied('GitHub signed you in, but Copilot did not accept this sign-in. Try your Copilot account or run locally.')
+                raise AccessDenied('GitHub signed you in, but GitHub AI did not accept this account. Check your AI access or work offline.')
             if status.login and status.login.lower() != login.lower():
-                raise AccessDenied('GitHub and Copilot returned different accounts. Sign in again with the same account.')
+                raise AccessDenied('GitHub sign-in and AI access returned different accounts. Sign in again with the same account.')
             # list_models() drops the separate account-bound Auto metadata.
             return guide_access(await client.rpc.models.list(ModelsListRequest()))
 
@@ -119,7 +119,7 @@ def available(token, login):
     except Exception as exc:
         status = http_status(exc)
         if status in (401, 403):
-            raise AccessDenied('GitHub signed you in, but Copilot denied access to this app. Try another Copilot account or run locally. Repository permissions won’t help.') from None
+            raise AccessDenied('GitHub signed you in, but denied AI access for this app. Check your AI settings or work offline. Changing project permissions won’t help.') from None
         if status == 429:
             raise Busy from None
         raise RuntimeError('Copilot check failed.') from None

@@ -178,7 +178,7 @@ class PilotTests(unittest.TestCase):
         self.assertFalse(self.github.writes)
 
     def test_copilot_outage_and_denial_never_create_a_session(self):
-        cases = [(TimeoutError('private'), 503, 'too long'), (pilot.copilot_guide.Busy(), 429, 'rate limiting'),
+        cases = [(TimeoutError('private'), 503, 'too long'), (pilot.copilot_guide.Busy(), 429, 'too many requests'),
                  (pilot.copilot_guide.AccessDenied('No models available'), 403, 'No models')]
         for error, status, message in cases:
             self.available.side_effect = error
@@ -380,11 +380,11 @@ class CopilotAccessTests(unittest.TestCase):
             status.is_authenticated = True
             for metadata in [None, auto_catalog(True).auto]:
                 client.rpc.models.list.return_value = SimpleNamespace(models=[allowed, blocked], auto=metadata)
-                with self.assertRaisesRegex(pilot.copilot_guide.AccessDenied, 'no enabled model'):
+                with self.assertRaisesRegex(pilot.copilot_guide.AccessDenied, 'can’t use GitHub AI'):
                     check('token', 'ada')
             for models in ([], [SimpleNamespace(utility=True)]):
                 client.rpc.models.list.return_value = SimpleNamespace(models=models, auto=None)
-                with self.assertRaisesRegex(pilot.copilot_guide.AccessDenied, 'no chat models'):
+                with self.assertRaisesRegex(pilot.copilot_guide.AccessDenied, 'couldn’t confirm AI access'):
                     check('token', 'ada')
             client.create_session.assert_not_called()
 

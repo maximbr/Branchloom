@@ -94,7 +94,7 @@ const editTargets = {
   guide: {
     'AI guide and preferences': 'app/guide.js, app/guide-contract.js, app/agent.js',
     'Stage questions and checks': '.branchloom/process.js, .branchloom/manifest.js, PROTOCOL.md',
-    'GitHub and Copilot pilot': 'app/pilot.js, hosted/COPILOT.md, hosted/pilot.py',
+    'GitHub sign-in and AI access': 'app/pilot.js, hosted/COPILOT.md, hosted/pilot.py',
     'Site-wide appearance': 'app/theme.css, app/style.css',
   },
 };

@@ -302,11 +302,18 @@
 #recovery p { margin: 1em 0; }
 #old-drafts pre { white-space: pre-wrap; }
 #signin p:not(.eyebrow) { max-width: 31em; margin: 1em 0; }
+#signin #access-details p { margin: .75rem 0; }
+#access-details strong { color: var(--pine); }
+#signin #access-links, .signin-alternatives { display: flex; flex-wrap: wrap; gap: .7rem 1rem; }
+#signin #access-links { max-width: none; }
+.signin-alternatives { font-size: .93rem; }
+#signin #access-links a, .signin-alternatives a { color: var(--pine); }
 #sign-in-actions { margin-block: 1.35rem; }
 #sign-in-actions #pilot { display: block; border: 0; padding: 0; }
 #sign-in-actions #pilot-user, .paths a:not([href]) .path-arrow { display: none; }
 #sign-in-actions #pilot-note:not(:empty) { color: var(--clay); margin-bottom: .8rem; }
 #sign-in-actions .button, #pilot-login, .ways .button { font-size: 1rem; font-weight: bold; }
+#login-mark { display: flex; }
 [data-path]:not([href]) { cursor: text; background: none; text-decoration: none; }
 body.workspace header nav { gap: 2vw; font-size: clamp(1rem, 1.45vw, 1.38rem); }
 @media (max-width: 900px) {

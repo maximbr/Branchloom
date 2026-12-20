@@ -661,7 +661,7 @@ function initNavigation() {
   $('setup-nav').hidden = pilotEnabled;
   for (const id of ['open-workspace', 'enter-workspace', 'learn-enter', 'start-guide'])
     $(id).href = workspaceLink('#idea');
-  for (const id of ['start-live', 'learn-live']) $(id).href = workspaceLink('#living');
+  for (const id of ['start-live', 'learn-live', 'learn-browse', 'browse-guest']) $(id).href = workspaceLink('#living');
   for (const path of document.querySelectorAll('[data-path]')) path.href = workspaceLink('#' + path.dataset.path);
   if (pilotEnabled) {
     for (const anchor of document.querySelectorAll('a[href="#welcome"], a[href="#offline"], a[href="#about"], a[href^="#learn"]'))
@@ -680,10 +680,11 @@ function initNavigation() {
   } else if (offlineWorkspace) {
     $('nav-studio').textContent = 'Offline';
     $('nav-studio').href = '#offline';
-    $('start-guide').href = workspaceOrigin + '/#idea';
+    for (const id of ['start-guide', 'open-workspace', 'enter-workspace']) $(id).href = workspaceOrigin + '/#idea';
   } else {
     $('nav-studio').textContent = 'The Loom';
     $('nav-studio').href = '#studio';
+    $('guide-entry-note').textContent = 'This workspace uses Cloudflare Workers AI.';
   }
   if (!ready) {
     $('back-home').href = welcomeLink();
@@ -700,7 +701,7 @@ function showDestination(view, id) {
     $('nav-ideas').hidden = !['offline', 'studio', 'ideas'].includes(view);
     if (view !== 'signin') return;
     const liveLink = /^#living(?:\/|$)/.test(currentView);
-    $('access-details').hidden = liveLink;
+    $('access-details').hidden = $('access-links').hidden = $('browse-guest').hidden = liveLink;
     $('access-title').textContent = liveLink ? 'Open the Living Loom' : 'Continue to the workspace';
     $('to-render').textContent = liveLink ? 'View public work →' : 'Continue to sign in →';
     $('access-next').textContent = liveLink ? 'Live projects are on pilot.branchloom.org. Browse public work without signing in.' :
@@ -711,12 +712,13 @@ function showDestination(view, id) {
   $('site-mode').hidden = !live;
   if (live) {
     $('site-label').textContent = 'Live on GitHub · Public view';
-    $('site-hint').textContent = 'Sign in to pin a version or contribute.';
+    $('site-hint').textContent = 'Browse and copy links freely. Saving a version to an idea requires GitHub sign-in and AI access.';
     $('site-action').textContent = 'Sign in to contribute →';
     $('site-action').href = '#join' + (validRepo(id) ? '/' + id : '');
   } else {
+    $('browse-guest').href = '#living' + (currentView.startsWith('#join/') && validRepo(id) ? '/' + id : '');
     $('access-next').textContent = currentView === '#idea' || !currentView ?
-      'Start with one sentence. The guide will ask a follow-up question and help shape a first version.' :
+      'Start with an idea. No project needed.' :
       currentView.startsWith('#join/') && validRepo(id) ?
       'Return to ' + id + ' after sign-in and choose a version to pin to your idea.' :
       'Start an idea, bring in public work or continue a handoff. Choose what to publish later.';

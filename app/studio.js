@@ -324,7 +324,7 @@ const loomStudio = (() => {
       const record = makeRecord(d);
       d.record = record.id;
       save(d);
-      // Pinning opens an idea. Only an explicit question starts Copilot.
+      // Pinning opens an idea. Only an explicit question starts the guide.
       openRecord(record);
     };
     const choices = group('stack', action('Start a new idea', start));
@@ -385,7 +385,7 @@ const loomStudio = (() => {
       view.prepend(designShelf.image(d));
       thumb.append(view);
     }
-    (guided ? $('guide-history') : $('work-tools')).after(thumb);
+    (guided ? $('guide-tools') : $('work-tools')).after(thumb);
   }
 
   function refresh(focus) {
@@ -458,7 +458,7 @@ const loomStudio = (() => {
       panel.querySelector('[data-control="tab-' + i + '"]').focus({ preventScroll: true });
       window.scrollTo(0, 0);
     }
-    top.replaceChildren(d.record ? link('← Return to project', '#work/' + d.record) : back(),
+    top.replaceChildren(d.record ? link(guided ? '← Back to guide' : '← Return to project', '#work/' + d.record) : back(),
       button('Make a copy', () => copy(d), 'link'));
     if (!pilotEnabled) top.append(button('Prepare AI brief', () => prepareBrief(d, step === 2)));
     panel.append(tabs, note(viewHelp[step]));

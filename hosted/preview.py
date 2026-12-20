@@ -20,7 +20,7 @@ def setup_page(site):
     callback = site + '/'
     params = urlencode({
         'name': 'Branchloom Pilot', 'url': callback, 'callback_urls[]': callback,
-        'description': 'Build software together with your own GitHub Copilot allowance. '
+        'description': 'Talk through an idea with a guide using your GitHub AI allowance. '
                        'Choose repositories on GitHub and review each change in Branchloom before publishing.',
         'public': 'true', 'webhook_active': 'false', 'request_oauth_on_install': 'false',
         'setup_url': callback, 'setup_on_update': 'true',

@@ -35,6 +35,10 @@ function intentFragments(turns, reply, stage, title) {
   function add(row, phrase) {
     if (!row || fragments.length >= 4) return;
     let text = phrase.trim();
+    // Keep a short answer and its condition together, even when a provider
+    // suggests a narrower quote like "Hide shifts" or "already full".
+    const answer = row.text.replace(/[.!?]$/, '');
+    if (row !== answers[0] && answer.length <= 48 && !/[.!?\n]/.test(answer)) text = answer;
     // Avoid turning "never upload private data" into a link saying "upload private data".
     const prefix = row.text.slice(0, row.text.indexOf(text)).split(/[.!?,;:\n]/).at(-1);
     const qualifier = prefix.match(/(?:^|\s)((?:never|no|not|without|only|cannot|must|לא|בלי|רק)\s+.*)$/i);

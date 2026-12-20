@@ -1,5 +1,26 @@
 'use strict';
 
+// Presentation only. Use an existing inline SVG path for a provider mark.
+// The trusted runtime selects the provider. Drafts and model output cannot supply artwork or links.
+const guideProviders = {
+  copilot: {
+    name: 'GitHub AI', mark: 'github-mark', help: 'access-links',
+    disclosure: 'GitHub AI reads your draft and project context and uses your AI allowance. Leave out secrets.',
+  },
+  browser: {
+    name: 'Browser AI · on this device',
+    disclosure: 'Your browser’s AI reads this contribution on your device. A compatible browser and a model download may be needed.',
+  },
+  hosted: {
+    name: 'Cloudflare Workers AI',
+    disclosure: 'Your replies and current contribution go to Cloudflare Workers AI when you ask or continue. Leave out private details.',
+  },
+  ollama: {
+    name: 'Ollama · on this computer',
+    disclosure: 'Your contribution goes to the selected Ollama model on this computer.',
+  },
+};
+
 // Edit this file and reload index.html. Local presentation only. See DESIGN.md.
 // Order arrays to reorder the view. Stage IDs refer to .branchloom/process.js.
 const design = {

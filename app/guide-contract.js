@@ -14,10 +14,12 @@ const guideContract = (() => {
     continuity: 'Pay particular attention to behavior that must stay the same.',
   };
   const fields = { proposal: 3200, question: 420, gap: 500, action: 420, quote1: 600, quote2: 600 };
+  // Recaps explain the current question. They never supply evidence or wording for approval.
+  const replyKeys = [...Object.keys(fields), 'phrases', 'recap'];
   const schema = {
     type: 'object',
-    properties: Object.fromEntries([...Object.keys(fields), 'phrases'].map(key => [key, { type: 'string' }])),
-    required: [...Object.keys(fields), 'phrases'],
+    properties: Object.fromEntries(replyKeys.map(key => [key, { type: 'string' }])),
+    required: replyKeys,
     additionalProperties: false,
   };
 
@@ -57,10 +59,11 @@ const guideContract = (() => {
       'Use context to avoid asking for known details. Only current notes can support a check. A plan or AI suggestion is never an observed result.',
       'When this step is new, use the confirmed work to suggest a small starting point. Help a beginner answer without knowing Git or coding terminology.',
       'An earlier suggestion is only context. Resolve short replies against the previous question. Treat later corrections as superseding earlier statements.',
+      'In recap, connect the latest answer or correction to the goal in one short sentence under 160 characters. Say what it changes or what remains open. Use only supplied facts. Skip greetings, praise, labels and questions. If the conversation is just starting, set up the first decision.',
       'For quote1 and quote2 give short exact excerpts of current notes supporting the corresponding checks. Use empty strings when missing.',
-      'In proposal, concisely restate what you understood or draft a useful piece of work. Mention uncertainty honestly. Never invent evidence or agreement.',
+      'In proposal, draft the complete wording the person could confirm for this step. Keep it separate from the conversational recap. Mention uncertainty honestly. Never invent evidence or agreement.',
       'In gap name the most important missing fact. Leave it empty only when both checks are satisfied.',
-      'In question ask one relevant, easy follow-up for that gap, or ask whether the proposal is accurate if ready. Never ask a list.',
+      'In question, ask one short follow-up about the gap, or ask whether the proposal is accurate if ready. Keep the question in this field only. Never ask a list or repeat an answered question.',
       'In action suggest one practical next action. Provide plain text in each field. Return only a JSON object matching this schema.',
       JSON.stringify(schema),
       styles[input.style],
@@ -77,13 +80,16 @@ const guideContract = (() => {
   function check(raw, notes) {
     const value = typeof raw === 'string' ? JSON.parse(raw) : raw;
     const keys = Object.keys(fields);
-    if (value && Object.hasOwn(value, 'phrases')) keys.push('phrases');
+    // Local models, earlier providers and saved replies may omit these presentation fields.
+    for (const key of ['phrases', 'recap']) if (value && Object.hasOwn(value, key)) keys.push(key);
     if (!exactKeys(value, keys) ||
+        (keys.includes('recap') && typeof value.recap !== 'string') ||
         (keys.includes('phrases') && (typeof value.phrases !== 'string' || value.phrases.length > 320)) ||
         Object.entries(fields).some(([k, max]) => typeof value[k] !== 'string' || value[k].length > max) ||
         !value.proposal.trim() || !value.question.trim() || !value.action.trim())
       throw Error('Incomplete guide reply.');
     const reply = Object.fromEntries(Object.entries(value).map(([key, text]) => [key, text.trim()]));
+    if (reply.recap && (reply.recap.length > 200 || /[\r\n?؟？]/.test(reply.recap))) reply.recap = '';
     if (reply.phrases) reply.phrases = reply.phrases.split('\n').map(s => s.trim())
       .filter(s => s.length <= 48 && /[\p{L}\p{N}]/u.test(s) && notes.includes(s)).slice(0, 4).join('\n');
     for (const key of ['quote1', 'quote2']) {

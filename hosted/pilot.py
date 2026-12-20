@@ -162,21 +162,21 @@ class Pilot:
     def login(self, data):
         user, token, token_deadline = self.authenticate(data, self.site)
         if not self.guide.acquire(blocking=False):
-            raise Problem(429, 'Copilot is busy. Please try signing in again shortly.')
+            raise Problem(429, 'The guide is busy. Please try signing in again shortly.')
         try:
             try:
                 access = copilot_guide.available(token, user['login'])
             except copilot_guide.AccessDenied as exc:
                 raise Problem(403, str(exc)) from None
             except copilot_guide.Busy:
-                raise Problem(429, 'Copilot is rate limiting requests. Wait a few minutes and sign in again.') from None
+                raise Problem(429, 'GitHub AI has received too many requests. Wait a few minutes and sign in again.') from None
             except TimeoutError:
-                raise Problem(503, 'Copilot took too long to respond. Try signing in again shortly.') from None
+                raise Problem(503, 'GitHub AI took too long to respond. Try signing in again shortly.') from None
             except Exception:
                 # SDK errors can include private account details.
-                raise Problem(503, 'Could not verify GitHub Copilot. Check your access and try again, or run locally.') from None
+                raise Problem(503, 'Could not verify GitHub AI access. Try again later or work offline.') from None
             if access not in ('models', 'auto'):
-                raise Problem(403, 'GitHub Copilot access is required. Try a GitHub account with Copilot or run locally.')
+                raise Problem(403, 'The guide needs GitHub AI access. Check your account or work offline.')
         finally:
             self.guide.release()
         key = secrets.token_urlsafe(32)
@@ -200,7 +200,7 @@ class Pilot:
                 return copilot_guide.reply(session.token, prompt, data['input']['notes'])
             except Exception:
                 # SDK errors and provider responses may contain project or account details.
-                raise Problem(502, 'Copilot could not return a usable answer. Check Copilot access and usage, then try again.') from None
+                raise Problem(502, 'GitHub AI couldn’t answer. Check your AI access and remaining allowance, then try again.') from None
         finally:
             self.guide.release()
 
