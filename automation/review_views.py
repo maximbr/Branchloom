@@ -57,6 +57,7 @@ def example(browser, sites, version, width):
             args = {}
             if end:
                 box = page.locator(end).bounding_box()
+                args['full_page'] = True
                 args['clip'] = dict(x=0, y=0, width=width, height=round(box['y'] + box['height'] + 8))
             kind = 'jpeg' if label in ('welcome', 'access') else 'png'
             if kind == 'jpeg':
@@ -115,6 +116,7 @@ def example(browser, sites, version, width):
         capture('dialogue')
         if version == 'after':
             expect(page.locator('.current-turn .captured-text')).to_have_text(ANSWER)
+            expect(page.locator('.intent-phrase').last).to_have_text(ANSWER.rstrip('.'))
             expect(page.locator('#guide-reply')).to_contain_text('empty calendar')
             expect(page.locator('#guide-dots')).to_be_hidden()
             expect(page.locator('#guide-question')).to_be_in_viewport()

@@ -424,6 +424,15 @@ test('an example cannot silently replace the project goal even with two exact qu
   assert.equal(api.titleOf(api.stateOf(record)), 'My main goal');
 });
 
+test('intent links keep a short reply with its condition, with or without provider phrases', () => {
+  const goal = { stage: 'imagine', order: 0, text: 'Find open shifts.' };
+  const answer = { stage: 'imagine', order: 1, text: 'Hide shifts that are already full.' };
+  for (const reply of [undefined, { phrases: 'Hide shifts\nalready full' }]) {
+    const links = api.intentFragments([goal, answer], reply, 'imagine', goal.text);
+    assert.deepEqual(links, [{ row: answer, text: 'Hide shifts that are already full' }]);
+  }
+});
+
 test('mobile answers replay once, retain the question and drop superseded details', () => {
   const record = seed();
   const text = 'Never upload private data. Limit each shift to 3 people.';
