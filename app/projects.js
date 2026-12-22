@@ -326,6 +326,31 @@ function agentSetup(record) {
   ].join('\n\n');
 }
 
+// A separate, explicit action after a successful reviewed publication.
+function continueWithAgent(saved, compact = false) {
+  const section = el('details');
+  const text = Continuation.prompt(saved);
+  const launcher = el('div');
+  section.append(
+    el('summary', compact ? 'See instructions or open Copilot desktop' : 'Build with my coding agent'),
+    el('p', 'Give your agent access to this copy. Check the starting version, then ask for a result you can try.'),
+    el('pre', text),
+    ...(compact ? [] : [button('Copy next action', () => copyText(text, section))]),
+    el('p', 'The Copilot desktop link shares this prompt, project, branch and commit with GitHub in a URL. ' +
+      'It can appear in browser history. For sensitive work, use Copy next action in an approved workspace.', 'small'),
+    launcher,
+  );
+  launcher.append(button('Prepare Copilot link', () => {
+    const open = link('Open GitHub Copilot desktop', Continuation.copilot(saved));
+    open.target = '_blank';
+    open.rel = 'noopener noreferrer';
+    open.referrerPolicy = 'no-referrer';
+    launcher.replaceChildren(open);
+    open.focus();
+  }));
+  return section;
+}
+
 async function previewGitHub(record, panel) {
   const snapshot = structuredClone(record);
   const status = el('p', 'Checking your account and repository…', 'small');
@@ -353,6 +378,22 @@ async function previewGitHub(record, panel) {
           links.append(button('Copy invitation', () => copyText(startUrl, panel)));
         }
         panel.replaceChildren(el('p', result.message), links);
+        // A missing receipt or older publisher must never turn a successful push into a retry.
+        if (validSha(result.commit) && plan.branch === branchName(snapshot)) {
+          try {
+            const saved = Continuation.receipt({
+              repository: plan.repo, contribution: snapshot.id, branch: plan.branch,
+              visibility: plan.visibility, commit: result.commit,
+            });
+            if (pilotEnabled) {
+              returnDesk.keep(saved);
+              panel.append(link('Try returned versions in My work →', '#returns/' + snapshot.id));
+            }
+            panel.append(continueWithAgent(saved));
+          } catch {
+            panel.append(el('p', 'Use View branch to check the saved revision before resuming in your editor.'));
+          }
+        }
       } catch (error) {
         failed(error, true);
       }

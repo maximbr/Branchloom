@@ -8,6 +8,15 @@
 
 **Inviting someone?** Share [https://www.branchloom.org/](https://www.branchloom.org/) or use **Copy welcome link** on Welcome. The invitation shows three examples and leaves your drafts and account details out. To show a project’s latest public changes, use **Copy Loom link** there instead.
 
+## Try it before signing in
+
+- **[Improve an open-source app](https://www.branchloom.org/#try/improve)**. Start with Branchloom itself. Compare standard text, larger text and Hebrew on Welcome. Keep a preference on this device or ask for a change across the whole site.
+- **[Make an app others can improve](https://www.branchloom.org/#try/create)**. Change a recipe for two into a shopping list for five. Edit the ingredients and download the working HTML with its source and credits. You can also [practice cards](https://www.branchloom.org/#try/cards) or [find a volunteer shift](https://www.branchloom.org/#try/garden).
+
+Choose **Use my coding agent** to describe a custom version and one way you’ll test it. Enter your own details on the pilot. Only the example name travels in the link. Sign in with GitHub, check what will be saved, and approve the destination separately. The pilot can save a starting branch without using your GitHub AI allowance. You need a coding tool with repository access to implement a custom request.
+
+For an existing public app, inspect the source license, notices and assets before confirming permission. A public fork exposes the request and its history. Branchloom projects and [selected open-source repositories](PROTOCOL.md#repository-compatibility) are supported. If the source is closed or permission is unclear, [describe your task and start independently](https://pilot.branchloom.org/#make/new). New projects default to private. Choose a license before inviting reuse. A public GitHub record can be useful later even if nobody joins today.
+
 ## Try the Loom
 
 **[Start with the guide →](https://pilot.branchloom.org/#idea)** Sign in once with a GitHub account that has AI access. The check sends no prompt. Choose **Ask the guide** to send your idea and project context to GitHub AI. Replies use your account’s AI allowance. You can start without connecting a project.
@@ -27,6 +36,14 @@ Under **What are you bringing?**, choose the kind of help you can offer. Open **
 Just looking around? [Welcome](https://www.branchloom.org/) illustrates three possibilities. [Browse public work](https://pilot.branchloom.org/#living) without signing in. Working in another editor? Push public changes there and share the project Loom link.
 
 **Help test the experiment.** Give someone your file or link and five minutes. Can they explain the goal, try it, add one thing and pass it on with credit? See the [participant test](EXPERIMENT.md), [founding intent](INTENT.md) and [architecture](ARCHITECTURE.md).
+
+## Build from your saved version
+
+After saving, open [My work](https://pilot.branchloom.org/#returns). If using the guide, you can also expand **Build with my coding agent** after a reviewed save. Check the project and starting commit in the prompt. Use **Copy next action** for a coding agent with access to that repository. For GitHub Copilot desktop, **Prepare Copilot link** shows a separate launcher. Its URL includes the standard prompt, project, branch and commit. Keep sensitive project references out of links.
+
+Review your agent’s changes and test results before approving a push. Return to **My work** with the same account. If the agent used a new branch, select it or paste the result branch or commit link. From a new device, use the saved contribution file permalink to restore the starting point.
+
+**Try this version** opens a [standalone HTML preview](PROTOCOL.md#trying-a-returned-version) from the checked commit. Use sample data and open only trusted work. For a service or native app this can be one interactive part of the change. Follow the agent’s run instructions to check the full system. Mark what worked on this device or copy a follow-up request. These are local observations. Publication, pull requests and acceptance are separate decisions.
 
 ## The Living Loom
 
@@ -60,7 +77,7 @@ Open `index.html` in a local checkout. In the footer, choose **Customize this vi
 
 **Welcome**, **About**, **How it works** and the offline editor use the static site. The public Living Loom reads live GitHub data on the pilot. **Branchloom on GitHub** opens the [project repository](https://github.com/maximbr/Branchloom).
 
-The online workspace checks GitHub AI access before opening Explorer, the contribution map, project setup and the guide. GitHub calls this service **GitHub Copilot** in [account settings](https://github.com/settings/copilot/features). The guide can suggest text and ask questions. It cannot run code or publish changes. [Learn how GitHub AI agents work](https://docs.github.com/en/copilot/concepts/agent-capabilities/about-agents/about-github-copilot-agents).
+Signing in through the guide checks GitHub AI access up front. If you signed in for a personal agent, the pilot checks that access only when you ask the guide. GitHub calls this service **GitHub Copilot** in [account settings](https://github.com/settings/copilot/features). The guide can suggest text and ask questions. It cannot run code or publish changes. [Learn how GitHub AI agents work](https://docs.github.com/en/copilot/concepts/agent-capabilities/about-agents/about-github-copilot-agents).
 
 Explore and draft before installing anything. When you need repository access, choose **Choose repositories on GitHub**. Select your personal account and only the repositories you need. Return to Branchloom to review and approve any write. [How sign-in and data sharing work](hosted/COPILOT.md#sign-in-and-eligibility).
 
@@ -112,7 +129,7 @@ The online guide shows **GitHub AI** beside its replies. The table below uses th
 | Where | Guidance and GitHub access |
 | --- | --- |
 | [Public site](https://www.branchloom.org/) | See three illustrated examples and the offline brief without signing in. |
-| [Online workspace](hosted/COPILOT.md) | Sign in with GitHub and use your own Copilot allowance. Repository access depends on the app installation. |
+| [Online workspace](hosted/COPILOT.md) | Sign in with GitHub. The optional guide uses your Copilot allowance. Repository access depends on the app installation. |
 | [Downloaded copy](https://github.com/maximbr/Branchloom/archive/refs/heads/main.zip) | Unzip and open `index.html`. Choose Off, Optional or guided browser AI in **AI settings**. Draft and exchange files offline. |
 | [Local app](http://127.0.0.1:8765/) | Run `python local.py` with Python 3.10+. Sign in with `gh auth login` for private project lookup and reviewed GitHub writes. Also supports Ollama and connected agents. |
 | [Separate Worker deployment](hosted/README.md) | A self-hosted alternative using Cloudflare Workers AI. Use the local publisher or a connected agent for GitHub writes. |

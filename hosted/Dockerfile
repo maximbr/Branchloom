@@ -17,7 +17,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY --from=checks /srv/hosted/dist/*.mjs hosted/dist/
 COPY --from=checks /srv/hosted/dist/site/ hosted/dist/site/
 COPY --from=checks /srv/.branchloom/ .branchloom/
-COPY hosted/verify.mjs hosted/copilot_guide.py hosted/pilot.py hosted/preview.py hosted/
+COPY hosted/verify.mjs hosted/copilot_guide.py hosted/pilot.py hosted/preview.py hosted/returns.py hosted/
 COPY publish.py ./
 USER pilot
 ENV HOME=/home/pilot PORT=8080

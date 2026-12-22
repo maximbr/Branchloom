@@ -1,0 +1,673 @@
+'use strict';
+
+// Only predefined example names cross from Welcome to the pilot. All personal text is entered
+// in the pilot tab, reviewed locally and explicitly sent to the GitHub publisher.
+const journeyUI = (() => {
+  const presets = {
+    readable: [
+      'Make Welcome easier to read',
+      'Let me adjust text size and line spacing separately across Welcome and the examples. Remember my settings.',
+      'At the largest size on a phone both choices are readable without sideways scrolling. Reset restores the original layout.',
+    ],
+    language: [
+      'A bilingual welcome',
+      'Let me switch the whole welcome experience between English and Hebrew, including the examples.',
+      'Both starting options read right to left in Hebrew. Changing back to English keeps the current example.',
+    ],
+    other: ['Improve another open-source app', '', ''],
+    create: [
+      'Dinner for five',
+      'Build an editable recipe scaler with a shopping list. Start with a chickpea salad for two.',
+      '240 g of chickpeas becomes 600 g for five. Returning to two restores 240 g and preserves my checks.',
+      'dinner-for-five',
+    ],
+    cards: [
+      'Practice what I missed',
+      'Build a study app where I can enter my own cards and retry the questions I missed.',
+      'After one right and one wrong answer, retry only the missed card. A perfect round finishes immediately.',
+      'practice-cards',
+    ],
+    garden: [
+      'Find a shift',
+      'Help volunteers see open Saturday shifts. Let the organizer edit the sample schedule locally.',
+      'Hide full shifts. If none are open, say so and let me return to the full list.',
+      'open-shifts',
+    ],
+    new: ['Make a new app', '', '', ''],
+  };
+  const makeURL = (key) => workspaceOrigin + '/#make/' + key;
+  const box = (style, ...children) => {
+    const node = el('div', undefined, style);
+    node.append(...children);
+    return node;
+  };
+  const anchor = (name, url, style = 'button') => {
+    const a = link(name, url);
+    a.className = style;
+    return a;
+  };
+  const hint = (text) => el('p', text, 'small');
+  function discover(title, ...children) {
+    const item = el('details');
+    item.append(el('summary', title), box('stack tight', ...children));
+    return item;
+  }
+  const field = (text, node, style) => {
+    const label = el('label', undefined, style);
+    if (style === 'inline') label.append(node, text);
+    else label.append(text, node);
+    return label;
+  };
+  function input(value, limit, rows) {
+    const node = el(rows ? 'textarea' : 'input');
+    if (rows) node.rows = rows;
+    node.maxLength = limit;
+    node.value = value || '';
+    node.dir = 'auto';
+    return node;
+  }
+  function check(text) {
+    const node = el('input');
+    node.type = 'checkbox';
+    return { node, label: field(text, node, 'inline') };
+  }
+
+  const original = new Map();
+  const reading = 'branchloom:reading:1';
+  function welcome() {
+    let setting = '';
+    try {
+      setting = localStorage.getItem(reading);
+    } catch {}
+    const he = setting === 'he',
+      large = setting === 'large';
+    const hero = $('grove');
+    hero.dir = he ? 'rtl' : 'ltr';
+    hero.lang = he ? 'he' : 'en';
+    hero.classList.toggle('large', large);
+    const translated = {
+      'grove-kicker': 'ניסוי ביצירת תוכנה חופשית יחד',
+      'grove-title': 'תוכנה שעובדת בשבילך.',
+      'grove-intro': 'אפשר לנסות שינוי כאן ולשמור אותו לעצמך. לפיתוח גרסה משלך אפשר להיעזר בסוכן תכנות אישי.',
+      'improve-title': 'לשפר יישום קוד פתוח קיים',
+      'improve-hint': 'להתחיל בשינוי התצוגה של העמוד הזה.',
+      'create-title': 'ליצור יישום שאחרים יוכלו לשפר',
+      'create-hint': 'להפוך מתכון לשניים לרשימת קניות לחמישה.',
+      'grove-note': 'אפשר לנסות בלי חשבון ובלי לכתוב קוד. המשך האתר באנגלית.',
+    };
+    for (const [id, text] of Object.entries(translated)) {
+      const node = $(id);
+      if (!original.has(id)) original.set(id, node.cloneNode(true));
+      if (he) node.textContent = text;
+      else node.replaceChildren(...original.get(id).cloneNode(true).childNodes);
+    }
+    const reset = $('reset-reading');
+    reset.hidden = !he && !large;
+    reset.replaceChildren(
+      button(he ? 'English' : 'Restore standard text', () => {
+        try {
+          localStorage.removeItem(reading);
+        } catch {}
+        welcome();
+      }),
+    );
+  }
+  function readingTrial(target) {
+    const live = box('grove stack');
+    const save = button(
+      'Use this on Welcome',
+      () => {
+        try {
+          localStorage.setItem(reading, selected);
+          location.hash = '#welcome';
+        } catch {
+          notify('Storage is off. You can still try the change on this screen.');
+        }
+      },
+      'primary',
+    );
+    const build = anchor('Use my coding agent →', makeURL('readable'));
+    let selected = 'large';
+    const large = button('Larger text', () => draw('large'));
+    const he = button('עברית', () => draw('he'));
+    he.lang = 'he';
+    const normal = button('Original', () => draw('normal'));
+    const draw = (choice) => {
+      selected = choice;
+      const rtl = choice === 'he';
+      live.lang = rtl ? 'he' : 'en';
+      live.dir = rtl ? 'rtl' : 'ltr';
+      live.classList.toggle('large', choice === 'large');
+      for (const [b, name] of [
+        [large, 'large'],
+        [he, 'he'],
+        [normal, 'normal'],
+      ])
+        b.setAttribute('aria-pressed', String(choice === name));
+      save.hidden = choice === 'normal';
+      build.href = makeURL(rtl ? 'language' : 'readable');
+      live.replaceChildren(
+        el('h2', rtl ? 'תוכנה שעובדת בשבילך.' : 'Make software work for you.'),
+        el('p', rtl ? 'אפשר לנסות שינוי כאן ולשמור אותו לעצמך.' : 'Try a change here and keep it for yourself.'),
+        el('strong', rtl ? 'לשפר יישום קוד פתוח קיים' : 'Improve an open-source app'),
+        el('strong', rtl ? 'ליצור יישום שאחרים יוכלו לשפר' : 'Make an app others can improve'),
+      );
+    };
+    live.setAttribute('aria-live', 'polite');
+    draw(selected);
+    target.append(
+      box(
+        'spread',
+        box(
+          'stack',
+          el('p', 'Improve an open-source app', 'eyebrow'),
+          el('h1', 'Start with this page.'),
+          el(
+            'p',
+            'Read the same invitation in larger type or in Hebrew. Keep the version that works for you on this device.',
+            'lead',
+          ),
+          hint('This preference changes the Welcome introduction only. The rest of the site stays in English.'),
+          box('row buttons', save, build),
+          anchor('I want to change something else →', makeURL('other'), 'text-link'),
+          discover(
+            'What if my app is closed source?',
+            el(
+              'p',
+              'Work from an open-source project whose license lets you make the change. If the source is closed or the terms are unclear, describe your task and build independently.',
+            ),
+            anchor('Start an independent app', makeURL('new')),
+          ),
+        ),
+        box(
+          'stack panel demo',
+          box('row', large, he, normal),
+          live,
+          hint('Compare the two choices before you decide.'),
+        ),
+      ),
+    );
+  }
+
+  let recipe;
+  function appTrial(target, key) {
+    const panel = box('demo stack');
+    const task = presets[key];
+    const tools = box('row buttons');
+    const transfer = box('stack tight');
+    function offerCopy(label, sample) {
+      const copied = box('stack tight');
+      transfer.replaceChildren(
+        discover(
+          label,
+          hint(
+            'Copy these details, then paste them into your request on the next screen. Remove any personal information before saving.',
+          ),
+          el('pre', sample),
+          button('Copy example details', () => copyText(sample, copied)),
+          copied,
+        ),
+      );
+    }
+    if (key === 'create') {
+      recipe ??= {
+        name: 'Chickpea salad',
+        count: 5,
+        base: 2,
+        bought: [],
+        items: loomExamples.amounts(loomExamples.initial('recipe')).map(([name, n, unit]) => [name, n, unit]),
+      };
+      const shareRecipe = () =>
+        offerCopy(
+          'Include my recipe in the request',
+          recipe.name +
+            ' for ' +
+            recipe.base +
+            '. Scale to ' +
+            recipe.count +
+            '.\n' +
+            recipe.items.map(([name, amount, unit]) => amount + ' ' + unit + ' ' + name).join('\n'),
+        );
+      kitchen(panel, recipe, shareRecipe);
+      shareRecipe();
+      tools.append(
+        button(
+          'Download my app',
+          () => {
+            const url = URL.createObjectURL(new Blob([portable(recipe)], { type: 'text/html' }));
+            const a = link('', url);
+            a.download = 'My-Recipe.html';
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 30000);
+          },
+          'primary',
+        ),
+      );
+    } else {
+      const model = loomExamples.initial(key),
+        ui = {};
+      model.parts = [...loomExamples.catalog[key].mix];
+      if (key === 'cards') model.parts[3] = false;
+      const render = (id) => {
+        panel.replaceChildren(loomExamples.render(model, ui, render));
+        if (model.questions.length)
+          offerCopy('Include my cards in the request', model.questions.map((pair) => pair.join(' → ')).join('\n'));
+        const control = id && panel.querySelector('[data-control="' + id + '"]');
+        if (control) control.focus({ preventScroll: true });
+      };
+      render();
+    }
+    tools.append(anchor('Use my coding agent →', makeURL(key), key === 'create' ? 'button' : 'button primary'));
+    const intro =
+      key === 'create'
+        ? 'Change the servings, edit the ingredients and check off what you’ve bought.'
+        : key === 'cards'
+          ? 'Add a question. Miss one, then give it another go.'
+          : 'Try the filter, then fill every shift. This example uses practice dates and makes no bookings.';
+    target.append(
+      box(
+        'spread',
+        box(
+          'stack',
+          el('p', 'Make an app others can improve', 'eyebrow'),
+          el('h1', task[0]),
+          el('p', intro, 'lead'),
+          tools,
+          hint(
+            key === 'create'
+              ? 'The download includes your recipe and an editor. Shopping checks reset on reopening. Share the file so someone else can make a copy.'
+              : 'Practice changes last for this visit. For a version to keep, build with your agent.',
+          ),
+          hint(
+            'Your coding agent starts with the example request. Personal edits stay here unless you add them to your request.',
+          ),
+          transfer,
+          anchor('I have my own idea →', makeURL('new'), 'text-link'),
+          box(
+            'row',
+            ...['create', 'cards', 'garden']
+              .filter((name) => name !== key)
+              .map((name) => anchor(presets[name][0], '#try/' + name)),
+          ),
+        ),
+        panel,
+      ),
+    );
+  }
+
+  // A tab-scoped draft survives the OAuth redirect. Signed-in drafts are kept separate by account.
+  function draftSession(key) {
+    const guest = 'branchloom:request:' + key;
+    const name = accountPrefix + guest;
+    let draft = {};
+    try {
+      if (pilotAccount && sessionStorage.getItem(guest)) {
+        sessionStorage.setItem(name, sessionStorage.getItem(guest));
+        sessionStorage.removeItem(guest);
+      }
+      draft = JSON.parse(sessionStorage.getItem(name)) || {};
+    } catch {}
+    return {
+      draft,
+      store(value) {
+        try {
+          sessionStorage.setItem(name, JSON.stringify(value));
+          return true;
+        } catch {
+          return false;
+        }
+      },
+      forget() {
+        try {
+          sessionStorage.removeItem(name);
+        } catch {}
+      },
+    };
+  }
+
+  function prepare(target, key) {
+    const [title, initialGoal, initialTest, seedName] = presets[key];
+    const fork = seedName === undefined;
+    const { draft, store, forget } = draftSession(key);
+    const goal = input(draft.goal ?? initialGoal, 4000, 3);
+    const test = input(draft.test ?? initialTest, 1200, 3);
+    goal.placeholder = 'Describe a task and who needs it.';
+    test.placeholder = 'What should happen? What if something is missing?';
+    const destination = input(
+      draft.destination ?? (key === 'other' ? '' : fork ? project.origin : seedName),
+      fork ? 170 : 100,
+    );
+    destination.dir = 'ltr';
+    destination.placeholder = fork ? 'owner/repository' : 'my-first-app';
+    const credit = input(draft.credit, 140);
+    credit.placeholder = 'Name or handle and your contribution';
+    const visibility = el('select');
+    visibility.add(new Option('Private · only authorized people and tools', 'private'));
+    visibility.add(new Option('Public · anyone can see the history', 'public'));
+    visibility.value = draft.visibility === 'public' ? 'public' : 'private';
+    const permission = check('I checked the source license and can reuse it with credit.');
+    const confirm = check('This describes my goal and how to check it.');
+    const message = el('p', undefined, 'error');
+    message.setAttribute('role', 'status');
+    const status = box('stack tight');
+    const license = el('div');
+    const details = box('stack tight');
+    const step = el('p', undefined, 'small');
+    const changes = box(
+      'stack',
+      field(fork ? 'Open-source project on GitHub' : 'Project name on GitHub', destination),
+      fork ? license : field('Who can see it?', visibility),
+      step,
+    );
+    if (fork) changes.append(permission.label);
+    changes.append(field('Credit (optional)', credit));
+    const controls = box(
+      'stack',
+      field('What do you want to change or make?', goal),
+      field('How will you check it?', test),
+      changes,
+    );
+    const values = () => ({
+      goal: goal.value,
+      test: test.value,
+      destination: destination.value,
+      credit: credit.value,
+      visibility: visibility.value,
+    });
+    const stateKey = () => JSON.stringify([values(), confirm.node.checked, permission.node.checked]);
+    let generation = 0;
+    const local = box('stack tight');
+    function invalidate() {
+      generation++;
+      local.replaceChildren();
+      message.textContent = '';
+      status.replaceChildren();
+      if (fork) {
+        let repo;
+        try {
+          repo = parseAddress(destination.value);
+        } catch {}
+        license.replaceChildren();
+        if (validRepo(repo)) {
+          const source = anchor(
+            repo === project.origin ? 'Branchloom · MIT license ↗' : 'Inspect the project and license ↗',
+            'https://github.com/' + repo + (repo === project.origin ? '/blob/main/LICENSE' : ''),
+            'text-link',
+          );
+          source.target = '_blank';
+          source.rel = 'noopener noreferrer';
+          license.append(source);
+        }
+      }
+      step.textContent =
+        fork || visibility.value === 'public'
+          ? 'Public on GitHub. Anyone can see your request, credit and future changes. A reply or merge is up to others.' +
+            (fork ? '' : ' Choose an open license with your agent before inviting reuse.')
+          : 'Starts private. Choose a license and review the full history before making this work public.';
+    }
+    invalidate();
+    controls.oninput = (e) => {
+      if (e.target === destination) permission.node.checked = false;
+      confirm.node.checked = false;
+      invalidate();
+      store(values());
+    };
+    confirm.node.onchange = invalidate;
+    const localTask = button('Prepare a local request', () => {
+      if (!goal.value.trim() || !test.value.trim()) {
+        message.textContent = 'Include both a goal and a way to test it.';
+        return;
+      }
+      let start = 'Create a new independent app locally.';
+      if (fork) {
+        let repo;
+        try {
+          repo = parseAddress(destination.value);
+        } catch {}
+        if (!validRepo(repo) || !permission.node.checked) {
+          message.textContent = 'Check the source and confirm reuse rights first.';
+          return;
+        }
+        start =
+          'Inspect https://github.com/' +
+          repo +
+          ', verify reuse rights, preserve attribution and work in a local branch. If unclear, stop and ask.';
+      }
+      const text =
+        start +
+        ' Implement ' +
+        JSON.stringify(goal.value) +
+        '. Check ' +
+        JSON.stringify(test.value) +
+        '. Show a working preview or exact run steps and what you verified. Ask before pushing anything.';
+      local.replaceChildren(
+        el('pre', text),
+        button('Copy local request', () => copyText(text, local)),
+      );
+    });
+    const next = button(
+      pilotAccount ? 'Review GitHub destination →' : 'Sign in with GitHub →',
+      async () => {
+        const current = values();
+        if (!current.goal.trim() || !current.test.trim()) {
+          message.textContent = 'Describe your goal and one way to try it.';
+          return;
+        }
+        let repo;
+        if (fork) {
+          try {
+            repo = parseAddress(current.destination);
+          } catch {}
+          if (!validRepo(repo) || !permission.node.checked) {
+            message.textContent = 'Check the project and confirm its license permits your change.';
+            return;
+          }
+        } else if (!validName(current.destination)) {
+          message.textContent =
+            'Start the project name with a letter or digit. Use only letters, numbers, dots, hyphens and underscores.';
+          return;
+        }
+        if (!pilotAccount) {
+          if (!store(current)) {
+            message.textContent = 'Enable tab storage to resume after sign-in, or copy a local request.';
+            return;
+          }
+          try {
+            await beginLogin();
+          } catch {
+            message.textContent = 'Sign-in is unavailable. Allow tab storage and retry.';
+          }
+          return;
+        }
+        if (!confirm.node.checked) {
+          message.textContent = 'Confirm that these are the goal and checks you want.';
+          return;
+        }
+        invalidate();
+        const ticket = generation,
+          snapshot = stateKey();
+        const valid = () => target.isConnected && ticket === generation && snapshot === stateKey();
+        next.disabled = true;
+        status.append(hint('Checking your GitHub destination…'));
+        try {
+          let record;
+          if (fork) {
+            const source = await pilotPost('/github/project', { repo, openSource: true });
+            if (source.visibility !== 'public')
+              throw Error('Choose an open-source public project. Use Fork in the guide for private work.');
+            if (!source.external) verifyProcess(source.process);
+            const meta = source.external
+              ? {
+                  id: source.project,
+                  name: repo,
+                  extensions: [],
+                  intent: 'Improve ' + repo + ' under its existing license (' + source.external.spdx + ').',
+                }
+              : projectManifest(source.manifest);
+            record = branchProject(
+              { repo, revision: source.revision, visibility: source.visibility, meta },
+              'change',
+              current.goal,
+            );
+            if (source.external) record.flow.external = source.external;
+          } else record = seedProject(current.destination, current.goal, current.visibility);
+          checkpoint(record, 'define', {
+            intent: current.goal,
+            notes: current.test,
+            credit: current.credit,
+            title: current.goal.trim().split(/[.\n]/)[0].slice(0, 66),
+            next:
+              'Implement the goal and test it. Include a standalone HTML preview and keep the source credits.' +
+              (fork ? '' : ' Help me choose an open license before sharing.'),
+          });
+          checkpoint(record, 'define', {}, 'complete');
+          if (!valid()) return;
+          if (!confirmedPersonal(validate(record))) throw Error('Review the goal and test before continuing.');
+          const plan = await pilotPost('/github/plan', { record, personal: true });
+          if (!valid()) return;
+          const publish = button(
+            plan.action,
+            async () => {
+              if (!valid() || publish.disabled) return;
+              publish.disabled = next.disabled = true;
+              const locked = target.querySelectorAll('input,textarea,select');
+              locked.forEach((node) => (node.disabled = true));
+              status.append(hint('Saving the approved version…'));
+              try {
+                const result = await pilotPost('/github/publish', {
+                  record,
+                  plan,
+                  personal: true,
+                  confirmed: true,
+                });
+                const saved = Continuation.receipt({
+                  repository: plan.repo,
+                  commit: result.commit,
+                  contribution: record.id,
+                  branch: plan.branch,
+                  visibility: plan.visibility,
+                });
+                saveRecord(record);
+                write('branchloom:published:' + record.id, plan.repo);
+                returnDesk.keep(saved);
+                forget();
+                if (valid()) location.hash = '#returns/' + record.id;
+                else notify('Your branch was saved. Open My work to continue.');
+              } catch (error) {
+                message.textContent = 'Check GitHub before retrying. ' + error.message;
+                status.replaceChildren();
+                offerAccess(error, status, { journey: location.hash });
+              } finally {
+                next.disabled = false;
+                locked.forEach((node) => (node.disabled = false));
+              }
+            },
+            'primary',
+          );
+          status.replaceChildren(
+            el('h2', 'Ready to save?'),
+            el('strong', plan.repo + ' · ' + plan.visibility),
+            hint(
+              fork
+                ? 'Save your request on a separate branch based on ' +
+                    repo +
+                    ' at ' +
+                    record.flow.revision.slice(0, 8) +
+                    '. The original app stays unchanged.'
+                : 'Save the project setup and your request. Your coding agent builds the app in the next step.',
+            ),
+            ...(record.flow.external
+              ? [
+                  hint(
+                    'Detected license · ' +
+                      record.flow.external.spdx +
+                      '. Check that it covers everything you want to reuse.',
+                  ),
+                ]
+              : []),
+            discover(
+              'Check the files, branch and full request',
+              el('pre', plan.summary),
+              el('pre', JSON.stringify(record, null, 2)),
+            ),
+            publish,
+            offerDownload(record),
+          );
+          publish.focus({ preventScroll: true });
+          status.scrollIntoView({ block: 'center' });
+        } catch (error) {
+          if (!valid()) return;
+          message.textContent = error.message;
+          status.replaceChildren();
+          offerAccess(error, status, { journey: location.hash });
+          if (fork)
+            status.append(
+              hint(
+                'Automatic setup supports Branchloom projects and public repositories with a recognized license. You can also work locally after checking permissions.',
+              ),
+            );
+        } finally {
+          next.disabled = false;
+        }
+      },
+      'primary',
+    );
+    if (pilotAccount) details.append(confirm.label);
+    details.append(next, message, status);
+    const intro = box(
+      'stack',
+      el('p', fork ? 'Improve an open-source app' : 'Start a new app', 'eyebrow'),
+      el('h1', title),
+      el(
+        'p',
+        'Use your own coding agent. GitHub holds the starting version and your agent pushes the result for you to try.',
+        'lead',
+      ),
+    );
+    if (fork)
+      intro.append(
+        hint(
+          'Closed source or unclear license? Start independently from a description of your task without copying code or assets.',
+        ),
+        anchor('Start an independent app →', '#make/new', 'text-link'),
+      );
+    intro.append(
+      hint(
+        'Keep sensitive details out of the request. Drafts stay in this tab until you check the destination. No AI subscription is needed to save.',
+      ),
+      anchor('Find existing public work →', '#living', 'text-link'),
+    );
+    const submit = box(
+      'stack panel',
+      controls,
+      details,
+      discover(
+        'Work locally without GitHub',
+        hint('You can build in your own editor. Automatic return checks require a saved GitHub branch.'),
+        localTask,
+        local,
+      ),
+    );
+    if (!pilotAccount && $('pilot-note').textContent) intro.append(hint($('pilot-note').textContent));
+    target.append(box('spread', intro, submit));
+  }
+
+  function show(page, id) {
+    returnDesk.stop();
+    const route = $('workshop');
+    route.replaceChildren();
+    $('my-results').href = pilotEnabled ? '#returns' : workspaceOrigin + '/#returns';
+    $('my-results').ariaCurrent = page === 'returns' ? 'page' : null;
+    if (page === 'welcome') welcome();
+    if (!['make', 'returns', 'try'].includes(page)) return;
+    const target = el('div');
+    route.append(anchor('← Welcome', welcomeLink(), 'text-link'), target);
+    if (page === 'try') {
+      if (id === 'improve') readingTrial(target);
+      else appTrial(target, ['cards', 'garden'].includes(id) ? id : 'create');
+    } else if (page === 'make') prepare(target, Object.hasOwn(presets, id) ? id : 'new');
+    else returnDesk.open(target, id);
+    route.focus({ preventScroll: true });
+  }
+  return { show, box, anchor, field, discover, hint, input };
+})();

@@ -13,7 +13,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import build_opener, HTTPRedirectHandler, Request
 
 import publish
-from . import copilot_guide
+from . import copilot_guide, returns
 from .preview import Preview, RENDER_ORIGIN, WORKSPACE_ORIGIN
 
 SITE = 'https://www.branchloom.org'
@@ -21,7 +21,7 @@ APP_SLUG = os.getenv('GITHUB_APP_SLUG', 'branchloom-pilot')
 GITHUB = 'https://api.github.com/'
 TOKEN_URL = 'https://github.com/login/oauth/access_token'
 ROUTES = {'/auth/login', '/auth/logout', '/auth/session', '/api/guide', '/github/list', '/github/project',
-          '/github/plan', '/github/publish', '/github/connect', '/github/return'}
+          '/github/plan', '/github/publish', '/github/check', '/github/connect', '/github/return'}
 
 
 class Problem(Exception):
@@ -77,6 +77,8 @@ class Session:
     login: str
     expires: float
     auto_only: bool = False
+    personal: bool = False
+    preview: tuple | None = field(default=None, repr=False)
     review: tuple | None = None
     pending: tuple | None = field(default=None, repr=False)
 
@@ -125,7 +127,7 @@ class Pilot:
 
     @staticmethod
     def identity(session):
-        return {'login': session.login, 'userId': session.user_id, 'provider': 'copilot',
+        return {'login': session.login, 'userId': session.user_id, 'provider': 'github' if session.personal else 'copilot',
                 'autoOnly': session.auto_only,
                 'ttl': max(0, int(session.expires - time.monotonic()))}
 
@@ -159,13 +161,12 @@ class Pilot:
             raise Problem(403, 'This deployment restricts access to invited GitHub accounts.')
         return user, token, token_deadline
 
-    def login(self, data):
-        user, token, token_deadline = self.authenticate(data, self.site)
+    def check_guide(self, token, login):
         if not self.guide.acquire(blocking=False):
             raise Problem(429, 'The guide is busy. Please try signing in again shortly.')
         try:
             try:
-                access = copilot_guide.available(token, user['login'])
+                access = copilot_guide.available(token, login)
             except copilot_guide.AccessDenied as exc:
                 raise Problem(403, str(exc)) from None
             except copilot_guide.Busy:
@@ -179,16 +180,25 @@ class Pilot:
                 raise Problem(403, 'The guide needs GitHub AI access. Check your account or work offline.')
         finally:
             self.guide.release()
+        return access
+
+    def login(self, data):
+        user, token, token_deadline = self.authenticate(data, self.site)
+        personal = data.get('mode') == 'personal'
+        access = None if personal else self.check_guide(token, user['login'])
         key = secrets.token_urlsafe(32)
         ttl = min(3600, int(token_deadline - time.monotonic()))
         if ttl <= 0:
             raise Problem(401, 'Sign in again with GitHub.')
-        session = Session(token, user['id'], user['login'], time.monotonic() + ttl, auto_only=access == 'auto')
+        session = Session(token, user['id'], user['login'], time.monotonic() + ttl, auto_only=access == 'auto', personal=personal)
         with self.lock:
             self.sessions[key] = session
         return {**self.identity(session), 'session': key, 'ttl': ttl}
 
     def ask(self, session, data):
+        if session.personal:
+            session.auto_only = self.check_guide(session.token, session.login) == 'auto'
+            session.personal = False
         if not self.guide.acquire(blocking=False):
             raise Problem(429, 'The guide is answering another question. Try again shortly.')
         try:
@@ -237,11 +247,36 @@ class Pilot:
             personal_installation(session, required=True)
             return publish.list_projects(data.get('cursor'))
         if path == '/github/project':
+            if data.get('openSource') is True:
+                try:
+                    return publish.read_project(data['repo'], allow_external=True)
+                except ValueError:
+                    raise Problem(400, 'Could not verify a compatible project or a supported open-source license. '
+                                  'Review the source or start independently.') from None
             return publish.read_project(data['repo'])
 
+        if path == '/github/check':
+            self.limit(24, session.user_id)
+            personal_installation(session, required=True)
+            result, source = returns.inspect(data, session.login)
+            if data.get('open') is True:
+                if not source or data.get('expected') != result['head']:
+                    raise Problem(409, 'The result changed. Check the latest version before opening it.')
+                with self.lock:
+                    now = time.monotonic()
+                    for other in self.sessions.values():
+                        if other.preview and other.preview[0] <= now:
+                            other.preview = None
+                    if sum(bool(s.preview) for s in self.sessions.values()) >= 32:
+                        raise Problem(429, 'Try opening this preview again in a minute.')
+                    result['ticket'] = returns.reserve(session, source)
+            return result
+
         record = data['record']
-        if not copilot_guide.verify('record', record):
-            raise Problem(400, 'Confirm the current outcome with the guide first.')
+        personal = data.get('personal') is True
+        if not copilot_guide.verify('personal' if personal else 'record', record):
+            raise Problem(400, 'Confirm your goal and checks first.' if personal else
+                          'Confirm the current outcome with the guide first.')
         if path == '/github/plan':
             installation = personal_installation(session, required=True)
             plan = publish.plan(record)
@@ -249,14 +284,14 @@ class Pilot:
                 raise Problem(401, 'GitHub account changed. Sign in again.')
             ticket = secrets.token_urlsafe(24)
             with self.lock:
-                session.review = (time.monotonic() + 300, ticket, plan, installation)
+                session.review = (time.monotonic() + 300, ticket, plan, installation, personal)
                 session.pending = None
             return {**plan, 'ticket': ticket}
         if path != '/github/publish' or data.get('confirmed') is not True:
             raise Problem(400, 'Review and confirm the GitHub change.')
         with self.lock:
             review, session.review = session.review, None
-        if not review or review[0] <= time.monotonic() or data.get('plan') != {**review[2], 'ticket': review[1]}:
+        if not review or review[4] != personal or review[0] <= time.monotonic() or data.get('plan') != {**review[2], 'ticket': review[1]}:
             raise Problem(409, 'Check the destination again, then confirm the new review.')
         if personal_installation(session, required=True) != review[3]:
             raise Problem(409, 'GitHub access changed. Review the destination again.')
@@ -292,7 +327,7 @@ class Pilot:
     def handle(self, env):
         path, method = env['PATH_INFO'], env['REQUEST_METHOD']
         if path == '/health' and method == 'GET':
-            return (200, {'ready': True, 'access': 'copilot' if self.public else 'invited'}) if self.configured else (503, {'ready': False})
+            return (200, {'ready': True, 'access': 'github' if self.public else 'invited'}) if self.configured else (503, {'ready': False})
         recovery = path == '/auth/recover' and self.site == WORKSPACE_ORIGIN
         if path not in ROUTES and not recovery:
             raise Problem(404, 'Unknown endpoint.')
@@ -320,6 +355,8 @@ class Pilot:
         return 200, self.post(path, env.get('HTTP_AUTHORIZATION', ''), data)
 
     def __call__(self, env, start_response):
+        if env.get('PATH_INFO') == '/preview':
+            return returns.frame(self, env, start_response)
         headers = [('Cache-Control', 'no-store'), ('Content-Type', 'application/json'),
                    ('X-Content-Type-Options', 'nosniff'), ('Vary', 'Origin')]
         if env.get('HTTP_ORIGIN') == self.site:

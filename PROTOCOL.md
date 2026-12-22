@@ -6,6 +6,8 @@ The [manifest](.branchloom/manifest.js) pins the project ID, origin, intent, pro
 
 Check the default branch for `.branchloom/manifest.js`. A directory alone is insufficient. On selection, resolve a commit and read both the manifest and `.branchloom/process.js` at that SHA. Verify the protocol, process ID and definition, project identity, intent and extensions. Project IDs can differ from Branchloom's own ID. The selected repository determines the GitHub destination. Remote definitions never supply executable code or redirect writes.
 
+For a personal agent, a public source with **neither** Branchloom definition may also be used as a pinned Fork. [The publisher](publish.py) asks GitHub for the license at that exact revision. It checks a limited set of recognized identifiers in `OPEN_LICENSES`. The user must inspect reuse rights. A recognized file alone cannot establish rights to every asset. The project ID is `github-<numeric repository ID>`. The optional `flow.external` holds the detected SPDX identifier and license blob SHA. The publisher rechecks these on plan and execute. The source remains independent. It gets no Branchloom manifest. An invalid or incomplete existing definition never falls through to this path.
+
 | Record field | Meaning |
 | --- | --- |
 | `id` | Stable contribution ID. Published project handoffs use `branchloom/<id>`. |
@@ -58,3 +60,11 @@ Identical histories collapse. A longer history can advance its prefix. Divergent
 - **Publish** verifies the reviewed account, destination, visibility and record again. Updates compare the entire history prefix and use non-forced ref updates. The review link opens a comparison with proposed pull request text. The credits section links to the handoff at the saved commit. If the credits are too long for the preview, copy them from **Share → Creative credits** before submitting. Submission and merging remain human decisions.
 
 [Records](app/core.js) · [Discovery](app/discovery.js) · [Project setup](app/projects.js) · [Publisher](publish.py)
+
+## Trying a returned version
+
+1. Publish the approved request on `branchloom/<id>`. Keep the returned repository, contribution ID, visibility and full commit SHA. The recovery link is the GitHub file permalink for `.branchloom/contributions/<id>.json` at that commit.
+2. Start your tool from this commit. Preserve the contribution, implement the requested behavior, run the checks and include a working HTML file at `.branchloom/previews/<id>.html`. Use UTF-8, at most 800,000 bytes, inline scripts and styles, embedded assets and sample data. A Seed may alternatively provide a self-contained `index.html`. For a larger app, label any sample interactions and include full run steps with the implementation.
+3. Review before pushing to this branch or another branch based on that commit in the same repository. Keep upstream and the default branch untouched.
+4. [My work](https://pilot.branchloom.org/#returns) checks that GitHub reports a descendant of the saved commit and that the original record and event prefix remain intact. A changed file is eligible to try only if it meets the size and document checks and differs from the starting version. This cannot establish whether the requested behavior works.
+5. Try the result against your original check. An observation stays on this device, scoped to the account, repository handoff and result commit. Use the follow-up action if code or a working preview is missing. Record any evidence you wish to share separately.

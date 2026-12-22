@@ -73,6 +73,7 @@ function taskRow(task) {
 
 // File paths and literal labels only. Never include draft contents or remote records.
 const editTargets = {
+  workshop: { 'Try, build and return': 'app/journey.js, app/returns.js, app/journey.css, hosted/returns.py' },
   start: { 'Welcome, link previews and guided entry': 'index.html, app/workspace.js, app/studio.css, robots.txt, sitemap.xml' },
   offline: { 'Offline briefs, Looming and Designs': 'app/studio.js, app/examples.js, app/designs.js, app/studio.css' },
   living: { 'Public GitHub activity and pins': 'app/activity.js, app/living.js, app/studio.js, app/studio.css' },

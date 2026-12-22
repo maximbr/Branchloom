@@ -5,23 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#fffefa" />
     <meta name="referrer" content="no-referrer" />
-    <title>Branchloom — Build free software together</title>
-    <meta name="description" content="Bring an idea, a sketch or a quick test. Find public projects, compare them with an AI guide and pass your work on with credit. No coding required." />
+    <title>Branchloom — Make software work for you</title>
+    <meta name="description" content="Improve an open-source app you use, or make a new app others can improve. Try a working example, use your own coding agent and keep a version you can share." />
     <link rel="canonical" href="https://www.branchloom.org/" />
     <meta name="robots" content="max-image-preview:large" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Branchloom" />
     <meta property="og:url" content="https://www.branchloom.org/" />
-    <meta property="og:title" content="Branchloom — Build free software together" />
-    <meta property="og:description" content="Bring an idea, a sketch or a quick test. Find public projects, compare them with an AI guide and pass your work on with credit. No coding required." />
+    <meta property="og:title" content="Branchloom — Make software work for you" />
+    <meta property="og:description" content="Improve an open-source app you use, or make a new app others can improve. Try a working example, use your own coding agent and keep a version you can share." />
     <meta property="og:image" content="https://www.branchloom.org/branchloom-sprout.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1280" />
     <meta property="og:image:height" content="640" />
     <meta property="og:image:alt" content="Branchloom’s teal and apricot ribbons weave into a two-leaf sprout." />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Branchloom — Build free software together" />
-    <meta name="twitter:description" content="Bring an idea, a sketch or a quick test. Find public projects, compare them with an AI guide and pass your work on with credit. No coding required." />
+    <meta name="twitter:title" content="Branchloom — Make software work for you" />
+    <meta name="twitter:description" content="Improve an open-source app you use, or make a new app others can improve. Try a working example, use your own coding agent and keep a version you can share." />
     <meta name="twitter:image" content="https://www.branchloom.org/branchloom-sprout.jpg" />
     <meta name="twitter:image:alt" content="Branchloom’s teal and apricot ribbons weave into a two-leaf sprout." />
     <script type="application/ld+json">
@@ -34,6 +34,8 @@
     <link rel="stylesheet" href="app/field-guide.css" />
     <link rel="preload" href="app/field-guide.webp" as="image" />
     <link rel="stylesheet" href="app/studio.css" />
+    <link rel="stylesheet" href="app/journey.css" />
+    <link rel="preload" href="app/woven-tree.webp" as="image" />
     <link rel="preload" href="app/shore.webp" as="image" />
     <link rel="preload" href="app/examples.webp" as="image" />
     <script defer src=".branchloom/manifest.js"></script>
@@ -45,6 +47,7 @@
     <script defer src="app/workspace.js"></script>
     <script defer src="app/agent.js"></script>
     <script defer src="app/pilot.js"></script>
+    <script defer src="app/continuation.js"></script>
     <script defer src="app/projects.js"></script>
     <script defer src="app/guide-contract.js"></script>
     <script defer src="app/intent.js"></script>
@@ -58,6 +61,9 @@
     <script defer src="app/paths.js"></script>
     <script defer src="app/learn.js"></script>
     <script defer src="app/maps.js"></script>
+    <script defer src="app/kitchen.js"></script>
+    <script defer src="app/returns.js"></script>
+    <script defer src="app/journey.js"></script>
     <script defer src="app/field-guide.js"></script>
   </head>
   <body>
@@ -89,6 +95,7 @@
         <a id="nav-learn" href="#learn">How it works</a>
         <a id="nav-about" href="#about">About</a>
       </nav>
+      <a id="my-results" class="button my-ideas" href="https://pilot.branchloom.org/#returns">My work</a>
       <a class="button my-ideas" href="#ideas" id="nav-ideas" hidden>My ideas</a>
     </header>
     <main>
@@ -110,17 +117,33 @@
       </div>
       <p id="notice" role="status" hidden></p>
       <div id="start">
-        <section class="coast">
-          <h1>What would you like to <em>make easier?</em></h1>
-          <p>Build free software together. Bring a problem, a sketch or a test. The Loom Guide helps you take the next step.</p>
-          <div class="guide-entry">
-            <a id="start-guide" class="button primary" href="https://pilot.branchloom.org/#idea">Start with the guide →</a>
-            <small id="guide-entry-note">Requires a GitHub account with AI access.<br><a class="text-link" href="https://docs.github.com/en/copilot/concepts/agent-capabilities/about-agents/about-github-copilot-agents" target="_blank" rel="noopener noreferrer">About GitHub AI agents&nbsp;↗</a></small>
+        <section class="grove" id="grove">
+          <div class="grove-copy">
+            <p class="eyebrow" id="grove-kicker">An experiment in building free software together</p>
+            <h1 id="grove-title">Make software<br><em>work for you.</em></h1>
+            <p class="intro" id="grove-intro">Try a change here and keep it for yourself. For a custom version, use your own coding agent.</p>
+            <div class="promises">
+              <a href="#try/improve">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#fork-mark"/></svg>
+                <span><strong id="improve-title">Improve an open-source app</strong>
+                  <small id="improve-hint">Start with Branchloom. Make this page easier to read.</small></span>
+                <span aria-hidden="true">→</span>
+              </a>
+              <a href="#try/create">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#seed-mark"/></svg>
+                <span><strong id="create-title">Make an app others can improve</strong>
+                  <small id="create-hint">Turn a recipe for two into a shopping list for five.</small></span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
+            <p class="small" id="grove-note">No coding or sign-in needed to try either example.</p>
+            <div class="row" id="reset-reading" hidden></div>
+            <noscript>Turn on JavaScript to try the examples or <a href="https://github.com/maximbr/Branchloom">browse the source</a>.</noscript>
           </div>
         </section>
         <div class="welcome-content">
           <div class="row between">
-            <h2>What could you make?</h2>
+            <h2>Try another example</h2>
             <a class="text-link" href="#learn">How it works →</a>
           </div>
           <div id="stories">
@@ -129,6 +152,7 @@
               <div class="example-caption">
                 <h3>Cook for more people</h3>
                 <p>Turn a recipe for two into a shopping list for five by combining a serving calculator with a checklist.</p>
+                <a class="trial-link" href="#try/create">Try the shopping list →</a>
               </div>
             </article>
             <article class="example-card paper">
@@ -136,6 +160,7 @@
               <div class="example-caption">
                 <h3>Learn something new</h3>
                 <p>Use an open flashcard viewer, add your own questions and practice just the ones you missed.</p>
+                <a class="trial-link" href="#try/cards">Practice a round →</a>
               </div>
             </article>
             <article class="example-card paper">
@@ -143,8 +168,23 @@
               <div class="example-caption">
                 <h3>Organize volunteers</h3>
                 <p>Adapt a shared calendar so volunteers can find Saturday shifts that still have room.</p>
+                <a class="trial-link" href="#try/garden">Test the shift filter →</a>
               </div>
             </article>
+          </div>
+          <div class="entry-help">
+            <div>
+              <h2>Already have a change in mind?</h2>
+              <p>Tell your coding agent what should work differently. Come back to My work to try the result. Sharing publicly on GitHub leaves a record that others may use later.</p>
+              <div class="row">
+                <a class="text-link" href="https://pilot.branchloom.org/#make/other">Improve another app →</a>
+                <a class="text-link" href="https://pilot.branchloom.org/#make/new">Start my own app →</a>
+              </div>
+            </div>
+          <div class="guide-entry">
+            <a id="start-guide" class="button primary" href="https://pilot.branchloom.org/#idea">Start with the guide →</a>
+            <small id="guide-entry-note">Optional help with your idea. Uses your GitHub AI allowance.<br><a class="text-link" href="https://docs.github.com/en/copilot/concepts/agent-capabilities/about-agents/about-github-copilot-agents" target="_blank" rel="noopener noreferrer">About GitHub AI agents&nbsp;↗</a></small>
+          </div>
           </div>
           <div class="row between welcome-more">
             <div>
@@ -158,6 +198,7 @@
           </div>
         </div>
       </div>
+      <section id="workshop" hidden tabindex="-1"></section>
       <section id="offline" hidden>
         <div class="stack">
           <div class="stack">
@@ -262,6 +303,11 @@
           </div>
           <div class="weaving" role="img" aria-label="Woven threads become a sprout by the sea"></div>
         </section>
+        <section class="five-minutes paper">
+          <h2>What do I get if nobody joins?</h2>
+          <p>Your own version to try, keep and change. Start with <a class="text-link" href="#try/improve">Branchloom itself</a> or <a class="text-link" href="#try/create">make a tool for a real task</a>. A first-hand observation, a translation or a failed test can all help someone improve the next version.</p>
+          <p>Use open-source code under its license and keep the credits. For a closed app, start from your need and make something independent. A public GitHub commit leaves a record, even if nobody replies or adopts it.</p>
+        </section>
         <section class="example-strip" aria-label="Garden Shifts example">
           <div>
             <p class="eyebrow">Garden Shifts &nbsp; / &nbsp; An example</p>
@@ -299,7 +345,7 @@
           <h1 id="access-title">Sign in with <em>GitHub.</em></h1>
           <p id="access-next" class="lead">Continue a handoff, contribute to a project or work with the guide.</p>
           <div id="access-details">
-            <p>Sign in to check your <strong>GitHub AI access</strong>. When you ask the guide, GitHub AI receives your words and project context and uses your account’s AI allowance.</p>
+            <p>Use your GitHub account to save and reopen your work. The optional Loom Guide checks GitHub AI access and uses your AI allowance when you ask a question.</p>
             <p>You approve each change before it goes on GitHub.</p>
           </div>
           <div id="sign-in-actions">
@@ -310,7 +356,7 @@
           </p>
           <details>
             <summary>Account, privacy and permissions</summary>
-            <p class="small">Signing in checks access without sending your idea. <a class="text-link" href="https://github.com/settings/copilot/features" target="_blank" rel="noopener noreferrer">My AI settings on GitHub&nbsp;↗</a></p>
+            <p class="small">Signing in never sends your idea. The guide receives your words and project context when you ask it. <a class="text-link" href="https://github.com/settings/copilot/features" target="_blank" rel="noopener noreferrer">My AI settings on GitHub&nbsp;↗</a></p>
             <p class="small">Used the old pilot? <a href="https://branchloom-pilot.onrender.com/" rel="noreferrer">Recover drafts from the old address</a> in the same browser.</p>
             <p class="small">Drafts and earlier edits stay in this browser after sign-out. Use a personal device. Sessions last up to one hour.</p>
             <p class="small">The guide can suggest text and ask questions. It can’t run code or publish changes. Checking a GitHub destination sends the full handoff to Branchloom, including removed text. Keep secrets out of the conversation and the handoff.</p>
@@ -475,6 +521,8 @@
         <section class="chapter">
           <p class="eyebrow">02 &nbsp; / &nbsp; Start a contribution</p>
           <h2>What can you use already?</h2>
+          <p><strong>Have your own coding agent?</strong> <a href="#try/improve" class="text-link">Try a change to Welcome</a> or <a href="#try/create" class="text-link">make an app</a>. Name one thing you want and a check you can run. Review the GitHub destination and visibility. Public forks are visible immediately. A new app starts private.</p>
+          <p>Save the request, then copy the next action or open the desktop agent. Ask it to push the code and a single-file preview. Return to <a href="https://pilot.branchloom.org/#returns" class="text-link">My work</a> to check the same version. If it used another branch, select that result. A push records a change. Only you can say whether it worked for you.</p>
           <p>In the guide, use <strong>Find public work</strong> to search GitHub with words you choose. <strong>Add this version</strong> saves a link to that exact revision. In <strong>Looming</strong>, note which parts fit together. Ask the guide to compare your notes, then check the code, license and credits yourself.</p>
           <p>Open <strong>Choose a path</strong>. If an existing solution fits, choose <strong>Use what exists</strong> and recommend it without creating a repository. A repository is the home for a project’s files and history on GitHub.</p>
           <p>If you want to build something, either choice below prepares a separate draft. Your original stays in My ideas. Check the copy again before publishing.</p>

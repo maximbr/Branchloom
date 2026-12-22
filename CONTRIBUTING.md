@@ -103,7 +103,7 @@ denied and successful sign-in, installation and access updates, a repeated
 callback, draft review, Fork, Explorer, The Loom, Seed, sign-out, recovery on the old host and
 an offline handoff at phone and desktop widths. The browser routes each site
 to its local server. GitHub responses and Copilot access are simulated.
-No production accounts, credentials or deployment are needed.
+[Personal-agent checks](automation/roundtrip.py) exercise the real local publisher, sign-in return, branch selection, preview response, sandbox and local confirmation. The external agent push is a fixture. No production accounts, credentials or deployment are needed.
 
 Before release, exercise Seed and Fork, change a prompt preference, cancel a request and reopen [an older handoff](contributions/first-handoff.json). Verify that human confirmation and GitHub authorization remain separate. Try the [five-minute test](INTENT.md#the-five-minute-test). Updating `main` publishes the static site through GitHub Pages. The [Render pilot](hosted/COPILOT.md#shared-release-branch) builds the same branch with its own runtime settings. The Worker has a separate release process.
 

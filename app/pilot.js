@@ -21,8 +21,8 @@ let retryLogin = false;
 
 function acceptSession(account, expires) {
   if (!account?.session || !account.login || !Number.isSafeInteger(account.userId) ||
-      account.userId < 1 || account.provider !== 'copilot' || !Number.isFinite(expires) || expires <= Date.now())
-    throw Error('Sign in again with a GitHub account that has AI access.');
+      account.userId < 1 || !['github', 'copilot'].includes(account.provider) || !Number.isFinite(expires) || expires <= Date.now())
+    throw Error('Sign in again with GitHub.');
   pilotAccount = { ...account, expires };
   clearTimeout(expiryTimer);
   expiryTimer = setTimeout(checkExpiry, expires - Date.now());
@@ -40,7 +40,8 @@ function showAccount(message) {
   const user = pilotAccount?.login;
   $('pilot-user').textContent = user ? 'GitHub · @' + user : 'GitHub';
   $('pilot-note').textContent = message || (user
-    ? 'Guide replies use your GitHub AI allowance.' + (pilotAccount.autoOnly ? ' GitHub chooses the model automatically.' : '')
+    ? pilotAccount.provider === 'github' ? 'Your own agent runs separately. The optional guide uses GitHub AI.' :
+      'Guide replies use your GitHub AI allowance.' + (pilotAccount.autoOnly ? ' GitHub chooses the model automatically.' : '')
     : '');
   $('login-mark').hidden = !!user;
   $('login-label').textContent = user ? 'Sign out' : 'Sign in with GitHub';
@@ -63,7 +64,8 @@ function forgetAccount(message) {
       resetGuide();
       if (message) sessionStorage.setItem('branchloom:login-message', message);
     } finally {
-      history.replaceState(null, '', '/#home');
+      const resume = message && /^#(make|returns)(\/[a-z0-9_-]+)?$/.test(location.hash);
+      history.replaceState(null, '', '/' + (resume ? location.hash : '#home'));
       location.reload();
     }
   } else showAccount(message);
@@ -132,7 +134,9 @@ function consumeLogin(params) {
 }
 
 async function finishLogin(params) {
-  const account = await pilotPost('/auth/login', consumeLogin(params));
+  const request = consumeLogin(params);
+  if (/^#(make|returns)(\/|$)/.test(location.hash)) request.mode = 'personal';
+  const account = await pilotPost('/auth/login', request);
   // This is an expiring, opaque Branchloom session. GitHub credentials stay on the server.
   const expires = Date.now() + account.ttl * 1000;
   acceptSession(account, expires);
@@ -198,11 +202,13 @@ async function finishAccess(params) {
         ((!updating || params.has('state')) && params.get('state') !== pending.state))
       throw Error('GitHub did not confirm this request. Choose your personal account and try again.');
     const { draft, repo, address } = pending.intent;
-    const target = validId(draft) ? '#work/' + draft : '#fork';
+    const journey = pending.intent.journey;
+    const target = typeof journey === 'string' && /^#(make|returns)(\/[a-z0-9_-]+)?$/.test(journey)
+      ? journey : validId(draft) ? '#work/' + draft : '#fork';
     history.replaceState(null, '', '/' + target);
     const result = await pilotPost('/github/return', { state: pending.state, installation: Number(id) });
     if (!result.connected) throw Error(expired);
-    accessResult = { draft, repo, address };
+    accessResult = journey ? { journey: true } : { draft, repo, address };
   } catch (error) {
     accessResult = { error: error.message || 'Could not verify repository access. Try again.' };
   }
@@ -210,9 +216,10 @@ async function finishAccess(params) {
 
 function resumeAccess() {
   if (!accessResult) return;
-  const { error, draft, repo, address } = accessResult;
+  const { error, draft, repo, address, journey } = accessResult;
   accessResult = null;
   if (error) return notify(error);
+  if (journey) return notify('Connected. Review your destination again before saving.');
   if (draft) {
     if (active?.id === draft && guideCanShare()) return reviewProject(active);
     return notify('GitHub connected. Open your saved draft and review it again before publishing.');
@@ -336,7 +343,7 @@ async function initPilot() {
       return;
     } else if (params.has('code') || params.has('error')) {
       retryLogin = true;
-      $('pilot-note').textContent = 'Checking your GitHub account and AI access…';
+      $('pilot-note').textContent = 'Checking your GitHub account…';
       await finishLogin(params);
     } else {
       $('pilot-note').textContent = 'Checking for an existing session…';

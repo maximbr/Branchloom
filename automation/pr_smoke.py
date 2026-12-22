@@ -14,6 +14,7 @@ from wsgiref.simple_server import make_server, WSGIRequestHandler
 from playwright.sync_api import expect, sync_playwright
 
 from automation import smoke
+from automation.roundtrip import journeys
 from hosted import pilot, preview
 from publish import ROOT
 from tests.test_pilot import NOTES, REPLY, auto_catalog, copilot_account, record
@@ -378,9 +379,10 @@ def try_workspace_sources(page, view, revision):
 
 
 @contextmanager
-def routed_page(browser, width, intercept, *, java_script_enabled=True):
-    with browser.new_context(viewport={'width': width, 'height': 850}, service_workers='block',
-                             java_script_enabled=java_script_enabled) as context:
+def routed_page(browser, width, intercept, *, java_script_enabled=True, service_workers='block', mobile=False):
+    with browser.new_context(viewport={'width': width, 'height': 850}, service_workers=service_workers,
+                             java_script_enabled=java_script_enabled, is_mobile=mobile, has_touch=mobile,
+                             device_scale_factor=2 if mobile else 1) as context:
         context.route(re.compile(r'^https?://'), intercept)
         try:
             yield context.new_page()
@@ -454,7 +456,8 @@ def try_living(browser, width, sites, revision):
         expect(page.locator('#start-guide')).to_have_attribute('href', smoke.PILOT + '/#idea')
         expect(page.locator('#start .primary')).to_have_count(1)
         expect(page.locator('#stories article')).to_have_count(3)
-        expect(page.locator('#stories a, #stories button')).to_have_count(0)
+        assert page.locator("#stories a").evaluate_all("links => links.map(a => a.hash)") == [
+            "#try/create", "#try/cards", "#try/garden"]
         expect(page.locator('#idea-form')).to_be_hidden()
         expect(page.locator('#nav-ideas')).to_be_hidden()
         page.locator('#start-live').click()
@@ -871,6 +874,25 @@ def exercise(browser, width, sites, revision, copilot):
         expect(page.get_by_role('button', name='Create repository and branch')).to_be_visible()
         expect(page.locator('#modal')).to_contain_text('garden-demo/garden')
         assert actions[-1] == '/github/plan' and '/github/publish' not in actions and '/api/guide' not in actions
+
+        # Exercise the continuation UI with a simulated save response. Never open the launcher.
+        def fake_save(route):
+            assert route.request.post_data_json['confirmed'] is True
+            route.fulfill(json={'commit': 'a' * 40, 'message': 'Saved in the fixture',
+                                'url': 'https://github.com/garden-demo/garden/tree/branchloom/garden'})
+
+        page.route(smoke.PILOT + '/github/publish', fake_save)
+        page.get_by_role('button', name='Create repository and branch').click()
+        page.get_by_text('Build with my coding agent', exact=True).click()
+        launcher = page.get_by_role('link', name='Open GitHub Copilot desktop')
+        expect(launcher).to_have_count(0)
+        page.get_by_role('button', name='Prepare Copilot link').click()
+        url = urlsplit(launcher.get_attribute('href'))
+        assert (url.scheme, url.netloc, url.path) == ('https', 'github.com', '/copilot/app/launch')
+        params = parse_qs(urlsplit(parse_qs(url.query)['open'][0]).query)
+        assert params['repo'] == ['garden-demo/garden'] and params['branch'] == ['branchloom/garden']
+        assert 'a' * 40 in params['prompt'][0] and NOTES not in params['prompt'][0]
+        page.unroute(smoke.PILOT + '/github/publish', fake_save)
         page.locator('#close').click()
         page.locator('#nav-explore').click()
         page.locator('.starts [href="#seed"]').click()
@@ -1073,6 +1095,7 @@ def main():
                                                  args=['--host-resolver-rules=MAP * ~NOTFOUND'])
             for width in (390, 1360):
                 copilot.rpc.models.list.return_value = auto_catalog(True)
+                journeys(browser, width, sites, routed_page)
                 try_living(browser, width, sites, revision)
                 exercise(browser, width, sites, revision, copilot)
                 assert sdk.CopilotClient.call_args.kwargs['github'] == {'token': 'test-token', 'use_logged_in_user': False}

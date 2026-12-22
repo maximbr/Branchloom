@@ -193,6 +193,20 @@ function stateOf(record, until = record.events.length) {
   return state;
 }
 
+// The quick path only approves a fresh Define. It cannot sign off a build, a test or a guide answer.
+function confirmedPersonal(record) {
+  if (!['Compatible', 'Extended'].includes(compatibility(record)) ||
+      !['seed', 'branch'].includes(record.flow?.kind) || record.events.length !== 3) return false;
+  const [start, definition, confirmation] = record.events;
+  if (record.events.some(e => e.review || e.guide || e.changes.result || e.changes.proposal)) return false;
+  const state = stateOf(record);
+  return start.stage === 'imagine' && start.kind === (record.flow.kind === 'seed' ? 'create' : 'branch') &&
+    definition.stage === 'define' && definition.kind === 'edit' &&
+    confirmation.stage === 'define' && confirmation.kind === 'complete' &&
+    !Object.keys(confirmation.changes).length && state.done.has('define') &&
+    !!state.intent?.trim() && !!state.entries.get('define')?.notes?.trim() && !!state.next?.trim();
+}
+
 function confirmedForSetup(record) {
   if (isIdea(record)) return false;
   // Follow the same metadata exclusions as the checkpoint replay.

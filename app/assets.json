@@ -15,6 +15,7 @@
   "app/workspace.js",
   "app/agent.js",
   "app/pilot.js",
+  "app/continuation.js",
   "app/projects.js",
   "app/guide-contract.js",
   "app/intent.js",
@@ -31,5 +32,10 @@
   "app/examples.js",
   "app/designs.js",
   "app/studio.js",
-  "app/paths.js"
+  "app/paths.js",
+  "app/journey.css",
+  "app/woven-tree.webp",
+  "app/kitchen.js",
+  "app/returns.js",
+  "app/journey.js"
 ]

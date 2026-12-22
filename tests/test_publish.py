@@ -53,6 +53,12 @@ class Publishing(unittest.TestCase):
         self.assertNotIn('Tuesday was missing.', body())
         self.assertNotIn('Show an available shift.', body())
 
+    def test_published_commit_is_independent_of_the_pr_link(self):
+        current = dict(repo='my/garden', origin='my/garden', branch='branchloom/demo')
+        pin = 'c' * 40
+        self.assertEqual(publish.result(self.record, current, 'main', 'saved', pin)['commit'], pin)
+        self.assertIsNone(publish.result(self.record, current, 'main', '')['commit'])
+
     def test_repeat_and_conflict(self):
         self.assertTrue(publish.unchanged_or_conflict(self.record, self.record))
         later = {**self.record, 'events': self.record['events'] + [{'id': 'second'}]}

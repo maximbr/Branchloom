@@ -98,7 +98,7 @@ class PilotTests(unittest.TestCase):
     def test_public_access_checks_the_signed_in_user_before_issuing_a_session(self):
         self.login_id = 12345
         self.app = pilot.Pilot('client', 'secret', '*')
-        self.assertEqual(call(self.app, '/health', method='GET')[1], {'ready': True, 'access': 'copilot'})
+        self.assertEqual(call(self.app, '/health', method='GET')[1], {'ready': True, 'access': 'github'})
         login = dict(code='demo', verifier=VERIFIER, provider='copilot', userId=OWNER)
         self.available.return_value = False
         self.post('/auth/login', login, 403)
@@ -121,6 +121,30 @@ class PilotTests(unittest.TestCase):
             self.assertTrue(pilot.create_app().public)
         with patch.dict(pilot.os.environ, PILOT_GITHUB_IDS='', PILOT_RENDER_PREVIEW='0'):
             self.assertFalse(pilot.create_app().configured)
+
+    def test_personal_agent_does_not_spend_guide_allowance_or_bypass_confirmation(self):
+        self.available.reset_mock()
+        status, session, _ = call(self.app, '/auth/login', dict(code='demo', verifier=VERIFIER, mode='personal'))
+        self.assertEqual(status, 200)
+        self.assertEqual(session['provider'], 'github')
+        self.key = session['session']
+        self.available.assert_not_called()
+        self.post('/github/plan', dict(record=record(), personal=True), 400)
+        manual = record()
+        manual['events'][1:] = [
+            dict(id='goal', kind='edit', stage='define', at='2026-12-14T10:00:00Z',
+                 changes=dict(intent=NOTES, notes='Show only available shifts', next='Build the app')),
+            dict(id='done', kind='complete', stage='define', at='2026-12-14T10:01:00Z', changes={}),
+        ]
+        data = dict(record=manual, personal=True)
+        data['plan'] = self.post('/github/plan', data)
+        self.post('/github/publish', data, 400)
+        self.post('/github/publish', dict(record=record(), plan=data['plan'], confirmed=True), 409)
+        self.assertFalse(self.github.writes)
+        self.available.assert_not_called()
+        self.available.return_value = None
+        self.post('/api/guide', {}, 403)
+        self.available.assert_called_once()
 
     def test_deferred_connection_is_bound_to_personal_account_and_one_session(self):
         self.installations = []

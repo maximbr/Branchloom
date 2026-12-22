@@ -14,7 +14,7 @@ Try asking for one visible outcome at a time.
 
 ## Welcome and the Loom
 
-Welcome is the static introduction on www. Give visitors one primary action, **Start with the guide**. Show the outcomes of three examples without an input box or interactive example cards. Link to public work for people who want to browse. Keep **Work offline** secondary.
+Welcome has two primary invitations. Let visitors make a change to Branchloom or try a useful new app on this device before asking for a GitHub account. Keep examples and the promise readable without scripts. The coding-agent path is optional. Keep public work, the guide and the offline editor easy to find.
 
 The guide starts with a contribution at `#idea` on pilot.branchloom.org after one GitHub sign-in and an AI access check. A person must choose **Ask the guide** to send an idea. Live GitHub reads belong on the pilot. Guests can browse public work. Account actions require sign-in. Welcome, How it works, About and the offline brief link back to www.
 
@@ -24,6 +24,7 @@ The offline editor starts at `#offline`. It prepares editable text for someone t
 
 | Area | Files and behavior |
 | --- | --- |
+| Welcome invitations, local examples, request and return | [Journey](app/journey.js), [styles](app/journey.css), [recipe](app/kitchen.js), [agent prompt](app/continuation.js), [My work](app/returns.js) |
 | Entry, navigation, approved artwork | [index.html](index.html), [app/studio.css](app/studio.css), [app/theme.css](app/theme.css), [shore](app/shore.webp) and [three example illustrations](app/examples.webp). These watercolors were generated for the Branchloom concept. |
 | Working examples | [app/examples.js](app/examples.js) contains the built-in parts and local presets. [app/learn.js](app/learn.js) shares the volunteer fixture. Keep the three cards distinct and their examples usable without a network request. |
 | First contribution and choices | [projects.js](app/projects.js) starts a draft at any stage. [paths.js](app/paths.js) handles search, recommendations and project choices. [core.js](app/core.js) creates separate project copies. Keep the original idea available. |

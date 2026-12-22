@@ -632,7 +632,7 @@ async function importFile(raw) {
 function workspaceOpen() {
   // Independent, self-hosted Worker builds supply their own guide.
   return offlineWorkspace || document.documentElement.dataset.guide === 'hosted' ||
-    (pilotEnabled && pilotAccount?.provider === 'copilot' && pilotAccount.expires > Date.now());
+    (pilotEnabled && ['github', 'copilot'].includes(pilotAccount?.provider) && pilotAccount.expires > Date.now());
 }
 
 function welcomeLink(hash = '#welcome') {
@@ -717,7 +717,9 @@ function showDestination(view, id) {
     $('site-action').href = '#join' + (validRepo(id) ? '/' + id : '');
   } else {
     $('browse-guest').href = '#living' + (currentView.startsWith('#join/') && validRepo(id) ? '/' + id : '');
-    $('access-next').textContent = currentView === '#idea' || !currentView ?
+    $('access-next').textContent = currentView.startsWith('#returns') ?
+      'Sign in to reopen your work and try a result. Checking for changes does not use an AI allowance.' :
+      currentView === '#idea' || !currentView ?
       'Start with an idea. No project needed.' :
       currentView.startsWith('#join/') && validRepo(id) ?
       'Return to ' + id + ' after sign-in and choose a version to pin to your idea.' :
@@ -734,7 +736,7 @@ function route() {
   $('modal').close();
   currentView = location.hash;
   // Older invitations use #branch. The handoff format still uses kind: branch.
-  const [, routeName, id] = currentView.match(/^#(welcome|offline|studio|living|join|ideas|about|work|loom|home|learn|idea|seed|fork|branch)(?:\/(.+))?$/) || [];
+  const [, routeName, id] = currentView.match(/^#(welcome|offline|studio|living|join|ideas|about|work|loom|home|learn|idea|seed|fork|branch|make|returns|try)(?:\/(.+))?$/) || [];
   const ready = workspaceOpen();
   const entry = pilotEnabled ? 'idea' : offlineWorkspace ? 'offline' : 'welcome';
   let requested = routeName === 'fork' ? 'branch' : (routeName || entry);
@@ -750,8 +752,10 @@ function route() {
     currentView = '#living' + (validRepo(id) ? '/' + id : '');
     history.replaceState(null, '', currentView);
   }
-  const publicPage = pilotEnabled ? requested === 'living' :
-    ['welcome', 'offline', 'studio', 'ideas', 'learn', 'about'].includes(requested);
+  if (pilotEnabled && requested === 'try') requested = 'make';
+  if (!pilotEnabled && ['make', 'returns'].includes(requested)) requested = 'welcome';
+  const publicPage = pilotEnabled ? ['living', 'make'].includes(requested) :
+    ['welcome', 'offline', 'studio', 'ideas', 'learn', 'about', 'try'].includes(requested);
   const page = ready || publicPage ? requested : 'signin';
   if (page === 'signin' && !pilotEnabled) $('to-render').href = workspaceLink(currentView);
   active = page === 'work' ? library.get(id) : null;
@@ -760,20 +764,22 @@ function route() {
     active = null;
   }
   const setup = page === 'idea' || page === 'seed' || page === 'branch';
-  const view = active ? 'work' : page === 'welcome' ? 'start' :
+  const view = ['make', 'returns', 'try'].includes(page) ? 'workshop' :
+    active ? 'work' : page === 'welcome' ? 'start' :
     ['offline', 'studio', 'living', 'ideas', 'loom', 'learn', 'about', 'signin'].includes(page) ? page : setup ? 'setup' : 'home';
-  for (const name of ['start', 'offline', 'studio', 'living', 'ideas', 'about', 'signin', 'work', 'loom', 'home', 'learn', 'setup']) $(name).hidden = name !== view;
+  for (const name of ['workshop', 'start', 'offline', 'studio', 'living', 'ideas', 'about', 'signin', 'work', 'loom', 'home', 'learn', 'setup']) $(name).hidden = name !== view;
   showFieldGuide(view, id);
   if (!ready) showDestination(view, id);
   // Put the first question ahead of secondary project links, including in tab order.
   if (pilotEnabled && ready) (setup ? $('setup') : $('pilot')).after($('studio-bar'));
-  $('studio-bar').hidden = !ready || (!pilotEnabled && ['start', 'offline', 'about', 'learn', 'studio'].includes(view));
+  $('studio-bar').hidden = view === 'workshop' || !ready || (!pilotEnabled && ['start', 'offline', 'about', 'learn', 'studio'].includes(view));
   $('nav-live').ariaCurrent = view === 'living' ? 'page' : null;
   $('nav-welcome').ariaCurrent = view === 'start' ? 'page' : null;
   const studioTab = pilotEnabled ? (ready ? page === 'idea' : view === 'living') :
     offlineWorkspace && ['studio', 'offline'].includes(view);
   $('nav-studio').ariaCurrent = studioTab ? 'page' : null;
   $('nav-ideas').ariaCurrent = view === 'ideas' ? 'page' : null;
+  if (typeof journeyUI !== 'undefined') journeyUI.show(page, id);
   if (view === 'living') liveSubscription = livingLoom.show(id);
   if (['offline', 'studio', 'ideas'].includes(view)) loomStudio.render(view, id);
   if (active) {

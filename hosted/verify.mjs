@@ -1,9 +1,10 @@
 // Read only JSON from stdin. Both imports come from the trusted application build.
 import { readFileSync } from 'node:fs';
 import { guideContract } from './dist/contract.mjs';
-import { validate, compatibility, confirmedForSetup } from './dist/checks.mjs';
+import { validate, compatibility, confirmedForSetup, confirmedPersonal } from './dist/checks.mjs';
 
 async function verify(operation, data) {
+  if (operation === 'personal') return confirmedPersonal(validate(data));
   if (operation === 'record') {
     const record = validate(data);
     return ['Compatible', 'Extended'].includes(compatibility(record)) && confirmedForSetup(record);

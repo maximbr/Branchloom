@@ -6,8 +6,9 @@ Branchloom helps people connect a need to existing work, add one contribution an
 
 | Entry | Responsibility | Access and data |
 | --- | --- | --- |
-| [Welcome](https://www.branchloom.org/), About and How it works | GitHub Pages presents three examples and an illustrated walkthrough. Start with the guide points to the pilot. | Static content. No GitHub API, login or model call on arrival. |
+| [Welcome](https://www.branchloom.org/), About and How it works | GitHub Pages offers a local reading preference, an editable recipe download, practice cards, volunteer shifts and an illustrated walkthrough. | Static content. No GitHub API, login or model call on arrival. |
 | [Living Loom](https://pilot.branchloom.org/#living) | Follow a public project, compare activity and copy a starting point for any editor. | Anonymous GitHub reads on the pilot. No installation or Branchloom files required. |
+| [Personal agent](https://pilot.branchloom.org/#make/new) and [My work](https://pilot.branchloom.org/#returns) | A reviewed goal and check become a GitHub branch. An external coding tool builds the result. The owner can try the resulting HTML. | Draft before sign-in. GitHub sign-in and installation for repository operations. No model request. |
 | [Guide](https://pilot.branchloom.org/#idea) | Start with any contribution, compare sources, choose a path or hand off. | GitHub sign-in and Copilot eligibility. Drafts stay in this browser. Asking sends current context to the guide. |
 | [Explorer](https://pilot.branchloom.org/#home) and [contribution map](https://pilot.branchloom.org/#loom) | Open files, inspect evidence, compare checkpoints and combine handoffs. | Signed-in pilot. Public records and local drafts have separate origins. Combining records leaves code integration to the contributor. |
 | [Offline brief](https://www.branchloom.org/#offline) | Prepare text to review and paste into an external AI. | Secondary local tool. Copying and sending are deliberate user actions. Download the site to work disconnected. |
@@ -22,6 +23,10 @@ Branchloom helps people connect a need to existing work, add one contribution an
 
 ## From a need to a handoff
 
+The two invitations share [local examples and request forms](app/journey.js). Public links transfer an example key. Edits stay on the originating site unless a person copies them. A tab draft survives GitHub sign-in. The pilot uses the existing project constructors and checks a narrow three-event request with the [same Node validator](hosted/verify.mjs) in the browser and publisher. A one-use approval binds the publication mode, account session, installation and exact plan. No guide reply or test evidence is inferred.
+
+The optional guided route works as follows.
+
 1. **Describe one contribution.** [Setup](app/projects.js) creates an idea with no repository. Any of the [six stages](.branchloom/process.js) can be the first one. Moving between stages never supplies missing evidence. Direct `#seed` and `#fork` links still serve people who know their destination.
 2. **Find useful work.** [Find public work](app/paths.js) sends only deliberately entered search terms plus public, non-archived filters to GitHub repository search. It shows up to six candidates. Adding one resolves its current HEAD and records the exact link and provisional credit. In Looming, bring other references and describe the part you need. Check the license, notices and contributors at the version you plan to use. Public visibility alone says nothing about permission to reuse.
 3. **Compare and decide.** The [guide](app/guide-contract.js) can reason over the notes and sources you send. It does not crawl code, query a private Copilot index, run projects or verify license claims. A human decides whether to recommend what exists, improve a compatible repository or start independently. A repository without a compatible manifest is still a useful reference and can be changed externally.
@@ -29,6 +34,12 @@ Branchloom helps people connect a need to existing work, add one contribution an
 5. **Confirm or stop.** The [guide](app/guide.js) checks quotes, flags wording differences and asks for human confirmation. Build and Test require an observation. Confirm and hand off stops without another model call. An unfinished file can travel at any time. A chosen destination and fresh evidence are needed before guided publication.
 
 ## How work comes back
+
+[My work](app/returns.js) saves a [receipt](app/continuation.js) in browser storage scoped to the GitHub account. The publisher returns the commit from its actual write. Checking a result uses the owner's authenticated GitHub access and the saved project, contribution, visibility and commit. It rechecks on entry, on returning to an idle tab and on request. It offers up to 100 branches and accepts an explicit same-repository branch or commit. A new head requires its own observation.
+
+The [return service](hosted/returns.py) checks lineage and the record before offering a [preview](PROTOCOL.md#trying-a-returned-version). The server never builds repository code. A separate, explicit open rechecks the expected head and issues a one-use ticket for an opaque browser frame. The guest never receives a Branchloom session or GitHub token. Review source before running it. A sandbox cannot guarantee correct behavior or prevent deceptive content or resource exhaustion.
+
+The public Living Loom uses different evidence.
 
 | GitHub activity | How Branchloom finds it | What a reader can infer |
 | --- | --- | --- |

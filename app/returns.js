@@ -1,0 +1,368 @@
+'use strict';
+
+// Receipts are pointers, never proof of a build. GitHub is checked on every visit and before each run.
+const returnDesk = (() => {
+  const cache = new Map();
+  const prefix = 'branchloom:receipt:1:';
+  let controller;
+
+  function all() {
+    const items = new Map(),
+      start = accountPrefix + prefix;
+    function add(key, value) {
+      if (!key.startsWith(start)) return;
+      try {
+        const item = Continuation.receipt(JSON.parse(value));
+        if (
+          item.repository.split('/')[0].toLowerCase() === pilotAccount.login.toLowerCase() &&
+          key === start + item.contribution
+        )
+          items.set(item.contribution, item);
+      } catch {
+        /* Ignore malformed local pointers. */
+      }
+    }
+    try {
+      for (const key of Object.keys(localStorage)) if (key.startsWith(start)) add(key, localStorage.getItem(key));
+    } catch {}
+    for (const [key, value] of cache) add(key, value);
+    return items;
+  }
+
+  function keep(value) {
+    const saved = Continuation.receipt(value);
+    const key = prefix + saved.contribution;
+    cache.set(accountPrefix + key, JSON.stringify(saved));
+    write(key, JSON.stringify(saved));
+  }
+
+  function stop() {
+    controller?.abort();
+    controller = null;
+  }
+
+  function open(target, id) {
+    const { box, anchor, field, input, hint, discover } = journeyUI;
+    controller = new AbortController();
+    const signal = controller.signal;
+    const receipts = all(),
+      saved = receipts.get(id);
+    const title = (key) => (library.has(key) ? titleOf(stateOf(library.get(key))) : key);
+    if (!saved) {
+      const sheet = box(
+        'sheet stack',
+        el('h1', 'My work'),
+        hint(
+          'Saved on this browser for @' + pilotAccount.login + '. Return after your coding agent pushes a change.',
+        ),
+      );
+      if (id) sheet.append(el('p', 'This handoff isn’t saved here. Recover it from GitHub below.', 'warning'));
+      for (const item of receipts.values()) {
+        sheet.append(
+          box(
+            'panel stack',
+            el('h2', title(item.contribution)),
+            hint(item.repository + ' · ' + item.visibility),
+            anchor('Check for a result →', '#returns/' + item.contribution),
+          ),
+        );
+      }
+      const url = input('', 420),
+        visibility = el('select'),
+        message = el('p');
+      for (const scope of ['private', 'public', 'internal']) visibility.add(new Option(scope, scope));
+      const recover = button('Check and restore', async () => {
+        recover.disabled = true;
+        message.textContent = 'Checking the saved version…';
+        try {
+          const pointer = Continuation.fromLink(url.value, visibility.value);
+          await pilotPost('/github/check', { saved: pointer }, signal);
+          if (signal.aborted) return;
+          keep(pointer);
+          const hash = '#returns/' + pointer.contribution;
+          if (location.hash === hash) route();
+          else location.hash = hash;
+        } catch (error) {
+          message.textContent = error.message;
+          offerAccess(error, sheet, { journey: location.hash });
+        } finally {
+          recover.disabled = false;
+        }
+      });
+      const restore = discover(
+        'Restore a handoff from GitHub',
+        hint('Paste the link to your contribution JSON at its starting commit. Use the same GitHub account.'),
+        field('GitHub file permalink', url),
+        field('Repository visibility', visibility),
+        recover,
+        message,
+      );
+      restore.open = !receipts.size || Boolean(id);
+      sheet.append(
+        restore,
+        anchor('Make something new', '#make/new'),
+        anchor('Improve Branchloom', '#make/readable'),
+      );
+      target.append(sheet);
+      return;
+    }
+
+    const github = 'https://github.com/' + saved.repository;
+    const permalink = github + '/blob/' + saved.commit + '/' + saved.path;
+    const folder = 'branchloom:result:' + saved.repository + ':' + id + ':' + saved.commit;
+    const action = box('stack tight');
+    const handoff = continueWithAgent(saved, true);
+    action.append(
+      el('h2', 'Give your agent the task'),
+      el(
+        'p',
+        'Open your copy in your coding agent, paste the instructions and review the changes before approving a push.',
+      ),
+      button('Copy next action', () => copyText(Continuation.prompt(saved), action), 'primary'),
+      handoff,
+    );
+    const detail = discover(
+      'Keep a link for another device',
+      hint('Restore this starting point in My work with the same GitHub account and visibility.'),
+      anchor('View the saved request ↗', permalink, 'text-link'),
+      button('Copy recovery link', () => copyText(permalink, detail)),
+    );
+    const heading = el('h1', title(id));
+    heading.dir = 'auto';
+    const intro = box(
+      'stack',
+      anchor('← All my work', '#returns', 'text-link'),
+      heading,
+      hint(saved.repository + ' · ' + saved.visibility),
+      anchor('Open my branch ↗', github + '/tree/' + saved.branch, 'text-link'),
+      detail,
+    );
+    const pane = box('stack preview-pane'),
+      status = box('stack tight'),
+      announcement = hint('');
+    announcement.setAttribute('role', 'status');
+    const choice = input('', 340);
+    choice.placeholder = 'Branch, commit or GitHub link';
+    const branches = el('select');
+    branches.onchange = () => {
+      choice.value = branches.value;
+    };
+    const other = discover(
+      'Did your agent use another branch?',
+      hint('Choose a branch or enter a commit from this same repository.'),
+      field('Other branches', branches),
+      field('Result to check', choice),
+      button('Check this result', () => check(choice.value.trim())),
+      button('Use the original branch', () => check(saved.branch)),
+    );
+    const refresh = button('Check for changes', () => check(ref));
+    const group = box('stack panel', announcement, status, refresh, other);
+    target.append(box('spread', intro, group), pane);
+
+    let ref = read(folder + ':ref') || saved.branch,
+      busy = false,
+      checked = 0;
+    function candidate(value) {
+      if (value.startsWith(github + '/tree/')) value = decodeURIComponent(value.slice(github.length + 6));
+      if (value.startsWith(github + '/commit/')) {
+        value = value.slice(github.length + 8);
+        if (!validSha(value)) throw Error('Use the full commit link.');
+      }
+      if (!value || value.includes(':')) throw Error('Use a branch name or commit in ' + saved.repository + '.');
+      return value;
+    }
+
+    function followUp(c) {
+      const note = input('', 800, 3);
+      const reply = box('stack tight');
+      note.oninput = () => reply.replaceChildren();
+      const fix = button('Copy follow-up for my agent', () => {
+        const text = [
+          'Continue in ' + saved.repository + ' from ' + c.head + ' (' + c.ref + ').',
+          'Verify the starting point. Preserve ' + saved.path + ' and all prior work.',
+          'Test the requested behavior and update the working app and its standalone HTML at .branchloom/previews/' +
+            id +
+            '.html.',
+          'Use inline scripts, styles and sample data only, no dependencies, secrets, network or storage. Stay under 800 KB.',
+          'Report checks. Ask before pushing to the result branch or a new branch from this commit. Leave the default branch untouched.',
+          note.value.trim()
+            ? 'My feedback: ' + JSON.stringify(note.value.trim())
+            : 'Repair the missing or unusable preview.',
+        ].join(' ');
+        copyText(text, reply);
+      });
+      return box('stack tight', field('What needs changing? (optional)', note), fix, reply);
+    }
+
+    async function run(c, trigger) {
+      if (busy) return;
+      busy = trigger.disabled = true;
+      try {
+        const result = await pilotPost(
+          '/github/check',
+          { saved, ref: c.ref, open: true, expected: c.head },
+          signal,
+        );
+        if (signal.aborted) return;
+        if (!result.ticket || result.head !== c.head) throw Error('Check this version again.');
+        const frame = el('iframe', undefined, 'frame');
+        frame.name = 'result-' + crypto.randomUUID();
+        frame.title = 'Working preview of ' + saved.repository;
+        frame.setAttribute('sandbox', 'allow-scripts');
+        frame.referrerPolicy = 'no-referrer';
+        const form = el('form'),
+          ticket = el('input');
+        form.target = frame.name;
+        form.action = '/preview';
+        form.method = 'post';
+        ticket.type = 'hidden';
+        ticket.name = 'ticket';
+        ticket.value = result.ticket;
+        form.append(ticket);
+        const feedback = box('stack tight');
+        const close = button('Close preview', () => {
+          pane.replaceChildren();
+          trigger.focus();
+        });
+        const yes = button(
+          'Works for me',
+          () => {
+            write(folder + ':tried:' + c.head, 'yes');
+            feedback.replaceChildren(
+              el('p', 'You marked this version as working on this device.'),
+              anchor('Open this version on GitHub ↗', github + '/tree/' + c.head, 'text-link'),
+              hint(
+                saved.visibility === 'public'
+                  ? 'Anyone can see the public history and build on it later. Others decide whether to take part.'
+                  : 'Only authorized people can see this project. Review the license and history before sharing.',
+              ),
+            );
+          },
+          'primary',
+        );
+        const no = button('Something is missing', () => {
+          write(folder + ':tried:' + c.head, 'no');
+          feedback.replaceChildren(followUp(c));
+        });
+        const test = hint(c.test || 'Try your goal, including the edge case.');
+        test.dir = 'auto';
+        pane.replaceChildren(
+          el('h2', 'Try version ' + c.head.slice(0, 8)),
+          test,
+          frame,
+          form,
+          box('row buttons', yes, no, close),
+          feedback,
+        );
+        form.submit();
+        form.remove();
+        pane.scrollIntoView({ block: 'start' });
+      } catch (error) {
+        announcement.textContent = error.message;
+      } finally {
+        busy = trigger.disabled = false;
+      }
+    }
+
+    async function check(value) {
+      if (busy || signal.aborted) return;
+      busy = refresh.disabled = true;
+      checked = Date.now();
+      announcement.textContent = 'Checking GitHub…';
+      try {
+        const request = candidate(value);
+        const c = await pilotPost('/github/check', { saved, ref: request, list: true }, signal);
+        if (signal.aborted) return;
+        heading.textContent = c.title || title(id);
+        branches.replaceChildren(
+          new Option('Choose a branch', ''),
+          ...c.choices.map((name) => new Option(name, name)),
+        );
+        const verdict = read(folder + ':tried:' + c.head);
+        const state = Continuation.status(
+          saved,
+          { ...c, confirmedCandidate: c.ref === request },
+          { repository: c.repository, commit: c.head, state: c.preview, approvedSource: true },
+          { repository: c.repository, commit: c.head, contribution: id, tried: verdict === 'yes' },
+        );
+        status.replaceChildren();
+        announcement.textContent = c.ref + (c.head ? ' · ' + c.head.slice(0, 8) : ' · unavailable');
+        if (state === 'review') {
+          status.append(
+            el('h2', 'Check the result branch'),
+            hint(
+              'The branch is missing, has a different history or changed your original request. Choose a result based on the saved version.',
+            ),
+          );
+          other.open = true;
+          return;
+        }
+        ref = c.ref;
+        write(folder + ':ref', ref);
+        other.open = false;
+        if (state === 'waiting') {
+          status.append(
+            action,
+            hint(
+              'Waiting for code. Come back here after the push.' +
+                (c.choices.length ? ' Other branches are available below.' : ''),
+            ),
+          );
+          return;
+        }
+        const changed = state === 'changed' || state === 'failed';
+        const view = anchor(
+          'Review source ↗',
+          github + (changed ? '/tree/' + c.head : '/blob/' + c.head + '/' + c.previewPath),
+          'text-link',
+        );
+        if (changed) {
+          status.append(
+            el('h2', 'Changes found'),
+            hint('This version needs a new standalone HTML preview. Ask your agent to include one.'),
+            view,
+            followUp(c),
+          );
+          return;
+        }
+        if (!['ready', 'tried'].includes(state)) throw Error('Check the result and try again.');
+        const trigger = button('Try this version', () => run(c, trigger), 'primary');
+        status.append(
+          el(
+            'h2',
+            state === 'tried'
+              ? 'You tried this version'
+              : verdict === 'no'
+                ? 'Needs another look'
+                : 'Ready to try',
+          ),
+          hint('Open only code you trust. Use sample data and keep passwords out of the preview.'),
+          view,
+          trigger,
+          discover('Ask for another change', followUp(c)),
+        );
+      } catch (error) {
+        announcement.textContent = error.message;
+        offerAccess(error, status, { journey: location.hash });
+      } finally {
+        busy = refresh.disabled = false;
+      }
+    }
+
+    const resume = () => {
+      if (
+        !document.hidden &&
+        !pane.childElementCount &&
+        !other.open &&
+        !status.querySelector('details[open]') &&
+        !status.querySelector('textarea') &&
+        Date.now() - checked > 8000
+      )
+        check(ref);
+    };
+    document.addEventListener('visibilitychange', resume, { signal });
+    window.addEventListener('focus', resume, { signal });
+    check(ref);
+  }
+  return { open, keep, stop };
+})();
