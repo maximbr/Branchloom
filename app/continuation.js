@@ -46,6 +46,8 @@ const Continuation = (() => {
       visibility,
     });
   }
+  const previewCheck =
+    'Test the HTML in an iframe with sandbox="allow-scripts". Form submission is blocked. Handle clicks and Enter directly.';
   function prompt(input) {
     const r = receipt(input);
     return [
@@ -57,6 +59,7 @@ const Continuation = (() => {
       'Commit the working code AND a standalone working version of the changed experience at .branchloom/previews/' +
         r.contribution +
         '.html (UTF-8 under 800 KB, inline JS/CSS and embedded assets, no network, storage, external files or secrets).',
+      previewCheck,
       'If the full app needs services, include an interactive slice with clearly labelled sample data plus real run steps. Report test results.',
       'Ask before pushing. If approved, use this branch or a new branch from this commit and return the result URL. Leave upstream and the default branch untouched.',
     ].join(' ');
@@ -108,6 +111,6 @@ const Continuation = (() => {
       return 'tried';
     return 'ready';
   }
-  return Object.freeze({ receipt, fromLink, prompt, copilot, status });
+  return Object.freeze({ receipt, fromLink, prompt, copilot, status, previewCheck });
 })();
 if (typeof module !== 'undefined') module.exports = Continuation;

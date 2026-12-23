@@ -204,6 +204,7 @@ const returnDesk = (() => {
             id +
             '.html.',
           'Use inline scripts, styles and sample data only, no dependencies, secrets, network or storage. Stay under 800 KB.',
+          Continuation.previewCheck,
           'Report checks. Ask before pushing to the result branch or a new branch from this commit. Leave the default branch untouched.',
           note.value.trim()
             ? 'My feedback: ' + JSON.stringify(note.value.trim())

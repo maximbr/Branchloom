@@ -253,7 +253,11 @@ def exercise(browser, width, sites, routed_page, fork):
             expect(frame.locator('.item input').first).to_be_checked()
         fits()
         click('Something is missing')
-        expect(work.get_by_role('button', name='Copy follow-up for my agent')).to_be_visible()
+        page.evaluate('''Object.defineProperty(navigator, 'clipboard', {
+            configurable: true, value: {writeText: async text => {window.copied = text;}}
+        })''')
+        click('Copy follow-up for my agent')
+        assert 'sandbox="allow-scripts"' in page.evaluate('window.copied')
         click('Works for me')
         page.reload()
         expect(work).to_contain_text('You tried this version')

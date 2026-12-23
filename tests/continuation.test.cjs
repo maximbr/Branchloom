@@ -51,6 +51,7 @@ test('never accept mismatched branch, user prose, untrusted path or launcher', (
     mode: 'interactive',
     prompt: prompt(r),
   });
+  assert.match(prompt(r), /sandbox="allow-scripts".*Form submission is blocked/);
   assert.ok(prompt(r).includes(base) && prompt(r).includes(r.path));
   assert.ok(!full.href.includes('sensitive'));
 });
