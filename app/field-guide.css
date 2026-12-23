@@ -347,3 +347,11 @@ header .join:hover { color: var(--paper); }
   .welcome-links .button { padding-inline: .75rem; }
   .welcome-links .more { font-size: .95rem; }
 }
+
+/* Stage links open the contributor story. A plain visit starts at the live filter. */
+#story-people, #technical-roots { scroll-margin-top: 112px; }
+#story-people { margin-bottom: .65em; }
+#story > .example { margin-top: 0; align-items: center; }
+#story > .example h1 { font-size: clamp(2.1rem, 4.2vw, 3.8rem); line-height: 1.05; }
+#story > .example p:not(.eyebrow) { margin: .8em 0 0; }
+#about .five-minutes p { max-width: 50em; }

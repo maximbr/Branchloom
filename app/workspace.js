@@ -803,7 +803,7 @@ function route() {
   $('nav-loom').ariaCurrent = view === 'loom' ? 'page' : null;
   if (view === 'learn' && stages.has(id)) {
     showStage(stages.get(id));
-    window.scrollTo(0, 0);
+    $('story-people').scrollIntoView();
   } else if (view === 'loom' && id === 'records') {
     $('loom-records').scrollIntoView();
   } else if (active && guided) {

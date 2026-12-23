@@ -290,47 +290,59 @@
       <div id="about" hidden>
         <section class="hero" aria-labelledby="about-title">
           <div>
-            <p class="eyebrow">An experiment in social free software</p>
-            <h1 id="about-title">Who gets to <em>make software?</em></h1>
-            <p class="lead">Can the person who spots a problem shape the solution as much as the person who writes the code? That’s what we’re testing at Branchloom.</p>
+            <p class="eyebrow">Why Branchloom?</p>
+            <h1 id="about-title">Make an app <em>fit your day.</em></h1>
+            <p class="lead">Adapt an open-source app or make a tool of your own. Keep what works. Share it if it could save someone else time.</p>
             <div class="row welcome-links">
-              <a class="button primary" id="open-workspace" href="#idea">Start with the guide →</a>
-              <a class="more" href="#learn">See how it works →</a>
+              <a class="button primary" href="#try/improve">Try changing Branchloom →</a>
+              <a class="text-link" href="#try/create">Make a new app →</a>
             </div>
           </div>
           <div class="weaving" role="img" aria-label="Woven threads become a sprout by the sea"></div>
         </section>
         <section class="five-minutes paper">
-          <h2>Where did those previews come from?</h2>
-          <p>A visitor wanted to understand Branchloom in seconds. We brought parts of three working examples onto this page so you can try them before opening each app. <a href="#welcome/gallery" class="text-link">Try live previews →</a></p>
-          <p>These examples come from <a href="https://github.com/maximbr/Branchloom/blob/3aeda831acb5ad3bc82398004445e11f8efc1ce2/app/examples.js" class="text-link">Branchloom contributors</a>. They ship with this site. You can try them without sharing anything or running code from another person’s fork.</p>
+          <h2>What if nobody else joins?</h2>
+          <p>Make the text on Welcome easier to read, or build a shopping list for the number of people you cook for. You can do both without signing in.</p>
+          <p><a href="#welcome/gallery" class="text-link">Try the live examples →</a></p>
         </section>
         <section class="five-minutes paper">
-          <h2>What do I get if nobody joins?</h2>
-          <p>Your own version to try, keep and change. Start with <a class="text-link" href="#try/improve">Branchloom itself</a> or <a class="text-link" href="#try/create">make a tool for a real task</a>. A first-hand observation, a translation or a failed test can all help someone improve the next version.</p>
-          <p>Use open-source code under its license and keep the credits. For a closed app, start from your need and make something independent. A public GitHub commit leaves a record, even if nobody replies or adopts it.</p>
+          <h2>Why share a small fix?</h2>
+          <p>A visitor wanted to see what Branchloom could do before reading about it. We put working examples on Welcome. Now anyone can try them right there.</p>
+          <p>Can one person’s fix spare the next person the same work? That’s what we’re testing. You can leave a question, test or fix with your name on it, even if you can’t stay to maintain the app.</p>
+          <details>
+            <summary>Where the examples came from</summary>
+            <p>We adapted the recipe, practice cards and garden calendar from <a href="https://github.com/maximbr/Branchloom/blob/3aeda831acb5ad3bc82398004445e11f8efc1ce2/app/examples.js" class="text-link">Branchloom contributors’ work</a>. These examples ship with the site. You can try them without sharing anything.</p>
+          </details>
         </section>
         <section class="example-strip" aria-label="Garden Shifts example">
           <div>
             <p class="eyebrow">Garden Shifts &nbsp; / &nbsp; An example</p>
-            <h2>One idea, shared credit.</h2>
-            <p>Follow a volunteer’s question from the first sketch to a working Saturday filter. Pick a contributor to see their part.</p>
+            <h2>Which Saturday is still open?</h2>
+            <p>Maya needed a shift. Lee spotted a full one in the results. Pick a person to see how each helped, or <a class="text-link" href="#learn">try the fix →</a></p>
           </div>
           <div id="meet"></div>
         </section>
         <section class="five-minutes paper">
-          <h2>Can someone else pick it up?</h2>
-          <p>Give someone your handoff and public links, without the chat. In five minutes, can they explain the goal, try it or identify a gap, add something useful and pass it on with credit?</p>
-          <a href="https://github.com/maximbr/Branchloom/blob/main/EXPERIMENT.md" class="text-link">Try the five-minute test →</a>
+          <h2>Can someone pick up where you left off?</h2>
+          <p>Give them your goal, what you tried and one next step. Can they try it in five minutes without reading your chat? <a href="https://github.com/maximbr/Branchloom/blob/main/EXPERIMENT.md" class="text-link">Try the five-minute test →</a></p>
+          <details id="about-roots">
+            <summary>Technical roots and what stays public</summary>
+            <p>The <a class="text-link" href="https://www.gnu.org/philosophy/free-sw.html">free software movement</a> puts people in control of the software they use. The freedoms are to run it for any purpose, study and change its source, and share original or modified copies.</p>
+            <p><a class="text-link" href="https://git-scm.com/book/en/v2/Getting-Started-About-Version-Control">Git</a> keeps a history of versions. Publishing a branch on a public GitHub repository leaves a record of your work that others can inspect, even if the original project never adopts it.</p>
+            <p>Public access alone gives no general right to reuse code. Check the license and keep credit for the original work. For a closed app, describe what you need and build independently.</p>
+          </details>
         </section>
         <section class="ways" aria-label="Start an idea">
           <div>
-            <p class="eyebrow">Online</p>
-            <h2>Talk through your idea</h2>
-            <p>Sign in once with GitHub. The guide uses your account’s AI allowance to suggest wording and ask follow-up questions. You can start without connecting a project.</p>
-            <p>GitHub keeps a history of the work you publish. You choose the project, check who can see it and approve each change.</p>
-            <a class="button primary" id="enter-workspace" href="#idea">Start with the guide →</a>
+            <h2>Have a different change in mind?</h2>
+            <p>Start with a task you wish were easier. The guide helps you turn it into a change you can test.</p>
+            <a class="button primary" id="open-workspace" href="#idea">Start with the guide →</a>
           </div>
+          <details>
+            <summary>What does the online guide need?</summary>
+            <p>Sign in with GitHub. Questions use your account’s AI allowance. You choose the project, check who can see it and approve any publication separately.</p>
+            <a class="text-link" id="enter-workspace" href="#idea">Open the guide →</a>
+          </details>
           <details>
             <summary>Using your own AI? Work offline</summary>
             <p>Work offline to prepare a brief with your idea, design notes and sources. Review it before pasting it into your preferred AI tool.</p>
@@ -462,9 +474,23 @@
       </div>
       <div id="learn" hidden>
         <section class="chapter" id="story">
-          <p class="eyebrow">How it works &nbsp; / &nbsp; Garden Shifts</p>
-          <h1>One question. <em>Five contributors.</em></h1>
-          <p>Maya wants to volunteer. Which Saturdays still have room?</p>
+          <div class="example">
+            <div>
+              <p class="eyebrow">How it works &nbsp; / &nbsp; Garden Shifts</p>
+              <h1>Find a shift <em>in one tap.</em></h1>
+              <p>Maya can only help on Saturdays. She wants to skip full shifts without opening every date.</p>
+              <p>Try the filter. Then replay the first version to see why one person’s test mattered.</p>
+            </div>
+            <div class="garden">
+              <h3>Try the Saturday filter</h3>
+              <label><input type="checkbox" id="saturdays" /> Open Saturdays only</label>
+              <ul id="garden-rows"></ul>
+              <button id="replay" class="link">Replay Lee’s test on the first build</button>
+              <p class="small" role="status" id="test-outcome"></p>
+              <a class="text-link" href="#studio/garden">Adapt this example offline →</a>
+            </div>
+          </div>
+          <h2 id="story-people">Who made that possible?</h2>
           <div id="portraits" role="group" aria-label="Choose a contributor"></div>
           <div class="story-panel">
             <div aria-live="polite">
@@ -485,22 +511,8 @@
             <details class="step-help" id="story-criteria">
               <summary>Two checks for <span id="story-stage"></span></summary>
               <ul id="story-checks"></ul>
-              <code data-min="1" id="story-branch"></code>
+              <code data-min="2" id="story-branch"></code>
             </details>
-          </div>
-          <div class="example">
-            <div>
-              <h3>Try it yourself</h3>
-              <p>Turn on the Saturday filter. Replay the first build and compare the shifts after Noor’s fix.</p>
-            </div>
-            <div class="garden">
-              <h3>Try the Saturday filter</h3>
-              <label><input type="checkbox" id="saturdays" /> Open Saturdays only</label>
-              <ul id="garden-rows"></ul>
-              <button id="replay" class="link">Replay Lee’s test on the first build</button>
-              <p class="small" role="status" id="test-outcome"></p>
-              <a class="text-link" href="#studio/garden">Adapt this example offline →</a>
-            </div>
           </div>
           <div data-min="2" class="details-grid">
             <div>
@@ -512,37 +524,45 @@
           </div>
         </section>
         <section class="learn-intro">
-          <p class="eyebrow">01 &nbsp; / &nbsp; The handoff</p>
-          <h2>What can the next person <em>pick up?</em></h2>
-          <p>A handoff is a file with your goal, sources, notes, credits and one next step. Someone else can open it without your chat. You can start at any of the six steps above and stop after one.</p>
-          <p>You can open a handoff or <a id="learn-browse" class="text-link" href="https://pilot.branchloom.org/#living">browse public projects</a> without signing in. GitHub keeps track of who changed what in a project. The online guide needs a GitHub account with AI access. Talking to the guide never publishes a change.</p>
+          <p class="eyebrow">01 &nbsp; / &nbsp; Your turn</p>
+          <h2>Start with a task you <em>already do.</em></h2>
+          <p><a class="text-link" href="#try/improve">Make Branchloom easier to read</a> or <a class="text-link" href="#try/create">make a shopping list for your table</a>. Change the servings and watch the amounts update. Download the app to use it again.</p>
+          <p>Choose <strong>Keep on this device</strong> to save your edits in this browser. Anyone using this browser can open them.</p>
+          <p data-min="1">You can <a id="learn-browse" class="text-link" href="https://pilot.branchloom.org/#living">browse public projects</a> without signing in. The online guide needs a GitHub account with AI access. Talking to the guide never publishes a change.</p>
           <div class="level-summary" role="status">
             <p class="small" id="depth-summary"></p>
             <button class="link" id="jump-detail"></button>
           </div>
         </section>
         <section class="chapter">
-          <p class="eyebrow">02 &nbsp; / &nbsp; Start a contribution</p>
-          <h2>What can you use already?</h2>
-          <p>On <a class="text-link" href="#welcome/gallery">Welcome</a>, change the servings, then open the shopping list. The amounts follow you. Keep live previews to change how Branchloom opens. Choose <strong>Keep on this device</strong> inside an app to save your own edits in this browser. Anyone using this browser can open them.</p>
-          <p><strong>Have your own coding agent?</strong> <a href="#try/improve" class="text-link">Try a change to Welcome</a> or <a href="#try/create" class="text-link">make an app</a>. Name one thing you want and a check you can run. Review the GitHub destination and visibility. Public forks are visible immediately. A new app starts private.</p>
-          <p>Save the request, then copy the next action or open the desktop agent. Ask it to push the code and a single-file preview. Return to <a href="https://pilot.branchloom.org/#returns" class="text-link">My work</a> to check the same version. If it used another branch, select that result. A push records a change. Only you can say whether it worked for you.</p>
-          <p>In the guide, use <strong>Find public work</strong> to search GitHub with words you choose. <strong>Add this version</strong> saves a link to that exact revision. In <strong>Looming</strong>, note which parts fit together. Ask the guide to compare your notes, then check the code, license and credits yourself.</p>
-          <p>Open <strong>Choose a path</strong>. If an existing solution fits, choose <strong>Use what exists</strong> and recommend it without creating a repository. A repository is the home for a project’s files and history on GitHub.</p>
-          <p>If you want to build something, either choice below prepares a separate draft. Your original stays in My ideas. Check the copy again before publishing.</p>
-          <div class="paths">
-            <a data-path="fork" href="#fork">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#fork-mark"/></svg>
-              <span><strong>Improve a project · Fork<span class="path-arrow"> →</span></strong>Start from a compatible version to add, change or remove something.</span>
-            </a>
-            <a data-path="seed" href="#seed">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#seed-mark"/></svg>
-              <span><strong>Start a new project · Seed<span class="path-arrow"> →</span></strong>Give the idea an independent home. It starts private.</span>
-            </a>
+          <p class="eyebrow">02 &nbsp; / &nbsp; A change of your own</p>
+          <h2>What would make it work for you?</h2>
+          <p>Pick one thing to change and a way to check it. For example, “When I change dinner from two people to five, keep the items I already bought checked off.”</p>
+          <p>Use the guide to explain the change, or take it to your coding agent. When the agent sends back a working preview, open <a href="https://pilot.branchloom.org/#returns" class="text-link">My work</a> and try your check. You decide whether it helped.</p>
+          <div data-min="1">
+            <p><strong>Using your own coding agent?</strong> Review the GitHub destination and visibility. Public copies are visible immediately. A new app starts private. Save the request, then copy the next action or open the desktop agent. Ask it to send back the code and a single-file preview. If it used another branch, select that result in My work.</p>
+            <p>In the guide, use <strong>Find public work</strong> to search GitHub with words you choose. <strong>Add this version</strong> saves a link to that exact revision. In <strong>Looming</strong>, note which parts fit together. Ask the guide to compare your notes, then check the code, license and credits yourself.</p>
+            <p>Open <strong>Choose a path</strong>. If an existing solution fits, choose <strong>Use what exists</strong> and recommend it without creating a repository. A repository is the home for a project’s files and history on GitHub.</p>
+            <p>To build from a guided idea, choose a path below. Check the separate draft again before publishing. Your original stays in My ideas.</p>
+            <div class="paths">
+              <a data-path="fork" href="#fork">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#fork-mark"/></svg>
+                <span><strong>Improve a project<span class="path-arrow"> →</span></strong>Start from a compatible open-source app. Check its license and keep the credits.</span>
+              </a>
+              <a data-path="seed" href="#seed">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#seed-mark"/></svg>
+                <span><strong>Start a new project<span class="path-arrow"> →</span></strong>Start independently, including when the app you use is closed. Your project starts private.</span>
+              </a>
+            </div>
           </div>
-          <div data-min="1" class="details-grid">
-            <p>A Fork starts from a specific Git commit. Work in your GitHub fork, or directly in your repository if you own it. The original stays intact.</p>
-            <p>A Seed starts independently, even when a similar project exists. Choose Public for open collaboration. The default is Private.</p>
+          <div data-min="2" id="technical-roots">
+            <h3>Why keep public versions?</h3>
+            <p>The <a href="https://www.gnu.org/philosophy/free-sw.html">free software movement</a> asks who can run, study, change and share software. A license grants those freedoms. A public link by itself doesn’t.</p>
+            <p><a href="https://git-scm.com/book/en/v2/Getting-Started-About-Version-Control">Git</a> records each saved revision as a commit. A branch lets you try changes separately. Publish it on a public GitHub repository and someone can inspect or build on that version under its license, even before a merge.</p>
+            <div class="details-grid">
+              <p><strong>Fork.</strong> Start from a specific commit. Use your GitHub fork, or a branch in your own repository. The original version stays intact.</p>
+              <p><strong>Seed.</strong> Create an independent repository. Choose Public to make the work visible. The default is Private.</p>
+            </div>
           </div>
           <div data-min="2">
             <div class="flow" id="setup-flow" role="group" aria-label="Seed and Fork setup flow">
@@ -576,11 +596,12 @@
           </div>
         </section>
         <section class="chapter">
-          <p class="eyebrow">03 &nbsp; / &nbsp; Leave a public record</p>
-          <h2>When can someone pick it up?</h2>
-          <p>The <strong>Share</strong> button lets you pass on a draft at any point. The <strong>Share</strong> step helps you write a handoff someone can follow. Each step has two checks. When both are met, confirm that step and hand off, or keep going.</p>
-          <p>For an open Branchloom project, push each passing step to your contribution branch. That makes it available to others while the rest of the project continues.</p>
-          <p>Using another editor or AI? Push to a public GitHub branch or fork. The Living Loom checks for changes while open. A push can show up before a merge, even without a Branchloom file.</p>
+          <p class="eyebrow">03 &nbsp; / &nbsp; Share if you want to</p>
+          <h2>Save someone else a false start.</h2>
+          <p>Lee only needed to say which full shift slipped through. That gave Noor a test to repeat. Even a failed check can save the next person time.</p>
+          <p>Leave the goal, what happened, who helped and one next step. You can come back to it yourself, even if nobody else continues.</p>
+          <p data-min="1">Use the <strong>Share</strong> button to pass on a draft at any point. The <strong>Share</strong> step helps you write a handoff with your goal, sources, notes and credits. Each step has two checks. When both pass, confirm that step and hand off, or keep going.</p>
+          <p data-min="2">For an open project, push each passing step to your public contribution branch. The Living Loom checks for public changes while open, including pushes from other editors and forks without a Branchloom file.</p>
           <div data-min="1" class="details-grid">
             <div>
               <h3>Confirm here</h3>
@@ -609,7 +630,8 @@
             <strong>Repeat for each stage · open a pull request when ready → review → merge</strong>
           </div>
           <h3>Who gets credit?</h3>
-          <p>In <a data-path="loom" href="#loom">The Loom</a>, compare contributions and combine their records. Integrate the actual files and test the result. Publish the prototype with everyone’s name, role and source, from Maya’s first question to Noor’s fix.</p>
+          <p>Include everyone who shaped the result, from the first question to the final fix. Name their part and link to their work.</p>
+          <p data-min="1">In <a data-path="loom" href="#loom">The Loom</a>, compare contributions and combine their records. Integrate the actual files and test the result. Check the credits before sharing.</p>
           <div data-min="1">
             <h4>Garden shifts · illustrative credits</h4>
             <ol class="bylines" id="bylines"></ol>
@@ -631,21 +653,21 @@
         <section class="invite">
           <div>
             <h2>Try the experiment</h2>
-            <p>Bring one question, sketch, fix or test. Leave your source, what you tried, who helped and one next step. Anyone can see public pushes in the Living Loom. A handoff carries the decisions behind them.</p>
+            <p>Bring one question, sketch, fix or test. You can stop after one useful step.</p>
           </div>
           <div class="row">
             <a id="learn-live" href="#living">See live projects →</a>
             <a class="button primary" id="learn-enter" href="#idea">Start with the guide →</a>
             <button id="experiment" hidden>Add an observation</button>
-            <a class="text-link" href="https://github.com/maximbr/Branchloom/issues/new?template=thought.md">Leave a public observation on GitHub →</a>
-            <a class="button" id="learn-join" target="_blank" rel="noopener noreferrer">Branchloom on GitHub</a>
+            <a data-min="1" class="text-link" href="https://github.com/maximbr/Branchloom/issues/new?template=thought.md">Leave a public observation on GitHub →</a>
+            <a data-min="1" class="button" id="learn-join" target="_blank" rel="noopener noreferrer">Branchloom on GitHub</a>
           </div>
         </section>
         <section class="intent">
           <h2>Our founding intent</h2>
           <p id="promise"></p>
           <button id="amend" hidden>Propose a change</button>
-          <a class="text-link" href="https://github.com/maximbr/Branchloom/issues/new?template=thought.md&amp;title=Propose%20a%20change%20to%20the%20founding%20intent">Propose a change on GitHub →</a>
+          <a data-min="1" class="text-link" href="https://github.com/maximbr/Branchloom/issues/new?template=thought.md&amp;title=Propose%20a%20change%20to%20the%20founding%20intent">Propose a change on GitHub →</a>
         </section>
       </div>
       <section id="setup" hidden>

@@ -75,9 +75,9 @@ function setDepth(level, preserve = true) {
       Number(node.closest('[data-min]')?.dataset.min || 0) <= level).at(-1);
   const before = anchor && anchor.getBoundingClientRect().top;
   const [summary, action, target] = [
-    ['Move the slider for more detail, or try a part of the story.', 'Try the example ↓', 'story'],
+    ['Try the filter, or choose Workflow above for step-by-step help.', 'Try the example ↓', 'story'],
     ['See who contributes, where their work lives and what each stage checks.', 'Explore the checks ↓', 'story'],
-    ['Inspect the Git flows, checkpoint events and complete handoff JSON.', 'Jump to the flows ↓', 'setup-flow'],
+    ['Explore the free software movement, Git history and the handoff format.', 'See the technical roots ↓', 'technical-roots'],
   ][level];
   $('depth-summary').textContent = summary;
   $('jump-detail').textContent = action;
@@ -132,7 +132,7 @@ function initLearn() {
     $('story-stages').append(tab);
     if (!authors.has(name)) {
       const row = el('li');
-      row.append(el('strong', name), ' · ' + role, el('code', gardenBranch(name, branch)));
+      row.append(el('strong', name), ' · ' + role, Object.assign(el('code', gardenBranch(name, branch)), { className: 'protocol-info' }));
       authors.set(name, row);
       $('bylines').append(row);
     }
