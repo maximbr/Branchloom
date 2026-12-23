@@ -37,5 +37,7 @@
   "app/woven-tree.webp",
   "app/kitchen.js",
   "app/returns.js",
+  "app/welcome-status.js",
+  "app/try-here.js",
   "app/journey.js"
 ]

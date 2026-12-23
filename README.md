@@ -10,6 +10,10 @@
 
 ## Try it before signing in
 
+On [Welcome](https://www.branchloom.org/), choose **Try adding live previews**. Change the servings, then open the shopping list. Did the amounts come with you? **Undo** restores the list of apps. **Keep previews** saves the layout. **Copy preview link** lets someone try it without sharing any of your data.
+
+In a working example, **Keep on this device** saves your copy and subsequent changes. Return to Welcome in this browser and choose **Continue**. Other people using the browser can open it too. **Stop saving and remove copy** clears that saved example. The **Branchloom Guide** badge shows what you can do here before you choose whether to contact an online service.
+
 - **[Improve an open-source app](https://www.branchloom.org/#try/improve)**. Start with Branchloom itself. Compare standard text, larger text and Hebrew on Welcome. Keep a preference on this device or ask for a change across the whole site.
 - **[Make an app others can improve](https://www.branchloom.org/#try/create)**. Change a recipe for two into a shopping list for five. Edit the ingredients and download the working HTML with its source and credits. You can also [practice cards](https://www.branchloom.org/#try/cards) or [find a volunteer shift](https://www.branchloom.org/#try/garden).
 
@@ -19,7 +23,7 @@ For an existing public app, inspect the source license, notices and assets befor
 
 ## Try the Loom
 
-**[Start with the guide →](https://pilot.branchloom.org/#idea)** Sign in once with a GitHub account that has AI access. The check sends no prompt. Choose **Ask the guide** to send your idea and project context to GitHub AI. Replies use your account’s AI allowance. You can start without connecting a project.
+**[Ask the guide →](https://pilot.branchloom.org/#idea)** Sign in once with a GitHub account that has AI access. The check sends no prompt. Choose **Ask the guide** to send your idea and project context to GitHub AI. Replies use your account’s AI allowance. You can start without connecting a project.
 
 The **Loom Guide** gives a short recap and asks one question at a time. Your answer appears beneath the question in a reply bubble. **Earlier answers** reopens the conversation. **Cancel** stops waiting and keeps your words in the draft. A request already sent may still count toward your allowance.
 
@@ -41,7 +45,7 @@ Just looking around? [Welcome](https://www.branchloom.org/) illustrates three po
 
 After saving, open [My work](https://pilot.branchloom.org/#returns). If using the guide, you can also expand **Build with my coding agent** after a reviewed save. Check the project and starting commit in the prompt. Use **Copy next action** for a coding agent with access to that repository. For GitHub Copilot desktop, **Prepare Copilot link** shows a separate launcher. Its URL includes the standard prompt, project, branch and commit. Keep sensitive project references out of links.
 
-Review your agent’s changes and test results before approving a push. Return to **My work** with the same account. If the agent used a new branch, select it or paste the result branch or commit link. From a new device, use the saved contribution file permalink to restore the starting point.
+Review your agent’s changes and test results before approving a push. Return to **My work** with the same account. A valid session in this tab can show **Resume** on Welcome. My work rechecks the last opened project and shows any unfinished requests in this tab. Opening the page never runs a preview or approves a write. If the agent used a new branch, select it or paste the result branch or commit link. From a new device, use the saved contribution file permalink to restore the starting point.
 
 **Try this version** opens a [standalone HTML preview](PROTOCOL.md#trying-a-returned-version) from the checked commit. Use sample data and open only trusted work. For a service or native app this can be one interactive part of the change. Follow the agent’s run instructions to check the full system. Mark what worked on this device or copy a follow-up request. These are local observations. Publication, pull requests and acceptance are separate decisions.
 

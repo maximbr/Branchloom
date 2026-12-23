@@ -6,7 +6,7 @@ Branchloom helps people connect a need to existing work, add one contribution an
 
 | Entry | Responsibility | Access and data |
 | --- | --- | --- |
-| [Welcome](https://www.branchloom.org/), About and How it works | GitHub Pages offers a local reading preference, an editable recipe download, practice cards, volunteer shifts and an illustrated walkthrough. | Static content. No GitHub API, login or model call on arrival. |
+| [Welcome](https://www.branchloom.org/), About and How it works | GitHub Pages offers a local reading preference, an editable recipe download, practice cards, volunteer shifts and an illustrated walkthrough. | Static content with a deferred session check. No GitHub API, sign-in redirect or model call on arrival. |
 | [Living Loom](https://pilot.branchloom.org/#living) | Follow a public project, compare activity and copy a starting point for any editor. | Anonymous GitHub reads on the pilot. No installation or Branchloom files required. |
 | [Personal agent](https://pilot.branchloom.org/#make/new) and [My work](https://pilot.branchloom.org/#returns) | A reviewed goal and check become a GitHub branch. An external coding tool builds the result. The owner can try the resulting HTML. | Draft before sign-in. GitHub sign-in and installation for repository operations. No model request. |
 | [Guide](https://pilot.branchloom.org/#idea) | Start with any contribution, compare sources, choose a path or hand off. | GitHub sign-in and Copilot eligibility. Drafts stay in this browser. Asking sends current context to the guide. |
@@ -18,6 +18,10 @@ Branchloom helps people connect a need to existing work, add one contribution an
 ### Public address and sharing
 
 [Welcome](https://www.branchloom.org/) is the canonical page. GitHub Pages serves [the HTML](index.html), [crawler rules](robots.txt), [sitemap](sitemap.xml) and [preview image](branchloom-sprout.jpg) directly from the repository root. The introduction, examples, Open Graph and large card tags work before any script runs. The sitemap lists only the public root. The hash routes are views of the same document. **Copy welcome link** reads the canonical URL, so a query, draft or session never goes into that link.
+
+[Live previews](app/try-here.js) and the full examples share local state. **Keep previews** saves only a layout. **Keep on this device** opts one example into browser storage, including saved edits and later interactions. Data is local to the site and browser profile, visible to other users of that profile and separate from any GitHub account. **Stop saving and remove copy** removes the persisted example while keeping the current page usable. **Copy preview link** uses just the public root and a fixed `#welcome/gallery` fragment. The recipient chooses whether to keep that layout.
+
+Once Welcome is visible and idle, [welcome-status.js](app/welcome-status.js) loads a small [pilot document](hosted/preview.py). This starts the service even for a new visitor. Only this document permits embedding by the official Welcome origin. It validates an existing same-tab session with the pilot and posts a boolean to the fixed public origin. The public page checks the sending origin and frame before highlighting **Resume**. The pilot checks access again when opened. With blocked storage, no live session, an unavailable pilot, or a timeout, the public page keeps **My work**. No background retry, GitHub API request or model call is required. File copies, unofficial hosts and offline routes skip this check.
 
 **Copy Loom link** shares a changing project view. **Copy starting point** includes a specific Git commit. **Download handoff** includes the contribution history, even superseded text. A general link preview cannot identify the current fragment or stand in for a reviewed handoff.
 
@@ -35,7 +39,7 @@ The optional guided route works as follows.
 
 ## How work comes back
 
-[My work](app/returns.js) saves a [receipt](app/continuation.js) in browser storage scoped to the GitHub account. The publisher returns the commit from its actual write. Checking a result uses the owner's authenticated GitHub access and the saved project, contribution, visibility and commit. It rechecks on entry, on returning to an idle tab and on request. It offers up to 100 branches and accepts an explicit same-repository branch or commit. A new head requires its own observation.
+[My work](app/returns.js) saves a [receipt](app/continuation.js) in browser storage scoped to the GitHub account. A visit to My work checks the last opened project for the signed-in account, or the only saved project if no selection was recorded. Other projects stay selectable. An explicit missing link opens recovery without guessing a different project. A fresh account gets starting points. The overview also lists local ideas and signed-in requests still in the current tab. The publisher returns the commit from its actual write. Checking a result uses the owner's authenticated GitHub access and the saved project, contribution, visibility and commit. It rechecks on entry, on returning to an idle tab and on request. It offers up to 100 branches and accepts an explicit same-repository branch or commit. A new head requires its own observation.
 
 The [return service](hosted/returns.py) checks lineage and the record before offering a [preview](PROTOCOL.md#trying-a-returned-version). The server never builds repository code. A separate, explicit open rechecks the expected head and issues a one-use ticket for an opaque browser frame. The guest never receives a Branchloom session or GitHub token. Review source before running it. A sandbox cannot guarantee correct behavior or prevent deceptive content or resource exhaustion.
 

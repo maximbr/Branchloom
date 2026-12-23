@@ -47,6 +47,11 @@ function showSetup(page, repo) {
       $('thought').placeholder = !idea ? 'I want neighbors to find a garden where they can volunteer.' :
         stage.id === 'imagine' ? 'I can only help on Saturdays. Which shifts still have room?' : 'Describe it in your own words.';
       if (idea) {
+        const example = typeof journeyUI !== 'undefined' && journeyUI.guideExample(repo);
+        if (example && stage.id === 'imagine') {
+          $('seed-intro').textContent = 'From ' + example + ' · Describe one change you would like.';
+          $('thought').placeholder = 'In ' + example + ', I wish I could…';
+        } else $('seed-intro').textContent = 'Start with one sentence. No project needed.';
         $('seed-title').textContent = stage.question;
         $('idea-step').textContent = stage.name + ' · Change starting step';
         showStepHelp($('idea-help'), stage);

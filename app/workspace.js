@@ -717,8 +717,15 @@ function showDestination(view, id) {
     $('site-action').href = '#join' + (validRepo(id) ? '/' + id : '');
   } else {
     $('browse-guest').href = '#living' + (currentView.startsWith('#join/') && validRepo(id) ? '/' + id : '');
-    $('access-next').textContent = currentView.startsWith('#returns') ?
-      'Sign in to reopen your work and try a result. Checking for changes does not use an AI allowance.' :
+    const returning = /^#returns(?:\/|$)/.test(currentView);
+    $('access-start').textContent = returning ? 'Pick up where ' : 'Sign in with ';
+    $('access-end').textContent = returning ? 'you left off.' : 'GitHub.';
+    $('access-details').hidden = $('access-links').hidden = $('guest-brief').hidden = returning;
+    $('guest-examples').hidden = !returning;
+    const example = currentView.startsWith('#idea/') && typeof journeyUI !== 'undefined' && journeyUI.guideExample(id);
+    $('access-next').textContent = example ? 'Talk through a change to ' + example + '. Your edits stay on Welcome.' :
+      returning ?
+      'Use the same GitHub account to check for changes and try your version. Signing in won’t publish anything or use AI.' :
       currentView === '#idea' || !currentView ?
       'Start with an idea. No project needed.' :
       currentView.startsWith('#join/') && validRepo(id) ?

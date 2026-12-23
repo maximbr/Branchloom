@@ -74,6 +74,83 @@ const journeyUI = (() => {
 
   const original = new Map();
   const reading = 'branchloom:reading:1';
+  // Keep the visitor's choice apart from a temporary or shared preview.
+  const viewKey = 'branchloom:welcome-view:1';
+  let gallerySaved, comparing = false, shared = false;
+  function gallery(he) {
+    const say = (en, translated) => he ? translated : en;
+    if (gallerySaved === undefined) {
+      gallerySaved = false;
+      try { gallerySaved = localStorage.getItem(viewKey) === 'gallery'; } catch {}
+    }
+    const incoming = location.hash === '#welcome/gallery';
+    if (incoming !== shared) {
+      shared = incoming;
+      comparing = incoming && !gallerySaved;
+    }
+    const next = $('change-view');
+    const undo = $('undo-view');
+    const result = $('view-result');
+    const pass = $('pass-view');
+    const publicHome = location.origin === 'https://www.branchloom.org';
+    function releaseLink() {
+      if (!shared) return;
+      shared = false;
+      history.replaceState(null, '', '#welcome');
+    }
+    function render(message) {
+      const illustrated = comparing ? !gallerySaved : gallerySaved;
+      $('stories').classList.toggle('gallery', illustrated);
+      tryHere.preview(illustrated, he);
+      $('grove-kicker').textContent = illustrated
+        ? say('Live previews', 'תצוגות חיות') : say('Branchloom apps', 'יישומי Branchloom');
+      $('grove-note').textContent = illustrated && !comparing
+        ? say('Your view', 'התצוגה שלך') : say('No sign-in needed', 'ללא הרשמה');
+      $('preview-credit').hidden = !illustrated || !comparing;
+      $('preview-credit').textContent = say('From Branchloom contributors', 'מאת קהילת Branchloom');
+      $('view-actions').classList.toggle('kept', illustrated && !comparing);
+      $('change-label').textContent = comparing
+        ? illustrated ? say('Keep previews', 'שמירת התצוגות') : say('Keep list', 'שמירת הרשימה')
+        : illustrated ? say('Back to list', 'הצגה כרשימה') : say('Try adding live previews', 'ניסיון של תצוגות חיות');
+      undo.hidden = !comparing;
+      undo.textContent = say('Undo', 'ביטול');
+      pass.hidden = comparing || !gallerySaved || shared;
+      pass.textContent = publicHome ? say('Copy preview link', 'העתקת קישור לגלריה') : say('Preview shared view', 'תצוגה לשיתוף');
+      result.textContent = message;
+    }
+    next.onclick = () => {
+      releaseLink();
+      if (!comparing) {
+        comparing = true;
+        render('');
+        return;
+      }
+      comparing = false;
+      gallerySaved = !gallerySaved;
+      try {
+        if (gallerySaved) localStorage.setItem(viewKey, 'gallery');
+        else localStorage.removeItem(viewKey);
+        render(say('Saved in this browser.', 'התצוגה נשמרה בדפדפן הזה.'));
+      } catch {
+        render(say('Kept for this visit. Browser storage is off.', 'התצוגה נשמרה רק לביקור הנוכחי.'));
+      }
+    };
+    undo.onclick = () => {
+      releaseLink();
+      comparing = false;
+      render(say('Original view restored.', 'התצוגה הקודמת שוחזרה.'));
+      next.focus({ preventScroll: true });
+    };
+    pass.onclick = () => {
+      if (publicHome) {
+        result.replaceChildren();
+        copyText('https://www.branchloom.org/#welcome/gallery', result);
+      } else location.hash = '#welcome/gallery';
+    };
+    render(shared ? say('Shared view · Your own settings are unchanged.', 'תצוגה משותפת · ההעדפות שלך לא השתנו.') : '');
+    $('view-actions').hidden = false;
+  }
+
   function welcome() {
     let setting = '';
     try {
@@ -86,14 +163,15 @@ const journeyUI = (() => {
     hero.lang = he ? 'he' : 'en';
     hero.classList.toggle('large', large);
     const translated = {
-      'grove-kicker': 'ניסוי ביצירת תוכנה חופשית יחד',
-      'grove-title': 'תוכנה שעובדת בשבילך.',
-      'grove-intro': 'אפשר לנסות שינוי כאן ולשמור אותו לעצמך. לפיתוח גרסה משלך אפשר להיעזר בסוכן תכנות אישי.',
-      'improve-title': 'לשפר יישום קוד פתוח קיים',
-      'improve-hint': 'להתחיל בשינוי התצוגה של העמוד הזה.',
+      'grove-kicker': 'נסו כאן ב־Branchloom',
+      'grove-title': 'יישום שמתאים לך.',
+      'grove-intro': 'נסו שינוי שמישהו אחר עשה. שמרו מה שמתאים לכם.',
+      'improve-title': 'לשפר יישום קוד פתוח',
       'create-title': 'ליצור יישום שאחרים יוכלו לשפר',
-      'create-hint': 'להפוך מתכון לשניים לרשימת קניות לחמישה.',
-      'grove-note': 'אפשר לנסות בלי חשבון ובלי לכתוב קוד. המשך האתר באנגלית.',
+      'grove-note': 'בלי הרשמה',
+      'shelf-recipe': 'רשימת קניות',
+      'shelf-cards': 'כרטיסיות לימוד',
+      'shelf-garden': 'משמרות בגינה',
     };
     for (const [id, text] of Object.entries(translated)) {
       const node = $(id);
@@ -101,6 +179,8 @@ const journeyUI = (() => {
       if (he) node.textContent = text;
       else node.replaceChildren(...original.get(id).cloneNode(true).childNodes);
     }
+    tryHere.recents(he);
+    gallery(he);
     const reset = $('reset-reading');
     reset.hidden = !he && !large;
     reset.replaceChildren(
@@ -147,9 +227,9 @@ const journeyUI = (() => {
       save.hidden = choice === 'normal';
       build.href = makeURL(rtl ? 'language' : 'readable');
       live.replaceChildren(
-        el('h2', rtl ? 'תוכנה שעובדת בשבילך.' : 'Make software work for you.'),
-        el('p', rtl ? 'אפשר לנסות שינוי כאן ולשמור אותו לעצמך.' : 'Try a change here and keep it for yourself.'),
-        el('strong', rtl ? 'לשפר יישום קוד פתוח קיים' : 'Improve an open-source app'),
+        el('h2', rtl ? 'יישום שמתאים לך.' : 'Make an app your own.'),
+        el('p', rtl ? 'נסו שינוי שמישהו אחר עשה. שמרו מה שמתאים לכם.' : 'Try a change someone else made. Keep what works for you.'),
+        el('strong', rtl ? 'לשפר יישום קוד פתוח' : 'Improve an open-source app'),
         el('strong', rtl ? 'ליצור יישום שאחרים יוכלו לשפר' : 'Make an app others can improve'),
       );
     };
@@ -164,7 +244,7 @@ const journeyUI = (() => {
           el('h1', 'Start with this page.'),
           el(
             'p',
-            'Read the same invitation in larger type or in Hebrew. Keep the version that works for you on this device.',
+            'Try larger text or a different language. Keep the version that works for you.',
             'lead',
           ),
           hint('This preference changes the Welcome introduction only. The rest of the site stays in English.'),
@@ -189,10 +269,11 @@ const journeyUI = (() => {
     );
   }
 
-  let recipe;
   function appTrial(target, key) {
-    const panel = box('demo stack');
+    const panel = box('stack');
     const task = presets[key];
+    const app = tryHere.example(key);
+    const kept = tryHere.controls(app);
     const tools = box('row buttons');
     const transfer = box('stack tight');
     function offerCopy(label, sample) {
@@ -210,13 +291,7 @@ const journeyUI = (() => {
       );
     }
     if (key === 'create') {
-      recipe ??= {
-        name: 'Chickpea salad',
-        count: 5,
-        base: 2,
-        bought: [],
-        items: loomExamples.amounts(loomExamples.initial('recipe')).map(([name, n, unit]) => [name, n, unit]),
-      };
+      const recipe = app.model;
       const shareRecipe = () =>
         offerCopy(
           'Include my recipe in the request',
@@ -228,7 +303,7 @@ const journeyUI = (() => {
             '.\n' +
             recipe.items.map(([name, amount, unit]) => amount + ' ' + unit + ' ' + name).join('\n'),
         );
-      kitchen(panel, recipe, shareRecipe);
+      kitchen(panel, recipe, () => { kept.changed(); shareRecipe(); });
       shareRecipe();
       tools.append(
         button(
@@ -244,12 +319,10 @@ const journeyUI = (() => {
         ),
       );
     } else {
-      const model = loomExamples.initial(key),
-        ui = {};
-      model.parts = [...loomExamples.catalog[key].mix];
-      if (key === 'cards') model.parts[3] = false;
+      const { model, ui } = app;
       const render = (id) => {
         panel.replaceChildren(loomExamples.render(model, ui, render));
+        if (id) kept.changed();
         if (model.questions.length)
           offerCopy('Include my cards in the request', model.questions.map((pair) => pair.join(' → ')).join('\n'));
         const control = id && panel.querySelector('[data-control="' + id + '"]');
@@ -257,7 +330,7 @@ const journeyUI = (() => {
       };
       render();
     }
-    tools.append(anchor('Use my coding agent →', makeURL(key), key === 'create' ? 'button' : 'button primary'));
+    tools.append(anchor('Use my coding agent →', makeURL(key)));
     const intro =
       key === 'create'
         ? 'Change the servings, edit the ingredients and check off what you’ve bought.'
@@ -270,17 +343,12 @@ const journeyUI = (() => {
         box(
           'stack',
           el('p', 'Make an app others can improve', 'eyebrow'),
-          el('h1', task[0]),
+          el('h1', key === 'create' ? 'My shopping list' : task[0]),
           el('p', intro, 'lead'),
           tools,
-          hint(
-            key === 'create'
-              ? 'The download includes your recipe and an editor. Shopping checks reset on reopening. Share the file so someone else can make a copy.'
-              : 'Practice changes last for this visit. For a version to keep, build with your agent.',
-          ),
-          hint(
-            'Your coding agent starts with the example request. Personal edits stay here unless you add them to your request.',
-          ),
+          discover('What travels with me?',
+            hint('Keep saves this app in this browser. Your coding agent gets the example request. Add your edits separately if you want to include them.'),
+            ...(key === 'create' ? [hint('The download includes your recipe and an editor. Shopping checks reset on reopening.')] : [])),
           transfer,
           anchor('I have my own idea →', makeURL('new'), 'text-link'),
           box(
@@ -290,7 +358,7 @@ const journeyUI = (() => {
               .map((name) => anchor(presets[name][0], '#try/' + name)),
           ),
         ),
-        panel,
+        box('demo stack', panel, kept.row),
       ),
     );
   }
@@ -301,7 +369,7 @@ const journeyUI = (() => {
     const name = accountPrefix + guest;
     let draft = {};
     try {
-      if (pilotAccount && sessionStorage.getItem(guest)) {
+      if (pilotAccount && sessionStorage.getItem(guest) && !sessionStorage.getItem(name)) {
         sessionStorage.setItem(name, sessionStorage.getItem(guest));
         sessionStorage.removeItem(guest);
       }
@@ -323,6 +391,18 @@ const journeyUI = (() => {
         } catch {}
       },
     };
+  }
+
+  function requestDrafts() {
+    const drafts = [];
+    for (const [key, [title]] of Object.entries(presets)) {
+      try {
+        const data = JSON.parse(sessionStorage.getItem(accountPrefix + 'branchloom:request:' + key));
+        if (typeof data?.goal === 'string' && typeof data.test === 'string')
+          drafts.push(anchor('Continue draft · ' + (data.goal.trim().slice(0, 60) || title), '#make/' + key, 'text-link'));
+      } catch {}
+    }
+    return drafts;
   }
 
   function prepare(target, key) {
@@ -359,13 +439,14 @@ const journeyUI = (() => {
       fork ? license : field('Who can see it?', visibility),
       step,
     );
-    if (fork) changes.append(permission.label);
-    changes.append(field('Credit (optional)', credit));
+    if (pilotAccount && fork) changes.append(permission.label);
+    if (pilotAccount) changes.append(field('Credit (optional)', credit));
     const controls = box(
       'stack',
       field('What do you want to change or make?', goal),
+      hint('Keep private details out of your request.'),
       field('How will you check it?', test),
-      changes,
+      ...(pilotAccount ? [changes] : []),
     );
     const values = () => ({
       goal: goal.value,
@@ -399,19 +480,21 @@ const journeyUI = (() => {
           license.append(source);
         }
       }
-      step.textContent =
+      step.textContent = !pilotAccount ? '' :
         fork || visibility.value === 'public'
           ? 'Public on GitHub. Anyone can see your request, credit and future changes. A reply or merge is up to others.' +
             (fork ? '' : ' Choose an open license with your agent before inviting reuse.')
           : 'Starts private. Choose a license and review the full history before making this work public.';
     }
     invalidate();
-    controls.oninput = (e) => {
+    const edited = (e) => {
       if (e.target === destination) permission.node.checked = false;
       confirm.node.checked = false;
       invalidate();
-      store(values());
+      if (!store(values())) message.textContent = 'Tab storage is unavailable. Copy your request before leaving.';
     };
+    controls.oninput = edited;
+    if (!pilotAccount) changes.oninput = edited;
     confirm.node.onchange = invalidate;
     const localTask = button('Prepare a local request', () => {
       if (!goal.value.trim() || !test.value.trim()) {
@@ -453,6 +536,18 @@ const journeyUI = (() => {
           message.textContent = 'Describe your goal and one way to try it.';
           return;
         }
+        if (!pilotAccount) {
+          if (!store(current)) {
+            message.textContent = 'Enable tab storage to resume after sign-in, or copy a local request.';
+            return;
+          }
+          try {
+            await beginLogin();
+          } catch {
+            message.textContent = 'Sign-in is unavailable. Allow tab storage and retry.';
+          }
+          return;
+        }
         let repo;
         if (fork) {
           try {
@@ -465,18 +560,6 @@ const journeyUI = (() => {
         } else if (!validName(current.destination)) {
           message.textContent =
             'Start the project name with a letter or digit. Use only letters, numbers, dots, hyphens and underscores.';
-          return;
-        }
-        if (!pilotAccount) {
-          if (!store(current)) {
-            message.textContent = 'Enable tab storage to resume after sign-in, or copy a local request.';
-            return;
-          }
-          try {
-            await beginLogin();
-          } catch {
-            message.textContent = 'Sign-in is unavailable. Allow tab storage and retry.';
-          }
           return;
         }
         if (!confirm.node.checked) {
@@ -515,7 +598,7 @@ const journeyUI = (() => {
             intent: current.goal,
             notes: current.test,
             credit: current.credit,
-            title: current.goal.trim().split(/[.\n]/)[0].slice(0, 66),
+            title: current.goal === initialGoal ? title : titleOf({ intent: current.goal }),
             next:
               'Implement the goal and test it. Include a standalone HTML preview and keep the source credits.' +
               (fork ? '' : ' Help me choose an open license before sharing.'),
@@ -613,6 +696,7 @@ const journeyUI = (() => {
       'primary',
     );
     if (pilotAccount) details.append(confirm.label);
+    else details.append(hint('Sign in to choose where to save. Nothing is published until you approve.'));
     details.append(next, message, status);
     const intro = box(
       'stack',
@@ -620,36 +704,62 @@ const journeyUI = (() => {
       el('h1', title),
       el(
         'p',
-        'Use your own coding agent. GitHub holds the starting version and your agent pushes the result for you to try.',
+        'Save a request on GitHub. Build it with your coding agent, then come back to try it.',
         'lead',
       ),
     );
-    if (fork)
-      intro.append(
-        hint(
-          'Closed source or unclear license? Start independently from a description of your task without copying code or assets.',
-        ),
-        anchor('Start an independent app →', '#make/new', 'text-link'),
-      );
-    intro.append(
-      hint(
-        'Keep sensitive details out of the request. Drafts stay in this tab until you check the destination. No AI subscription is needed to save.',
-      ),
-      anchor('Find existing public work →', '#living', 'text-link'),
-    );
+    if (pilotAccount) intro.append(hint('Draft in this tab · Review the destination before publishing.'));
+    if (!pilotAccount && fork) {
+      changes.append(permission.label);
+    }
+    const alternatives = discover('Other starting points',
+      ...(fork ? [hint('If the source is closed or the license is unclear, describe your task and start independently.'),
+        anchor('Start an independent app →', '#make/new', 'text-link')] : []),
+      anchor('Find existing public work →', '#living', 'text-link'));
     const submit = box(
       'stack panel',
       controls,
       details,
       discover(
         'Work locally without GitHub',
-        hint('You can build in your own editor. Automatic return checks require a saved GitHub branch.'),
+        hint('Build in your editor. Automatic return checks require a saved GitHub branch.'),
+        ...(!pilotAccount && fork ? [changes] : []),
         localTask,
         local,
       ),
+      alternatives,
     );
     if (!pilotAccount && $('pilot-note').textContent) intro.append(hint($('pilot-note').textContent));
     target.append(box('spread', intro, submit));
+  }
+
+  // The badge answers the local part first. Only an allowlisted example
+  // name travels to the guide, never a recipe, flashcard, draft or account.
+  const help = new Map([
+    ['improve', ['Welcome', 'Try larger text or switch the introduction language. You can undo either change on Welcome.']],
+    ['create', ['Shopping list', 'Change the servings or edit the recipe. Check off items as you shop.']],
+    ['cards', ['Flashcards', 'Add a question, then choose Try again to practice only the cards you missed.']],
+    ['garden', ['Garden shifts', 'Compare the two filters and see what happens when every shift is full.']],
+  ]);
+
+  function guideBadge(key) {
+    const [name, tip] = help.get(key);
+    const badge = button('Branchloom Guide', () => {
+      const panel = modal(name);
+      panel.append(box('stack',
+        el('p', tip),
+        button('Try it here', () => $('modal').close(), 'primary'),
+        el('strong', 'Need something else?'),
+        anchor('Ask the GitHub AI guide →', workspaceOrigin + '/#idea/' + key),
+        hint('Sign in with GitHub. Only the example name travels with you. Asking a question uses your AI allowance.'),
+        anchor('Use my own coding agent →', makeURL(key === 'improve' ? 'readable' : key), 'text-link')));
+    }, 'help-badge');
+    const mark = el('img');
+    mark.src = 'branchloom.svg';
+    mark.alt = '';
+    mark.width = mark.height = 24;
+    badge.prepend(mark);
+    return badge;
   }
 
   function show(page, id) {
@@ -661,7 +771,12 @@ const journeyUI = (() => {
     if (page === 'welcome') welcome();
     if (!['make', 'returns', 'try'].includes(page)) return;
     const target = el('div');
-    route.append(anchor('← Welcome', welcomeLink(), 'text-link'), target);
+    if (page !== 'returns') {
+      const bar = box('row between trial-nav', anchor('← Welcome', welcomeLink(), 'text-link'));
+      if (page === 'try' && help.has(id)) bar.append(guideBadge(id));
+      route.append(bar);
+    }
+    route.append(target);
     if (page === 'try') {
       if (id === 'improve') readingTrial(target);
       else appTrial(target, ['cards', 'garden'].includes(id) ? id : 'create');
@@ -669,5 +784,6 @@ const journeyUI = (() => {
     else returnDesk.open(target, id);
     route.focus({ preventScroll: true });
   }
-  return { show, box, anchor, field, discover, hint, input };
+  return { show, box, anchor, field, discover, hint, input, requestDrafts,
+    guideExample: (id) => help.get(id)?.[0] };
 })();

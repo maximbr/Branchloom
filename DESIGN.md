@@ -24,7 +24,7 @@ The offline editor starts at `#offline`. It prepares editable text for someone t
 
 | Area | Files and behavior |
 | --- | --- |
-| Welcome invitations, local examples, request and return | [Journey](app/journey.js), [styles](app/journey.css), [recipe](app/kitchen.js), [agent prompt](app/continuation.js), [My work](app/returns.js) |
+| Welcome invitations, local examples, request and return | [Journey](app/journey.js), [live previews](app/try-here.js), [session hint](app/welcome-status.js), [styles](app/journey.css), [recipe](app/kitchen.js), [agent prompt](app/continuation.js), [My work](app/returns.js) |
 | Entry, navigation, approved artwork | [index.html](index.html), [app/studio.css](app/studio.css), [app/theme.css](app/theme.css), [shore](app/shore.webp) and [three example illustrations](app/examples.webp). These watercolors were generated for the Branchloom concept. |
 | Working examples | [app/examples.js](app/examples.js) contains the built-in parts and local presets. [app/learn.js](app/learn.js) shares the volunteer fixture. Keep the three cards distinct and their examples usable without a network request. |
 | First contribution and choices | [projects.js](app/projects.js) starts a draft at any stage. [paths.js](app/paths.js) handles search, recommendations and project choices. [core.js](app/core.js) creates separate project copies. Keep the original idea available. |
@@ -55,7 +55,7 @@ Use a fresh handoff to transfer chosen settings. The readable context includes a
 
 ### Welcome and link previews
 
-Keep the three illustrated Welcome examples in [index.html](index.html) so a reader can see them without JavaScript. Keep their headings aligned with the offline examples in [examples.js](app/examples.js). The [share image](branchloom-sprout.jpg) sits on Pages, outside the runtime asset list. Messaging apps can crop a 1280 × 640 card to its middle 640 × 640 square. Keep the whole sprout inside that square with room to spare. Check the crop at 40, 64 and 136 pixels. Let the card title carry the name. Reserve the [banner with lettering](branchloom-social.jpg) for full-width displays such as the GitHub repository preview.
+Keep the three illustrated Welcome examples in [index.html](index.html) so a reader can see them without JavaScript. Keep each short name linked to its working example. Use one reversible change on Welcome. Live previews let someone try a single action, then open the same state in the full app. Keep the layout choice separate from saving an app. For repeat visits, prioritize saved copies on Welcome and the last checked project in My work. Keep recovery behind a disclosure unless someone opens a missing link. Respect reduced motion and keep the list usable without a pilot response. The [share image](branchloom-sprout.jpg) sits on Pages, outside the runtime asset list. Messaging apps can crop a 1280 × 640 card to its middle 640 × 640 square. Keep the whole sprout inside that square with room to spare. Check the crop at 40, 64 and 136 pixels. Let the card title carry the name. Reserve the [banner with lettering](branchloom-social.jpg) for full-width displays such as the GitHub repository preview.
 
 Use the same absolute HTTPS image URL and alt text in the Open Graph and Twitter tags. Check the [public address](ARCHITECTURE.md#public-address-and-sharing) against CNAME.
 

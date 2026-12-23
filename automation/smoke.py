@@ -75,6 +75,7 @@ def check(revision, read, fetch=get):
                  'app/woven-tree.webp',
                  'app/kitchen.js',
                  'app/returns.js',
+                 'app/welcome-status.js', 'app/try-here.js',
                  'app/journey.js'):
         for name, site in (('Pages', PAGES), ('Render', PILOT), ('Recovery', RECOVERY)):
             if fetch(site + '/' + path, revision)[0] != read(path):

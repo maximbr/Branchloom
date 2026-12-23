@@ -69,6 +69,7 @@ class SmokeTests(unittest.TestCase):
                  '/app/woven-tree.webp',
                  '/app/kitchen.js',
                  '/app/returns.js',
+                 '/app/welcome-status.js', '/app/try-here.js',
                  '/app/journey.js'):
                 status, headers, data = get(self.site, path)
                 self.assertEqual(status, 200)

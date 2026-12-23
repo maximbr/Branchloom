@@ -23,6 +23,17 @@ Try a [reading change](https://www.branchloom.org/#try/improve) or [your own sho
 
 For example, a volunteer wants to see only Saturday shifts with space. A second person finds an existing calendar and records its version. A third tries a full Saturday on a phone and finds that it still appears. That failed check gives a fourth person something specific to fix. This is an example, not a participant result.
 
+## First visit and return
+
+Give someone a phone on a fresh Welcome page. Let them look for five seconds, then ask what they think they can do. Record their words before giving them a task.
+
+1. Can they change the servings on Welcome and find the same quantities when they open the shopping list?
+2. Can they explain the difference between keeping previews, keeping their list on the device and publishing a change?
+3. Have them check one item and leave. On return, can they find their saved list and the checked item without signing in?
+4. Separately, with a consenting participant’s test project, can they locate a returned change, run it and identify the specific version they tried? Include a case where the agent left no runnable result.
+
+Record each first click, blocked step, time to a useful result, and whether any help was needed. Distinguish the built-in improvements from reuse of another participant’s independent work. A working built-in preview tests comprehension and continuity. It cannot demonstrate independent reuse.
+
 ## The five-minute test
 
 Give a newcomer a phone and a project link or reviewed file, without the original chat. Record the starting state, including any sign-in requirement. Start timing when they open it. Include setup time and record it separately. Avoid coaching. Stop at five minutes and record where they got to.

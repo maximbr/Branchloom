@@ -73,8 +73,10 @@ def try_examples(page, view, revision):
         view('studio')
 
     def offline():
-        page.locator('#nav-welcome').click()
+        page.locator('header .brand').click()
         view('start')
+        if not page.locator('#offline-link').is_visible():
+            page.locator('.more-options summary').click()
         page.locator('#offline-link').click()
         view('offline')
 

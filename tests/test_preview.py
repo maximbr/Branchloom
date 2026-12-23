@@ -53,6 +53,24 @@ class PreviewTests(unittest.TestCase):
                 self.assertEqual(get(ready, '/health')[0], 200)
                 self.assertNotIn(b'mounted-secret', get(ready, '/')[2])
 
+    def test_only_status_can_be_framed_by_welcome(self):
+        api = pilot.Pilot('public-id', 'secret', [OWNER], preview.WORKSPACE_ORIGIN)
+        app = preview.Preview(api)
+        status, headers, body = get(app, '/welcome-status')
+        self.assertEqual(status, 200)
+        self.assertIn("frame-ancestors https://www.branchloom.org", headers['Content-Security-Policy'])
+        self.assertIn("connect-src 'self'", headers['Content-Security-Policy'])
+        self.assertEqual(headers['Cache-Control'], 'no-store')
+        self.assertNotIn('Access-Control-Allow-Origin', headers)
+        self.assertIn(b'/app/welcome-status.js', body)
+        self.assertNotIn(b'/app/pilot.js', body)
+        self.assertNotIn(b'public-id', body)
+        for path in ('/', '/index.html', '/app/welcome-status.js'):
+            self.assertIn("frame-ancestors 'none'", get(app, path)[1]['Content-Security-Policy'])
+        for service, secret in [(SITE, 'secret'), (preview.WORKSPACE_ORIGIN, '')]:
+            other = preview.Preview(pilot.Pilot('public-id', secret, [OWNER], service))
+            self.assertEqual(get(other, '/welcome-status')[0], 404)
+
     def test_only_the_generated_site_is_public(self):
         app = preview.Preview(pilot.Pilot('public-id', 'service-secret', [OWNER], SITE))
         status, headers, body = get(app, '/')

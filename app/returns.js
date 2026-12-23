@@ -4,6 +4,7 @@
 const returnDesk = (() => {
   const cache = new Map();
   const prefix = 'branchloom:receipt:1:';
+  const lastKey = 'branchloom:last-receipt:1';
   let controller;
 
   function all() {
@@ -34,6 +35,7 @@ const returnDesk = (() => {
     const key = prefix + saved.contribution;
     cache.set(accountPrefix + key, JSON.stringify(saved));
     write(key, JSON.stringify(saved));
+    write(lastKey, saved.contribution);
   }
 
   function stop() {
@@ -45,28 +47,39 @@ const returnDesk = (() => {
     const { box, anchor, field, input, hint, discover } = journeyUI;
     controller = new AbortController();
     const signal = controller.signal;
-    const receipts = all(),
-      saved = receipts.get(id);
-    const title = (key) => (library.has(key) ? titleOf(stateOf(library.get(key))) : key);
-    if (!saved) {
-      const sheet = box(
-        'sheet stack',
-        el('h1', 'My work'),
-        hint(
-          'Saved on this browser for @' + pilotAccount.login + '. Return after your coding agent pushes a change.',
-        ),
-      );
+    const receipts = all();
+    const title = (key) => library.has(key) ? titleOf(stateOf(library.get(key))) : receipts.get(key).repository;
+    // Recheck one project on entry. Nothing runs or publishes on a visit.
+    // Never substitute a different project for an explicit missing link.
+    const overview = !id;
+    const last = receipts.get(read(lastKey)) || (receipts.size === 1 ? receipts.values().next().value : null);
+    const saved = overview ? last : receipts.get(id);
+    if (overview || !saved) {
+      const drafts = journeyUI.requestDrafts();
+      const notes = [...library.values()].filter((record) => !receipts.has(record.id))
+        .sort((a, b) => Date.parse(latest(b).at) - Date.parse(latest(a).at));
+      const sheet = box('sheet stack desk');
+      const top = box('desk-title stack tight', el('h1', 'My work'));
+      target.append(top);
       if (id) sheet.append(el('p', 'This handoff isn’t saved here. Recover it from GitHub below.', 'warning'));
+      if (drafts.length) sheet.append(box('stack tight', el('h2', 'In this tab'), ...drafts));
       for (const item of receipts.values()) {
-        sheet.append(
-          box(
-            'panel stack',
-            el('h2', title(item.contribution)),
-            hint(item.repository + ' · ' + item.visibility),
-            anchor('Check for a result →', '#returns/' + item.contribution),
-          ),
-        );
+        if (saved === item) continue;
+        sheet.append(box('stack tight panel',
+          anchor(title(item.contribution) + ' →', '#returns/' + item.contribution, 'text-link'),
+          hint(item.repository + ' · ' + item.visibility)));
       }
+      if (notes.length) {
+        const links = notes.map((record) =>
+          anchor(titleOf(stateOf(record)) + ' →', '#work/' + record.id, 'text-link'));
+        sheet.append(box('stack tight', el('h2', 'Your ideas'), ...links.slice(0, 3)));
+        if (links.length > 3) sheet.append(discover('More ideas', ...links.slice(3)));
+      }
+      const empty = !id && !receipts.size && !drafts.length && !notes.length;
+      if (empty) sheet.append(box('stack tight panel wash',
+        el('h2', 'What would you like to change?'),
+        el('p', 'Your GitHub projects will appear here after you save a request. Apps you keep on this device are on Welcome.'),
+        anchor('Try a change on Branchloom →', welcomeLink('#welcome/gallery'), 'button primary')));
       const url = input('', 420),
         visibility = el('select'),
         message = el('p');
@@ -97,14 +110,19 @@ const returnDesk = (() => {
         recover,
         message,
       );
-      restore.open = !receipts.size || Boolean(id);
+      restore.open = Boolean(id);
       sheet.append(
+        box('row buttons', anchor('Improve an open-source app', '#make/other'), anchor('Make a new app', '#make/new')),
         restore,
-        anchor('Make something new', '#make/new'),
-        anchor('Improve Branchloom', '#make/readable'),
       );
       target.append(sheet);
-      return;
+      if (!saved) return;
+      const current = box('desk-current');
+      top.after(current);
+      target = current;
+      id = saved.contribution;
+    } else {
+      write(lastKey, saved.contribution);
     }
 
     const github = 'https://github.com/' + saved.repository;
@@ -113,28 +131,28 @@ const returnDesk = (() => {
     const action = box('stack tight');
     const handoff = continueWithAgent(saved, true);
     action.append(
-      el('h2', 'Give your agent the task'),
+      el('h2', 'Ready for your agent'),
       el(
         'p',
-        'Open your copy in your coding agent, paste the instructions and review the changes before approving a push.',
+        'Paste the next action into your coding agent. Review its changes before approving a push.',
       ),
       button('Copy next action', () => copyText(Continuation.prompt(saved), action), 'primary'),
       handoff,
     );
     const detail = discover(
-      'Keep a link for another device',
+      'Branch and recovery link',
+      anchor('Open my branch ↗', github + '/tree/' + saved.branch, 'text-link'),
       hint('Restore this starting point in My work with the same GitHub account and visibility.'),
       anchor('View the saved request ↗', permalink, 'text-link'),
       button('Copy recovery link', () => copyText(permalink, detail)),
     );
-    const heading = el('h1', title(id));
+    const heading = el(overview ? 'h2' : 'h1', title(id));
     heading.dir = 'auto';
     const intro = box(
       'stack',
-      anchor('← All my work', '#returns', 'text-link'),
+      overview ? el('span', 'Last opened', 'eyebrow') : anchor('← All my work', '#returns', 'text-link'),
       heading,
       hint(saved.repository + ' · ' + saved.visibility),
-      anchor('Open my branch ↗', github + '/tree/' + saved.branch, 'text-link'),
       detail,
     );
     const pane = box('stack preview-pane'),
@@ -156,7 +174,9 @@ const returnDesk = (() => {
       button('Use the original branch', () => check(saved.branch)),
     );
     const refresh = button('Check for changes', () => check(ref));
-    const group = box('stack panel', announcement, status, refresh, other);
+    const revision = hint('');
+    detail.append(revision);
+    const group = box('stack panel return-panel', status, announcement, box('tight stack', refresh, other));
     target.append(box('spread', intro, group), pane);
 
     let ref = read(folder + ':ref') || saved.branch,
@@ -269,6 +289,7 @@ const returnDesk = (() => {
       busy = refresh.disabled = true;
       checked = Date.now();
       announcement.textContent = 'Checking GitHub…';
+      revision.textContent = '';
       try {
         const request = candidate(value);
         const c = await pilotPost('/github/check', { saved, ref: request, list: true }, signal);
@@ -286,7 +307,8 @@ const returnDesk = (() => {
           { repository: c.repository, commit: c.head, contribution: id, tried: verdict === 'yes' },
         );
         status.replaceChildren();
-        announcement.textContent = c.ref + (c.head ? ' · ' + c.head.slice(0, 8) : ' · unavailable');
+        revision.textContent = c.ref + (c.head ? ' · ' + c.head.slice(0, 8) : ' · unavailable');
+        announcement.textContent = c.head ? 'Checked version ' + c.head.slice(0, 8) : 'Branch unavailable';
         if (state === 'review') {
           status.append(
             el('h2', 'Check the result branch'),
@@ -342,6 +364,7 @@ const returnDesk = (() => {
           discover('Ask for another change', followUp(c)),
         );
       } catch (error) {
+        status.replaceChildren(el('h2', 'Couldn’t check this version'));
         announcement.textContent = error.message;
         offerAccess(error, status, { journey: location.hash });
       } finally {
