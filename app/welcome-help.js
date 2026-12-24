@@ -22,12 +22,13 @@
       });
     }
     sheet.addEventListener('close', () => {
-      if (location.hash === hash) history.replaceState(null, '', '#welcome');
+      if (location.hash === hash || (sheet === $('request-help') && location.hash === '#welcome/issue')) history.replaceState(null, '', '#welcome');
     });
   }
   function readLink() {
     for (const [hash, sheet] of sheets) {
-      if (location.hash === hash && !pilotEnabled) open(sheet);
+      const issue = hash === '#welcome/request' && location.hash === '#welcome/issue';
+      if ((location.hash === hash || issue) && !pilotEnabled) open(sheet);
       else if (sheet.open) sheet.close();
     }
   }

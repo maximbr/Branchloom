@@ -487,6 +487,9 @@ def try_living(browser, width, sites, revision):
         expect(page.locator('#nav-ideas')).to_be_hidden()
         # Only the sentence and a fixed project context reach GitHub's compose page.
         page.locator('#request-feature').click()
+        expect(page.locator('#feedback-link')).to_be_focused()
+        expect(page.locator('#request-text')).to_be_hidden()
+        page.locator('#issue-toggle').click()
         expect(page.locator('#request-text')).to_be_focused()
         page.locator('#request-text').fill('   ')
         expect(page.locator('#request-review')).to_be_disabled()
@@ -722,8 +725,8 @@ def exercise(browser, width, sites, revision, copilot):
     with routed_page(browser, width, intercept, java_script_enabled=False) as page:
         page.goto(smoke.PAGES + '/')
         expect(page.locator('#start h1')).to_be_visible()
-        expect(page.locator('#request-feature')).to_have_attribute('href', re.compile(
-            '^https://github.com/' + REPO + '/issues/new[?]'))
+        expect(page.locator('#request-feature')).to_have_attribute('href', smoke.PILOT + '/#idea/feedback')
+        expect(page.locator('noscript a[href$="/issues/new"]')).to_be_visible()
         expect(page.locator('header .brand')).to_be_visible()
         assert bool(tree_requests) == (width > 820), (width, tree_requests)
         expect(page.locator('#stories article:visible')).to_have_count(3)
@@ -812,7 +815,7 @@ def exercise(browser, width, sites, revision, copilot):
         view('signin')
         expect(page.locator('#access-next')).to_contain_text('Tune the Loom')
         expect(page.locator('#access-next')).to_contain_text('not for me')
-        expect(page.locator('#skip-to-request')).to_have_attribute('href', smoke.PAGES + '/#welcome/request')
+        expect(page.locator('#skip-to-request')).to_have_attribute('href', smoke.PAGES + '/#welcome/issue')
         page.locator('#skip-guide').click()
         view('start')
         page.goto(smoke.PAGES + '/#welcome/request')

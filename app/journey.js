@@ -1,7 +1,7 @@
 'use strict';
 
-// Only predefined example names cross from Welcome to the pilot. All personal text is entered
-// in the pilot tab, reviewed locally and explicitly sent to the GitHub publisher.
+// Only predefined example names cross from Welcome to the pilot. Issue text
+// is separate and goes directly to GitHub only on explicit review.
 const journeyUI = (() => {
   const presets = {
     readable: [
@@ -192,7 +192,7 @@ const journeyUI = (() => {
       'grove-title': 'מה הייתם משנים?',
       'first-note': 'לשתי האפשרויות נדרשת גישה ל־GitHub AI.',
       'request-feature': 'בקשת תכונה חדשה',
-      'request-note': 'בקשה פומבית ב־GitHub · בלי קוד או AI',
+      'request-note': 'בהנחיית GitHub AI · ללא צורך בתכנות',
       'anything-title': 'התאימו יישום לצרכים שלכם',
       'anything-hint': 'שפרו יישום קוד פתוח שאתם אוהבים או צרו יישום משלכם.',
       'loom-title': 'שפרו את Branchloom',
@@ -801,6 +801,18 @@ const journeyUI = (() => {
     dialog.querySelector('[aria-label]').setAttribute('aria-label', he ? 'סגירה' : 'Close');
     $('request-label').textContent = he ? 'מה הייתם מוסיפים ל־Branchloom?' :
       'What would you add to ' + (example || 'Branchloom') + '?';
+    $('request-best').textContent = he ? 'מומלץ · GitHub AI' : 'Recommended · GitHub AI';
+    $('request-benefit').textContent = he ?
+      'תארו מה חסר לכם. המדריך יעזור לכם לנסח שינוי שאפשר לבדוק.' :
+      'Describe what you need' + (example ? ' in ' + example : '') + '. The guide helps you turn it into a change someone can try.';
+    $('feedback-link').href = workspaceOrigin + '/#idea/feedback' + (example ? '/' + key : '');
+    $('feedback-link').textContent = he ? 'המשך עם GitHub AI ←' : 'Continue with GitHub AI →';
+    $('request-plan').textContent = he ?
+      'רק לאחר אישורכם תישמר ההצעה כ־commit פומבי בעותק שלכם ב־GitHub. כך אחרים יוכלו להמשיך ממנה ולתת לכם קרדיט.' :
+      'After your review, save a public commit in your own copy of Branchloom (a fork). Others can build on it and credit you.';
+    $('issue-toggle').textContent = he ? 'פתיחת פנייה פשוטה ללא AI' : 'Open a simple issue without AI';
+    $('issue-option').open = location.hash === '#welcome/issue' || !!requests.get(key);
+    $('issue-option').ontoggle = () => { if ($('issue-option').open && dialog.open) field.focus(); };
     field.value = requests.get(key) || '';
     field.placeholder = he ? 'הייתי רוצה לראות מה התחדש מאז הביקור האחרון.' :
       examples.get(key) || 'Let me see what’s new since my last visit.';
@@ -808,8 +820,8 @@ const journeyUI = (() => {
       'הבקשה תופיע בקישור ל־GitHub. אל תכללו מידע פרטי. היכנסו לחשבון ובדקו את הנוסח. לחיצה על Create תפרסם את הבקשה בשמכם.' :
       'Leave out private details. Your sentence goes in the link. On GitHub, review the issue and choose Create to post it publicly.';
     $('request-review').textContent = he ? 'בדיקה ב־GitHub ←' : 'Review on GitHub →';
-    $('request-credit').textContent = he ? 'מי שישלב את הבקשה דרך ה־Living Loom יוכל לתת לכם קרדיט.' :
-      'Your GitHub name stays with the request in the Living Loom.';
+    $('request-credit').textContent = he ? 'פנייה פותחת דיון פומבי. היא אינה יוצרת עותק או commit.' :
+      'An issue starts a public discussion. It does not create a commit or fork.';
     $('request-source').value = 'Feature requested from [' + area + '](' + url + ').\n\n' +
       '[View requests in the Living Loom](https://pilot.branchloom.org/#living/' + project.origin + ')';
     field.oninput = () => {

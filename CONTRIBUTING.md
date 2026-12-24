@@ -60,21 +60,32 @@ Private and internal projects keep their access restrictions. A private push is 
 
 ## Pick up a request
 
-On Welcome or in a working example, **Request a feature** opens a one-sentence draft. Leave out private details. **Review on GitHub** puts the sentence in a URL that may remain in browser history. Check the title, add any details and choose **Create** on GitHub to publish. Keep the issue link to follow the discussion.
+### Leave feedback
 
-1. Open [Branchloom’s Living Loom](https://pilot.branchloom.org/#living/maximbr/Branchloom). Use **Open issues** and search by title, number or author. Select **Check now** for a recent request. For older items, check [GitHub Issues](https://github.com/maximbr/Branchloom/issues).
-2. Select **Loom it in**. Read the issue and comments. Check that the proposed credit fits the work and that the author wants to be credited that way. A reporter may be passing along someone else’s idea. Account details can also be missing. Review these cases on GitHub.
-3. For your own editor, choose **Copy coding task** or **Copy credit**. For a Branchloom record, choose **Start credited draft** when signed in or **Download handoff** as a guest. The draft starts with the title. Review the full request separately. In the guide, open **Choose a path → Improve a project**, check the pinned version and prepare the Fork. The owner can work on a branch in the original project.
-4. Test the change and add your own implementation and testing credits. Check **Share → Creative credits** and the PR’s **Credits** for the requester and original issue URL. Link the result in the discussion after approval. No action on the issue card publishes, closes or merges anything.
+1. Choose **Request a feature → Continue with GitHub AI** on Welcome or in an example. Sign in with a GitHub account that has AI access. Only the example name travels to the guide. Your draft starts on the pilot.
+2. Pick what to add, improve or remove. Say who needs it and when. **Ask the guide** sends your words and project context to GitHub AI. Check the wording and choose **Confirm and review commit** when ready. This saves a local draft.
+3. Inspect the history, including removed text, and your credit. **Check GitHub destination** previews the account, repository, visibility and files. GitHub may ask you to grant repository access. You can still stop.
+4. Approve the public commit only if you want to publish that history. Contributors create or reuse their own public fork. The project owner uses a separate branch in the original repository. Copy the commit link for an exact reference. Opening a pull request is optional.
+
+For a quick discussion, choose **Open a simple issue without AI**. Keep private details out of the sentence. **Review on GitHub** puts it in a URL that may remain in browser history. Choose **Create** on GitHub to publish a public issue. The issue can change over time.
+
+### Bring a request into a change
+
+1. In [Branchloom’s Living Loom](https://pilot.branchloom.org/#living/maximbr/Branchloom), select **Feedback commits**. Choose **Check now** for a recent push. The automatic scan covers the six most recently pushed forks among the listed forks. If a contribution is outside that window, use its commit link or inspect the fork directly on GitHub.
+2. Choose **Loom it in**. Read the original commit and verify the recorded names and roles. GitHub accounts, commit authors and contributors can differ. For a simple issue, select **Open issues**, read the discussion and check that the reporter is the right person to credit.
+3. Use **Copy coding task** or **Copy credit** in your editor. To keep the source in Branchloom, choose **Start credited draft** when signed in or download the handoff as a guest. Use **Choose a path → Improve a project** to prepare a separate project copy.
+4. Test the change. Check **Share → Creative credits** and the PR’s **Credits** for the requester, source link and everyone who helped build and test it. Starting a draft never publishes, merges or closes anything.
 
 ## Loom in a prototype
 
 When you bring work together into a prototype or release, **credit every contributor**, however small their contribution.
 
 1. In the **Contribution map**, use **Scan GitHub** for public handoffs and check **Repository coverage** for gaps. Select **Compare** on the records you used, then **Combine**. The new draft keeps source checkpoints and credits. Combining with an undecided idea leaves the destination open. Combining distinct project destinations produces a private Seed. Check the destination before publishing.
-2. Integrate the actual files on the build branch and run them. Record the runnable commit, launch steps, observed results and outstanding questions.
-3. Open **Share → Creative credits**. Check each entry against the source branches, issues, reviews and offline work. Add missing names, roles and links in Share or under **Intent, credits and handoff**. Respect how people want to be credited.
-4. Choose **Copy credits**. Include the reviewed list with the build and in the pull request. Verify the base branch and diff before submitting. Publishing a stage, opening a pull request and merging are separate actions.
+2. In the Living Loom, choose **Loom it in** on the contribution. **Copy coding task** starts from commits that changed the selected `.branchloom/contributions/<id>.json`. A later push to the same branch can be unrelated. Inspect each diff and skip work already present.
+3. On a separate integration branch, cherry-pick only the necessary isolated commits with `git cherry-pick -x`. For a mixed commit, take only the relevant changes, preserve the handoff history and record the source SHA. The agent can decide which additional implementation or test commits are useful. Explain each extra SHA in the PR. Never import the whole branch by default.
+4. Run the combined result. Record the runnable commit, launch steps, observed results and outstanding questions.
+5. Open **Share → Creative credits**. Check each entry against the source branches, issues, reviews and offline work. Add missing names, roles and links in Share or under **Intent, credits and handoff**. Respect how people want to be credited.
+6. Choose **Copy credits**. Include the reviewed list with the build and in the pull request. Verify the base branch and diff before submitting. Publishing a stage, opening a pull request and merging are separate actions.
 
 Each credit should answer **who, what and where**. For example, “Lee tested the filter and found a full Saturday listed as available.” Link that entry to the Test checkpoint on `lee/garden`’s `branchloom/full-shift` branch. Include ideas, design, documentation, code and integration on the same terms.
 

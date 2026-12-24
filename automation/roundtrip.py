@@ -1,4 +1,4 @@
-"""Browser acceptance for both promises. Only GitHub and the external agent are fixtures."""
+"""Browser acceptance for both promises. GitHub, the guide reply and the external agent are fixtures."""
 import base64
 import json
 from unittest.mock import patch
@@ -8,20 +8,24 @@ from playwright.sync_api import expect
 
 from automation import smoke
 from hosted import pilot
+import publish
 from tests.test_projects import GitHub
 
 
 def journeys(browser, width, sites, routed_page):
+    exercise(browser, width, sites, routed_page, True, feedback=True)
     for fork in (True, False):
         exercise(browser, width, sites, routed_page, fork)
 
 
-def exercise(browser, width, sites, routed_page, fork):
+def exercise(browser, width, sites, routed_page, fork, feedback=False):
     gh = GitHub('maximbr/Branchloom', 'public') if fork else GitHub()
     gh.target = 'ada/Branchloom' if fork else 'ada/dinner-for-five'
     result = 'e' * 40
     child = 'copilot/salad'
     pushed = False
+    if feedback:
+        gh.files[publish.MANIFEST_FILE] = 'const project = ' + json.dumps(publish.MANIFEST) + ';'
     errors = []
     preview = None
 
@@ -32,7 +36,7 @@ def exercise(browser, width, sites, routed_page, fork):
         assert url.startswith(pilot.GITHUB) and token == 'test-token'
         path = url.removeprefix(pilot.GITHUB)
         if path == 'user':
-            return dict(login='ada', id=42)
+            return dict(login=gh.user, id=42 if gh.user == 'ada' else 43)
         if path.startswith('user/installations?'):
             install = dict(id=55, app_slug=pilot.APP_SLUG, account=dict(type='User', id=42))
             return dict(total_count=1, installations=[install])
@@ -54,7 +58,7 @@ def exercise(browser, width, sites, routed_page, fork):
         url = urlsplit(route.request.url)
         origin = 'https://' + url.netloc
         if origin in sites:
-            assert url.path != '/api/guide'
+            assert feedback or url.path != '/api/guide'
             response = route.fetch(url=sites[origin] + url.path, max_redirects=0)
             if url.path == '/preview':
                 assert 'sandbox allow-scripts' in response.headers['content-security-policy']
@@ -64,16 +68,24 @@ def exercise(browser, width, sites, routed_page, fork):
             callback = smoke.PILOT + '/?code=test-code&state=' + parse_qs(url.query)['state'][0]
             return route.fulfill(content_type='text/html',
                                  body=f'<script>location.replace({json.dumps(callback)})</script>')
+        if feedback and gh.ref and origin in ('https://api.github.com', 'https://raw.githubusercontent.com'):
+            assert route.request.method == 'GET'
+            return feedback_read(gh, route, url)
         errors.append(route.request.url)
         route.abort()
 
     with (patch.object(pilot, 'request_json', side_effect=api),
-          patch.object(pilot.copilot_guide, 'available', side_effect=AssertionError('Unexpected AI check')),
+          patch.object(pilot.copilot_guide, 'available', return_value='models',
+                       side_effect=None if feedback else AssertionError('Unexpected AI check')) as access,
           # Playwright's worker blocker itself reads navigator.serviceWorker in opaque frames.
           routed_page(browser, width, intercept, service_workers='allow', mobile=width < 600) as page):
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.set_default_timeout(15000)
         page.goto(smoke.PAGES + '/')
+        if feedback:
+            check_feedback(page, gh, access, width)
+            assert not errors, errors
+            return
         work = page.locator('#workshop')
 
         def fits():
@@ -162,6 +174,8 @@ def exercise(browser, width, sites, routed_page, fork):
             work.locator('.name').fill('Salad </script> & friends')
             click('Save recipe')
             click('Request a feature')
+            expect(page.locator('#feedback-link')).to_have_attribute('href', smoke.PILOT + '/#idea/feedback/create')
+            page.locator('#issue-toggle').click()
             page.locator('#request-text').fill('Share my list')
             data = page.locator('#request-form').evaluate('form => Object.fromEntries(new FormData(form))')
             assert data['title'] == 'Shopping list · Share my list'
@@ -296,3 +310,109 @@ def exercise(browser, width, sites, routed_page, fork):
             expect(work.locator('iframe')).to_have_count(0)
         assert len(gh.writes) == writes and not errors, errors
     print(f'Welcome, personal GitHub handoff, return, sandbox interaction and local verdict passed for {gh.target} at {width}px')
+
+
+def feedback_read(gh, route, url):
+    """The second reader sees only the public fork, its ref and the exact committed file."""
+    repo = gh.source
+    name = gh.writes[-1][2]['ref'].removeprefix('refs/heads/')
+    if url.netloc == 'raw.githubusercontent.com':
+        path = '.branchloom/contributions/' + name.split('/')[1] + '.json'
+        assert url.path == f'/{gh.target}/{gh.ref}/{path}'
+        return route.fulfill(body=gh.files[path], content_type='text/plain')
+    # An unrelated push after feedback must never become its source or enter the task.
+    tip = 'd' * 40
+    if url.path == '/repos/' + gh.target + '/commits' and 'path' in parse_qs(url.query):
+        params = parse_qs(url.query)
+        assert params['sha'] == [tip]
+        assert params['path'] == ['.branchloom/contributions/' + name.split('/')[1] + '.json']
+        return route.fulfill(json=[dict(sha=gh.ref)])
+    upstream = '/repos/' + repo
+    fork = '/repos/' + gh.target
+    data = {
+        '/search/repositories': dict(items=[]),
+        upstream: dict(full_name=repo, default_branch='main', private=False, has_issues=True),
+        upstream + '/branches': [dict(name='main', commit=dict(sha=gh.default))],
+        upstream + '/commits': [dict(sha=gh.default, commit=dict(message='Welcome'))],
+        upstream + '/issues': [dict(number=42, id=42, state='open', user=dict(login='sam'),
+                                   title='A separate issue', updated_at='2026-06-01T12:00:00Z')],
+        upstream + '/pulls': [],
+        upstream + '/forks': [dict(full_name=gh.target, private=False)],
+        fork + '/branches': [dict(name=name, commit=dict(sha=tip))],
+        fork + '/commits': [dict(sha=tip, author=dict(login='ada'),
+                                 commit=dict(message='Unrelated later change'))],
+    }
+    return route.fulfill(json=data[url.path])
+
+
+def check_feedback(page, gh, access, width):
+    """Check the main feedback route through the actual pilot, publisher and public reader."""
+    thought = 'Show what changed since my last visit so I can catch up on a project.'
+    reply = dict(proposal=thought, question='Does this describe your request?', gap='',
+                 quote1='since my last visit', quote2='catch up on a project',
+                 action='Try this with a returning contributor.', phrases='', recap='You want to spot new work.')
+    with patch.object(pilot.copilot_guide, 'reply', return_value=reply) as guide:
+        page.locator('#request-feature').click()
+        expect(page.locator('#issue-option')).not_to_have_attribute('open', '')
+        page.locator('#feedback-link').click()
+        expect(page).to_have_url(smoke.PILOT + '/#idea/feedback')
+        expect(page.locator('#access-next')).to_contain_text('public commit')
+        page.locator('#pilot-login').click()
+        expect(page.locator('#feedback-status')).to_contain_text('@ada')
+        access.assert_called_once()
+        assert not guide.called and not gh.writes
+        page.locator('#thought').fill(thought)
+        page.locator('#start-seed').click()
+        expect(page.locator('#finish-here')).to_be_visible()
+        expect(page.locator('#finish-here')).to_be_enabled()
+        assert guide.call_count == 1 and guide.call_args.args[2] == thought
+        assert 'leave focused feedback' in guide.call_args.args[1]['messages'][0]['content']
+        page.locator('#finish-here').click()
+        dialog = page.locator('#modal')
+        expect(dialog).to_contain_text('@ada proposed this change')
+        dialog.get_by_text('Check GitHub destination').click()
+        confirm = dialog.get_by_text('Create public fork and commit')
+        expect(confirm).to_be_visible()
+        expect(dialog).to_contain_text('Destination · ada/Branchloom')
+        assert not gh.writes
+        confirm.click()
+        expect(dialog.get_by_text('View feedback commit')).to_be_visible()
+        assert gh.ref and len(gh.writes) == 4 and gh.writes[0][0] == 'repos/' + gh.source + '/forks'
+        assert gh.writes[-2][2]['parents'] == [gh.default]
+        assert gh.writes[-2][2]['message'].startswith('Feedback · Show what changed')
+        assert gh.writes[-1][2]['ref'].startswith('refs/heads/branchloom/feedback-')
+        url = f'https://github.com/{gh.target}/commit/{gh.ref}'
+        expect(dialog.get_by_text('View feedback commit')).to_have_attribute('href', url)
+        page.locator('#close').click()
+        page.locator('#pilot-login').click()
+        expect(page.locator('#login-label')).to_have_text('Sign in with GitHub')
+        gh.user = 'maximbr'
+        page.goto(smoke.PILOT + '/#join/' + gh.source)
+        page.locator('#pilot-login').click()
+        expect(page.locator('#pilot-user')).to_contain_text('@maximbr')
+        result = page.locator('#living-result')
+        expect(result.locator('h2').first).to_contain_text('Feedback commits')
+        page.locator('#living-filter').select_option('feedback')
+        expect(result).not_to_contain_text('A separate issue')
+        result.get_by_text('Loom it in').click()
+        expect(dialog).to_contain_text(thought)
+        expect(dialog).to_contain_text('@ada proposed this change')
+        expect(dialog.get_by_text('View original commit')).to_have_attribute('href', url)
+        page.evaluate('''() => Object.defineProperty(navigator, 'clipboard', {
+            configurable: true, value: { writeText: async text => { window.credit = text; } }
+        })''')
+        dialog.get_by_text('Copy coding task').click()
+        task = page.evaluate('window.credit')
+        assert gh.ref in task and 'd' * 40 not in task and 'git cherry-pick -x' in task
+        assert 'Unrelated later change' not in task and thought not in task
+        dialog.get_by_text('Copy credit').click()
+        assert '@ada proposed this change' in page.evaluate('window.credit')
+        assert url in page.evaluate('window.credit')
+        assert dialog.evaluate('node => node.scrollWidth <= node.clientWidth')
+        dialog.get_by_text('Start credited draft').click()
+        expect(page.locator('#notes')).to_have_value(thought)
+        page.reload()
+        expect(page.locator('#lineage')).to_contain_text('@ada proposed this change')
+        expect(page.locator('#source')).to_have_value(url + '\nhttps://github.com/' + gh.source + '/tree/' + gh.default)
+        assert len(gh.writes) == 4 and guide.call_count == 1
+    print(f'Guided feedback, public fork and commit, second account and credit passed at {width}px')

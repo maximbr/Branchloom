@@ -17,6 +17,8 @@ const now = () => new Date().toISOString();
 const latest = (record) => record.events.at(-1);
 const branchName = (record) => 'branchloom/' + record.id;
 const isIdea = record => record?.flow?.kind === 'idea';
+const isFeedback = record => record?.flow?.kind === 'branch' && record.flow.repo === project.origin &&
+  record.flow.visibility === 'public' && /^feedback-[a-f0-9]{32}$/.test(record.id);
 
 if (
   !steps.length ||
@@ -97,9 +99,9 @@ function seedProject(name, thought, visibility) {
   return validate(record);
 }
 
-function branchProject({ repo, revision, visibility, meta }, change, thought) {
+function branchProject({ repo, revision, visibility, meta }, change, thought, id = uid()) {
   const location = 'https://github.com/' + repo + '/tree/' + revision;
-  const record = createRecord(uid(), [{
+  const record = createRecord(id, [{
     id: meta.id, revision, repository: repo, relation: operations.get(change).relation, title: meta.name || repo,
     credit: repo + ' contributors', intent: meta.intent, location,
   }]);

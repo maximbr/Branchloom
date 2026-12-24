@@ -50,6 +50,18 @@ const publicActivity = (() => {
     })) };
   }
 
+  // Resolve the selected contribution only on demand. A later code commit on
+  // the same branch must never replace the author’s handoff as the source.
+  async function contributionHistory(repo, head, id) {
+    if (!validRepo(repo) || !validSha(head) || !validId(id)) throw Error('Invalid contribution.');
+    const file = '.branchloom/contributions/' + id + '.json';
+    const query = new URLSearchParams({ sha: head, path: file, per_page: '100' });
+    const { data, more } = await readPublic('repos/' + repo + '/commits?' + query, AbortSignal.timeout(12000));
+    if (!Array.isArray(data) || !data.length || data.some(row => !validSha(row?.sha)))
+      throw Error('No matching commits.');
+    return { file, shas: [...new Set(data.map(row => row.sha))], more };
+  }
+
   async function pinHead(repo, signal) {
     if (!validRepo(repo)) throw Error('Invalid project.');
     const { data } = await readPublic('repos/' + repo + '/commits/HEAD', signal);
@@ -265,5 +277,5 @@ const publicActivity = (() => {
     refresh();
     return { refresh, stop() { controller.abort(); clearTimeout(timer); } };
   }
-  return { scan, watch, search, pinHead };
+  return { scan, watch, search, pinHead, contributionHistory };
 })();

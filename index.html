@@ -134,9 +134,10 @@
           <div class="welcome-art">
             <div>
               <img src="app/loom-end.webp" width="1280" height="720" alt="Two people weave threads between open projects on a watercolor shore.">
-              <a id="request-feature" href="https://github.com/maximbr/Branchloom/issues/new?body=Requested%20from%20%5BBranchloom%5D%28https%3A%2F%2Fwww.branchloom.org%2F%29." aria-describedby="request-note">Request a feature</a>
+              <a id="request-feature" href="https://pilot.branchloom.org/#idea/feedback" aria-describedby="request-note">Request a feature</a>
             </div>
-            <p id="request-note">Public on GitHub · No code or AI needed</p>
+            <p id="request-note">Guided by GitHub AI · No coding needed</p>
+            <noscript><a href="https://github.com/maximbr/Branchloom/issues/new">Open a GitHub issue without AI</a></noscript>
           </div>
           <div class="next-step">
             <div class="promises">
@@ -289,7 +290,7 @@
       <section id="living" class="stack" hidden aria-labelledby="living-title">
         <div class="living-intro paper stack">
           <h1 id="living-title">The Living Loom</h1>
-          <p>Find a request, a working branch or a fix. Choose <strong>Loom it in</strong> on an issue to keep the author’s credit with your change.</p>
+          <p>Find feedback, work in progress or a fix. Choose <strong>Loom it in</strong> to keep the source and credit with your change.</p>
           <details class="step-help">
             <summary>Which link should I keep?</summary>
             <p><strong>Copy Loom link</strong> shares this project’s changing public activity. The page checks for updates while open. A missing update may be outside the latest results.</p>
@@ -309,12 +310,13 @@
         <div id="living-controls" class="row" hidden>
           <select id="living-filter" aria-label="Show public work">
             <option value="active">Latest &amp; in progress</option>
+            <option value="feedback">Feedback commits</option>
             <option value="history">Project history</option>
             <option value="forks">Forks</option>
             <option value="issues">Open issues</option>
             <option value="all">All changes</option>
           </select>
-          <input id="living-query" type="search" placeholder="Find an issue, branch or person" aria-label="Filter this view" />
+          <input id="living-query" type="search" placeholder="Find feedback, a branch or a person" aria-label="Filter this view" />
         </div>
         <div id="living-result" class="stack"></div>
         <div id="living-related" class="stack"></div>
@@ -356,7 +358,7 @@
           <div>
             <p class="eyebrow">About Branchloom</p>
             <h1 id="about-title">One person asks. <em>Another benefits.</em></h1>
-            <p class="lead">A request can be one sentence. “Let me share my shopping list with my family.” <a class="text-link" href="#welcome/request">Request a feature</a> and your GitHub name stays with the idea.</p>
+            <p class="lead">“Let me share my shopping list with my family.” <a class="text-link" href="#welcome/request">Request a feature</a> with GitHub AI and save your feedback as a public commit with your name.</p>
             <p>What would make an app more useful to you? Start with an open-source project or make your own. A public version gives others a place to try your change, see who helped and build on it later.</p>
             <div class="row welcome-links">
               <a class="button primary" href="https://pilot.branchloom.org/#idea">Tune anything →</a>
@@ -426,7 +428,6 @@
           <p class="eyebrow">Branchloom workspace</p>
           <h1 id="access-title"><span id="access-start">Sign in with </span><em id="access-end">GitHub.</em></h1>
           <p id="access-next" class="lead">Continue a handoff, contribute to a project or work with the guide.</p>
-          <a id="skip-to-request" class="text-link" href="https://www.branchloom.org/#welcome/request" hidden>Request a feature without AI →</a>
           <a id="skip-guide" class="text-link" href="#welcome" hidden>Not for me right now · Back to Welcome</a>
           <div id="access-details">
             <p>The online Loom Guide requires GitHub AI access. Asking a question uses your allowance. Signing in sends no idea to AI.</p>
@@ -435,6 +436,7 @@
           <div id="sign-in-actions">
             <a id="to-render" class="button primary" href="https://pilot.branchloom.org/#home">Continue to workspace →</a>
           </div>
+          <a id="skip-to-request" class="text-link" href="https://www.branchloom.org/#welcome/issue" hidden>Open a GitHub issue without AI →</a>
           <p id="access-links" class="small">
             <a class="text-link" href="https://docs.github.com/en/copilot/concepts/agent-capabilities/about-agents/about-github-copilot-agents" target="_blank" rel="noopener noreferrer">How GitHub AI agents work&nbsp;↗</a>
             · <a class="text-link" href="https://www.branchloom.org/#welcome/github">Why GitHub?</a>
@@ -601,7 +603,7 @@
         <section class="learn-intro">
           <p class="eyebrow">01 &nbsp; / &nbsp; Your turn</p>
           <h2>What would <em>you change?</em></h2>
-          <p><a class="text-link" href="#welcome/request">Request a feature</a> with just a GitHub account. Or use <strong>Tune the Loom</strong> to work on Branchloom yourself. Use <strong>Tune anything</strong> for another open-source app or a new one. Both open the <a class="text-link" href="#welcome/github">guide with GitHub AI</a>. You can also <a class="text-link" href="#welcome/local">run on your own</a>.</p>
+          <p><a class="text-link" href="#welcome/request">Request a feature</a> with the GitHub AI guide. You can also open a simple issue. Use <strong>Tune the Loom</strong> to work on Branchloom yourself. Use <strong>Tune anything</strong> for another open-source app or a new one. Both open the <a class="text-link" href="#welcome/github">guide with GitHub AI</a>. You can also <a class="text-link" href="#welcome/local">run on your own</a>.</p>
           <p><a class="text-link" href="#try/improve">Change Branchloom to make the text larger</a> or <a class="text-link" href="#try/create">make a shopping list for your table</a>. Change the servings and watch the amounts update. Download the app to use it again.</p>
           <p>Choose <strong>Keep on this device</strong> to save your edits in this browser. Anyone using this browser can open them.</p>
           <p data-min="1">You can <a id="learn-browse" class="text-link" href="https://pilot.branchloom.org/#living">browse public projects</a> without signing in. The online guide needs a GitHub account with AI access. Talking to the guide never publishes a change.</p>
@@ -776,6 +778,15 @@
               · <a class="text-link" href="#idea/loom">Tune another feature</a>
             </div>
             <div id="guide-starters" class="guide-starters" role="group" aria-label="Choose a question or write your own idea" hidden></div>
+            <div id="feedback-settings" hidden>
+              <label for="feedback-change">Type of change</label>
+              <select id="feedback-change">
+                <option value="add">Add a feature</option>
+                <option value="change">Improve a feature</option>
+                <option value="remove">Remove a feature</option>
+              </select>
+              <p id="feedback-status" class="small" role="status"></p>
+            </div>
             <label id="thought-question" for="thought">What should someone be able to do?</label>
             <textarea id="thought" rows="3" required maxlength="12000"
               placeholder="I want neighbors to find a garden where they can volunteer."></textarea>
@@ -1204,21 +1215,28 @@
     <dialog class="start-help" id="request-help" aria-labelledby="request-title">
       <form method="dialog"><button aria-label="Close">×</button></form>
       <h2 id="request-title">Request a feature</h2>
-      <form id="request-form" action="https://github.com/maximbr/Branchloom/issues/new" method="get" target="_blank" rel="noopener noreferrer">
-        <label for="request-text" id="request-label">What would you add to Branchloom?</label>
-        <textarea name="title" id="request-text" dir="auto" autofocus required maxlength="120" rows="3"
-          aria-describedby="request-privacy" placeholder="Let me see what’s new since my last visit."></textarea>
-        <input type="hidden" name="body" id="request-source">
-        <p id="request-privacy">Leave out private details. Your sentence goes in the link. On GitHub, review the issue and choose Create to post it publicly.</p>
-        <button type="submit" class="primary" id="request-review">Review on GitHub →</button>
-        <p id="request-credit">Your GitHub name stays with the request in the Living Loom.</p>
-      </form>
+      <p class="kicker" id="request-best">Recommended · GitHub AI</p>
+      <p id="request-benefit">Describe what you need. The guide helps you turn it into a change someone can try.</p>
+      <a class="button primary" id="feedback-link" href="https://pilot.branchloom.org/#idea/feedback" autofocus>Continue with GitHub AI →</a>
+      <p id="request-plan">After your review, save a public commit in your own copy of Branchloom (a fork). Others can build on it and credit you.</p>
+      <details id="issue-option">
+        <summary id="issue-toggle">Open a simple issue without AI</summary>
+        <form id="request-form" action="https://github.com/maximbr/Branchloom/issues/new" method="get" target="_blank" rel="noopener noreferrer">
+          <label for="request-text" id="request-label">What would you add to Branchloom?</label>
+          <textarea name="title" id="request-text" dir="auto" required maxlength="120" rows="3"
+            aria-describedby="request-privacy" placeholder="Let me see what’s new since my last visit."></textarea>
+          <input type="hidden" name="body" id="request-source">
+          <p id="request-privacy">Leave out private details. Your sentence goes in the link. On GitHub, review the issue and choose Create to post it publicly.</p>
+          <button type="submit" class="primary" id="request-review">Review on GitHub →</button>
+          <p id="request-credit">An issue starts a public discussion. It does not create a commit or fork.</p>
+        </form>
+      </details>
     </dialog>
     <dialog class="start-help" id="github-help" aria-labelledby="github-title" aria-describedby="github-intro">
       <form method="dialog"><button aria-label="Close" autofocus>×</button></form>
       <h2 id="github-title">Why GitHub?</h2>
       <p id="github-intro">Keep your version, show what changed and give others a link to the code.</p>
-      <p>Just want to suggest a change? <a href="#welcome/request">Request a feature</a> with a GitHub account. No AI access needed.</p>
+      <p>Want to suggest a change? <a href="#welcome/request">Request a feature</a> with the guide or open a simple GitHub issue without AI.</p>
       <h3>Public projects are free</h3>
       <p><a href="https://docs.github.com/en/get-started/learning-about-github/githubs-plans" target="_blank" rel="noopener noreferrer">GitHub Free</a> hosts public projects and their history. You can build on open-source code under its license and keep the original credits. If an app is closed, start your own from the idea.</p>
       <h3>AI has a separate allowance</h3>

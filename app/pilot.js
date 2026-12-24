@@ -203,7 +203,8 @@ async function finishAccess(params) {
       throw Error('GitHub did not confirm this request. Choose your personal account and try again.');
     const { draft, repo, address } = pending.intent;
     const journey = pending.intent.journey;
-    const target = typeof journey === 'string' && /^#(make|returns)(\/[a-z0-9_-]+)?$/.test(journey)
+    const target = typeof journey === 'string' &&
+      (/^#(make|returns)(\/[a-z0-9_-]+)?$/.test(journey) || /^#idea\/feedback(\/(create|cards|garden|improve))?$/.test(journey))
       ? journey : validId(draft) ? '#work/' + draft : '#fork';
     history.replaceState(null, '', '/' + target);
     const result = await pilotPost('/github/return', { state: pending.state, installation: Number(id) });

@@ -29,6 +29,7 @@ const guideContract = (() => {
   }
 
   const welcome = 'Tune the Loom · First impressions of Welcome';
+  const feedback = 'Feature request for ';
   function build(input) {
     if (!exactKeys(input, ['stage', 'operation', 'style', 'lens', 'notes', 'context', 'lastQuestion']) ||
         Object.values(input).some((s) => typeof s !== 'string') ||
@@ -48,6 +49,10 @@ const guideContract = (() => {
       'Step: ' + step.name + '. ' + step.question,
       'Scope for suggestions only: ' + step.prompt,
       'When considering reuse, use only supplied sources. Explain what already fits, what could be adapted and what is missing. If a project already meets the goal, say so. Never imply a search, license check or import occurred.',
+      ...(['add', 'change', 'remove'].includes(input.operation) && input.stage === 'imagine' &&
+        String(context?.projectBackground?.notes).startsWith(feedback) ? [
+        'Help the visitor leave focused feedback on Branchloom. Ask about one concrete situation, who it affects and why. When both checks are met, propose a short request for the maintainer. They can stop here. Do not require code, a design or a build.',
+      ] : []),
       ...(firstVisit ? [
         'Explore what Welcome led the visitor to expect and what helped them decide. Learning quickly that Branchloom is not for them is a successful outcome. Do not try to persuade them or send them looking for projects.',
         'Help them identify one cue to keep or change for the next visitor and how to tell if it helps. If they want to stop, let them leave without another task. Follow their lead if they name a different feature.',
@@ -115,5 +120,5 @@ const guideContract = (() => {
     const hash = await crypto.subtle.digest('SHA-256', bytes);
     return Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, '0')).join('');
   }
-  return { build, check, schema, digest, welcome };
+  return { build, check, schema, digest, welcome, feedback };
 })();

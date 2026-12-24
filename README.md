@@ -4,7 +4,11 @@
 
 **What would you change?** Make an app work your way with AI. Share your version so others can build on it.
 
-**[Request a feature](https://www.branchloom.org/#welcome/request)** with a GitHub account. Write one sentence, such as “Let me share my shopping list with my family.” Choose **Review on GitHub**, check the public issue and choose **Create**. You can stop there. The issue links your GitHub name to the request. No code, project setup or AI access required.
+**[Request a feature](https://www.branchloom.org/#welcome/request)**. Choose **Continue with GitHub AI** and sign in. Start with one sentence, such as “When I shop for my family, I want to share the list so we don’t buy things twice.” The guide helps you explain who needs the change and why. You can stop after this step.
+
+Choose **Confirm and review commit** to check your wording and credit. Only after your approval does Branchloom create or reuse your public fork and commit the feedback to a separate branch. Anyone can link the request to your contribution and build on it. [How it works](CONTRIBUTING.md#pick-up-a-request)
+
+No GitHub AI access? [Open a simple issue](https://www.branchloom.org/#welcome/issue) with your GitHub account. An issue starts a public discussion without creating a fork or commit.
 
 To work on it yourself, try either guide.
 
@@ -68,7 +72,7 @@ Review your agent’s changes and test results before approving a push. Return t
 
 Open the [Living Loom](https://pilot.branchloom.org/#living) and enter any public GitHub repository. **Copy Loom link** gives everyone a view of the same project. No account, AI access, special branch name or Branchloom files are needed to see public changes.
 
-**Picking up a request?** Open [Branchloom’s Living Loom](https://pilot.branchloom.org/#living/maximbr/Branchloom) and select **Open issues**. Find the issue number or author and choose **Loom it in**. Review the full issue. **Copy coding task** includes the source and credit for your agent. **Copy credit** gives you the line for a PR. You can also download the handoff as a guest or start a credited draft when signed in. [How to keep credit through integration](CONTRIBUTING.md#pick-up-a-request).
+**Picking up a request?** Open [Branchloom’s Living Loom](https://pilot.branchloom.org/#living/maximbr/Branchloom) and select **Feedback commits**. Choose **Loom it in**, read the original commit and check the credit. **Start credited draft** keeps that revision with the idea. The coding task starts with commits for that contribution file. The agent can assess other changes separately and explain any it includes. **Open issues** covers requests made without the guide. [Maintainer instructions](CONTRIBUTING.md#pick-up-a-request)
 
 1. **Find a starting point.** Look at the default branch, compare a parallel branch, or open a pull request. **Copy starting point** gives you a GitHub link at the exact commit, the branch name and the shared Loom link. Take them to any editor or coding assistant.
 2. **Keep working anywhere.** Commit and push to a public branch or GitHub fork. Other visitors see the work when the Loom checks GitHub, even before a pull request. Project history includes recent commits, merges and closed requests. Matching branches inherited by a fork are folded away.

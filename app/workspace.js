@@ -643,7 +643,7 @@ function workspaceLink(hash) {
   // Cross the host boundary only with a recognized destination. Never forward
   // draft IDs, arbitrary fragments, query parameters or account information.
   if (workspaceOpen() || pilotEnabled) return hash;
-  if (/^#idea\/(?:branchloom|about|how|loom)$/.test(hash)) return 'https://pilot.branchloom.org/' + hash;
+  if (/^#idea\/(?:branchloom|about|how|loom|feedback(?:\/(?:create|cards|garden|improve))?)$/.test(hash)) return 'https://pilot.branchloom.org/' + hash;
   const projectRoute = /^#(?:fork|branch|living)\/(.+)$/.exec(hash);
   const allowed = /^#(?:home|join|idea|seed|living|loom(?:\/[a-z]+)?|fork|branch)$/.test(hash) ||
     (projectRoute && validRepo(projectRoute[1]));
@@ -725,10 +725,13 @@ function showDestination(view, id) {
     $('access-end').textContent = returning ? 'you left off.' : 'GitHub.';
     $('access-details').hidden = $('access-links').hidden = $('guest-brief').hidden = returning;
     $('guest-examples').hidden = !returning;
-    $('skip-to-request').hidden = $('skip-guide').hidden = currentView !== '#idea/branchloom';
     const start = currentView.startsWith('#idea/') && guideStart(id);
+    $('skip-guide').hidden = currentView !== '#idea/branchloom';
+    $('skip-to-request').hidden = $('skip-guide').hidden && !start?.feedback;
     const example = start && start.key !== 'anything' && start.key !== 'branchloom' && start.topic;
-    $('access-next').textContent = currentView === '#idea/branchloom' ?
+    $('access-next').textContent = start?.feedback ?
+      'Request a feature for ' + start.topic + '. GitHub AI helps you describe the change. Review it before saving a public commit in your fork.' :
+      currentView === '#idea/branchloom' ?
       'Tune the Loom · Did Welcome help you decide if Branchloom is for you? A quick “not for me” is useful too.' :
       example ? example + ' · ' + (start.question || 'Add something new, improve what’s here or build on published work.') :
       returning ?

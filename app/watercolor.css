@@ -82,6 +82,15 @@ button.primary, a.button.primary { border-radius: 999px; }
 #start #request-note { font: italic 1.13rem/1.4 var(--serif); color: #44625f; margin: .7rem 0 0; }
 #modal { overflow-wrap: anywhere; }
 #modal pre { white-space: pre-wrap; }
+#request-help #request-best { clear: both; color: var(--clay); font-size: .78rem; font-weight: 700; }
+#request-help #feedback-link {
+  display: inline-flex; margin: .5rem 0; padding: .8rem 1.15rem; border-radius: 3rem;
+  color: white; text-decoration: none; background: var(--pine); line-height: 1.4; font-size: .96rem;
+}
+#request-help #feedback-link:hover { background: var(--night); }
+#request-help #request-plan { font-size: .91rem; }
+#request-help #issue-option { border-top: 1px solid var(--rule); border-bottom: 0; margin-top: 1rem; }
+#issue-option summary { padding-block: .45rem; font-size: .94rem; }
 #request-form { clear: both; padding-top: .3rem; }
 #request-form label { margin-top: .5rem; }
 #request-form textarea { font: 400 1rem/1.45 var(--body); }

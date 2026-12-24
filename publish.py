@@ -461,7 +461,12 @@ def execute(record, approved):
             unchanged_or_conflict(prior, record)
         elif ref:
             raise ValueError('Existing branch has no matching handoff. Choose a fresh branch.')
-    commit = write_files(repo, parent, {path: serialize(record)}, branch, 'Record ' + branch, not ref)
+    subject = 'Record ' + branch
+    if (origin == MANIFEST['origin'] and flow.get('kind') == 'branch' and
+            re.fullmatch(r'feedback-[a-f0-9]{32}', record['id'])):
+        fields = current_fields(record)
+        subject = 'Feedback · ' + working_title(fields, outcome(record, fields))
+    commit = write_files(repo, parent, {path: serialize(record)}, branch, subject, not ref)
     return result(record, current, default, 'Saved on ' + repo + ' · ' + branch, commit)
 
 

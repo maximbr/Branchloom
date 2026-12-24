@@ -349,6 +349,14 @@ function updateButtons() {
   $('confirm-tip').textContent = $('peek').open
     ? 'Continue lets you review the next prompt first. Hand off stops here.'
     : 'Continue asks the guide again. Hand off stops here.';
+  const feedback = isFeedback(active) && latest(active).stage === 'imagine';
+  const primary = $(feedback ? 'finish-here' : 'keep-guide');
+  const secondary = $(feedback ? 'keep-guide' : 'finish-here');
+  if (primary.previousElementSibling === secondary) primary.parentElement.prepend(primary);
+  $('finish-here').textContent = feedback ? 'Confirm and review commit' : 'Confirm and hand off';
+  $('finish-here').classList.toggle('primary', feedback);
+  $('keep-guide').classList.toggle('primary', !feedback);
+  if (feedback) $('confirm-tip').textContent = 'Review saves your wording here. You approve the public commit separately.';
   $('finish-here').disabled = $('keep-guide').disabled;
   showPending(thinking);
   $('send-label').textContent = writing || guideTurn ? 'Send reply' : 'Ask the guide';
@@ -726,7 +734,8 @@ function confirmGuide(stopHere = false) {
   write(key, '');
   saveRecord(active);
   renderWork();
-  if (final || stopHere) share();
+  if (stopHere && isFeedback(active) && guideCanShare()) reviewProject(active);
+  else if (final || stopHere) share();
   else {
     focusLatest();
     if ($('peek').open) {

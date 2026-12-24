@@ -25,6 +25,10 @@ function renderProjectInfo(record) {
 let thoughtKey = 'branchloom:thought';
 let opening, forkOpening;
 function guideStart(route = '', projectForm = false) {
+  if (!projectForm && /^feedback(\/(?:create|cards|garden|improve))?$/.test(route) && pilotEnabled) {
+    const topic = guideStarts.get(route.split('/')[1] || 'loom')[0];
+    return { key: route, feedback: true, topic };
+  }
   if (route === 'branchloom') return { key: route, loom: true, topic: 'Welcome' };
   const [name, mode, extra] = route.split('/');
   const projectOnly = name === 'seed' || operations.has(name);
@@ -61,6 +65,35 @@ function showQuestions(start, fork = false) {
   });
   select(start.index);
 }
+// Feedback starts on Branchloom itself. Resolve only this trusted origin after sign-in.
+// Discard late replies if the contributor has moved on. This read sends no draft.
+async function prepareFeedback(start) {
+  const status = $('feedback-status');
+  const route = currentView;
+  const current = () => opening === start && currentView === route && workspaceOpen();
+  $('start-seed').disabled = true;
+  status.textContent = 'Checking the current version of Branchloom…';
+  try {
+    const data = await pilotPost('/github/project', { repo: project.origin });
+    if (!current()) return;
+    const meta = projectManifest(data.manifest);
+    verifyProcess(data.process);
+    if (meta.id !== project.id || data.visibility !== 'public' || !validSha(data.revision))
+      throw Error('Could not verify public Branchloom.');
+    start.source = { repo: project.origin, meta, revision: data.revision, visibility: 'public' };
+    const owner = project.origin.split('/')[0].toLowerCase() === pilotAccount.login.toLowerCase();
+    status.textContent = 'Credit · @' + pilotAccount.login + ' · ' + project.origin + ' @ ' + data.revision.slice(0, 8) +
+      (owner ? ' · Public branch' : ' · Your public fork');
+    $('start-seed').disabled = false;
+    refreshPeek();
+  } catch (error) {
+    if (!current()) return;
+    status.replaceChildren(document.createTextNode('Could not check public Branchloom. '),
+      button('Try again', () => prepareFeedback(start), 'link'));
+    offerAccess(error, status, { journey: location.hash });
+  }
+}
+
 function showSetup(page, repo) {
   const idea = page === 'idea';
   const tuning = idea && repo === 'branchloom';
@@ -81,7 +114,15 @@ function showSetup(page, repo) {
   }
   $('seed').hidden = page === 'branch';
   $('branch').hidden = page !== 'branch';
-  $('idea-options').hidden = !idea;
+  const feedback = opening?.feedback === true;
+  $('feedback-settings').hidden = !feedback;
+  $('start-seed').disabled = false;
+  $('idea-options').hidden = !idea || feedback;
+  if (feedback) {
+    $('idea-stage').value = steps[0].id;
+    $('feedback-change').value = 'add';
+    prepareFeedback(opening);
+  }
   $('first-impression').hidden = !tuning;
   showQuestions(opening);
   $('first-turn').hidden = !idea || !guided;
@@ -99,6 +140,14 @@ function showSetup(page, repo) {
       $('thought').placeholder = !idea ? 'I want neighbors to find a garden where they can volunteer.' :
         stage.id === 'imagine' ? 'I can only help on Saturdays. Which shifts still have room?' : 'Describe it in your own words.';
       if (idea) {
+        if (feedback) {
+          $('seed-title').textContent = 'What would you change in ' + opening.topic + '?';
+          $('thought-question').textContent = $('seed-title').textContent;
+          $('thought-question').className = 'sr';
+          $('seed-intro').textContent = 'Who would this help, and when? Leave out private details. You decide what to publish.';
+          $('thought').placeholder = 'When I return to a project, I want to see what changed since my last visit.';
+          return;
+        }
         if (tuning) {
           $('seed-intro').textContent = 'Tune the Loom · What on Welcome helped you decide to try it or move on? Deciding quickly that it’s not for you counts too.';
           if (stage.id === 'imagine') $('thought').placeholder = 'I thought I could… Then I saw…';
@@ -306,6 +355,7 @@ function initProjects() {
   $('begin').onsubmit = (event) => {
     event.preventDefault();
     if (!filled($('thought'))) return;
+    if (opening?.feedback && !opening.source) return;
     submitProject(seedFromForm());
     $('idea-stage').value = steps[0].id;
     $('thought').value = $('repo-name').value = '';
@@ -323,12 +373,15 @@ function initProjects() {
 function reviewProject(record) {
   if (isIdea(record)) return choosePath(record);
   const seed = record.flow?.kind === 'seed';
-  const body = modal(seed ? 'Review seed' : 'Review fork');
+  const feedback = isFeedback(record);
+  const body = modal(feedback ? 'Review public feedback' : seed ? 'Review seed' : 'Review fork');
   const summary = el('div', undefined, 'selection');
+  const state = stateOf(record);
   summary.append(
     el('strong', flowLabel(record) || project.origin),
-    el('p', aim(stateOf(record))),
-    el('small', branchName(record)),
+    el('p', feedback ? state.confirmed.get('imagine') || aim(state) : aim(state)),
+    ...(feedback ? [el('p', state.credit || 'Check contributor credit before sharing.')] : []),
+    ...(feedback ? [] : [el('small', branchName(record))]),
   );
   const history = el('details');
   const count = record.events.length;
@@ -339,7 +392,9 @@ function reviewProject(record) {
   const setup = el('div');
   const resume = button('Continue in workspace', () => $('modal').close(), 'link');
   body.append(summary, history,
-    el('p', 'Check the history, including removed text. Checking the destination sends this full handoff to the publisher for review. Nothing is published until you approve the account, project and visibility.', 'small'),
+    el('p', feedback ?
+      'The public commit includes all revisions, even removed text. Check the history before sending the draft to the publisher for review.' :
+      'Check the history, including removed text. Checking the destination sends this full handoff to the publisher for review. Nothing is published until you approve the account, project and visibility.', 'small'),
     setup, resume);
   if (githubConnected()) {
     setup.append(button('Check GitHub destination', () => previewGitHub(record, setup), 'primary'));
@@ -431,8 +486,17 @@ async function previewGitHub(record, panel) {
   panel.replaceChildren(status);
   try {
     const plan = await post('/github/plan', { record: snapshot });
-    status.textContent = plan.summary;
-    const confirm = button(plan.action, async () => {
+    const feedback = isFeedback(snapshot);
+    if (feedback) {
+      const details = el('details');
+      details.append(el('summary', 'Branch and file details'), el('pre', plan.summary));
+      status.replaceChildren(el('strong', 'Public commit as @' + plan.user),
+        el('br'), document.createTextNode('Destination · ' + plan.repo));
+      panel.append(details);
+    } else status.textContent = plan.summary;
+    const action = !feedback ? plan.action : plan.create === 'fork' ? 'Create public fork and commit' :
+      plan.repo.toLowerCase() === plan.origin.toLowerCase() ? 'Commit to public branch' : 'Commit to public fork';
+    const confirm = button(action, async () => {
       confirm.disabled = true;
       status.textContent = 'Working on GitHub…';
       try {
@@ -442,15 +506,26 @@ async function previewGitHub(record, panel) {
         write('branchloom:published:' + record.id, plan.repo);
         if (active === record) renderProjectInfo(record);
         const links = el('div', undefined, 'row');
-        links.append(link('View branch', result.url));
-        if (result.review) links.append(link('Review pull request on GitHub', result.review));
-        if (result.repository) links.append(link('Open repository', result.repository));
+        if (feedback && validSha(result.commit)) {
+          const url = 'https://github.com/' + plan.repo + '/commit/' + result.commit;
+          links.append(link('View feedback commit', url),
+            button('Copy commit link', () => copyText(url, panel), 'link'));
+        }
+        const navigation = feedback ? el('div', undefined, 'row') : links;
+        navigation.append(link('View branch', result.url));
+        if (result.review) navigation.append(link('Review pull request on GitHub', result.review));
+        if (result.repository) navigation.append(link('Open repository', result.repository));
         if (plan.visibility === 'public') {
           const startUrl = 'https://pilot.branchloom.org/#fork/' + plan.origin;
           links.append(link('See public work →', '#living/' + plan.origin));
-          links.append(button('Copy invitation', () => copyText(startUrl, panel)));
+          navigation.append(button('Copy invitation', () => copyText(startUrl, panel)));
         }
-        panel.replaceChildren(el('p', result.message), links);
+        panel.replaceChildren(el('p', feedback ? 'Your feedback is public in ' + plan.repo + '.' : result.message), links);
+        if (feedback) {
+          const more = el('details');
+          more.append(el('summary', 'Branch, repository and pull request'), navigation);
+          panel.append(more);
+        }
         // A missing receipt or older publisher must never turn a successful push into a retry.
         if (validSha(result.commit) && plan.branch === branchName(snapshot)) {
           try {
@@ -472,6 +547,7 @@ async function previewGitHub(record, panel) {
       }
     }, 'primary');
     panel.append(confirm);
+    if (feedback && panel.isConnected) confirm.focus();
   } catch (error) {
     failed(error);
   }
@@ -499,6 +575,16 @@ function withQuestion(record, start) {
 
 function seedFromForm() {
   const thought = $('thought').value.trim();
+  if (opening?.feedback) {
+    if (!opening.source) throw Error('Check the public repository before asking the guide.');
+    const record = branchProject(opening.source, $('feedback-change').value, thought, 'feedback-' + uid());
+    checkpoint(record, steps[0].id, {
+      context: guideContract.feedback + opening.topic,
+      credit: '@' + pilotAccount.login + ' proposed this change',
+      next: 'Review this feedback and agree on one way to try the change.',
+    });
+    return validate(record);
+  }
   if (!$('idea-options').hidden) return withQuestion(ideaRecord(thought, $('idea-stage').value), opening);
   const slug = thought.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 42).replace(/^-|-$/g, '');
   return withQuestion(seedProject($('repo-name').value || slug || 'my-project', thought, $('visibility').value), opening);

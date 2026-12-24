@@ -4,9 +4,9 @@
 
 ## Does a newcomer understand?
 
-Ask a first-time visitor to suggest a change to Branchloom without using AI. Record time to find **Request a feature**, time to reach the review page and any unexpected sign-in. Ask which action makes the request public and how the author will be recognized. Stop before publication unless the visitor wants to post a real request. Ask what the two Tune actions will do and when GitHub AI access is required.
+Ask a first-time visitor to request a Branchloom feature. Can they find **Continue with GitHub AI**, explain what signing in does and review the proposed wording? Record elapsed time, points of confusion and whether they can identify the exact action that publishes a public commit. Stop before publication unless they intend to share that history.
 
-With a consenting author, give a second person only the project link. Can they find the request in **Open issues**, choose **Loom it in** and take it into a tested change? Compare the issue author and link with the credited draft and final PR. Record missing or mistaken credit separately from a decision to decline a request.
+Give another person only the project link. Can they find the contribution in **Feedback commits**, choose **Loom it in** and trace the author and original commit into a tested change? Push an unrelated change after the handoff. Does the task still point to the feedback commit and omit the unrelated change? Check that both the requester and the implementer appear in the PR. Repeat with **Open a simple issue without AI** and compare how each person finds and checks the source.
 
 ## Take part
 
