@@ -57,12 +57,15 @@
   function waitForMedia() {
     clearTimeout(timeout);
     timeout = setTimeout(slides, 12000);
+    return timeout;
   }
 
   function play() {
     const current = ++attempt;
-    waitForMedia();
-    video.play().catch(error => {
+    const playTimeout = waitForMedia();
+    video.play().then(() => {
+      if (current === attempt && timeout === playTimeout) clearTimeout(timeout);
+    }, error => {
       if (current !== attempt) return;
       // A device may disallow autoplay even for muted video. Offer a manual start.
       if (video.muted && error.name === 'NotAllowedError') collapse(false);

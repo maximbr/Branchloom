@@ -5,6 +5,8 @@ const source = fs.readFileSync(require.resolve('../app/welcome-film.js'), 'utf8'
 
 function player() {
   const document = { activeElement: null, body: { dataset: { view: 'start' } } };
+  const timers = new Map();
+  let nextTimer = 0;
   const element = (hidden = false) => ({
     hidden, style: {}, dataset: {}, attributes: {},
     focus() { document.activeElement = this; },
@@ -38,9 +40,10 @@ function player() {
     matchMedia: () => ({ matches: false }),
   };
   new Function('document', 'window', 'setTimeout', 'clearTimeout', source)(
-    document, window, () => 1, () => {},
+    document, window, callback => { const id = ++nextTimer; timers.set(id, callback); return id; },
+    id => timers.delete(id),
   );
-  return { window, document, watch, bar, sound, request, film, video, toggle, back, next, close, still, captions, cues };
+  return { window, document, watch, bar, sound, request, film, video, toggle, back, next, close, still, captions, cues, timers };
 }
 
 test('fallback announces captions and replay disables announcements during video', () => {
@@ -105,6 +108,43 @@ test('silent preview keeps focus, Sound starts over once and completion restores
   assert.equal(p.video.muted, false);
   p.close.onclick();
   assert.equal(p.bar.hidden, false);
+});
+
+test('a resolved Sound restart clears its fallback without another playing event', async () => {
+  const p = player();
+  p.window.DOMContentLoaded();
+  await Promise.resolve();
+  p.sound.onclick();
+  assert.equal(p.timers.size, 1);
+  await Promise.resolve();
+  assert.equal(p.timers.size, 0);
+  assert.equal(p.still.hidden, true);
+});
+
+test('old play resolutions do not cancel a newer attempt or buffering timeout', async () => {
+  const p = player();
+  let resolveFirst;
+  p.video.play = () => new Promise(resolve => { resolveFirst = resolve; });
+  p.window.DOMContentLoaded();
+  let resolveSecond;
+  p.video.play = () => new Promise(resolve => { resolveSecond = resolve; });
+  p.sound.onclick();
+  resolveFirst();
+  await Promise.resolve();
+  assert.equal(p.timers.size, 1);
+  resolveSecond();
+  await Promise.resolve();
+  assert.equal(p.timers.size, 0);
+
+  p.video.play = () => new Promise(resolve => { resolveFirst = resolve; });
+  p.watch.onclick();
+  p.video.paused = false;
+  p.video.onwaiting();
+  resolveFirst();
+  await Promise.resolve();
+  assert.equal(p.timers.size, 1);
+  [...p.timers.values()][0]();
+  assert.equal(p.still.hidden, false);
 });
 
 test('autoplay denial, reduced motion and non-Welcome routes offer manual playback', async () => {
