@@ -625,6 +625,45 @@ def try_living(browser, width, sites, revision):
     print(f'GitHub request, credited draft, public pushes, parallel fork, pin and independent reader passed at {width}px')
 
 
+def try_film_playback(browser, width, sites):
+    def intercept(route):
+        url = urlsplit(route.request.url)
+        origin = f'{url.scheme}://{url.netloc}'
+        if origin in sites:
+            return route.fulfill(response=route.fetch(url=sites[origin] + url.path, max_redirects=0))
+        route.abort()
+
+    with routed_page(browser, width, intercept) as page:
+        page.goto(smoke.PAGES + '/#welcome')
+        video = page.locator('#welcome-film video')
+        captions = page.locator('#film-captions span:visible')
+        assert not video.get_attribute('src')
+        page.locator('#watch-film').click()
+        page.wait_for_function("() => { const v = document.querySelector('#welcome-film video'); return !v.paused && v.currentTime > 0; }")
+        expect(page.locator('#film-still')).to_be_hidden()
+        expect(page.locator('#film-captions')).to_have_attribute('aria-live', 'off')
+        expect(captions).to_have_text('Previous visitors asked for a video.')
+        expect(captions).to_have_text('That’s how Branchloom works.', timeout=10000)
+        page.locator('#film-toggle').click()
+        expect(page.locator('#film-toggle')).to_have_text('Resume')
+        assert video.evaluate('v => v.paused')
+        paused_at = video.evaluate('v => v.currentTime')
+        video.evaluate('v => { v.playbackRate = 4; }')
+        page.locator('#film-toggle').click()
+        expect(page.locator('#film-toggle')).to_have_text('Pause')
+        page.wait_for_function("time => { const v = document.querySelector('#welcome-film video'); return !v.paused && v.currentTime > time + 0.1; }", arg=paused_at)
+        expect(page.locator('#welcome-film')).to_be_hidden(timeout=15000)
+        expect(page.locator('#watch-film')).to_contain_text('Replay')
+        assert not video.get_attribute('src')
+        page.locator('#watch-film').click()
+        video.evaluate('v => { v.playbackRate = 1; }')
+        page.wait_for_function("() => { const v = document.querySelector('#welcome-film video'); return !v.paused && v.currentTime > 0; }")
+        expect(page.locator('#film-still')).to_be_hidden()
+        expect(captions).to_have_text('Previous visitors asked for a video.')
+        page.locator('#film-close').click()
+    print(f'Welcome video playback, captions, pause, completion and replay passed at {width}px')
+
+
 def exercise(browser, width, sites, revision, copilot):
     errors = []
     github.installs = []
@@ -1285,6 +1324,7 @@ def main():
                 copilot.rpc.models.list.return_value = auto_catalog(True)
                 journeys(browser, width, sites, routed_page)
                 try_living(browser, width, sites, revision)
+                try_film_playback(browser, width, sites)
                 exercise(browser, width, sites, revision, copilot)
                 assert sdk.CopilotClient.call_args.kwargs['github'] == {'token': 'test-token', 'use_logged_in_user': False}
         browser.close()
