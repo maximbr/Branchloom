@@ -1,0 +1,210 @@
+{
+  "protocol": "2.0.0",
+  "project": "branchloom",
+  "process": "collaborative-creation@1.0.0",
+  "extensions": [],
+  "id": "feedback-7f84c8d505d6998ab203cf68d483ecd8",
+  "parents": [
+    {
+      "id": "branchloom",
+      "revision": "e82b33d4d93a13a89debb1a5664d26d6e1c5be7c",
+      "repository": "maximbr/Branchloom",
+      "relation": "refines",
+      "title": "Branchloom",
+      "credit": "maximbr/Branchloom contributors",
+      "intent": "Anyone can take a software idea as far as they want, then leave it so others can understand, try, extend or combine it.",
+      "location": "https://github.com/maximbr/Branchloom/tree/e82b33d4d93a13a89debb1a5664d26d6e1c5be7c"
+    }
+  ],
+  "events": [
+    {
+      "id": "208490caf4e24da9555ab3a1a2e9eacf",
+      "at": "2026-12-24T15:28:03.394Z",
+      "kind": "branch",
+      "stage": "imagine",
+      "changes": {
+        "notes": "Got some feedback from friends and family in person, that they find video introductions helpful as a first visitor experience",
+        "source": "https://github.com/maximbr/Branchloom/tree/e82b33d4d93a13a89debb1a5664d26d6e1c5be7c"
+      }
+    },
+    {
+      "id": "c4b57dbd16cf4e106c5af915909cab4c",
+      "at": "2026-12-24T15:28:03.394Z",
+      "kind": "edit",
+      "stage": "imagine",
+      "changes": {
+        "context": "Feature request for Branchloom",
+        "credit": "@maximbr proposed this change",
+        "next": "Review this feedback and agree on one way to try the change."
+      }
+    },
+    {
+      "id": "8ae471eceac5db89a3d39df26314dcdf",
+      "at": "2026-12-24T15:29:04.813Z",
+      "kind": "edit",
+      "stage": "imagine",
+      "changes": {
+        "notes": "Got some feedback from friends and family in person, that they find video introductions helpful as a first visitor experience\n\nSimply if they understood what it is they are experiencing/asked to do and why"
+      },
+      "guideQuestion": "Which visitor experience should the welcome video appear in, and which family or friend scenario prompted this feedback?",
+      "guideSuggestion": "Add a short welcome video to the Branchloom first-visitor experience, presented clearly as a video introduction for new visitors.",
+      "guidePhrases": "video introductions\nfirst visitor experience"
+    },
+    {
+      "id": "74a3e5e5cbbf421717b1220947ee56fa",
+      "at": "2026-12-24T15:29:46.051Z",
+      "kind": "edit",
+      "stage": "imagine",
+      "changes": {
+        "notes": "Got some feedback from friends and family in person, that they find video introductions helpful as a first visitor experience\n\nSimply if they understood what it is they are experiencing/asked to do and why\n\nExplain what they understood about Branchloom"
+      },
+      "guideQuestion": "What were your friends or family seeing or being asked to do when this came up?",
+      "guideSuggestion": "Friends and family said that a video introduction would help first-time visitors understand what they’re experiencing, what they’re being asked to do, and why. A short welcome video could address that, but the exact moment it should explain is still unclear."
+    },
+    {
+      "id": "762a9d462c313a7be62c22419709c031",
+      "at": "2026-12-24T15:30:20.720Z",
+      "kind": "edit",
+      "stage": "imagine",
+      "changes": {
+        "notes": "Got some feedback from friends and family in person, that they find video introductions helpful as a first visitor experience\n\nSimply if they understood what it is they are experiencing/asked to do and why\n\nExplain what they understood about Branchloom\n\nThe landing page"
+      },
+      "guideQuestion": "What page or moment were they reacting to?",
+      "guideSuggestion": "Friends and family I spoke with in person said video introductions help first-time visitors. I’d like to explore an introduction that explains what Branchloom is, what visitors are experiencing or being asked to do, and why. I’m not yet sure what specific moment prompted the feedback.",
+      "guidePhrases": "Explain what they understood about Branchloom"
+    },
+    {
+      "id": "1b023600c025662b21d5908bcf1dbc67",
+      "at": "2026-12-24T15:31:03.775Z",
+      "kind": "edit",
+      "stage": "imagine",
+      "changes": {
+        "notes": "Got some feedback from friends and family in person, that they find video introductions helpful as a first visitor experience\n\nSimply if they understood what it is they are experiencing/asked to do and why\n\nExplain what they understood about Branchloom\n\nThe landing page\n\nYes very good"
+      },
+      "guideQuestion": "Does this capture what they meant?",
+      "guideSuggestion": "Friends and family said video introductions can help first-time visitors. I’d like to explore a short video on the landing page that explains what Branchloom is, what visitors are experiencing or being asked to do, and why.",
+      "guidePhrases": "The landing page"
+    },
+    {
+      "id": "294c092790cdd0bc3cc6a995a67f2104",
+      "at": "2026-12-24T15:31:45.929Z",
+      "kind": "review",
+      "stage": "imagine",
+      "changes": {},
+      "review": {
+        "quote1": "The landing page",
+        "quote2": "Got some feedback from friends and family in person, that they find video introductions helpful as a first visitor experience\n\nSimply if they understood what it is they are experiencing/asked to do and why",
+        "gap": "",
+        "action": "Share this request with the maintainer, or stop here.",
+        "proposal": "Friends and family said video introductions are helpful for first-time visitors. Please consider a short video on the landing page explaining Branchloom, what visitors are experiencing or asked to do, and why.",
+        "phrases": "Explain what they understood about Branchloom\nThe landing page"
+      }
+    },
+    {
+      "id": "b9645eb5e2ba26a031b69a17b6de5329",
+      "at": "2026-12-24T15:31:45.929Z",
+      "kind": "complete",
+      "stage": "imagine",
+      "changes": {},
+      "guide": {
+        "style": "plain",
+        "lens": "people",
+        "observed": false
+      }
+    },
+    {
+      "id": "44286e6e5010ebd8004401c7f11db2d8",
+      "at": "2026-12-24T15:31:45.930Z",
+      "kind": "visit",
+      "stage": "define",
+      "changes": {}
+    },
+    {
+      "id": "82100c98db54860d0c0bb29668ddcf75",
+      "at": "2026-12-24T15:39:07.590Z",
+      "kind": "edit",
+      "stage": "define",
+      "changes": {
+        "notes": "A short welcome video should play out making itself the example of what Branchloom is. Looming in contributions to work towards open and free software"
+      },
+      "guideQuestion": "What should change for someone?"
+    },
+    {
+      "id": "3316210e075c06cbe234b676ef522c1a",
+      "at": "2026-12-24T15:40:47.013Z",
+      "kind": "edit",
+      "stage": "define",
+      "changes": {
+        "notes": "A short welcome video should play out making itself the example of what Branchloom is. Looming in contributions to work towards open and free software\n\nA slide show of the captions with relevant video frames \nAll video captions should be in HTML form so when browser translation is on it will automatically translate the captions"
+      },
+      "guideQuestion": "What should a visitor see if the video cannot play?",
+      "guideSuggestion": "New expectation: Add a short welcome video to the landing page. It should itself be an example of Branchloom, looming in contributions toward open and free software. It should explain what visitors are experiencing or asked to do, and why. A successful visit would leave someone understanding those things. What should happen if the video cannot play, and what existing page content should be preserved, remain open.",
+      "guidePhrases": "A short welcome video\nmaking itself the example of what Branchloom is"
+    },
+    {
+      "id": "a072b42d73617fa8ccc51feb697b6c54",
+      "at": "2026-12-24T15:44:24.295Z",
+      "kind": "edit",
+      "stage": "define",
+      "changes": {
+        "notes": "A short welcome video should play out making itself the example of what Branchloom is. Looming in contributions to work towards open and free software\n\nA slide show of the captions with relevant video frames \nAll video captions should be in HTML form so when browser translation is on it will automatically translate the captions\n\nDefer explicit design, instruct only for the visual language of the app and start/end frames to fit and match. After one play should collapse down so the regular next actions are prominent, allow Replay and credit the video with this branch idea"
+      },
+      "guideQuestion": "What existing landing-page content should stay?",
+      "guideSuggestion": "New expectation: Add a short welcome video to the landing page. It should show itself as an example of Branchloom, bringing contributions together toward open and free software. It should explain what visitors are experiencing or asked to do, and why. A successful visit means someone watches the video and understands those things. If it cannot play, show a slideshow of its captions with relevant video frames. Keep all video captions in HTML so browser translation can translate them. Which existing landing-page content should stay is still open.",
+      "guidePhrases": "A short welcome video\nAll video captions should be in HTML form"
+    },
+    {
+      "id": "51da46ac5ae46b401793bfc83820cde5",
+      "at": "2026-12-24T15:45:30.593Z",
+      "kind": "edit",
+      "stage": "define",
+      "changes": {
+        "notes": "A short welcome video should play out making itself the example of what Branchloom is. Looming in contributions to work towards open and free software\n\nA slide show of the captions with relevant video frames \nAll video captions should be in HTML form so when browser translation is on it will automatically translate the captions\n\nDefer explicit design, instruct only for the visual language of the app and start/end frames to fit and match. After one play should collapse down so the regular next actions are prominent, allow Replay and credit the video with this branch idea\n\nInstead of the video if there is a playback error. Regular captions should always be prominently displayed over the video."
+      },
+      "guideQuestion": "When should the caption slideshow appear?",
+      "guideSuggestion": "Before: First-time visitors use the landing page without this welcome video. After: A short video explains Branchloom, what visitors are experiencing or asked to do, and why. The video itself shows contributions coming together toward open and free software. After one play, it collapses so regular next actions are prominent. Visitors can replay it, and it credits this branch idea. A slideshow uses captions and relevant video frames; when it appears is still open. Captions are in HTML so browser translation can translate them. Defer explicit design, but match the app’s visual language and its start and end frames.",
+      "guidePhrases": "All video captions should be in HTML form\nDefer explicit design"
+    },
+    {
+      "id": "85ea1a1cb5841e329eb12494f819f3b8",
+      "at": "2026-12-24T15:46:25.638Z",
+      "kind": "review",
+      "stage": "define",
+      "changes": {},
+      "review": {
+        "quote1": "A short welcome video should play out making itself the example of what Branchloom is.",
+        "quote2": "Instead of the video if there is a playback error. Regular captions should always be prominently displayed over the video.",
+        "gap": "",
+        "action": "Review the proposed welcome and playback-error experience.",
+        "proposal": "Before: First-time visitors need to understand Branchloom and what they are asked to do. After: A short landing-page video explains this and why, while showing contributions coming together toward open and free software. For example, a visitor watches it once, then it collapses so regular next actions are prominent. Replay remains available, and the video credits this branch idea. Captions are always prominent over the video and use HTML so browser translation can translate them. If playback fails, show a slideshow of captions and relevant video frames instead. Defer explicit design, but match the app’s visual language and start/end frames. The current landing-page behavior is not confirmed.",
+        "phrases": "All video captions should be in HTML form\nAfter one play should collapse down"
+      }
+    },
+    {
+      "id": "37e910e72d58adb0eb4741fe276f466b",
+      "at": "2026-12-24T15:46:25.638Z",
+      "kind": "complete",
+      "stage": "define",
+      "changes": {},
+      "guide": {
+        "style": "plain",
+        "lens": "people",
+        "observed": false
+      }
+    },
+    {
+      "id": "9e6601bce6ad42e80698cf00f3cd1e8c",
+      "at": "2026-12-24T15:46:25.638Z",
+      "kind": "visit",
+      "stage": "design",
+      "changes": {}
+    }
+  ],
+  "flow": {
+    "kind": "branch",
+    "repo": "maximbr/Branchloom",
+    "revision": "e82b33d4d93a13a89debb1a5664d26d6e1c5be7c",
+    "visibility": "public",
+    "change": "change"
+  }
+}

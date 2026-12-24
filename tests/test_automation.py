@@ -77,7 +77,7 @@ class SmokeTests(unittest.TestCase):
                          '/app/weave.webp',
                          '/app/shore-loom.webp',
                          '/app/watercolor.css',
-                         '/app/welcome-help.js'):
+                         '/app/welcome-film.js', '/app/welcome-help.js'):
                 status, headers, data = get(self.site, path)
                 self.assertEqual(status, 200)
                 self.responses[smoke.PILOT + path] = data.replace(SITE.encode(), smoke.PILOT.encode()), headers
@@ -88,11 +88,12 @@ class SmokeTests(unittest.TestCase):
             headers = {'Content-Type': 'image/jpeg'} if path.endswith('.jpg') else {}
             self.responses[smoke.PAGES + '/' + path] = self.read(path), headers
 
-    def test_welcome_uses_static_art(self):
+    def test_welcome_defers_video_until_requested(self):
         html = self.read('index.html')
         self.assertIn(b'app/loom-end.webp', html)
-        self.assertNotIn(b'<video', html)
-        self.assertNotIn(b'.mp4', self.read('app/assets.json'))
+        self.assertIn(b'<video playsinline preload="none"', html)
+        self.assertNotIn(b'<video src=', html)
+        self.assertIn(b'app/welcome.mp4', self.read('app/assets.json'))
 
     def run_check(self):
         smoke.check(SHA, self.read, lambda url, rev: self.responses[url])

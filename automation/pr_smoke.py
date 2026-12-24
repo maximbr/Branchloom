@@ -625,6 +625,50 @@ def try_living(browser, width, sites, revision):
     print(f'GitHub request, credited draft, public pushes, parallel fork, pin and independent reader passed at {width}px')
 
 
+def try_film_playback(browser, width, sites):
+    def intercept(route):
+        url = urlsplit(route.request.url)
+        origin = f'{url.scheme}://{url.netloc}'
+        if origin in sites:
+            return route.fulfill(response=route.fetch(url=sites[origin] + url.path, max_redirects=0))
+        route.abort()
+
+    with routed_page(browser, width, intercept) as page:
+        page.goto(smoke.PAGES + '/#welcome')
+        video = page.locator('#welcome-film video')
+        captions = page.locator('#film-captions span:visible')
+        assert not video.get_attribute('src')
+        page.locator('#watch-film').click()
+        page.wait_for_function("() => { const v = document.querySelector('#welcome-film video'); return !v.paused && v.currentTime > 0; }")
+        expect(page.locator('#film-still')).to_be_hidden()
+        expect(page.locator('#film-captions')).to_have_attribute('aria-live', 'off')
+        expect(captions).to_have_text('Previous visitors asked for a video.')
+        expect(captions).to_have_text('That’s how Branchloom works.', timeout=10000)
+        page.locator('#film-toggle').click()
+        expect(page.locator('#film-toggle')).to_have_text('Resume')
+        assert video.evaluate('v => v.paused')
+        paused_at = video.evaluate('v => v.currentTime')
+        video.evaluate('v => { v.playbackRate = 4; }')
+        page.locator('#film-toggle').click()
+        expect(page.locator('#film-toggle')).to_have_text('Pause')
+        page.wait_for_function("time => { const v = document.querySelector('#welcome-film video'); return !v.paused && v.currentTime > time + 0.1; }", arg=paused_at)
+        expect(page.locator('#welcome-film')).to_be_hidden(timeout=15000)
+        expect(page.locator('#watch-film')).to_contain_text('Replay')
+        credit = page.locator('#film-credit')
+        expect(credit).to_be_visible()
+        expect(credit).to_have_text('credit')
+        expect(credit).to_have_attribute('href', re.compile(r'https://github.com/maximbr/Branchloom/commit/[0-9a-f]{40}$'))
+        assert not video.get_attribute('src')
+        page.locator('#watch-film').click()
+        expect(credit).to_be_hidden()
+        video.evaluate('v => { v.playbackRate = 1; }')
+        page.wait_for_function("() => { const v = document.querySelector('#welcome-film video'); return !v.paused && v.currentTime > 0; }")
+        expect(page.locator('#film-still')).to_be_hidden()
+        expect(captions).to_have_text('Previous visitors asked for a video.')
+        page.locator('#film-close').click()
+    print(f'Welcome video playback, captions, pause, completion and replay passed at {width}px')
+
+
 def exercise(browser, width, sites, revision, copilot):
     errors = []
     github.installs = []
@@ -639,6 +683,8 @@ def exercise(browser, width, sites, revision, copilot):
         url = urlsplit(request.url)
         origin = f'{url.scheme}://{url.netloc}'
         if origin in sites:
+            if url.path == '/app/welcome.mp4':
+                return route.fulfill(status=404, body='Missing video')
             if url.path == '/app/woven-tree-header.webp':
                 tree_requests.append(origin)
             if origin == smoke.RECOVERY and route.request.method == 'POST':
@@ -775,7 +821,17 @@ def exercise(browser, width, sites, revision, copilot):
         page.evaluate("""() => Object.defineProperty(navigator, 'clipboard', {
             configurable: true, value: {writeText: async text => {window.copied = text;}}
         })""")
-        expect(page.locator('video')).to_have_count(0)
+        assert not page.locator('#welcome-film video').get_attribute('src')
+        page.locator('#watch-film').click()
+        expect(page.locator('#film-still')).to_be_visible()
+        expect(page.locator('#film-captions')).to_have_attribute('aria-live', 'polite')
+        expect(page.locator('#film-captions')).to_have_attribute('aria-atomic', 'true')
+        expect(page.locator('#film-captions span:visible')).to_have_text('Previous visitors asked for a video.')
+        page.locator('#film-next').click()
+        expect(page.locator('#film-captions span:visible')).to_have_text('That’s how Branchloom works.')
+        page.locator('#film-close').click()
+        expect(page.locator('#watch-film')).to_contain_text('Watch the intro')
+        expect(page.locator('#film-credit')).to_be_hidden()
         expect(page.locator('.welcome-art img')).to_have_attribute('src', 'app/loom-end.webp')
         expect(page.locator('#first-note')).to_contain_text('require GitHub AI access')
         expect(page.locator('#tune-loom')).to_have_attribute('href', smoke.PILOT + '/#idea/branchloom')
@@ -1274,6 +1330,7 @@ def main():
                 copilot.rpc.models.list.return_value = auto_catalog(True)
                 journeys(browser, width, sites, routed_page)
                 try_living(browser, width, sites, revision)
+                try_film_playback(browser, width, sites)
                 exercise(browser, width, sites, revision, copilot)
                 assert sdk.CopilotClient.call_args.kwargs['github'] == {'token': 'test-token', 'use_logged_in_user': False}
         browser.close()
