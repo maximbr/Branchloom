@@ -14,7 +14,11 @@ Try asking for one visible outcome at a time.
 
 ## Welcome and the Loom
 
-Welcome has two primary invitations. Let visitors make a change to Branchloom or try a useful new app on this device before asking for a GitHub account. Keep examples and the promise readable without scripts. The coding-agent path is optional. Keep public work, the guide and the offline editor easy to find.
+**Tune anything** opens the signed-in Loom Guide at `#idea`. Start with a public open-source project or a new app. **Tune the Loom** uses `#idea/branchloom` and attaches the project source to a separate idea. Leave the author's words untouched. Verify the revision and destination before creating a Fork. Keep both links visible before, during and after playback. Explain GitHub AI access beside them and offer local setup without a sign-in.
+
+Visitors asked for a short introduction. Keep the [supplied video](app/branchloom.mp4) intact and playback optional. [Player controls](app/film.js) use the [opening frame](app/loom-start.webp), native inline playback, then the [closing frame](app/loom-end.webp) and **Watch again**. The timed transcript in [index.html](index.html) supplies English captions. The [release check](automation/smoke.py) permits up to 8 MB for this file only.
+
+Welcome and How it works move one Garden shifts control between views. The rows in [the demonstration](app/learn.js) come from [the local example](app/examples.js). Open Saturdays only should show June 15 and exclude the full June 8 shift. In the story, replay Lee’s test to see the first build fail. Return to the corrected version after replay. An example is distinct from evidence that someone used a custom build.
 
 The guide starts with a contribution at `#idea` on pilot.branchloom.org after one GitHub sign-in and an AI access check. A person must choose **Ask the guide** to send an idea. Live GitHub reads belong on the pilot. Guests can browse public work. Account actions require sign-in. Welcome, How it works, About and the offline brief link back to www.
 
@@ -61,11 +65,11 @@ Use the same absolute HTTPS image URL and alt text in the Open Graph and Twitter
 
 ### Illustration palette
 
-Use the [shore](app/shore.webp) and [example cards](app/examples.webp) as color references. The [hands and portraits](app/field-guide.webp) and the [README tree](app/woven-tree.webp) use the same watercolor palette with fresh green leaves. Keep the darker ink and link colors in [theme.css](app/theme.css) for legible text.
+The [shore](app/shore-loom.webp) and [branching thread](app/weave.webp) come from the same ten-second watercolor video supplied by Max Braitmaiere. The [paper](app/paper.webp), [tree](app/tree-of-work.webp) and header crop come from the earlier footage. The projects pictured illustrate open work and imply no endorsement. Carry the teal thread from changing an existing app to Fork and the ochre thread from making an app to Seed. Label both paths in words. Keep headlines in serif type and controls in the system font. See [watercolor.css](app/watercolor.css) and the [example cards](app/examples.webp). The [hands and portraits](app/field-guide.webp) and the [README tree](app/woven-tree.webp) use the same watercolor palette with fresh green leaves. Keep the darker ink and link colors in [theme.css](app/theme.css) for legible text.
 
 Welcome, the pilot and the offline brief share one header. Keep the name as live text beside a decorative `<picture>` so the home link reads “Branchloom” once.
 
-- Above 820 pixels, show the [watercolor tree](app/woven-tree-header.webp) at 60 × 60 pixels. When the README tree changes, export the same artwork at 180 × 180 pixels for sharp high-density displays.
+- Above 820 pixels, show the [watercolor tree](app/woven-tree-header.webp) at 60 × 60 pixels. Use a square crop of the film tree for sharp high-density displays.
 - At 820 pixels and below, navigation moves to a second row. The fine leaves would blur at 36 pixels, so switch to the [two twisted branches](branchloom.svg). Keep the media query in [index.html](index.html) and [studio.css](app/studio.css) in sync so phones skip the tree download.
 - Use the same teal and apricot sprout for the tab, the guide and the center of the link preview. Leave a clear gap at each crossing so the ribbons remain distinct at 16 pixels.
 

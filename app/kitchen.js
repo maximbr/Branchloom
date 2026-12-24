@@ -90,13 +90,13 @@ function kitchen(root, model, onChange = () => {}) {
   draw();
 }
 function portable(model) {
-  const css = `*{box-sizing:border-box}body{color:#163e48;background:#fffcf5;font:16px/1.5 system-ui;overflow-wrap:anywhere}
-  .stack,label{display:grid;gap:14px}.panel{border:1px solid #c9dbd2;border-radius:22px;background:white;padding:22px}
+  const css = `*{box-sizing:border-box}body{margin:auto;padding:0 16px;max-width:532px;color:#173f43;background:#faf8f0;font:16px/1.5 system-ui;overflow-wrap:anywhere}
+  .stack,label{display:grid;gap:14px}.panel{border:1px solid #c9dbd2;border-radius:18px;border-top:4px solid #c39a54;background:#fffef9;padding:20px}
   button,textarea,input{font:inherit;padding:10px;border:1px solid #91b7b0;border-radius:12px;color:inherit;min-width:0}
-  button{border-radius:24px;min-width:44px;min-height:44px;background:#e2f4eb;cursor:pointer}.primary{background:#076a65;color:white}
+  button{border-radius:24px;min-width:44px;min-height:44px;background:#e2f4eb;cursor:pointer}.primary{background:#12635f;color:white}
   .row,.item{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.between{justify-content:space-between}
-  .item{border-top:1px solid #c9dbd2;padding:11px 0}.item span{flex:1}input[type=checkbox]{width:21px;height:21px;accent-color:#076a65}
-  input:checked+span{text-decoration:line-through}h2,p{margin:0}pre{white-space:pre-wrap}.error{color:#8c351d}`;
+  .item{border-top:1px solid #c9dbd2;padding:11px 0}.item span{flex:1}input[type=checkbox]{width:21px;height:21px;accent-color:#12635f}
+  input:checked+span{text-decoration:line-through}h2,p{margin:0}h2{font:400 1.8rem/1.1 Georgia,serif;letter-spacing:-.03em}.warm{color:#85551e;font-weight:600}pre{white-space:pre-wrap}.error{color:#8c351d}`;
   const license = `MIT License
 
 Copyright (c) 2026 Branchloom contributors

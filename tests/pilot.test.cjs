@@ -231,3 +231,16 @@ test('the pilot uses the exact canonical origin and isolates recovery from sessi
   assert.equal(legacy.requests[0].url, old + '/auth/recover');
   assert.equal(legacy.requests[0].headers.Authorization, undefined);
 });
+
+test('both tuning links resume their original route and request guide access after sign-in', async () => {
+  for (const hash of ['#idea', '#idea/branchloom']) {
+    const client = tab();
+    client.location.hash = hash;
+    await client.beginLogin();
+    await client.finishLogin(new URLSearchParams({ state: 'nonce', code: 'test' }));
+    assert.equal(client.history.url, '/' + hash);
+    assert.equal(client.requests.length, 1);
+    assert.equal(client.requests[0].url, service + '/auth/login');
+    assert.equal(JSON.parse(client.requests[0].body).mode, undefined);
+  }
+});

@@ -2,6 +2,10 @@
 
 **Can someone who was absent from the original conversation take a piece of work further and still give the right people credit?** The [founding intent](INTENT.md) applies to Branchloom itself. Our unit of progress is a useful contribution that someone else can pick up. A recommendation that saves a team from rebuilding something counts.
 
+## Does a newcomer understand?
+
+Ask a first-time visitor to watch the [introduction](app/branchloom.mp4) once. When **Watch again** appears, ask what the two actions will do and when GitHub AI access is required. Ask what they could use today and what someone else could do with a public version. Ask them to find a way to try a change without signing in, then choose a feature of Branchloom they would change. Watch where they pause or expect a sign-in. Repeat with another visitor using captions alone. Record the first action, the result they expected and what actually happened. A play count alone tells us little about understanding.
+
 ## Take part
 
 Bring one real need, a link you have permission to share or something you tried. You can leave at any step. You don't need to write code or use AI.

@@ -643,6 +643,7 @@ function workspaceLink(hash) {
   // Cross the host boundary only with a recognized destination. Never forward
   // draft IDs, arbitrary fragments, query parameters or account information.
   if (workspaceOpen() || pilotEnabled) return hash;
+  if (hash === '#idea/branchloom') return 'https://pilot.branchloom.org/' + hash;
   const projectRoute = /^#(?:fork|branch|living)\/(.+)$/.exec(hash);
   const allowed = /^#(?:home|join|idea|seed|living|loom(?:\/[a-z]+)?|fork|branch)$/.test(hash) ||
     (projectRoute && validRepo(projectRoute[1]));
@@ -661,6 +662,7 @@ function initNavigation() {
   $('setup-nav').hidden = pilotEnabled;
   for (const id of ['open-workspace', 'enter-workspace', 'learn-enter', 'start-guide'])
     $(id).href = workspaceLink('#idea');
+  $('tune-loom').href = offlineWorkspace ? workspaceOrigin + '/#idea/branchloom' : workspaceLink('#idea/branchloom');
   for (const id of ['start-live', 'learn-live', 'learn-browse', 'browse-guest']) $(id).href = workspaceLink('#living');
   for (const path of document.querySelectorAll('[data-path]')) path.href = workspaceLink('#' + path.dataset.path);
   if (pilotEnabled) {
@@ -685,6 +687,7 @@ function initNavigation() {
     $('nav-studio').textContent = 'The Loom';
     $('nav-studio').href = '#studio';
     $('guide-entry-note').textContent = 'This workspace uses Cloudflare Workers AI.';
+    $('first-note').textContent = 'This workspace uses Cloudflare Workers AI.';
   }
   if (!ready) {
     $('back-home').href = welcomeLink();
@@ -723,11 +726,13 @@ function showDestination(view, id) {
     $('access-details').hidden = $('access-links').hidden = $('guest-brief').hidden = returning;
     $('guest-examples').hidden = !returning;
     const example = currentView.startsWith('#idea/') && typeof journeyUI !== 'undefined' && journeyUI.guideExample(id);
-    $('access-next').textContent = example ? 'Talk through a change to ' + example + '. Your edits stay on Welcome.' :
+    $('access-next').textContent = currentView === '#idea/branchloom' ?
+      'Tune the Loom · Tell the guide what you would change in Branchloom. You choose what to share.' :
+      example ? 'Talk through a change to ' + example + '. Your edits stay on Welcome.' :
       returning ?
       'Use the same GitHub account to check for changes and try your version. Signing in won’t publish anything or use AI.' :
       currentView === '#idea' || !currentView ?
-      'Start with an idea. No project needed.' :
+      'Tune anything · Bring an open-source app or start with an idea for your own.' :
       currentView.startsWith('#join/') && validRepo(id) ?
       'Return to ' + id + ' after sign-in and choose a version to pin to your idea.' :
       'Start an idea, bring in public work or continue a handoff. Choose what to publish later.';

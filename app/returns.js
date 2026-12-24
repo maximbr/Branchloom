@@ -134,7 +134,7 @@ const returnDesk = (() => {
       el('h2', 'Ready for your agent'),
       el(
         'p',
-        'Paste the next action into your coding agent. Review its changes before approving a push.',
+        'Give your coding agent the next action and access to this branch. Review its code and preview before approving a push. Return here to try the result.',
       ),
       button('Copy next action', () => copyText(Continuation.prompt(saved), action), 'primary'),
       handoff,
@@ -254,7 +254,7 @@ const returnDesk = (() => {
               anchor('Open this version on GitHub ↗', github + '/tree/' + c.head, 'text-link'),
               hint(
                 saved.visibility === 'public'
-                  ? 'Anyone can see the public history and build on it later. Others decide whether to take part.'
+                  ? 'Anyone can inspect the public history. Reuse depends on the license. Others decide whether to take part.'
                   : 'Only authorized people can see this project. Review the license and history before sharing.',
               ),
             );

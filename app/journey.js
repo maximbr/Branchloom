@@ -72,6 +72,31 @@ const journeyUI = (() => {
     return { node, label: field(text, node, 'inline') };
   }
 
+  function splitBill() {
+    const total = $('bill-total');
+    const people = $('bill-people');
+    const result = $('bill-result');
+    function update() {
+      if (!total.validity.valid || !people.validity.valid) {
+        result.textContent = 'Enter a total from 0.01 to 999,999.99 and a whole number of people from 1 to 1,000.';
+        return;
+      }
+      const n = people.valueAsNumber;
+      const cents = Math.round(total.valueAsNumber * 100);
+      const extra = cents % n;
+      const each = Math.floor(cents / n);
+      const money = c => (c / 100).toFixed(2);
+      const group = (count, cost) => count === 1 ? '1 person pays ' + money(cost) : count + ' people pay ' + money(cost) + ' each';
+      result.textContent = extra
+        ? group(extra, each + 1) + ' and ' + group(n - extra, each) + '.'
+        : group(n, each) + '.';
+    }
+    $('bill-demo').oninput = update;
+    update();
+    $('bill-demo').hidden = false;
+  }
+  splitBill();
+
   const original = new Map();
   const reading = 'branchloom:reading:1';
   // Keep the visitor's choice apart from a temporary or shared preview.
@@ -164,10 +189,20 @@ const journeyUI = (() => {
     hero.classList.toggle('large', large);
     const translated = {
       'grove-kicker': 'נסו כאן ב־Branchloom',
-      'grove-title': 'יישום שמתאים לך.',
-      'grove-intro': 'נסו שינוי שמישהו אחר עשה. שמרו מה שמתאים לכם.',
-      'improve-title': 'לשפר יישום קוד פתוח',
-      'create-title': 'ליצור יישום שאחרים יוכלו לשפר',
+      'grove-title': 'מה הייתם משנים?',
+      'first-note': 'נדרשת כניסה לחשבון עם גישה ל־GitHub AI.',
+      'anything-title': 'התאימו יישום לצרכים שלכם',
+      'anything-hint': 'שפרו יישום קוד פתוח שאתם אוהבים או צרו יישום משלכם.',
+      'loom-title': 'שפרו את Branchloom',
+      'loom-hint': 'שנו כל תכונה של Branchloom.',
+      'why-github': 'למה GitHub?',
+      'run-own': 'הפעלה עצמאית',
+      'gallery-kind': 'נסו כאן בלי להירשם',
+      'gallery-title': 'נסו יישום לפני שתפתחו אותו.',
+      'gallery-hint': 'הוסיפו תצוגות מקדימות ושמרו בדפדפן את התצוגה שמתאימה לכם.',
+      'grove-intro': 'התאימו יישום לצרכים שלכם בעזרת AI. שתפו את הגרסה שלכם כדי שאחרים יוכלו לשפר אותה.',
+      'improve-title': 'הגדלת הטקסט בעמוד',
+      'create-title': 'נסו את רשימת הקניות',
       'grove-note': 'בלי הרשמה',
       'shelf-recipe': 'רשימת קניות',
       'shelf-cards': 'כרטיסיות לימוד',
@@ -227,10 +262,10 @@ const journeyUI = (() => {
       save.hidden = choice === 'normal';
       build.href = makeURL(rtl ? 'language' : 'readable');
       live.replaceChildren(
-        el('h2', rtl ? 'יישום שמתאים לך.' : 'Make an app your own.'),
-        el('p', rtl ? 'נסו שינוי שמישהו אחר עשה. שמרו מה שמתאים לכם.' : 'Try a change someone else made. Keep what works for you.'),
-        el('strong', rtl ? 'לשפר יישום קוד פתוח' : 'Improve an open-source app'),
-        el('strong', rtl ? 'ליצור יישום שאחרים יוכלו לשפר' : 'Make an app others can improve'),
+        el('h2', rtl ? 'מה הייתם משנים?' : 'What would you change?'),
+        el('p', rtl ? 'התאימו יישום לצרכים שלכם בעזרת AI. שתפו את הגרסה שלכם כדי שאחרים יוכלו לשפר אותה.' : 'Make an app work your way with AI. Share your version so others can build on it.'),
+        el('strong', rtl ? 'התאימו יישום לצרכים שלכם' : 'Tune anything'),
+        el('strong', rtl ? 'שפרו את Branchloom' : 'Tune the Loom'),
       );
     };
     live.setAttribute('aria-live', 'polite');
@@ -241,14 +276,14 @@ const journeyUI = (() => {
         box(
           'stack',
           el('p', 'Improve an open-source app', 'eyebrow'),
-          el('h1', 'Start with this page.'),
+          el('h1', 'Make Branchloom easier to read.'),
           el(
             'p',
-            'Try larger text or a different language. Keep the version that works for you.',
+            'Compare the text sizes or try a different language. Keep your choice in this browser.',
             'lead',
           ),
           hint('This preference changes the Welcome introduction only. The rest of the site stays in English.'),
-          box('row buttons', save, build),
+          box('row buttons', build),
           anchor('I want to change something else →', makeURL('other'), 'text-link'),
           discover(
             'What if my app is closed source?',
@@ -263,7 +298,7 @@ const journeyUI = (() => {
           'stack panel demo',
           box('row', large, he, normal),
           live,
-          hint('Compare the two choices before you decide.'),
+          box('row', save),
         ),
       ),
     );
@@ -333,7 +368,7 @@ const journeyUI = (() => {
     tools.append(anchor('Use my coding agent →', makeURL(key)));
     const intro =
       key === 'create'
-        ? 'Change the servings, edit the ingredients and check off what you’ve bought.'
+        ? 'Edit a recipe and change the servings. Download your shopping list as an app you can use offline or pass on with its source.'
         : key === 'cards'
           ? 'Add a question. Miss one, then give it another go.'
           : 'Try the filter, then fill every shift. This example uses practice dates and makes no bookings.';
@@ -342,8 +377,8 @@ const journeyUI = (() => {
         'spread',
         box(
           'stack',
-          el('p', 'Make an app others can improve', 'eyebrow'),
-          el('h1', key === 'create' ? 'My shopping list' : task[0]),
+          el('p', 'Make a new app', 'eyebrow'),
+          el('h1', key === 'create' ? 'Make a shopping list.' : task[0]),
           el('p', intro, 'lead'),
           tools,
           discover('What travels with me?',
@@ -700,11 +735,11 @@ const journeyUI = (() => {
     details.append(next, message, status);
     const intro = box(
       'stack',
-      el('p', fork ? 'Improve an open-source app' : 'Start a new app', 'eyebrow'),
+      el('p', fork ? 'Improve an open-source app' : 'Make a new app', 'eyebrow'),
       el('h1', title),
       el(
         'p',
-        'Save a request on GitHub. Build it with your coding agent, then come back to try it.',
+        'Save your goal and test on a GitHub branch. Ask your coding agent to build a working version, then try it in My work.',
         'lead',
       ),
     );
@@ -764,6 +799,12 @@ const journeyUI = (() => {
 
   function show(page, id) {
     returnDesk.stop();
+    if (page === 'learn' || page === 'welcome') {
+      const host = $(page === 'learn' ? 'calendar-learn' : 'calendar-home');
+      const calendar = $('film-calendar');
+      if (calendar.parentElement !== host) host.append(calendar);
+      if (page === 'welcome') showGardenTest(false);
+    }
     const route = $('workshop');
     route.replaceChildren();
     $('my-results').href = pilotEnabled ? '#returns' : workspaceOrigin + '/#returns';

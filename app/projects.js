@@ -20,8 +20,20 @@ function renderProjectInfo(record) {
   }
 }
 
+// A separate unsent note prevents an unrelated draft from being attached
+// to Branchloom when the visitor switches between the two invitations.
+let thoughtKey = 'branchloom:thought';
+const loomThought = 'branchloom:thought:branchloom';
 function showSetup(page, repo) {
   const idea = page === 'idea';
+  const tuning = idea && repo === 'branchloom';
+  const key = tuning ? loomThought : 'branchloom:thought';
+  if (key !== thoughtKey) {
+    thoughtKey = key;
+    $('thought').value = read(key) || '';
+    $('thought').setCustomValidity('');
+    $('idea-stage').value = steps[0].id;
+  }
   if (page === 'branch' && validRepo(repo)) {
     $('address').value = repo;
     $('picker').hidden = false;
@@ -48,11 +60,16 @@ function showSetup(page, repo) {
         stage.id === 'imagine' ? 'I can only help on Saturdays. Which shifts still have room?' : 'Describe it in your own words.';
       if (idea) {
         const example = typeof journeyUI !== 'undefined' && journeyUI.guideExample(repo);
-        if (example && stage.id === 'imagine') {
+        if (tuning) {
+          $('seed-intro').textContent = 'Tune the Loom · ' + project.origin + ' · Describe any feature you would change.';
+          $('thought').placeholder = 'I wish I could compare two versions of an app side by side.';
+        } else if (example && stage.id === 'imagine') {
           $('seed-intro').textContent = 'From ' + example + ' · Describe one change you would like.';
           $('thought').placeholder = 'In ' + example + ', I wish I could…';
-        } else $('seed-intro').textContent = 'Start with one sentence. No project needed.';
-        $('seed-title').textContent = stage.question;
+        } else {
+          $('seed-intro').textContent = 'Tune anything · Name an open-source app or describe one you want to make.';
+        }
+        $('seed-title').textContent = tuning && stage.id === 'imagine' ? 'What would you change in Branchloom?' : stage.question;
         $('idea-step').textContent = stage.name + ' · Change starting step';
         showStepHelp($('idea-help'), stage);
       }
@@ -225,7 +242,7 @@ function initProjects() {
   for (const id of ['thought', 'change']) {
     $(id).oninput = () => {
       $(id).setCustomValidity('');
-      if (id === 'thought') write('branchloom:thought', $(id).value);
+      if (id === 'thought') write(thoughtKey, $(id).value);
     };
   }
   function filled(input) {
@@ -242,7 +259,7 @@ function initProjects() {
     $('idea-stage').value = steps[0].id;
     $('thought').value = $('repo-name').value = '';
     $('visibility').value = 'private';
-    write('branchloom:thought', '');
+    write(thoughtKey, '');
   };
   $('contribute').onsubmit = (event) => {
     event.preventDefault();
@@ -420,7 +437,14 @@ async function previewGitHub(record, panel) {
 
 function seedFromForm() {
   const thought = $('thought').value.trim();
-  if (!$('idea-options').hidden) return ideaRecord(thought, $('idea-stage').value);
+  if (!$('idea-options').hidden) {
+    const idea = ideaRecord(thought, $('idea-stage').value);
+    // Show this source in Peek & Tweak as well as the saved handoff.
+    // This is a reference only. A fork still requires a revision and review.
+    if (thoughtKey === loomThought)
+      checkpoint(idea, $('idea-stage').value, { source: 'https://github.com/' + project.origin });
+    return idea;
+  }
   const slug = thought.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 42).replace(/^-|-$/g, '');
   return seedProject($('repo-name').value || slug || 'my-project', thought, $('visibility').value);
 }

@@ -39,5 +39,14 @@
   "app/returns.js",
   "app/welcome-status.js",
   "app/try-here.js",
-  "app/journey.js"
+  "app/journey.js",
+  "app/paper.webp",
+  "app/loom-start.webp",
+  "app/loom-end.webp",
+  "app/tree-of-work.webp",
+  "app/weave.webp",
+  "app/shore-loom.webp",
+  "app/watercolor.css",
+  "app/film.js",
+  "app/branchloom.mp4"
 ]

@@ -462,3 +462,30 @@ test('accurate wording needs no additional acknowledgement', () => {
   proposal.reply.proposal = inputOf(record).notes;
   assert.ok(api.acceptGuideTurn(record, proposal, false));
 });
+
+test('Tune the Loom keeps a separate note and carries its source through preview and handoff', () => {
+  const elements = {};
+  const get = key => elements[key] ??= {
+    value: '', after() {}, setCustomValidity() {}, querySelectorAll: () => [],
+  };
+  const saved = { 'branchloom:thought': 'An unrelated idea' };
+  const form = new Function('location', '$', 'read', 'showStepHelp', sources.map(read).join('\n') +
+    '\nreturn {showSetup, seedFromForm, stateOf, validate};')(
+    { protocol: 'https:', origin: 'https://pilot.branchloom.org' }, get, key => saved[key], () => {},
+  );
+  get('thought').value = saved['branchloom:thought'];
+  form.showSetup('idea', 'branchloom');
+  assert.match(get('seed-title').textContent, /Branchloom/);
+  assert.equal(get('thought').value, '');
+  get('thought').value = 'Compare two builds side by side.';
+  const idea = form.seedFromForm();
+  assert.equal(idea.flow.kind, 'idea');
+  const restored = form.validate(JSON.parse(JSON.stringify(idea)));
+  const preview = inputOf(restored);
+  assert.equal(preview.notes, get('thought').value);
+  assert.equal(JSON.parse(preview.context).source, 'https://github.com/maximbr/Branchloom');
+  assert.doesNotMatch(preview.context, /unrelated/);
+  form.showSetup('idea');
+  assert.equal(get('thought').value, saved['branchloom:thought']);
+  assert.equal(JSON.parse(inputOf(form.seedFromForm()).context).source, undefined);
+});

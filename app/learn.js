@@ -4,7 +4,7 @@
 const garden = {
   imagine: ['Maya', 'Volunteer', 'weekends', '“I can only help on Saturdays. Which shifts still have room?”'],
   define: ['Maya', 'Volunteer', 'weekends', '“Show the next open Saturday. If they’re all full, tell me so I can try another week.”'],
-  design: ['Jo', 'Designer', 'sketch', '“A checkbox keeps the full calendar within reach. Can people still find the Friday shift when they clear it?”'],
+  design: ['Jo', 'Designer', 'sketch', '“A switch keeps the full calendar within reach. Can people still find the Friday shift when they clear it?”'],
   build: ['Sam', 'Developer', 'filter', '“In Garden Shifts, replay the first build to turn on my filter. I saw both June 8 and June 15.”'],
   test: ['Lee', 'First-time tester', 'full-shift', '“June 8 is full, but it still shows up. I expected only June 15. What if every Saturday fills up?”'],
   share: ['Noor', 'Maintainer', 'prototype', '“Try my fix in Garden Shifts. Only June 15 remains. Maya asked, Jo sketched, Sam built and Lee found the bug. Can someone try it with a screen reader?”'],
@@ -75,7 +75,7 @@ function setDepth(level, preserve = true) {
       Number(node.closest('[data-min]')?.dataset.min || 0) <= level).at(-1);
   const before = anchor && anchor.getBoundingClientRect().top;
   const [summary, action, target] = [
-    ['Try the filter, or choose Workflow above for step-by-step help.', 'Try the example ↓', 'story'],
+    ['Try the calendar switch. Choose Workflow to build a change with your agent.', 'Try the example ↓', 'story'],
     ['See who contributes, where their work lives and what each stage checks.', 'Explore the checks ↓', 'story'],
     ['Explore the free software movement, Git history and the handoff format.', 'See the technical roots ↓', 'technical-roots'],
   ][level];
@@ -107,7 +107,7 @@ function showGardenTest(firstBuild) {
   $('replay').textContent = firstBuild ? 'Try Noor’s fix' : 'Replay Lee’s test on the first build';
   $('test-outcome').textContent = !filtered ? '' : firstBuild
     ? 'Lee spotted a full shift in the results. June 8 has no places left.'
-    : 'Only June 15 has room. Noor’s fix hides the full shift.';
+    : 'Only June 15 has room. Two places are open.';
 }
 
 function initLearn() {

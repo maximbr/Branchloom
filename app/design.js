@@ -25,8 +25,8 @@ const guideProviders = {
 // Order arrays to reorder the view. Stage IDs refer to .branchloom/process.js.
 const design = {
   tagline: 'An experiment in social free software',
-  headline: ['What can ', 'you', ' bring?'], // middle phrase is emphasized
-  invitation: 'Share an idea, sketch a solution or spend five minutes testing someone’s work.',
+  headline: ['What would ', 'you', ' change?'], // middle phrase is emphasized
+  invitation: 'Describe a need, sketch a change or test someone’s work. Pass on what you learn with credit.',
   home: ['opportunities', 'records'],
   columns: ['tasks', 'preview'],
   defaultRole: 'Testing',

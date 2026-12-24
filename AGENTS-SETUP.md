@@ -2,7 +2,7 @@
 
 ## Online
 
-Use [About](https://www.branchloom.org/#about) and [How it works](https://www.branchloom.org/#learn) without an account. **Start with the guide** takes you to [GitHub sign-in and an idea](https://pilot.branchloom.org/#idea). No repository choice is required. GitHub Copilot is currently the only fully integrated AI provider online. The [workspace](hosted/COPILOT.md) checks Copilot access before opening Explorer, The Loom and editing tools. A sign-in check sends no project text. Guide requests use your own allowance. When you need repository access, Branchloom takes you to GitHub to confirm your personal account and select repositories. You approve GitHub writes separately back in Branchloom.
+Use [About](https://www.branchloom.org/#about) and [How it works](https://www.branchloom.org/#learn) without an account. [Tune anything](https://pilot.branchloom.org/#idea) opens the guide with an empty idea or your earlier note. [Tune the Loom](https://pilot.branchloom.org/#idea/branchloom) keeps a separate note and links to Branchloom as a source. No repository choice is required. GitHub Copilot is currently the only fully integrated AI provider online. The [workspace](hosted/COPILOT.md) checks Copilot access when you sign in for the guide. If you signed in to use a personal agent, the check happens when you ask the guide. A sign-in check sends no project text. Guide requests use your own allowance. When you need repository access, Branchloom takes you to GitHub to confirm your personal account and select repositories. You approve GitHub writes separately back in Branchloom.
 
 Select a step under **What are you bringing?** and open **What to include and why**. Its example and checks are built in. Changing the selection preserves your words. Reading the help sends no prompt and supplies no evidence.
 
@@ -11,6 +11,16 @@ Select a step under **What are you bringing?** and open **What to include and wh
 The guide sees the current contribution, including notes, context, source links and credits when present. Inspect the preview before sending private information. Simply opening a handoff does not contact a model. Find public work sends the search words you type to GitHub. The guide can compare selected references when asked. It has no automatic code index.
 
 ## Offline
+
+For the [Run on your own guide](https://www.branchloom.org/#welcome/local), use a coding agent that can run terminal commands on your computer. Or use Git and Python 3.10+ directly.
+
+```sh
+git clone https://github.com/maximbr/Branchloom.git
+cd Branchloom
+python local.py
+```
+
+If you have a checkout, start in its root and run only the last command. Visit [the local workspace](http://127.0.0.1:8765/). For private repositories and publishing through the local companion, sign in using `gh auth login` in a terminal. Check the account with `gh auth status`. Verify the destination and review the diff before a push.
 
 For a quick prompt to paste elsewhere, use the [offline brief](https://www.branchloom.org/#offline). The settings below are for a downloaded copy or the local companion.
 

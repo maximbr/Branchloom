@@ -1,8 +1,8 @@
 /* Welcome, the shared app shell and offline drafts. */
 :root {
-  --sea: #066e70;
-  --foam: #eff8f6;
-  --depth: #163e48;
+  --sea: var(--pine);
+  --foam: #edf5ee;
+  --depth: var(--ink);
   --quiet-shadow: 0 8px 30px rgb(21 76 74 / 7%);
   font-size: 16px;
 }

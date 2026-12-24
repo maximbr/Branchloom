@@ -11,6 +11,7 @@ PAGES = 'https://www.branchloom.org'
 PILOT = 'https://pilot.branchloom.org'
 RECOVERY = 'https://branchloom-pilot.onrender.com'
 SHARE_IMAGE = 'branchloom-sprout.jpg'
+MOVIE_LIMIT = 8_000_000
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -23,7 +24,8 @@ def get(url, revision):
     with build_opener(NoRedirect).open(request, timeout=65) as response:
         if response.status != 200:
             raise ValueError('Unexpected status')
-        return response.read(2_000_000), response.headers
+        limit = MOVIE_LIMIT if url.endswith('/app/branchloom.mp4') else 2_000_000
+        return response.read(limit + 1), response.headers
 
 
 def check(revision, read, fetch=get):
@@ -76,7 +78,16 @@ def check(revision, read, fetch=get):
                  'app/kitchen.js',
                  'app/returns.js',
                  'app/welcome-status.js', 'app/try-here.js',
-                 'app/journey.js'):
+                 'app/journey.js',
+                 'app/paper.webp',
+                 'app/loom-start.webp',
+                 'app/loom-end.webp',
+                 'app/tree-of-work.webp',
+                 'app/weave.webp',
+                 'app/shore-loom.webp',
+                 'app/watercolor.css',
+                 'app/film.js',
+                 'app/branchloom.mp4'):
         for name, site in (('Pages', PAGES), ('Render', PILOT), ('Recovery', RECOVERY)):
             if fetch(site + '/' + path, revision)[0] != read(path):
                 raise ValueError(f'{name} asset {path} differs from {revision[:12]}')

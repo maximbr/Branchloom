@@ -2,7 +2,14 @@
 
 # Branchloom
 
-**Branchloom is an experiment in social free software.** Can someone who spots a problem shape the result as directly as the person who writes the fix? You can describe a problem, sketch a screen, write code or try a prototype on your phone. Leave enough for the next person to pick up your work and give you credit.
+**What would you change?** Make an app work your way with AI. Share your version so others can build on it. Visitors asked for a short video, so you can [watch this 10-second introduction](app/branchloom.mp4).
+
+- [Tune anything](https://pilot.branchloom.org/#idea) to adapt a public open-source app or make your own.
+- [Tune the Loom](https://pilot.branchloom.org/#idea/branchloom) to change any feature of Branchloom itself.
+
+Both choices open the guide and require GitHub AI access. [Why GitHub?](https://www.branchloom.org/#welcome/github) explains public versions and free plan limits. [Run on your own](https://www.branchloom.org/#welcome/local) with your coding agent or follow the [local setup steps](AGENTS-SETUP.md#offline).
+
+Branchloom is an experiment in social free software. Can someone who spots a problem shape the result as directly as the person who writes the fix? Leave a question, a sketch, code or a test that someone else can pick up with credit.
 
 [Welcome](https://www.branchloom.org/) · [Start with the guide](https://pilot.branchloom.org/#idea) · [Living Loom](https://pilot.branchloom.org/#living) · [How it works](https://www.branchloom.org/#learn) · [Contribute](CONTRIBUTING.md)
 
@@ -10,7 +17,11 @@
 
 ## Try it before signing in
 
+In [Garden shifts](https://www.branchloom.org/#learn), turn on **Open Saturdays only**. June 8 is full. Only June 15 should remain. Replay the first build to see the mistake a volunteer caught in this example.
+
 On [Welcome](https://www.branchloom.org/), choose **Try adding live previews**. Change the servings, then open the shopping list. Did the amounts come with you? **Undo** restores the list of apps. **Keep previews** saves the layout. **Copy preview link** lets someone try it without sharing any of your data.
+
+For a quick, separate example, open **More ways to start** and choose **Split a bill**. Try splitting 35.00 three ways. The extra cents are accounted for locally.
 
 In a working example, **Keep on this device** saves your copy and subsequent changes. Return to Welcome in this browser and choose **Continue**. Other people using the browser can open it too. **Stop saving and remove copy** clears that saved example. The **Branchloom Guide** badge shows what you can do here before you choose whether to contact an online service.
 
