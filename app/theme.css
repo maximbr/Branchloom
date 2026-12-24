@@ -1,18 +1,20 @@
 /* The shared palette, type, artwork and layout knobs for every view. */
 :root {
-  --paper: #fffefa;
-  --ink: #163e48;
-  --pine: #066e70;
-  --muted: #47656f;
-  --rule: #c7deda;
-  --wash: #e1f5ef;
-  --clay: #a44b2c;
-  --peach: #fff3df;
-  --night: #153f4a;
-  --mint: #93efcc;
-  --violet: #c1b9ff;
-  --apricot: #ffcc89;
-  --highlight: #ffc14d;
+  --paper: #faf8f0;
+  --ink: #173f43;
+  --pine: #12635f;
+  --muted: #455e5c;
+  --rule: #ced9ce;
+  --wash: #e1f0e9;
+  --clay: #915b18;
+  --peach: #f9edd3;
+  --night: #173e42;
+  --mint: #9ae0c5;
+  --violet: #a8d9e7;
+  --apricot: #f4cd7b;
+  --highlight: #f5bc57;
+  --gold: #b7893d;
+  --serif: Georgia, 'Times New Roman', serif;
   --display: system-ui, sans-serif;
   --body: system-ui, sans-serif;
   --page-width: 1220px;

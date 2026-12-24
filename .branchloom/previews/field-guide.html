@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Garden Shifts · How Branchloom works</title>
+<style>
+  * { box-sizing:border-box }
+  body { margin:0; color:#153c42; background:#fffefa; font:1rem/1.45 system-ui,sans-serif }
+  main { max-width:52rem; margin:auto; padding:clamp(.85rem,3vw,2rem) }
+  small { font-weight:700; color:#974327; letter-spacing:.05em }
+  h1 { font-size:clamp(1.5rem,4vw,2.25rem); line-height:1.1; margin:.45rem 0 }
+  em { color:#a64a2a }
+  p { margin:.6rem 0 }
+  .pair { display:grid; gap:1.2rem; margin:1.1rem 0 }
+  @media(min-width:640px) { .pair { grid-template-columns:1fr 1fr } }
+  section { min-width:0 }
+  .schedule { background:#e3f5ef; padding:1rem; border-radius:1.1rem }
+  label, li { display:flex; gap:.5rem; align-items:center }
+  label, button, summary { font:inherit; font-weight:650; color:#0c5554; cursor:pointer }
+  input { accent-color:#10605b; width:1.2rem; height:1.2rem; margin:0 }
+  ul { padding:0; margin:.65rem 0 }
+  li { justify-content:space-between; border-top:1px solid #bfd9d3; padding:.55rem 0; font-size:.9rem }
+  li[hidden] { display:none }
+  b { flex:none }
+  .full { color:#9c4126 }
+  button { background:transparent; border:1px solid #92bab4; border-radius:1.5rem; padding:.5rem .85rem; min-height:42px }
+  button[aria-pressed=true] { color:white; background:#0c5554; border-color:#0c5554 }
+  h2 { margin:0 0 .5rem; font-size:1.15rem }
+  #people { display:flex; flex-wrap:wrap; gap:.35rem }
+  #part { min-height:4.5em }
+  #outcome { margin-bottom:0; font-size:.93rem }
+  details { border-top:1px solid #ccdcd8; padding:.65rem 0; font-size:.9rem }
+  footer { color:#536963; font-size:.8rem }
+</style>
+<main>
+  <small>BRANCHLOOM · WORKING EXAMPLE</small>
+  <h1>Find a shift <em>in one tap.</em></h1>
+  <p>Maya can only help on Saturdays. Which shift still has room?</p>
+  <div class="pair">
+    <section class="schedule" aria-label="Sample garden shifts">
+      <label><input id="filter" type="checkbox">Open Saturdays only</label>
+      <ul>
+        <li id="weekday">Fri, Jun 7 · Plant herbs <b>3 places</b></li>
+        <li id="full">Sat, Jun 8 · Pick peas <b class="full">Full</b></li>
+        <li>Sat, Jun 15 · Sow beans <b>2 places</b></li>
+      </ul>
+      <button id="replay" type="button">Replay Lee’s test</button>
+      <p role="status" id="outcome">Try the filter, then compare the first version.</p>
+    </section>
+    <section>
+      <h2>Who made that possible?</h2>
+      <div id="people" role="group" aria-label="Meet the contributors"></div>
+      <p id="part" aria-live="polite"></p>
+      <details>
+        <summary>How can I help?</summary>
+        <p>Describe a change that would save you time. Try it and leave one check the next person can repeat. You can stop there.</p>
+      </details>
+      <details>
+        <summary>Technical roots</summary>
+        <p>The free software movement champions your freedom to use, study, change and share programs. Check the license before reusing code.</p>
+        <p>Git tracks versions. A public branch on GitHub lets someone inspect a fix even if the original project never adopts it.</p>
+      </details>
+    </section>
+  </div>
+  <footer>Garden Shifts is an illustrative story. Sample data only. Adapted by Codex from the Branchloom contributors’ field guide.</footer>
+</main>
+<script>
+  'use strict';
+  const get = id => document.getElementById(id);
+  const parts = {
+    Maya: 'I want to plan my weekend without opening every shift.',
+    Jo: 'I sketched a switch so people can still get back to the full week.',
+    Sam: 'My first filter showed both Saturdays. I forgot to check for open places.',
+    Lee: 'June 8 is full. I expected only June 15. That gave Noor a test to repeat.',
+    Noor: 'I hid full shifts and repeated Lee’s test. Only June 15 remained.'
+  };
+  function select(name) {
+    for (const button of get('people').children)
+      button.setAttribute('aria-pressed', String(button.textContent === name));
+    get('part').textContent = name + ' · “' + parts[name] + '”';
+  }
+  for (const name of Object.keys(parts)) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = name;
+    button.onclick = () => select(name);
+    get('people').append(button);
+  }
+  function show(original) {
+    const filtered = get('filter').checked;
+    get('weekday').hidden = filtered;
+    get('full').hidden = filtered && !original;
+    get('replay').textContent = original ? 'Try Noor’s fix' : 'Replay Lee’s test';
+    get('outcome').textContent = !filtered ? 'Try the filter, then compare the first version.'
+      : original ? 'Lee spotted June 8 in the list even though it was full.'
+      : 'Only June 15 has room.';
+    select(!filtered ? 'Maya' : original ? 'Lee' : 'Noor');
+  }
+  get('filter').onchange = () => show(false);
+  get('replay').onclick = () => {
+    const original = get('full').hidden || !get('filter').checked;
+    get('filter').checked = true;
+    show(original);
+  };
+  show(false);
+</script>
+</html>

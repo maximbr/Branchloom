@@ -190,6 +190,7 @@ function choosePath(record) {
     source.add(new Option('Enter a different project', ''));
     const repo = el('input');
     repo.placeholder = 'owner/repository';
+    if (state.source === 'https://github.com/' + project.origin) repo.value = project.origin;
     repo.autocapitalize = 'none';
     const address = field('Public GitHub project', repo);
     const result = el('div', undefined, 'stack');

@@ -63,7 +63,21 @@ class SmokeTests(unittest.TestCase):
                          '/app/theme.css', '/app/studio.css', '/app/studio.js', '/app/design.js', '/app/designs.js',
                          '/app/examples.js', '/app/discovery.js', '/app/activity.js', '/app/living.js', '/app/learn.js',
                          '/branchloom.svg', '/app/woven-tree-header.webp', '/app/field-guide.webp',
-                         '/app/shore.webp', '/app/examples.webp'):
+                         '/app/shore.webp', '/app/examples.webp',
+                         '/app/continuation.js',
+                         '/app/journey.css',
+                         '/app/woven-tree.webp',
+                         '/app/kitchen.js',
+                         '/app/returns.js',
+                         '/app/welcome-status.js', '/app/try-here.js',
+                         '/app/journey.js',
+                         '/app/paper.webp',
+                         '/app/loom-end.webp',
+                         '/app/tree-of-work.webp',
+                         '/app/weave.webp',
+                         '/app/shore-loom.webp',
+                         '/app/watercolor.css',
+                         '/app/welcome-help.js'):
                 status, headers, data = get(self.site, path)
                 self.assertEqual(status, 200)
                 self.responses[smoke.PILOT + path] = data.replace(SITE.encode(), smoke.PILOT.encode()), headers
@@ -73,6 +87,12 @@ class SmokeTests(unittest.TestCase):
         for path in ('robots.txt', 'sitemap.xml', smoke.SHARE_IMAGE):
             headers = {'Content-Type': 'image/jpeg'} if path.endswith('.jpg') else {}
             self.responses[smoke.PAGES + '/' + path] = self.read(path), headers
+
+    def test_welcome_uses_static_art(self):
+        html = self.read('index.html')
+        self.assertIn(b'app/loom-end.webp', html)
+        self.assertNotIn(b'<video', html)
+        self.assertNotIn(b'.mp4', self.read('app/assets.json'))
 
     def run_check(self):
         smoke.check(SHA, self.read, lambda url, rev: self.responses[url])

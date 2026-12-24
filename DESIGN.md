@@ -14,7 +14,13 @@ Try asking for one visible outcome at a time.
 
 ## Welcome and the Loom
 
-Welcome is the static introduction on www. Give visitors one primary action, **Start with the guide**. Show the outcomes of three examples without an input box or interactive example cards. Link to public work for people who want to browse. Keep **Work offline** secondary.
+**Tune anything** opens the signed-in Loom Guide at `#idea`. Start with a public open-source project or a new app. **Tune the Loom** uses `#idea/branchloom` and attaches the project source to a separate idea. Leave the author's words untouched. Verify the revision and destination before creating a Fork. Keep both links visible, explain GitHub AI access beside them and offer local setup without a sign-in.
+
+On Welcome, **Tune the Loom** asks what the visitor understood and whether the page helped them decide to stay or leave. Offer a way back before sign-in. Elsewhere, use three questions from [design.js](app/design.js). **Vibe** adds something new. **Riff** changes something that already works. **Masterwork** connects a contribution with published work. Use the example, page or chosen operation as context. Keep the selected question in project background, separate from evidence. Refresh Peek & Tweak without sending a request or replacing any text. A question cannot change the chosen destination, grant permission or trigger publication.
+
+Keep the [watercolor illustration](app/loom-end.webp) and both Tune choices visible. **Request a feature** recommends guided feedback with GitHub AI. Keep the simple issue form under its own disclosure. Preserve example context by short ID only. In the Living Loom, show feedback commits first. Always let people inspect the original source and credit.
+
+Welcome and How it works move one Garden shifts control between views. The rows in [the demonstration](app/learn.js) come from [the local example](app/examples.js). Open Saturdays only should show June 15 and exclude the full June 8 shift. In the story, replay Lee’s test to see the first build fail. Return to the corrected version after replay. An example is distinct from evidence that someone used a custom build.
 
 The guide starts with a contribution at `#idea` on pilot.branchloom.org after one GitHub sign-in and an AI access check. A person must choose **Ask the guide** to send an idea. Live GitHub reads belong on the pilot. Guests can browse public work. Account actions require sign-in. Welcome, How it works, About and the offline brief link back to www.
 
@@ -24,6 +30,7 @@ The offline editor starts at `#offline`. It prepares editable text for someone t
 
 | Area | Files and behavior |
 | --- | --- |
+| Welcome invitations, local examples, request and return | [Journey](app/journey.js), [live previews](app/try-here.js), [session hint](app/welcome-status.js), [styles](app/journey.css), [recipe](app/kitchen.js), [agent prompt](app/continuation.js), [My work](app/returns.js) |
 | Entry, navigation, approved artwork | [index.html](index.html), [app/studio.css](app/studio.css), [app/theme.css](app/theme.css), [shore](app/shore.webp) and [three example illustrations](app/examples.webp). These watercolors were generated for the Branchloom concept. |
 | Working examples | [app/examples.js](app/examples.js) contains the built-in parts and local presets. [app/learn.js](app/learn.js) shares the volunteer fixture. Keep the three cards distinct and their examples usable without a network request. |
 | First contribution and choices | [projects.js](app/projects.js) starts a draft at any stage. [paths.js](app/paths.js) handles search, recommendations and project choices. [core.js](app/core.js) creates separate project copies. Keep the original idea available. |
@@ -54,17 +61,17 @@ Use a fresh handoff to transfer chosen settings. The readable context includes a
 
 ### Welcome and link previews
 
-Keep the three illustrated Welcome examples in [index.html](index.html) so a reader can see them without JavaScript. Keep their headings aligned with the offline examples in [examples.js](app/examples.js). The [share image](branchloom-sprout.jpg) sits on Pages, outside the runtime asset list. Messaging apps can crop a 1280 × 640 card to its middle 640 × 640 square. Keep the whole sprout inside that square with room to spare. Check the crop at 40, 64 and 136 pixels. Let the card title carry the name. Reserve the [banner with lettering](branchloom-social.jpg) for full-width displays such as the GitHub repository preview.
+Keep the three illustrated Welcome examples in [index.html](index.html) so a reader can see them without JavaScript. Keep each short name linked to its working example. Use one reversible change on Welcome. Live previews let someone try a single action, then open the same state in the full app. Keep the layout choice separate from saving an app. For repeat visits, prioritize saved copies on Welcome and the last checked project in My work. Keep recovery behind a disclosure unless someone opens a missing link. Respect reduced motion and keep the list usable without a pilot response. The [share image](branchloom-sprout.jpg) sits on Pages, outside the runtime asset list. Messaging apps can crop a 1280 × 640 card to its middle 640 × 640 square. Keep the whole sprout inside that square with room to spare. Check the crop at 40, 64 and 136 pixels. Let the card title carry the name. Reserve the [banner with lettering](branchloom-social.jpg) for full-width displays such as the GitHub repository preview.
 
 Use the same absolute HTTPS image URL and alt text in the Open Graph and Twitter tags. Check the [public address](ARCHITECTURE.md#public-address-and-sharing) against CNAME.
 
 ### Illustration palette
 
-Use the [shore](app/shore.webp) and [example cards](app/examples.webp) as color references. The [hands and portraits](app/field-guide.webp) and the [README tree](app/woven-tree.webp) use the same watercolor palette with fresh green leaves. Keep the darker ink and link colors in [theme.css](app/theme.css) for legible text.
+The [shore](app/shore-loom.webp) and [branching thread](app/weave.webp) come from the same ten-second watercolor video supplied by Max Braitmaiere. The [paper](app/paper.webp), [tree](app/tree-of-work.webp) and header crop come from the earlier footage. The projects pictured illustrate open work and imply no endorsement. Carry the teal thread from changing an existing app to Fork and the ochre thread from making an app to Seed. Label both paths in words. Keep headlines in serif type and controls in the system font. See [watercolor.css](app/watercolor.css) and the [example cards](app/examples.webp). The [hands and portraits](app/field-guide.webp) and the [README tree](app/woven-tree.webp) use the same watercolor palette with fresh green leaves. Keep the darker ink and link colors in [theme.css](app/theme.css) for legible text.
 
 Welcome, the pilot and the offline brief share one header. Keep the name as live text beside a decorative `<picture>` so the home link reads “Branchloom” once.
 
-- Above 820 pixels, show the [watercolor tree](app/woven-tree-header.webp) at 60 × 60 pixels. When the README tree changes, export the same artwork at 180 × 180 pixels for sharp high-density displays.
+- Above 820 pixels, show the [watercolor tree](app/woven-tree-header.webp) at 60 × 60 pixels. Use a square crop of the film tree for sharp high-density displays.
 - At 820 pixels and below, navigation moves to a second row. The fine leaves would blur at 36 pixels, so switch to the [two twisted branches](branchloom.svg). Keep the media query in [index.html](index.html) and [studio.css](app/studio.css) in sync so phones skip the tree download.
 - Use the same teal and apricot sprout for the tab, the guide and the center of the link preview. Leave a clear gap at each crossing so the ribbons remain distinct at 16 pixels.
 

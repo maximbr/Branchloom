@@ -6,6 +6,8 @@ The [manifest](.branchloom/manifest.js) pins the project ID, origin, intent, pro
 
 Check the default branch for `.branchloom/manifest.js`. A directory alone is insufficient. On selection, resolve a commit and read both the manifest and `.branchloom/process.js` at that SHA. Verify the protocol, process ID and definition, project identity, intent and extensions. Project IDs can differ from Branchloom's own ID. The selected repository determines the GitHub destination. Remote definitions never supply executable code or redirect writes.
 
+For a personal agent, a public source with **neither** Branchloom definition may also be used as a pinned Fork. [The publisher](publish.py) asks GitHub for the license at that exact revision. It checks a limited set of recognized identifiers in `OPEN_LICENSES`. The user must inspect reuse rights. A recognized file alone cannot establish rights to every asset. The project ID is `github-<numeric repository ID>`. The optional `flow.external` holds the detected SPDX identifier and license blob SHA. The publisher rechecks these on plan and execute. The source remains independent. It gets no Branchloom manifest. An invalid or incomplete existing definition never falls through to this path.
+
 | Record field | Meaning |
 | --- | --- |
 | `id` | Stable contribution ID. Published project handoffs use `branchloom/<id>`. |
@@ -16,6 +18,10 @@ Check the default branch for `.branchloom/manifest.js`. A directory alone is ins
 | `events` | Ordered checkpoints. Each has an ID, time, kind, stage and changed fields. |
 
 **Idea** uses the explicit flow `{"kind":"idea"}`. It is a portable, local-only use of the v2 event structure. New ideas start with `project` equal to their ID. Any stage can carry the first notes. The publisher rejects this flow. Older readers may reject it too. Use the current client to reopen the file, or share a text summary. Never strip the flow to emulate an older handoff.
+
+**Guided feedback** uses the public Branchloom Fork flow. Its ID is `feedback-<32 lowercase hex digits>`. The publisher commits the handoff on `branchloom/<id>` after review. The branch name is a discovery hint. On **Loom it in**, the Living Loom requests up to 100 commits for `.branchloom/contributions/<id>.json` from the observed branch or PR head and flags partial history in the task. It reads the handoff at the latest matching commit, validates the record and requires matching identity, compatible process, confirmed Imagine wording and recorded credit. **Loom it in** starts a fresh idea with that repository and commit as a parent. No stage approval or write authorization carries over. The coding task lists only matching commits. The agent checks each diff, isolates relevant parts of mixed commits and explains any extra changes it selects.
+
+**Simple issues** become non-repository parents. The ID is `github-issue-<numeric GitHub ID>` and the revision is `updated-<updated_at in epoch milliseconds>`. The observation includes the title, canonical issue link and GitHub author’s credit. The issue body and comments stay on GitHub. A separate link can pin the project’s default branch commit. Only a later project choice establishes a destination.
 
 Preparing a destination gives the copy a new ID and flow, copies events, parents and optional extensions, and appends a `reopen` from Imagine. Source URLs remain pinned. A Fork also adds its repository parent. The original is unchanged. Combining an idea with another record keeps the result undecided. This adds a client draft kind without changing published Seed or Fork shapes, process checks or version numbers.
 
@@ -58,3 +64,11 @@ Identical histories collapse. A longer history can advance its prefix. Divergent
 - **Publish** verifies the reviewed account, destination, visibility and record again. Updates compare the entire history prefix and use non-forced ref updates. The review link opens a comparison with proposed pull request text. The credits section links to the handoff at the saved commit. If the credits are too long for the preview, copy them from **Share → Creative credits** before submitting. Submission and merging remain human decisions.
 
 [Records](app/core.js) · [Discovery](app/discovery.js) · [Project setup](app/projects.js) · [Publisher](publish.py)
+
+## Trying a returned version
+
+1. Publish the approved request on `branchloom/<id>`. Keep the returned repository, contribution ID, visibility and full commit SHA. The recovery link is the GitHub file permalink for `.branchloom/contributions/<id>.json` at that commit.
+2. Start your tool from this commit. Preserve the contribution, implement the requested behavior, run the checks and include a working HTML file at `.branchloom/previews/<id>.html`. Use UTF-8, at most 800,000 bytes, inline scripts and styles, embedded assets and sample data. Test the preview inside an iframe with `sandbox="allow-scripts"`. Browsers can block form submission before a submit handler runs. Handle button clicks and the Enter key directly. A Seed may alternatively provide a self-contained `index.html`. For a larger app, label any sample interactions and include full run steps with the implementation.
+3. Review before pushing to this branch or another branch based on that commit in the same repository. Keep upstream and the default branch untouched.
+4. [My work](https://pilot.branchloom.org/#returns) checks that GitHub reports a descendant of the saved commit and that the original record and event prefix remain intact. A changed file is eligible to try only if it meets the size and document checks and differs from the starting version. This cannot establish whether the requested behavior works.
+5. Try the result against your original check. An observation stays on this device, scoped to the account, repository handoff and result commit. Use the follow-up action if code or a working preview is missing. Record any evidence you wish to share separately.

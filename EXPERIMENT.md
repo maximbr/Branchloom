@@ -2,6 +2,12 @@
 
 **Can someone who was absent from the original conversation take a piece of work further and still give the right people credit?** The [founding intent](INTENT.md) applies to Branchloom itself. Our unit of progress is a useful contribution that someone else can pick up. A recommendation that saves a team from rebuilding something counts.
 
+## Does a newcomer understand?
+
+Ask a first-time visitor to request a Branchloom feature. Can they find **Continue with GitHub AI**, explain what signing in does and review the proposed wording? Record elapsed time, points of confusion and whether they can identify the exact action that publishes a public commit. Stop before publication unless they intend to share that history.
+
+Give another person only the project link. Can they find the contribution in **Feedback commits**, choose **Loom it in** and trace the author and original commit into a tested change? Push an unrelated change after the handoff. Does the task still point to the feedback commit and omit the unrelated change? Check that both the requester and the implementer appear in the PR. Repeat with **Open a simple issue without AI** and compare how each person finds and checks the source.
+
 ## Take part
 
 Bring one real need, a link you have permission to share or something you tried. You can leave at any step. You don't need to write code or use AI.
@@ -15,11 +21,24 @@ Bring one real need, a link you have permission to share or something you tried.
 | A few minutes to try it | Device, version, steps, expected and actual result, including failures |
 | Time to bring pieces together | An integrated version, what you verified, unresolved gaps and the credits for each part |
 
+Try a [reading change](https://www.branchloom.org/#try/improve) or [your own shopping list](https://www.branchloom.org/#try/create) first. For custom work, give a personal coding agent the saved branch. Count a useful outcome when someone can perform the intended task. Record a saved request, a pushed change and an independently tried result separately. Public history can be valuable even without a reply.
+
 [Start with the guide](https://pilot.branchloom.org/#idea) if your GitHub account has AI access. You can also [browse public work](https://pilot.branchloom.org/#living) without an account, [leave a public observation](https://github.com/maximbr/Branchloom/issues/new?template=thought.md) on GitHub, or share a reviewed file privately. An [offline brief](https://www.branchloom.org/#offline) is optional for your own AI.
 
 **Before passing it on**, name the outcome, the version or draft, what you actually tried, one uncertainty, one next step and who contributed what. Keep sources and permissions with reused material. Ask how people want to be credited. Omit private details. A downloaded handoff includes old edits. Review the history and send any image separately with permission.
 
 For example, a volunteer wants to see only Saturday shifts with space. A second person finds an existing calendar and records its version. A third tries a full Saturday on a phone and finds that it still appears. That failed check gives a fourth person something specific to fix. This is an example, not a participant result.
+
+## First visit and return
+
+Give someone a phone on a fresh Welcome page. Let them look for five seconds, then ask what they think they can do. Record their words before giving them a task. Ask what helped them decide whether this is for them right now. A quick, informed decision to leave is useful. Record confusion separately and let them stop without signing in. For those who continue, check whether the question they pick fits what they wanted to do and whether the guide preserves their words.
+
+1. Can they change the servings on Welcome and find the same quantities when they open the shopping list?
+2. Can they explain the difference between keeping previews, keeping their list on the device and publishing a change?
+3. Have them check one item and leave. On return, can they find their saved list and the checked item without signing in?
+4. Separately, with a consenting participant’s test project, can they locate a returned change, run it and identify the specific version they tried? Include a case where the agent left no runnable result.
+
+Record each first click, blocked step, time to a useful result, and whether any help was needed. Distinguish the built-in improvements from reuse of another participant’s independent work. A working built-in preview tests comprehension and continuity. It cannot demonstrate independent reuse.
 
 ## The five-minute test
 

@@ -113,7 +113,29 @@ def file_at(repo, path, sha, missing=False):
     return base64.b64decode(entry['content']).decode('utf-8')
 
 
-def read_project(repo, revision=None):
+# Bounded pilot support for projects without a Branchloom installation. This is a
+# license *signal* at the selected version. People must still check terms and assets.
+OPEN_LICENSES = frozenset({
+    'MIT', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', 'ISC', 'MPL-2.0', 'Unlicense',
+    'AGPL-3.0', 'GPL-2.0', 'GPL-3.0', 'LGPL-2.1', 'LGPL-3.0',
+})
+
+
+def open_source(info, revision):
+    repo = info['full_name']
+    if (info['visibility'] != 'public' or type(info.get('id')) is not int or info['id'] <= 0
+            or file_at(repo, PROCESS_FILE, revision, missing=True) is not None):
+        raise ValueError('Select a public source without a conflicting process.')
+    license_file = api(f'repos/{repo}/license?ref={revision}', missing=True) or {}
+    spdx = (license_file.get('license') or {}).get('spdx_id')
+    blob = license_file.get('sha', '')
+    if spdx not in OPEN_LICENSES or not re.fullmatch(SHA, blob):
+        raise ValueError('No supported license at this revision.')
+    return dict(project='github-' + str(info['id']), visibility='public', revision=revision,
+                external={'spdx': spdx, 'blob': blob})
+
+
+def read_project(repo, revision=None, *, allow_external=False):
     check_repo(repo)
     info = api('repos/' + repo)
     if info['full_name'].lower() != repo.lower():
@@ -122,7 +144,9 @@ def read_project(repo, revision=None):
         revision = api('repos/' + repo + '/commits/HEAD')['sha']
     if not re.fullmatch(SHA, revision):
         raise ValueError('Invalid Git revision.')
-    manifest = file_at(repo, MANIFEST_FILE, revision)
+    manifest = file_at(repo, MANIFEST_FILE, revision, missing=allow_external)
+    if manifest is None and allow_external:
+        return open_source(info, revision)
     process = file_at(repo, PROCESS_FILE, revision)
     meta = definition(manifest, 'project')
     if (not re.fullmatch(ID, meta['id']) or not meta['intent'].strip() or
@@ -324,7 +348,10 @@ def plan(record):
     else:
         origin = flow.get('repo', MANIFEST['origin'])
         if flow:
-            identity = read_project(origin, flow['revision'])
+            external = 'external' in flow
+            identity = read_project(origin, flow['revision'], allow_external=external)
+            if external and (not identity.get('external') or identity['external'] != flow['external']):
+                raise ValueError('Check the open-source project and license again.')
             if identity['project'] != record['project'] or identity['visibility'] != visibility:
                 raise ValueError('Repository identity or visibility changed. Select it again.')
         found = find_fork(origin, user)
@@ -336,6 +363,8 @@ def plan(record):
     files = (f'README.md, {MANIFEST_FILE}, {PROCESS_FILE} on the default branch.\n'
              if create == 'seed' else '')
     source = '' if seed else f"Source · {origin} @ {flow.get('revision', 'default branch')}\n"
+    if flow.get('external') and not seed:
+        source += f"Detected license · {flow['external']['spdx']} · Check terms and keep attribution.\n"
     summary = (f'{action} as @{user} · {visibility}\n{source}Destination · {repo}\n'
                f'{files}{contribution_path(record)} on {branch} · History length {len(record["events"])}.')
     return dict(user=user, repo=repo, origin=origin, create=create, visibility=visibility,
@@ -432,7 +461,12 @@ def execute(record, approved):
             unchanged_or_conflict(prior, record)
         elif ref:
             raise ValueError('Existing branch has no matching handoff. Choose a fresh branch.')
-    commit = write_files(repo, parent, {path: serialize(record)}, branch, 'Record ' + branch, not ref)
+    subject = 'Record ' + branch
+    if (origin == MANIFEST['origin'] and flow.get('kind') == 'branch' and
+            re.fullmatch(r'feedback-[a-f0-9]{32}', record['id'])):
+        fields = current_fields(record)
+        subject = 'Feedback · ' + working_title(fields, outcome(record, fields))
+    commit = write_files(repo, parent, {path: serialize(record)}, branch, subject, not ref)
     return result(record, current, default, 'Saved on ' + repo + ' · ' + branch, commit)
 
 
@@ -473,7 +507,7 @@ def result(record, current, default, message, commit=None):
     compare = branch if repo.lower() == origin.lower() else current['user'] + ':' + branch
     review = f'https://github.com/{origin}/compare/{quote(default, safe="")}...{compare}?{query}'
     return {'url': f'https://github.com/{repo}/tree/{branch}', 'repository': 'https://github.com/' + repo,
-            'review': review, 'message': message}
+            'review': review, 'message': message, 'commit': commit}
 
 
 def publish(record):

@@ -1,8 +1,8 @@
 /* Welcome, the shared app shell and offline drafts. */
 :root {
-  --sea: #066e70;
-  --foam: #eff8f6;
-  --depth: #163e48;
+  --sea: var(--pine);
+  --foam: #edf5ee;
+  --depth: var(--ink);
   --quiet-shadow: 0 8px 30px rgb(21 76 74 / 7%);
   font-size: 16px;
 }
@@ -34,12 +34,6 @@ html[data-guide="pilot"] #start { display: none; }
 #start h1 { font-size: clamp(2.3rem, 5.1vw, 3.7rem); max-width: 10.8em; }
 #start h2, #offline h2, #studio h2, #ideas h2, .five-minutes h2 { font-size: clamp(1.32rem, 2.4vw, 1.68rem); line-height: 1.2; }
 #start em, #about-title em { font-style: normal; color: var(--sea); }
-.coast {
-  padding: clamp(32px, 4vw, 58px) 5%;
-  background: linear-gradient(90deg, #fffefae6 0%, #fffefac9 36%, transparent 70%), url(shore.webp) center / cover no-repeat;
-  border-radius: 24px; margin-top: 1rem;
-}
-.coast p { font-size: clamp(1rem, 1.62vw, 1.22rem); max-width: min(46%, 24em); margin: 1em 0 0; }
 .guide-entry { display: grid; justify-items: start; gap: .6rem; margin-top: 1.55rem; }
 #start-guide { font-size: 1.1rem; line-height: 1.4; padding: .9rem 1.45rem; border-radius: 30px; }
 .guide-entry small { color: var(--depth); line-height: 1.65; max-width: 30rem; }
@@ -257,9 +251,6 @@ a.example-card:hover { border-color: var(--sea); text-decoration: none; transfor
   .studio-steps button { padding-inline: .55rem; }
   #about .hero { background: linear-gradient(#fffefa 28%, #fffefacf 60%, transparent 84%), url(shore.webp) right bottom / cover; }
   #about .hero .weaving { margin: 0; height: 135px; }
-  .coast p { max-width: 56%; }
-  .guide-entry small { max-width: 62%; }
-  #start .coast h1 { max-width: 65%; }
   .welcome-content { margin-inline: 3%; }
   .showcase { gap: 1.5rem; }
 }
@@ -267,10 +258,6 @@ a.example-card:hover { border-color: var(--sea); text-decoration: none; transfor
   header nav, body.workspace header nav { font-size: clamp(.78rem, 3.6vw, .93rem); gap: 0; }
   header nav a { padding-inline: .32rem; }
   #start h1 { font-size: clamp(1.8rem, 7.8vw, 2.45rem); max-width: 100%; }
-  #start .coast h1 { max-width: 100%; }
-  .coast { padding: 1.1rem 5% 152px; margin-top: .5rem;
-    background: linear-gradient(#fffefa 37%, #fffefaf5 55%, transparent 76%), url(shore.webp) 86% 100% / auto 56% no-repeat; }
-  .coast p { max-width: 100%; font-size: .97rem; margin-top: .7rem; }
   .guide-entry { margin-top: 1rem; }
   .guide-entry small { font-size: .8rem; max-width: 100%; }
   #start-guide { font-size: 1rem; padding: .7rem 1.3rem; }

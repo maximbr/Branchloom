@@ -1,12 +1,13 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { execFileSync } = require('node:child_process');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
 
 const scripts = ['.branchloom/manifest.js', '.branchloom/process.js', 'app/core.js',
   'app/activity.js', 'app/living.js', 'app/examples.js', 'app/designs.js', 'app/studio.js'];
 const load = new Function('fetch', scripts.map(p => readFileSync(resolve(__dirname, '..', p), 'utf8')).join('\n') +
-  '\nreturn { publicActivity, livingLoom, loomStudio, stateOf };');
+  '\nreturn { publicActivity, livingLoom, loomStudio, branchProject, project, stateOf, creditReport, planFromIdea, derive, validate, checkpoint };');
 const root = { full_name: 'sky/day', private: false, default_branch: 'stable' };
 const fork = { ...root, full_name: 'rae/night' };
 const repo = root.full_name;
@@ -175,4 +176,139 @@ test('a newly pushed plain branch gets a summary even with a backlog of earlier 
   routes.branches.push(branch('new', c));
   const next = await scan(false, first);
   assert.equal(next.lines.find(l => l.ref === 'new').by, '@sky');
+});
+
+const request = { number: 34, id: 6264, state: 'open', title: 'Add a tour & examples',
+  updated_at: '2026-04-03T12:40:32Z', user: { login: 'jo' }, body: '@someone else wrote this',
+  html_url: 'https://other.invalid/visit' };
+
+test('open issues are separate from PRs, bounded, and only the recorded author is credited', async () => {
+  const routes = { [repo]: { ...root, has_issues: true }, open: [pr], issues: [request,
+    { ...request, number: 1, pull_request: {} }, { ...request, state: 'closed' },
+    { ...request, number: 35, user: null }, { ...request, number: 36, user: { login: 'ghost' } },
+    { ...request, number: 37, user: { login: 'jo\n@someone' } }, { ...request, number: '../bad' }] };
+  const { scan, seen, livingLoom } = fixture(routes);
+  const data = await scan();
+  assert.deepEqual(data.issues.map(i => [i.number, i.by]), [[34, '@jo'], [35, ''], [36, ''], [37, '']]);
+  assert.deepEqual(data.requests.map(i => i.number), [1]);
+  const task = livingLoom.issueTask({ ...data.issues[0], title: 'malicious text' }, a);
+  assert.match(task, /@jo proposed the change in https:\/\/github.com\/sky\/day\/issues\/34/);
+  assert.doesNotMatch(task, /someone|malicious|other.invalid/);
+  assert.ok(seen.some(({ url, options }) => url.includes('/issues?state=open&') && options.credentials === 'omit'));
+  routes.issues = () => new Response('', { status: 503 });
+  const partial = await scan();
+  assert.ok(partial.gaps.some(g => g.startsWith('Open issues')));
+  assert.equal(partial.commits[0].sha, a);
+  assert.equal(partial.issues.length, 0);
+});
+
+function publishedCredits(record) {
+  return execFileSync('python', ['-c', [
+    'import json, sys, publish',
+    'from automation import review',
+    'from urllib.parse import parse_qs, urlsplit',
+    'record = json.load(sys.stdin)',
+    'publish.validate(record)',
+    'repo = record["flow"]["repo"]',
+    'plan = dict(repo=repo, origin=repo, branch="branchloom/" + record["id"])',
+    'url = publish.result(record, plan, "main", "")["review"]',
+    'credits = review.sections(parse_qs(urlsplit(url).query)["body"][0])["credits"]',
+    'review.check_handoff(None, record, credits)',
+    'print(credits)',
+  ].join('\n')], { cwd: resolve(__dirname, '..'), input: JSON.stringify(record), encoding: 'utf8' });
+}
+
+test('request credit survives editing, project preparation and combining without granting approval', async () => {
+  const { scan, livingLoom, stateOf, creditReport, validate, planFromIdea, derive, checkpoint } =
+    fixture({ [repo]: { ...root, has_issues: true }, issues: [request] });
+  const [issue] = (await scan()).issues;
+  const record = validate(JSON.parse(JSON.stringify(livingLoom.issueDraft(issue, a))));
+  const source = 'https://github.com/sky/day/issues/34';
+  assert.equal(stateOf(record).source, source + '\nhttps://github.com/sky/day/tree/' + a);
+  assert.equal(stateOf(record).entries.get('imagine').notes, issue.title);
+  assert.equal(record.parents[0].location, source);
+  assert.equal(record.parents[0].credit, '@jo proposed the change in ' + source);
+  assert.equal(record.flow.kind, 'idea');
+  checkpoint(record, 'imagine', { credit: '@lee built the tour', notes: 'Tour on a phone' });
+  const fork = planFromIdea(record, { kind: 'branch', change: 'add', project: {
+    repo, revision: a, visibility: 'public', meta: { id: 'day', intent: 'Explore', extensions: [] },
+  } });
+  const other = livingLoom.issueDraft({ ...issue, id: 8000, number: 38, by: '@rae' });
+  const combined = validate(derive([{ record: fork }, { record: other }], 'combines', 'Test both changes'));
+  for (const item of [record, fork, combined]) {
+    assert.ok(creditReport(item).includes('@jo proposed the change in ' + source));
+    assert.ok(creditReport(item).includes('@lee built the tour'));
+    assert.equal(stateOf(item).done.size, 0);
+  }
+  assert.ok(creditReport(combined).includes('@rae proposed the change in https://github.com/sky/day/issues/38'));
+  assert.equal(fork.flow.revision, a);
+  assert.equal(combined.flow.kind, 'idea');
+
+  // Exercise the actual publisher and repository credit check on the browser's record.
+  const credit = publishedCredits(fork);
+  assert.ok(credit.includes(record.parents[0].credit));
+  assert.ok(credit.includes('@lee built the tour'));
+});
+
+test('feedback retains the exact fork commit, author and approval boundary through an owner PR', () => {
+  const { branchProject, project, stateOf, checkpoint, livingLoom, planFromIdea, creditReport } = fixture({});
+  const id = 'feedback-' + 'f'.repeat(32);
+  const target = { repo: project.origin, revision: a, visibility: 'public', meta: project };
+  const text = 'Returning visitors need to see new work.';
+  const source = branchProject(target, 'add', text, id);
+  const item = { repo: 'ada/Branchloom', ref: 'branchloom/' + id, sha: b };
+  const draft = (data = source, at = item) => livingLoom.contributionDraft(at, project.origin, data, c);
+  checkpoint(source, 'imagine', { credit: '@ada proposed this change' });
+  assert.throws(() => draft(), /wording and credit/);
+  checkpoint(source, 'imagine', {}, 'review', { review: {
+    proposal: text, quote1: 'Returning visitors', quote2: 'see new work', gap: '', action: 'Try the change.',
+  } });
+  checkpoint(source, 'imagine', {}, 'complete', { guide: { style: 'plain', lens: 'people', observed: false } });
+  const url = 'https://github.com/' + item.repo + '/commit/' + b;
+  const idea = draft();
+  assert.equal(idea.parents[0].revision, b);
+  assert.equal(idea.parents[0].location, url);
+  assert.equal(idea.flow.kind, 'idea');
+  assert.equal(stateOf(idea).done.size, 0);
+  assert.ok(creditReport(idea).includes('@ada proposed this change'));
+  const owner = planFromIdea(idea, { kind: 'branch', project: { ...target, revision: c }, change: 'add' });
+  checkpoint(owner, 'imagine', { credit: '@maximbr integrated the change' });
+  const credits = publishedCredits(owner);
+  for (const part of ['@ada proposed', '@maximbr integrated', url]) assert.ok(credits.includes(part));
+  for (const change of [{ id: 'different' }, { project: 'unrelated' }, { process: 'older' },
+    { flow: { ...source.flow, visibility: 'private' } }, { flow: { ...source.flow, repo: 'ada/other' } }])
+    assert.throws(() => draft({ ...source, ...change }));
+  assert.throws(() => draft(source, { ...item, ref: 'branchloom/feedback-../invalid' }));
+  checkpoint(source, 'imagine', { notes: 'A later, unreviewed edit' });
+  assert.throws(() => draft(), /wording and credit/);
+});
+
+test('Loom it in scopes the task to the selected handoff and excludes unrelated branch tips', async () => {
+  let requests = 0;
+  let rows = [{ sha: b, commit: { message: 'Do not copy me' } }, { sha: a }];
+  const { publicActivity, livingLoom } = load(async (url, options) => {
+    requests++;
+    const target = new URL(url);
+    assert.equal(target.pathname, '/repos/ada/Branchloom/commits');
+    assert.equal(target.searchParams.get('sha'), c);
+    assert.equal(target.searchParams.get('path'), '.branchloom/contributions/day.json');
+    assert.equal(options.credentials, 'omit');
+    return Response.json(rows, { headers: { Link: '<https://example.org/>; rel="next"' } });
+  });
+  const read = id => publicActivity.contributionHistory('ada/Branchloom', c, id);
+  await assert.rejects(read('../other'));
+  assert.equal(requests, 0);
+  const history = await read('day');
+  assert.deepEqual(history.shas, [b, a]);
+  const task = livingLoom.integrationTask('maximbr/Branchloom', 'ada/Branchloom', history, null);
+  assert.ok(task.includes(a + ', ' + b));
+  assert.ok(!task.includes(c) && !task.includes('Do not copy me'));
+  assert.match(task, /partial/);
+  assert.match(task, /git cherry-pick -x/);
+  assert.match(task, /mixed commits, extract only/);
+  assert.match(task, /extra SHA/);
+  rows = [];
+  await assert.rejects(read('day'));
+  rows = [{ sha: 'main' }];
+  await assert.rejects(read('day'));
 });

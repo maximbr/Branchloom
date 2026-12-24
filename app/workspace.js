@@ -632,7 +632,7 @@ async function importFile(raw) {
 function workspaceOpen() {
   // Independent, self-hosted Worker builds supply their own guide.
   return offlineWorkspace || document.documentElement.dataset.guide === 'hosted' ||
-    (pilotEnabled && pilotAccount?.provider === 'copilot' && pilotAccount.expires > Date.now());
+    (pilotEnabled && ['github', 'copilot'].includes(pilotAccount?.provider) && pilotAccount.expires > Date.now());
 }
 
 function welcomeLink(hash = '#welcome') {
@@ -643,6 +643,7 @@ function workspaceLink(hash) {
   // Cross the host boundary only with a recognized destination. Never forward
   // draft IDs, arbitrary fragments, query parameters or account information.
   if (workspaceOpen() || pilotEnabled) return hash;
+  if (/^#idea\/(?:branchloom|about|how|loom|feedback(?:\/(?:create|cards|garden|improve))?)$/.test(hash)) return 'https://pilot.branchloom.org/' + hash;
   const projectRoute = /^#(?:fork|branch|living)\/(.+)$/.exec(hash);
   const allowed = /^#(?:home|join|idea|seed|living|loom(?:\/[a-z]+)?|fork|branch)$/.test(hash) ||
     (projectRoute && validRepo(projectRoute[1]));
@@ -661,6 +662,7 @@ function initNavigation() {
   $('setup-nav').hidden = pilotEnabled;
   for (const id of ['open-workspace', 'enter-workspace', 'learn-enter', 'start-guide'])
     $(id).href = workspaceLink('#idea');
+  $('tune-loom').href = offlineWorkspace ? workspaceOrigin + '/#idea/branchloom' : workspaceLink('#idea/branchloom');
   for (const id of ['start-live', 'learn-live', 'learn-browse', 'browse-guest']) $(id).href = workspaceLink('#living');
   for (const path of document.querySelectorAll('[data-path]')) path.href = workspaceLink('#' + path.dataset.path);
   if (pilotEnabled) {
@@ -685,6 +687,7 @@ function initNavigation() {
     $('nav-studio').textContent = 'The Loom';
     $('nav-studio').href = '#studio';
     $('guide-entry-note').textContent = 'This workspace uses Cloudflare Workers AI.';
+    $('first-note').textContent = 'This workspace uses Cloudflare Workers AI.';
   }
   if (!ready) {
     $('back-home').href = welcomeLink();
@@ -717,8 +720,24 @@ function showDestination(view, id) {
     $('site-action').href = '#join' + (validRepo(id) ? '/' + id : '');
   } else {
     $('browse-guest').href = '#living' + (currentView.startsWith('#join/') && validRepo(id) ? '/' + id : '');
-    $('access-next').textContent = currentView === '#idea' || !currentView ?
-      'Start with an idea. No project needed.' :
+    const returning = /^#returns(?:\/|$)/.test(currentView);
+    $('access-start').textContent = returning ? 'Pick up where ' : 'Sign in with ';
+    $('access-end').textContent = returning ? 'you left off.' : 'GitHub.';
+    $('access-details').hidden = $('access-links').hidden = $('guest-brief').hidden = returning;
+    $('guest-examples').hidden = !returning;
+    const start = currentView.startsWith('#idea/') && guideStart(id);
+    $('skip-guide').hidden = currentView !== '#idea/branchloom';
+    $('skip-to-request').hidden = $('skip-guide').hidden && !start?.feedback;
+    const example = start && start.key !== 'anything' && start.key !== 'branchloom' && start.topic;
+    $('access-next').textContent = start?.feedback ?
+      'Request a feature for ' + start.topic + '. GitHub AI helps you describe the change. Review it before saving a public commit in your fork.' :
+      currentView === '#idea/branchloom' ?
+      'Tune the Loom · Did Welcome help you decide if Branchloom is for you? A quick “not for me” is useful too.' :
+      example ? example + ' · ' + (start.question || 'Add something new, improve what’s here or build on published work.') :
+      returning ?
+      'Use the same GitHub account to check for changes and try your version. Signing in won’t publish anything or use AI.' :
+      currentView === '#idea' || !currentView ?
+      'Tune anything · Bring an open-source app or start with an idea for your own.' :
       currentView.startsWith('#join/') && validRepo(id) ?
       'Return to ' + id + ' after sign-in and choose a version to pin to your idea.' :
       'Start an idea, bring in public work or continue a handoff. Choose what to publish later.';
@@ -734,7 +753,7 @@ function route() {
   $('modal').close();
   currentView = location.hash;
   // Older invitations use #branch. The handoff format still uses kind: branch.
-  const [, routeName, id] = currentView.match(/^#(welcome|offline|studio|living|join|ideas|about|work|loom|home|learn|idea|seed|fork|branch)(?:\/(.+))?$/) || [];
+  const [, routeName, id] = currentView.match(/^#(welcome|offline|studio|living|join|ideas|about|work|loom|home|learn|idea|seed|fork|branch|make|returns|try)(?:\/(.+))?$/) || [];
   const ready = workspaceOpen();
   const entry = pilotEnabled ? 'idea' : offlineWorkspace ? 'offline' : 'welcome';
   let requested = routeName === 'fork' ? 'branch' : (routeName || entry);
@@ -750,8 +769,10 @@ function route() {
     currentView = '#living' + (validRepo(id) ? '/' + id : '');
     history.replaceState(null, '', currentView);
   }
-  const publicPage = pilotEnabled ? requested === 'living' :
-    ['welcome', 'offline', 'studio', 'ideas', 'learn', 'about'].includes(requested);
+  if (pilotEnabled && requested === 'try') requested = 'make';
+  if (!pilotEnabled && ['make', 'returns'].includes(requested)) requested = 'welcome';
+  const publicPage = pilotEnabled ? ['living', 'make'].includes(requested) :
+    ['welcome', 'offline', 'studio', 'ideas', 'learn', 'about', 'try'].includes(requested);
   const page = ready || publicPage ? requested : 'signin';
   if (page === 'signin' && !pilotEnabled) $('to-render').href = workspaceLink(currentView);
   active = page === 'work' ? library.get(id) : null;
@@ -760,20 +781,22 @@ function route() {
     active = null;
   }
   const setup = page === 'idea' || page === 'seed' || page === 'branch';
-  const view = active ? 'work' : page === 'welcome' ? 'start' :
+  const view = ['make', 'returns', 'try'].includes(page) ? 'workshop' :
+    active ? 'work' : page === 'welcome' ? 'start' :
     ['offline', 'studio', 'living', 'ideas', 'loom', 'learn', 'about', 'signin'].includes(page) ? page : setup ? 'setup' : 'home';
-  for (const name of ['start', 'offline', 'studio', 'living', 'ideas', 'about', 'signin', 'work', 'loom', 'home', 'learn', 'setup']) $(name).hidden = name !== view;
+  for (const name of ['workshop', 'start', 'offline', 'studio', 'living', 'ideas', 'about', 'signin', 'work', 'loom', 'home', 'learn', 'setup']) $(name).hidden = name !== view;
   showFieldGuide(view, id);
   if (!ready) showDestination(view, id);
   // Put the first question ahead of secondary project links, including in tab order.
   if (pilotEnabled && ready) (setup ? $('setup') : $('pilot')).after($('studio-bar'));
-  $('studio-bar').hidden = !ready || (!pilotEnabled && ['start', 'offline', 'about', 'learn', 'studio'].includes(view));
+  $('studio-bar').hidden = view === 'workshop' || !ready || (!pilotEnabled && ['start', 'offline', 'about', 'learn', 'studio'].includes(view));
   $('nav-live').ariaCurrent = view === 'living' ? 'page' : null;
   $('nav-welcome').ariaCurrent = view === 'start' ? 'page' : null;
   const studioTab = pilotEnabled ? (ready ? page === 'idea' : view === 'living') :
     offlineWorkspace && ['studio', 'offline'].includes(view);
   $('nav-studio').ariaCurrent = studioTab ? 'page' : null;
   $('nav-ideas').ariaCurrent = view === 'ideas' ? 'page' : null;
+  if (typeof journeyUI !== 'undefined') journeyUI.show(page, id);
   if (view === 'living') liveSubscription = livingLoom.show(id);
   if (['offline', 'studio', 'ideas'].includes(view)) loomStudio.render(view, id);
   if (active) {
@@ -790,7 +813,7 @@ function route() {
   $('nav-loom').ariaCurrent = view === 'loom' ? 'page' : null;
   if (view === 'learn' && stages.has(id)) {
     showStage(stages.get(id));
-    window.scrollTo(0, 0);
+    $('story-people').scrollIntoView();
   } else if (view === 'loom' && id === 'records') {
     $('loom-records').scrollIntoView();
   } else if (active && guided) {

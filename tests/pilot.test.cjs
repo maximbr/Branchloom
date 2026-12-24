@@ -121,7 +121,7 @@ test('saved tab data cannot supply the identity or the provider', async () => {
     session: 'demo', userId: 1, login: 'untrusted', provider: 'copilot', expires: Date.now() + 60000,
   }));
   client.respond(() => Response.json({ userId: 2, login: 'ben', ttl: 60 }));
-  await assert.rejects(client.resumeLogin(), /GitHub account that has AI access/);
+  await assert.rejects(client.resumeLogin(), /Sign in again with GitHub/);
   assert.ok(!client.account());
   await assert.rejects(client.pilotPost('/github/plan', {}), /Sign in/);
   client.respond(() => Response.json({ userId: 2, login: 'ben', provider: 'copilot', ttl: 60 }));
@@ -230,4 +230,17 @@ test('the pilot uses the exact canonical origin and isolates recovery from sessi
   assert.equal(legacy.requests.length, 1);
   assert.equal(legacy.requests[0].url, old + '/auth/recover');
   assert.equal(legacy.requests[0].headers.Authorization, undefined);
+});
+
+test('both tuning links resume their original route and request guide access after sign-in', async () => {
+  for (const hash of ['#idea', '#idea/branchloom', '#idea/feedback', '#idea/feedback/create', '#idea/cards/masterwork', '#idea/how']) {
+    const client = tab();
+    client.location.hash = hash;
+    await client.beginLogin();
+    await client.finishLogin(new URLSearchParams({ state: 'nonce', code: 'test' }));
+    assert.equal(client.history.url, '/' + hash);
+    assert.equal(client.requests.length, 1);
+    assert.equal(client.requests[0].url, service + '/auth/login');
+    assert.equal(JSON.parse(client.requests[0].body).mode, undefined);
+  }
 });

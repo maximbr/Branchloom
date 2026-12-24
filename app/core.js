@@ -17,6 +17,8 @@ const now = () => new Date().toISOString();
 const latest = (record) => record.events.at(-1);
 const branchName = (record) => 'branchloom/' + record.id;
 const isIdea = record => record?.flow?.kind === 'idea';
+const isFeedback = record => record?.flow?.kind === 'branch' && record.flow.repo === project.origin &&
+  record.flow.visibility === 'public' && /^feedback-[a-f0-9]{32}$/.test(record.id);
 
 if (
   !steps.length ||
@@ -97,9 +99,9 @@ function seedProject(name, thought, visibility) {
   return validate(record);
 }
 
-function branchProject({ repo, revision, visibility, meta }, change, thought) {
+function branchProject({ repo, revision, visibility, meta }, change, thought, id = uid()) {
   const location = 'https://github.com/' + repo + '/tree/' + revision;
-  const record = createRecord(uid(), [{
+  const record = createRecord(id, [{
     id: meta.id, revision, repository: repo, relation: operations.get(change).relation, title: meta.name || repo,
     credit: repo + ' contributors', intent: meta.intent, location,
   }]);
@@ -191,6 +193,20 @@ function stateOf(record, until = record.events.length) {
     }
   }
   return state;
+}
+
+// The quick path only approves a fresh Define. It cannot sign off a build, a test or a guide answer.
+function confirmedPersonal(record) {
+  if (!['Compatible', 'Extended'].includes(compatibility(record)) ||
+      !['seed', 'branch'].includes(record.flow?.kind) || record.events.length !== 3) return false;
+  const [start, definition, confirmation] = record.events;
+  if (record.events.some(e => e.review || e.guide || e.changes.result || e.changes.proposal)) return false;
+  const state = stateOf(record);
+  return start.stage === 'imagine' && start.kind === (record.flow.kind === 'seed' ? 'create' : 'branch') &&
+    definition.stage === 'define' && definition.kind === 'edit' &&
+    confirmation.stage === 'define' && confirmation.kind === 'complete' &&
+    !Object.keys(confirmation.changes).length && state.done.has('define') &&
+    !!state.intent?.trim() && !!state.entries.get('define')?.notes?.trim() && !!state.next?.trim();
 }
 
 function confirmedForSetup(record) {

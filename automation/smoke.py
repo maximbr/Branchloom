@@ -23,7 +23,7 @@ def get(url, revision):
     with build_opener(NoRedirect).open(request, timeout=65) as response:
         if response.status != 200:
             raise ValueError('Unexpected status')
-        return response.read(2_000_000), response.headers
+        return response.read(2_000_001), response.headers
 
 
 def check(revision, read, fetch=get):
@@ -36,8 +36,8 @@ def check(revision, read, fetch=get):
     health = json.loads(fetch(PILOT + '/health', revision)[0])
     if health.get('ready') is not True:
         raise ValueError('Pilot is not ready')
-    if health.get('access') != 'copilot':
-        raise ValueError('Render must allow all GitHub users with Copilot access')
+    if health.get('access') != 'github':
+        raise ValueError('Render must allow GitHub sign-in without requiring Copilot access')
     html = read('index.html')
     if b'data-guide="browser" data-copilot-api="" data-github-client=""' not in html:
         raise ValueError('Pages must be client-only')
@@ -69,7 +69,21 @@ def check(revision, read, fetch=get):
                  'app/paths.js', 'app/core.js', 'app/guide.js', 'app/guide-contract.js', 'app/field-guide.js',
                  'app/field-guide.css', 'app/theme.css', 'app/studio.css', 'app/studio.js', 'app/design.js',
                  'app/designs.js', 'app/examples.js', 'app/discovery.js', 'app/activity.js', 'app/living.js', 'app/learn.js',
-                 'branchloom.svg', 'app/woven-tree-header.webp', 'app/field-guide.webp', 'app/shore.webp', 'app/examples.webp'):
+                 'branchloom.svg', 'app/woven-tree-header.webp', 'app/field-guide.webp', 'app/shore.webp', 'app/examples.webp',
+                 'app/continuation.js',
+                 'app/journey.css',
+                 'app/woven-tree.webp',
+                 'app/kitchen.js',
+                 'app/returns.js',
+                 'app/welcome-status.js', 'app/try-here.js',
+                 'app/journey.js',
+                 'app/paper.webp',
+                 'app/loom-end.webp',
+                 'app/tree-of-work.webp',
+                 'app/weave.webp',
+                 'app/shore-loom.webp',
+                 'app/watercolor.css',
+                 'app/welcome-help.js'):
         for name, site in (('Pages', PAGES), ('Render', PILOT), ('Recovery', RECOVERY)):
             if fetch(site + '/' + path, revision)[0] != read(path):
                 raise ValueError(f'{name} asset {path} differs from {revision[:12]}')

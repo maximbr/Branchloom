@@ -62,7 +62,16 @@ class Preview:
         path = env['PATH_INFO']
         if env['REQUEST_METHOD'] not in ('GET', 'HEAD'):
             return self.api(env, start_response)
-        if path == '/live':
+        policy = POLICY
+        if path == '/welcome-status' and self.api.configured and self.api.site == WORKSPACE_ORIGIN:
+            # A separate, noninteractive document is the only frame allowed on Welcome.
+            # No workspace, callback processing, draft code or credentials in this response.
+            policy = ("default-src 'none'; script-src 'self'; connect-src 'self'; base-uri 'none'; "
+                      "form-action 'none'; frame-ancestors https://www.branchloom.org")
+            content = (b'<!doctype html><html lang="en"><meta charset="utf-8"><title>Workspace status</title>'
+                       b'<script src="/app/welcome-status.js"></script></html>')
+            kind = 'text/html; charset=utf-8'
+        elif path == '/live':
             # Render assigns the callback URL before an operator can configure OAuth.
             content, kind = b'{"live":true}', 'application/json'
         elif path in ('/', '/index.html'):
@@ -79,6 +88,6 @@ class Preview:
         start_response('200 OK', headers + [
             ('Content-Type', kind), ('Content-Length', str(len(content))),
             ('Cache-Control', 'no-store'), ('Referrer-Policy', 'strict-origin'),
-            ('X-Content-Type-Options', 'nosniff'), ('Content-Security-Policy', POLICY),
+            ('X-Content-Type-Options', 'nosniff'), ('Content-Security-Policy', policy),
         ])
         return [content] if env['REQUEST_METHOD'] == 'GET' else []

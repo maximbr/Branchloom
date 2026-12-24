@@ -25,8 +25,8 @@ const guideProviders = {
 // Order arrays to reorder the view. Stage IDs refer to .branchloom/process.js.
 const design = {
   tagline: 'An experiment in social free software',
-  headline: ['What can ', 'you', ' bring?'], // middle phrase is emphasized
-  invitation: 'Share an idea, sketch a solution or spend five minutes testing someone’s work.',
+  headline: ['What would ', 'you', ' change?'], // middle phrase is emphasized
+  invitation: 'Describe a need, sketch a change or test someone’s work. Pass on what you learn with credit.',
   home: ['opportunities', 'records'],
   columns: ['tasks', 'preview'],
   defaultRole: 'Testing',
@@ -84,3 +84,57 @@ const stagePurpose = {
   test: 'Compare what you expected with what happened. Try an unusual case too. A failure can show the next person exactly where to look.',
   share: 'Leave the source, who helped, what you tried and one open question. The next person should be able to continue without your chat.',
 };
+
+// Only these short IDs travel between the public examples and the signed-in guide.
+// Keep the questions in the interface, separate from the visitor's own words.
+const guideModes = ['Vibe', 'Riff', 'Masterwork'];
+const guideStarts = new Map([
+  ['anything', ['Your idea',
+    'What new tool would save you time today?',
+    'Which open-source app almost works for you? What would you change?',
+    'Which published project could use something you’ve made?']],
+  ['seed', ['New project',
+    'What should someone be able to do on day one?',
+    'What part of an app you know would you adapt for this project?',
+    'Which published tool could your new app work with?']],
+  ['add', ['Add a feature',
+    'What new task should this project support?',
+    'What would you add to a feature people already use?',
+    'Which published component could provide that capability?']],
+  ['change', ['Change a feature',
+    'What new behavior should replace the current one?',
+    'Which part needs adjusting, and what must stay the same?',
+    'Which published improvement could work in this project?']],
+  ['remove', ['Remove a feature',
+    'What simpler option could replace the feature?',
+    'What should keep working after you remove it?',
+    'Which published alternative could cover the missing task?']],
+  ['loom', ['Branchloom',
+    'What new tool would help you try an idea here?',
+    'Which part of Branchloom would you make easier to use?',
+    'What published feature could you bring into Branchloom?']],
+  ['about', ['About Branchloom',
+    'Whose story would you add to explain why people contribute?',
+    'Which part of the experiment would you explain differently?',
+    'Which public contribution could you weave into the story?']],
+  ['how', ['How it works',
+    'What step would you like to try in a new example?',
+    'Which step in the garden example would you change?',
+    'Which published project could show how that step works in practice?']],
+  ['improve', ['Reading settings',
+    'What new reading control would help you?',
+    'How would you change the text size or language controls?',
+    'Which open-source reading aid could work here too?']],
+  ['create', ['Shopping list',
+    'What would you add to make shopping faster?',
+    'How should the list change when you cook for more people?',
+    'Which published recipe tool could use this list?']],
+  ['cards', ['Flashcards',
+    'What new way to practice would help you remember?',
+    'What should happen when you miss a card?',
+    'Which openly licensed deck would you bring into practice?']],
+  ['garden', ['Garden shifts',
+    'What would you add to help a new volunteer join?',
+    'How should the filter handle full shifts?',
+    'Which public calendar could show these open shifts?']],
+]);
