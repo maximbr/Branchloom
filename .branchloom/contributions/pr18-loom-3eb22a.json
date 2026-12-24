@@ -1,0 +1,58 @@
+{
+  "protocol": "2.0.0",
+  "project": "branchloom",
+  "process": "collaborative-creation@1.0.0",
+  "extensions": [],
+  "id": "pr18-loom-3eb22a",
+  "parents": [
+    {
+      "id": "branchloom",
+      "revision": "3eb22a80d864ad602825c785e7d3e843465eba96",
+      "repository": "maximbr/Branchloom",
+      "relation": "refines",
+      "title": "Branchloom",
+      "credit": "maximbr/Branchloom contributors",
+      "intent": "Anyone can take a software idea as far as they want, then leave it so others can understand, try, extend or combine it.",
+      "location": "https://github.com/maximbr/Branchloom/tree/3eb22a80d864ad602825c785e7d3e843465eba96"
+    }
+  ],
+  "events": [
+    {
+      "id": "89e130a035bbccc62bcabb9b79399528",
+      "at": "2026-12-24T11:33:12.819Z",
+      "kind": "branch",
+      "stage": "imagine",
+      "changes": {
+        "notes": "Let a visitor open a short “Is this for me?” check from Welcome before sign-in. Offer an open-source app, a new idea or a closed app and show what is possible. Include a way to leave without signing in.",
+        "source": "https://github.com/maximbr/Branchloom/tree/3eb22a80d864ad602825c785e7d3e843465eba96"
+      }
+    },
+    {
+      "id": "f93bf0898294a57619b2a7b55e6a0132",
+      "at": "2026-12-24T11:33:12.820Z",
+      "kind": "edit",
+      "stage": "define",
+      "changes": {
+        "intent": "Let a visitor open a short “Is this for me?” check from Welcome before sign-in. Offer an open-source app, a new idea or a closed app and show what is possible. Include a way to leave without signing in.",
+        "notes": "Pick a closed app. Explain why it cannot be copied and offer a fresh start. Switch to a new idea, then choose Maybe later. The check closes without signing in or sending anything.",
+        "credit": "Branchloom contributors (MIT), Max Braitmaiere for the first-visit goal, OpenAI Codex for this PR 18 verification case.",
+        "title": "Is Branchloom for me?",
+        "next": "Implement the goal and test it. Include a standalone HTML preview and keep the source credits."
+      }
+    },
+    {
+      "id": "e01230953f056e3a380aee45746394bf",
+      "at": "2026-12-24T11:33:12.820Z",
+      "kind": "complete",
+      "stage": "define",
+      "changes": {}
+    }
+  ],
+  "flow": {
+    "kind": "branch",
+    "repo": "maximbr/Branchloom",
+    "revision": "3eb22a80d864ad602825c785e7d3e843465eba96",
+    "visibility": "public",
+    "change": "change"
+  }
+}
