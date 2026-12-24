@@ -780,6 +780,8 @@ def exercise(browser, width, sites, revision, copilot):
         assert not page.locator('#welcome-film video').get_attribute('src')
         page.locator('#watch-film').click()
         expect(page.locator('#film-still')).to_be_visible()
+        expect(page.locator('#film-captions')).to_have_attribute('aria-live', 'polite')
+        expect(page.locator('#film-captions')).to_have_attribute('aria-atomic', 'true')
         expect(page.locator('#film-captions span:visible')).to_have_text('Previous visitors asked for a video.')
         page.locator('#film-next').click()
         expect(page.locator('#film-captions span:visible')).to_have_text('That’s how Branchloom works.')

@@ -9,6 +9,7 @@
   const close = film.querySelector('#film-close');
   const status = film.querySelector('#film-status');
   const still = film.querySelector('#film-still');
+  const captions = film.querySelector('#film-captions');
   const cues = [...film.querySelectorAll('[data-at]')];
   let index = 0;
   let attempt = 0;
@@ -43,11 +44,13 @@
 
   function slides() {
     if (film.hidden || !still.hidden) return;
+    const focus = film.contains(document.activeElement);
     video.hidden = toggle.hidden = true;
     still.hidden = back.hidden = next.hidden = false;
     stop();
+    captions.setAttribute('aria-live', 'polite');
     show(index);
-    next.focus({preventScroll: true});
+    if (focus) next.focus({preventScroll: true});
   }
 
   function waitForMedia() {
@@ -65,6 +68,7 @@
 
   watch.hidden = false;
   watch.onclick = () => {
+    captions.setAttribute('aria-live', 'off');
     film.hidden = video.hidden = toggle.hidden = false;
     watch.hidden = still.hidden = back.hidden = next.hidden = true;
     status.textContent = '';
@@ -87,7 +91,7 @@
     if (!film.hidden && still.hidden) show(cues.findLastIndex(cue => Number(cue.dataset.at) <= video.currentTime));
   };
   video.onerror = slides;
-  video.onended = () => collapse();
+  video.onended = () => collapse(film.contains(document.activeElement));
   toggle.onclick = () => {
     if (video.paused) play();
     else {
