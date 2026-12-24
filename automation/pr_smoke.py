@@ -9,7 +9,7 @@ import subprocess
 from threading import Thread
 from unittest.mock import patch
 from urllib.parse import parse_qs, urljoin, urlsplit
-from wsgiref.simple_server import make_server, WSGIRequestHandler
+from wsgiref.simple_server import make_server, WSGIRequestHandler, WSGIServer
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -22,6 +22,17 @@ from tests.test_pilot import NOTES, REPLY, auto_catalog, copilot_account, record
 REPO = 'maximbr/Branchloom'
 AGENT_DOCS = 'https://docs.github.com/en/copilot/concepts/agent-capabilities/about-agents/about-github-copilot-agents'
 LOOPBACK = '127.0.0.1'
+
+
+# Chromium requests the deferred scripts and artwork together on each OAuth
+# redirect. The default five-slot loopback backlog can drop connections while
+# Playwright forwards this burst. Keep the pilot single-threaded like production.
+class PagesServer(ThreadingHTTPServer):
+    request_queue_size = 128
+
+
+class PilotServer(WSGIServer):
+    request_queue_size = 128
 
 
 class PagesHandler(SimpleHTTPRequestHandler):
@@ -1180,8 +1191,8 @@ def main():
     with (patch.dict(os.environ, RENDER_GIT_COMMIT=revision),
           patch.object(pilot, 'request_json', side_effect=github),
           copilot_account('garden-demo') as (sdk, copilot),
-          serve(ThreadingHTTPServer((LOOPBACK, 0), partial(PagesHandler, directory=ROOT))) as pages,
-          serve(make_server(LOOPBACK, 0, app, handler_class=PilotHandler)) as hosted):
+          serve(PagesServer((LOOPBACK, 0), partial(PagesHandler, directory=ROOT))) as pages,
+          serve(make_server(LOOPBACK, 0, app, server_class=PilotServer, handler_class=PilotHandler)) as hosted):
         sites = {smoke.PAGES: pages, smoke.PILOT: hosted, smoke.RECOVERY: hosted}
 
         def local_get(url, sha):
