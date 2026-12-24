@@ -29,7 +29,7 @@ For example, a volunteer wants to see only Saturday shifts with space. A second 
 
 ## First visit and return
 
-Give someone a phone on a fresh Welcome page. Let them look for five seconds, then ask what they think they can do. Record their words before giving them a task.
+Give someone a phone on a fresh Welcome page. Let them look for five seconds, then ask what they think they can do. Record their words before giving them a task. Ask what helped them decide whether this is for them right now. A quick, informed decision to leave is useful. Record confusion separately and let them stop without signing in. For those who continue, check whether the question they pick fits what they wanted to do and whether the guide preserves their words.
 
 1. Can they change the servings on Welcome and find the same quantities when they open the shopping list?
 2. Can they explain the difference between keeping previews, keeping their list on the device and publishing a change?

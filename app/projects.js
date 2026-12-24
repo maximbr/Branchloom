@@ -23,18 +23,20 @@ function renderProjectInfo(record) {
 // A separate unsent note prevents an unrelated draft from being attached
 // to Branchloom when the visitor switches between the two invitations.
 let thoughtKey = 'branchloom:thought';
-let opening;
-function guideStart(route = '') {
+let opening, forkOpening;
+function guideStart(route = '', projectForm = false) {
   if (route === 'branchloom') return { key: route, loom: true, topic: 'Welcome' };
   const [name, mode, extra] = route.split('/');
-  const key = guideStarts.has(name) && extra === undefined ? name : 'anything';
+  const projectOnly = name === 'seed' || operations.has(name);
+  const key = guideStarts.has(name) && extra === undefined && projectOnly === projectForm ? name : 'anything';
   const [topic, ...questions] = guideStarts.get(key);
   const index = key === name ? guideModes.findIndex(label => label.toLowerCase() === mode) : -1;
   return { key, topic, questions, index, question: questions[index], loom: ['loom', 'about', 'how', 'improve'].includes(key) };
 }
 
-function showQuestions(start) {
-  const choices = $('guide-starters');
+function showQuestions(start, fork = false) {
+  const choices = $(fork ? 'fork-starters' : 'guide-starters');
+  const input = $(fork ? 'change' : 'thought');
   choices.hidden = !start?.questions;
   if (choices.hidden) return;
   choices.replaceChildren();
@@ -43,12 +45,15 @@ function showQuestions(start) {
     start.question = start.questions[index];
     for (const [i, item] of Array.from(choices.children).entries())
       item.setAttribute('aria-pressed', String(i === index));
-    $('thought').placeholder = start.question || 'Describe what you’d like to do.';
+    if (index >= 0) input.placeholder = start.question;
+    else if (fork) input.placeholder = operations.get(start.key).example;
+    else input.placeholder = 'Describe what you’d like to do.';
   };
   guideModes.forEach((mode, index) => {
     const item = button('', () => {
       select(start.index === index ? -1 : index);
-      $('thought').focus();
+      if (guided) refreshPeek();
+      input.focus();
     }, 'guide-choice');
     item.type = 'button';
     item.append(el('strong', mode), el('span', start.questions[index]));
@@ -59,7 +64,7 @@ function showQuestions(start) {
 function showSetup(page, repo) {
   const idea = page === 'idea';
   const tuning = idea && repo === 'branchloom';
-  opening = idea ? guideStart(repo) : null;
+  opening = idea ? guideStart(repo) : guided && page === 'seed' ? guideStart('seed', true) : null;
   const key = 'branchloom:thought' + (idea && opening.key !== 'anything' ? ':' + opening.key : '');
   if (key !== thoughtKey) {
     thoughtKey = key;
@@ -173,6 +178,7 @@ async function selectProject(repo, signedIn) {
     } else selected = await publicProject(repo);
     if (version !== lookupVersion) return;
     if (selection?.repo !== repo) $('change').value = '';
+    if (guided && (selection?.repo !== repo || selection?.revision !== selected.revision)) showForkQuestions();
     selection = selected;
     $('selected-repo').textContent = repo;
     $('baseline').textContent = selected.meta.intent;
@@ -244,6 +250,11 @@ function submitProject(record) {
   openRecord(record);
 }
 
+function showForkQuestions() {
+  forkOpening = guideStart($('contribute').elements.operation.value, true);
+  showQuestions(forkOpening, true);
+}
+
 function initProjects() {
   $('mine').hidden = !githubConnected();
   $('setup-info').textContent = 'Review saves a draft here. ' + (companion || pilotEnabled
@@ -272,6 +283,10 @@ function initProjects() {
     const action = operations.get(operation.value);
     $('outcome').textContent = action.question;
     $('change').placeholder = action.example;
+    if (guided) {
+      showForkQuestions();
+      if (selection) refreshPeek();
+    }
   }
   for (const choice of operation) choice.onchange = describeChange;
   describeChange();
@@ -471,24 +486,24 @@ async function previewGitHub(record, panel) {
   }
 }
 
+function withQuestion(record, start) {
+  const context = start?.key === 'branchloom' ? guideContract.welcome :
+    start?.question ? start.topic + ' · ' + guideModes[start.index] + ' · ' + start.question :
+    record.flow.kind === 'idea' && start && start.key !== 'anything' ? start.topic : '';
+  // Only idea routes may suggest a source. A destination still requires an explicit review.
+  if (context) checkpoint(record, latest(record).stage, {
+    context, ...(start.loom ? { source: 'https://github.com/' + project.origin } : {}),
+  });
+  return record;
+}
+
 function seedFromForm() {
   const thought = $('thought').value.trim();
-  if (!$('idea-options').hidden) {
-    const idea = ideaRecord(thought, $('idea-stage').value);
-    // Show this source in Peek & Tweak as well as the saved handoff.
-    // This is a reference only. A fork still requires a revision and review.
-    const context = opening?.key === 'branchloom' ? guideContract.welcome :
-      opening?.question ? opening.topic + ' · ' + guideModes[opening.index] + ' · ' + opening.question :
-      opening && opening.key !== 'anything' ? opening.topic : '';
-    if (context) checkpoint(idea, $('idea-stage').value, {
-      context, ...(opening.loom ? { source: 'https://github.com/' + project.origin } : {}),
-    });
-    return idea;
-  }
+  if (!$('idea-options').hidden) return withQuestion(ideaRecord(thought, $('idea-stage').value), opening);
   const slug = thought.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 42).replace(/^-|-$/g, '');
-  return seedProject($('repo-name').value || slug || 'my-project', thought, $('visibility').value);
+  return withQuestion(seedProject($('repo-name').value || slug || 'my-project', thought, $('visibility').value), opening);
 }
 
 function branchFromForm() {
-  return branchProject(selection, $('contribute').elements.operation.value, $('change').value.trim());
+  return withQuestion(branchProject(selection, $('contribute').elements.operation.value, $('change').value.trim()), forkOpening);
 }

@@ -10,7 +10,7 @@ const sources = ['.branchloom/manifest.js', '.branchloom/process.js', 'app/core.
   'app/guide-contract.js', 'app/design.js', 'app/intent.js', 'app/projects.js', 'app/guide.js'];
 const api = new Function('location', sources.map(read).join('\n') +
   '\nreturn { steps, checkpoint, seedProject, branchProject, ideaRecord, planFromIdea, agentSetup, project, guideContract, selectGuideMode,' +
-  ' guideInput, capturedTurns, intentFragments, wordingToCheck, contributionText, titleOf, acceptGuideTurn, confirmedForSetup, browserAvailability, recordedResults, derive, aim, stateOf, latest, validate, agentRecord, migrate, guideResponse }')(
+  ' guideStart, withQuestion, guideInput, capturedTurns, intentFragments, wordingToCheck, contributionText, titleOf, acceptGuideTurn, confirmedForSetup, browserAvailability, recordedResults, derive, aim, stateOf, latest, validate, agentRecord, migrate, guideResponse }')(
     { protocol: 'https:', origin: 'https://www.branchloom.org' },
   );
 const { guideContract: contract } = api;
@@ -518,4 +518,26 @@ test('Tune the Loom keeps a separate note and carries its source through preview
   form.showSetup('idea', 'garden/riff/private-text');
   assert.ok(starters.children.every(item => item['aria-pressed'] === 'false'));
   assert.doesNotMatch(inputOf(form.seedFromForm()).context, /private-text|garden/i);
+});
+
+test('project questions keep Seed independent and Fork pinned to its explicit operation', () => {
+  const examples = new Set();
+  for (const op of ['seed', 'add', 'change', 'remove']) {
+    const record = op === 'seed' ? seed() : api.branchProject({
+      repo: api.project.origin, revision: 'c'.repeat(40), visibility: 'public', meta: api.project,
+    }, op, 'Keep my wording.');
+    const before = structuredClone(record);
+    const start = api.guideStart(op + '/masterwork', true);
+    assert.equal(start.questions.length, 3);
+    assert.equal(start.index, 2);
+    examples.add(start.question);
+    assert.equal(api.guideStart(op + '/masterwork').key, 'anything');
+    const updated = api.validate(api.withQuestion(record, start));
+    assert.deepEqual(updated.flow, before.flow);
+    assert.deepEqual(updated.parents, before.parents);
+    const input = inputOf(updated);
+    assert.equal(input.notes, inputOf(before).notes);
+    assert.equal(JSON.parse(input.context).projectBackground.notes, start.topic + ' · Masterwork · ' + start.question);
+  }
+  assert.equal(examples.size, 4);
 });

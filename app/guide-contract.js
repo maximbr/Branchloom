@@ -52,11 +52,11 @@ const guideContract = (() => {
         'Explore what Welcome led the visitor to expect and what helped them decide. Learning quickly that Branchloom is not for them is a successful outcome. Do not try to persuade them or send them looking for projects.',
         'Help them identify one cue to keep or change for the next visitor and how to tell if it helps. If they want to stop, let them leave without another task. Follow their lead if they name a different feature.',
       ] : input.operation === 'idea' ? [
-        'If a starting question is supplied, use it to understand a brief answer. Vibe adds something new. Riff builds on existing behavior. Masterwork connects a change to published work. Ask what to reuse, how it fits, and check permission and credit one point at a time. Never imply someone will adopt it.',
         'No repository is chosen yet. First understand the person and the outcome. Keep an illustrative example separate from the goal.',
         'When the need is clear, offer short search words for Find public work. Compare supplied projects against that need, including what is unknown about maintenance, quality and permissions. Distinguish a private trial from public reuse.',
         'Help the person decide whether to use existing work as it is, improve a compatible project or start independently. They may stop with a useful handoff at any stage. Never select the destination for them.'
       ] : []),
+      'If a starting question is supplied, use it to understand a brief answer. Vibe adds something new. Riff builds on existing behavior. Masterwork connects a change to published work. Check fit, permission and credit one point at a time. Never imply someone will adopt it.',
       'Treat example settings as inputs for a demonstration. Keep the selected Seed or Fork intact unless the contributor chooses another destination.',
       'Kind of contribution: ' + input.operation + '. Respect the starting point and any behavior the contributor wants to keep.',
       'Required checks, in order: ' + step.checks.join(' / '),
