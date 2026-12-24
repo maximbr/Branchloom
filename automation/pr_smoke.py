@@ -1187,29 +1187,32 @@ def exercise(browser, width, sites, revision, copilot):
 def main():
     revision = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
     print('Testing local builds of', revision, flush=True)
-    app = preview.Preview(pilot.Pilot('test-client', 'test-secret', '*', smoke.PILOT))
     with (patch.dict(os.environ, RENDER_GIT_COMMIT=revision),
           patch.object(pilot, 'request_json', side_effect=github),
           copilot_account('garden-demo') as (sdk, copilot),
           serve(PagesServer((LOOPBACK, 0), partial(PagesHandler, directory=ROOT))) as pages,
-          serve(make_server(LOOPBACK, 0, app, server_class=PilotServer, handler_class=PilotHandler)) as hosted):
-        sites = {smoke.PAGES: pages, smoke.PILOT: hosted, smoke.RECOVERY: hosted}
+          sync_playwright() as playwright):
+        browser = playwright.chromium.launch(executable_path=os.getenv('CHROMIUM_EXECUTABLE'),
+                                             args=['--host-resolver-rules=MAP * ~NOTFOUND'])
+        for width in (390, 1360):
+            # Independent devices use independent test services. Sharing the same
+            # fixture account otherwise carries sessions and rate limits across runs.
+            app = preview.Preview(pilot.Pilot('test-client', 'test-secret', '*', smoke.PILOT))
+            server = make_server(LOOPBACK, 0, app, server_class=PilotServer, handler_class=PilotHandler)
+            with serve(server) as hosted:
+                sites = {smoke.PAGES: pages, smoke.PILOT: hosted, smoke.RECOVERY: hosted}
 
-        def local_get(url, sha):
-            parts = urlsplit(url)
-            return smoke.get(sites[f'{parts.scheme}://{parts.netloc}'] + parts.path, sha)
+                def local_get(url, sha):
+                    parts = urlsplit(url)
+                    return smoke.get(sites[f'{parts.scheme}://{parts.netloc}'] + parts.path, sha)
 
-        smoke.check(revision, lambda path: (ROOT / path).read_bytes(), local_get)
-        with sync_playwright() as playwright:
-            browser = playwright.chromium.launch(executable_path=os.getenv('CHROMIUM_EXECUTABLE'),
-                                                 args=['--host-resolver-rules=MAP * ~NOTFOUND'])
-            for width in (390, 1360):
+                smoke.check(revision, lambda path: (ROOT / path).read_bytes(), local_get)
                 copilot.rpc.models.list.return_value = auto_catalog(True)
                 journeys(browser, width, sites, routed_page)
                 try_living(browser, width, sites, revision)
                 exercise(browser, width, sites, revision, copilot)
                 assert sdk.CopilotClient.call_args.kwargs['github'] == {'token': 'test-token', 'use_logged_in_user': False}
-            browser.close()
+        browser.close()
 
 
 if __name__ == '__main__':
