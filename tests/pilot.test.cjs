@@ -233,7 +233,7 @@ test('the pilot uses the exact canonical origin and isolates recovery from sessi
 });
 
 test('both tuning links resume their original route and request guide access after sign-in', async () => {
-  for (const hash of ['#idea', '#idea/branchloom']) {
+  for (const hash of ['#idea', '#idea/branchloom', '#idea/cards/masterwork', '#idea/how']) {
     const client = tab();
     client.location.hash = hash;
     await client.beginLogin();

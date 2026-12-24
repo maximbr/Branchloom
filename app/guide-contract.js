@@ -28,6 +28,7 @@ const guideContract = (() => {
       Object.keys(obj).length === keys.length && keys.every((k) => Object.hasOwn(obj, k));
   }
 
+  const welcome = 'Tune the Loom · First impressions of Welcome';
   function build(input) {
     if (!exactKeys(input, ['stage', 'operation', 'style', 'lens', 'notes', 'context', 'lastQuestion']) ||
         Object.values(input).some((s) => typeof s !== 'string') ||
@@ -37,6 +38,8 @@ const guideContract = (() => {
       throw Error('Use a supported guide setting and keep the current contribution under 24,000 characters.');
     const step = workflow.stages.find((s) => s.id === input.stage);
     if (!step) throw Error('Unknown contribution stage.');
+    const context = JSON.parse(input.context);
+    const firstVisit = input.operation === 'idea' && context?.projectBackground?.notes === welcome;
     const system = [
       'You are the Branchloom guide. Help a person turn their intent into an outcome they can observe.',
       'Speak directly in their language. Use their terms. Stay at this one step. Preserve their meaning, including any corrections.',
@@ -45,7 +48,11 @@ const guideContract = (() => {
       'Step: ' + step.name + '. ' + step.question,
       'Scope for suggestions only: ' + step.prompt,
       'When considering reuse, use only supplied sources. Explain what already fits, what could be adapted and what is missing. If a project already meets the goal, say so. Never imply a search, license check or import occurred.',
-      ...(input.operation === 'idea' ? [
+      ...(firstVisit ? [
+        'Explore what Welcome led the visitor to expect and what helped them decide. Learning quickly that Branchloom is not for them is a successful outcome. Do not try to persuade them or send them looking for projects.',
+        'Help them identify one cue to keep or change for the next visitor and how to tell if it helps. If they want to stop, let them leave without another task. Follow their lead if they name a different feature.',
+      ] : input.operation === 'idea' ? [
+        'If a starting question is supplied, use it to understand a brief answer. Vibe adds something new. Riff builds on existing behavior. Masterwork connects a change to published work. Ask what to reuse, how it fits, and check permission and credit one point at a time. Never imply someone will adopt it.',
         'No repository is chosen yet. First understand the person and the outcome. Keep an illustrative example separate from the goal.',
         'When the need is clear, offer short search words for Find public work. Compare supplied projects against that need, including what is unknown about maintenance, quality and permissions. Distinguish a private trial from public reuse.',
         'Help the person decide whether to use existing work as it is, improve a compatible project or start independently. They may stop with a useful handoff at any stage. Never select the destination for them.'
@@ -70,7 +77,7 @@ const guideContract = (() => {
       lenses[input.lens],
     ].join('\n');
     const user = JSON.stringify({
-      context: JSON.parse(input.context),
+      context,
       previousQuestion: input.lastQuestion,
       currentNotes: input.notes,
     }, null, 2);
@@ -108,5 +115,5 @@ const guideContract = (() => {
     const hash = await crypto.subtle.digest('SHA-256', bytes);
     return Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, '0')).join('');
   }
-  return { build, check, schema, digest };
+  return { build, check, schema, digest, welcome };
 })();

@@ -84,3 +84,41 @@ const stagePurpose = {
   test: 'Compare what you expected with what happened. Try an unusual case too. A failure can show the next person exactly where to look.',
   share: 'Leave the source, who helped, what you tried and one open question. The next person should be able to continue without your chat.',
 };
+
+// Only these short IDs travel between the public examples and the signed-in guide.
+// Keep the questions in the interface, separate from the visitor's own words.
+const guideModes = ['Vibe', 'Riff', 'Masterwork'];
+const guideStarts = new Map([
+  ['anything', ['Your idea',
+    'What new tool would save you time today?',
+    'Which open-source app almost works for you? What would you change?',
+    'Which published project could use something you’ve made?']],
+  ['loom', ['Branchloom',
+    'What new tool would help you try an idea here?',
+    'Which part of Branchloom would you make easier to use?',
+    'What published feature could you bring into Branchloom?']],
+  ['about', ['About Branchloom',
+    'Whose story would you add to explain why people contribute?',
+    'Which part of the experiment would you explain differently?',
+    'Which public contribution could you weave into the story?']],
+  ['how', ['How it works',
+    'What step would you like to try in a new example?',
+    'Which step in the garden example would you change?',
+    'Which published project could show how that step works in practice?']],
+  ['improve', ['Reading settings',
+    'What new reading control would help you?',
+    'How would you change the text size or language controls?',
+    'Which open-source reading aid could work here too?']],
+  ['create', ['Shopping list',
+    'What would you add to make shopping faster?',
+    'How should the list change when you cook for more people?',
+    'Which published recipe tool could use this list?']],
+  ['cards', ['Flashcards',
+    'What new way to practice would help you remember?',
+    'What should happen when you miss a card?',
+    'Which openly licensed deck would you bring into practice?']],
+  ['garden', ['Garden shifts',
+    'What would you add to help a new volunteer join?',
+    'How should the filter handle full shifts?',
+    'Which public calendar could show these open shifts?']],
+]);

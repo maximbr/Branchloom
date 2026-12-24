@@ -376,7 +376,7 @@
             <p>What would make an app more useful to you? Start with an open-source project or make your own. A public version gives others a place to try your change, see who helped and build on it later.</p>
             <div class="row welcome-links">
               <a class="button primary" href="https://pilot.branchloom.org/#idea">Tune anything →</a>
-              <a class="text-link" href="https://pilot.branchloom.org/#idea/branchloom">Tune the Loom →</a>
+              <a class="text-link" href="https://pilot.branchloom.org/#idea/about">Tune the Loom →</a>
             </div>
             <div class="small">
               GitHub AI access required. <a class="text-link" href="#welcome/github">Why GitHub?</a> · <a class="text-link" href="#welcome/local">Run on your own</a>
@@ -442,6 +442,7 @@
           <p class="eyebrow">Branchloom workspace</p>
           <h1 id="access-title"><span id="access-start">Sign in with </span><em id="access-end">GitHub.</em></h1>
           <p id="access-next" class="lead">Continue a handoff, contribute to a project or work with the guide.</p>
+          <a id="skip-guide" class="text-link" href="#welcome" hidden>Not for me right now · Back to Welcome</a>
           <div id="access-details">
             <p>The online Loom Guide requires GitHub AI access. Asking a question uses your allowance. Signing in sends no idea to AI.</p>
             <p>You approve each change before it goes on GitHub.</p>
@@ -760,7 +761,7 @@
           <div class="row">
             <a id="learn-live" href="#living">See live projects →</a>
             <a class="button primary" id="learn-enter" href="#idea">Tune anything →</a>
-            <a class="text-link" href="https://pilot.branchloom.org/#idea/branchloom">Tune the Loom →</a>
+            <a class="text-link" href="https://pilot.branchloom.org/#idea/how">Tune the Loom →</a>
             <button id="experiment" hidden>Add an observation</button>
             <a data-min="1" class="text-link" href="https://github.com/maximbr/Branchloom/issues/new?template=thought.md">Leave a public observation on GitHub →</a>
             <a data-min="1" class="button" id="learn-join" target="_blank" rel="noopener noreferrer">Branchloom on GitHub</a>
@@ -785,6 +786,11 @@
             <p id="seed-intro">Start an independent project. Seeds are private by default. Choose Public in Project settings to let anyone follow your work.</p>
           </div>
           <form id="begin">
+            <div id="first-impression" hidden>
+              <a class="text-link" href="#welcome">Not for me right now</a>
+              · <a class="text-link" href="#idea/loom">Tune another feature</a>
+            </div>
+            <div id="guide-starters" class="guide-starters" role="group" aria-label="Choose a question or write your own idea" hidden></div>
             <label id="thought-question" for="thought">What should someone be able to do?</label>
             <textarea id="thought" rows="3" required maxlength="12000"
               placeholder="I want neighbors to find a garden where they can volunteer."></textarea>

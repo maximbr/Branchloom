@@ -23,11 +23,44 @@ function renderProjectInfo(record) {
 // A separate unsent note prevents an unrelated draft from being attached
 // to Branchloom when the visitor switches between the two invitations.
 let thoughtKey = 'branchloom:thought';
-const loomThought = 'branchloom:thought:branchloom';
+let opening;
+function guideStart(route = '') {
+  if (route === 'branchloom') return { key: route, loom: true, topic: 'Welcome' };
+  const [name, mode, extra] = route.split('/');
+  const key = guideStarts.has(name) && extra === undefined ? name : 'anything';
+  const [topic, ...questions] = guideStarts.get(key);
+  const index = key === name ? guideModes.findIndex(label => label.toLowerCase() === mode) : -1;
+  return { key, topic, questions, index, question: questions[index], loom: ['loom', 'about', 'how', 'improve'].includes(key) };
+}
+
+function showQuestions(start) {
+  const choices = $('guide-starters');
+  choices.hidden = !start?.questions;
+  if (choices.hidden) return;
+  choices.replaceChildren();
+  const select = index => {
+    start.index = index;
+    start.question = start.questions[index];
+    for (const [i, item] of Array.from(choices.children).entries())
+      item.setAttribute('aria-pressed', String(i === index));
+    $('thought').placeholder = start.question || 'Describe what you’d like to do.';
+  };
+  guideModes.forEach((mode, index) => {
+    const item = button('', () => {
+      select(start.index === index ? -1 : index);
+      $('thought').focus();
+    }, 'guide-choice');
+    item.type = 'button';
+    item.append(el('strong', mode), el('span', start.questions[index]));
+    choices.append(item);
+  });
+  select(start.index);
+}
 function showSetup(page, repo) {
   const idea = page === 'idea';
   const tuning = idea && repo === 'branchloom';
-  const key = tuning ? loomThought : 'branchloom:thought';
+  opening = idea ? guideStart(repo) : null;
+  const key = 'branchloom:thought' + (idea && opening.key !== 'anything' ? ':' + opening.key : '');
   if (key !== thoughtKey) {
     thoughtKey = key;
     $('thought').value = read(key) || '';
@@ -44,6 +77,8 @@ function showSetup(page, repo) {
   $('seed').hidden = page === 'branch';
   $('branch').hidden = page !== 'branch';
   $('idea-options').hidden = !idea;
+  $('first-impression').hidden = !tuning;
+  showQuestions(opening);
   $('first-turn').hidden = !idea || !guided;
   if (idea) $('start-seed').after($('idea-options'));
   $('seed-options').hidden = idea;
@@ -59,17 +94,18 @@ function showSetup(page, repo) {
       $('thought').placeholder = !idea ? 'I want neighbors to find a garden where they can volunteer.' :
         stage.id === 'imagine' ? 'I can only help on Saturdays. Which shifts still have room?' : 'Describe it in your own words.';
       if (idea) {
-        const example = typeof journeyUI !== 'undefined' && journeyUI.guideExample(repo);
         if (tuning) {
-          $('seed-intro').textContent = 'Tune the Loom · ' + project.origin + ' · Describe any feature you would change.';
-          $('thought').placeholder = 'I wish I could compare two versions of an app side by side.';
-        } else if (example && stage.id === 'imagine') {
-          $('seed-intro').textContent = 'From ' + example + ' · Describe one change you would like.';
-          $('thought').placeholder = 'In ' + example + ', I wish I could…';
+          $('seed-intro').textContent = 'Tune the Loom · What on Welcome helped you decide to try it or move on? Deciding quickly that it’s not for you counts too.';
+          if (stage.id === 'imagine') $('thought').placeholder = 'I thought I could… Then I saw…';
         } else {
-          $('seed-intro').textContent = 'Tune anything · Name an open-source app or describe one you want to make.';
+          $('seed-intro').textContent = opening.key === 'anything' ?
+            'Tune anything · Pick a question or start in your own words.' :
+            opening.topic + ' · Pick a question or describe a different change.';
+          if (opening.question) $('thought').placeholder = opening.question;
         }
-        $('seed-title').textContent = tuning && stage.id === 'imagine' ? 'What would you change in Branchloom?' : stage.question;
+        $('seed-title').textContent = tuning && stage.id === 'imagine' ?
+          'At first glance, what could Branchloom do for you?' : stage.question;
+        $('thought-question').textContent = $('seed-title').textContent;
         $('idea-step').textContent = stage.name + ' · Change starting step';
         showStepHelp($('idea-help'), stage);
       }
@@ -441,8 +477,12 @@ function seedFromForm() {
     const idea = ideaRecord(thought, $('idea-stage').value);
     // Show this source in Peek & Tweak as well as the saved handoff.
     // This is a reference only. A fork still requires a revision and review.
-    if (thoughtKey === loomThought)
-      checkpoint(idea, $('idea-stage').value, { source: 'https://github.com/' + project.origin });
+    const context = opening?.key === 'branchloom' ? guideContract.welcome :
+      opening?.question ? opening.topic + ' · ' + guideModes[opening.index] + ' · ' + opening.question :
+      opening && opening.key !== 'anything' ? opening.topic : '';
+    if (context) checkpoint(idea, $('idea-stage').value, {
+      context, ...(opening.loom ? { source: 'https://github.com/' + project.origin } : {}),
+    });
     return idea;
   }
   const slug = thought.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 42).replace(/^-|-$/g, '');

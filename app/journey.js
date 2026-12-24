@@ -769,7 +769,7 @@ const journeyUI = (() => {
   }
 
   // The badge answers the local part first. Only an allowlisted example
-  // name travels to the guide, never a recipe, flashcard, draft or account.
+  // and question travel to the guide, never a recipe, flashcard, draft or account.
   const help = new Map([
     ['improve', ['Welcome', 'Try larger text or switch the introduction language. You can undo either change on Welcome.']],
     ['create', ['Shopping list', 'Change the servings or edit the recipe. Check off items as you shop.']],
@@ -784,9 +784,14 @@ const journeyUI = (() => {
       panel.append(box('stack',
         el('p', tip),
         button('Try it here', () => $('modal').close(), 'primary'),
-        el('strong', 'Need something else?'),
+        el('strong', 'What would you try next?'),
+        box('guide-starters', ...guideModes.map((mode, index) => {
+          const item = anchor('', workspaceOrigin + '/#idea/' + key + '/' + mode.toLowerCase(), 'guide-choice');
+          item.append(el('strong', mode), el('span', guideStarts.get(key)[index + 1]));
+          return item;
+        })),
         anchor('Ask the GitHub AI guide →', workspaceOrigin + '/#idea/' + key),
-        hint('Sign in with GitHub. Only the example name travels with you. Asking a question uses your AI allowance.'),
+        hint('Sign in with GitHub. Only the example and question you choose travel with you. Asking a question uses your AI allowance.'),
         anchor('Use my own coding agent →', makeURL(key === 'improve' ? 'readable' : key), 'text-link')));
     }, 'help-badge');
     const mark = el('img');
@@ -825,6 +830,5 @@ const journeyUI = (() => {
     else returnDesk.open(target, id);
     route.focus({ preventScroll: true });
   }
-  return { show, box, anchor, field, discover, hint, input, requestDrafts,
-    guideExample: (id) => help.get(id)?.[0] };
+  return { show, box, anchor, field, discover, hint, input, requestDrafts };
 })();

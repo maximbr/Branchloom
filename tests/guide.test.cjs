@@ -7,7 +7,7 @@ const { pathToFileURL } = require('node:url');
 const root = resolve(__dirname, '..');
 const read = (path) => readFileSync(resolve(root, path), 'utf8');
 const sources = ['.branchloom/manifest.js', '.branchloom/process.js', 'app/core.js',
-  'app/guide-contract.js', 'app/intent.js', 'app/projects.js', 'app/guide.js'];
+  'app/guide-contract.js', 'app/design.js', 'app/intent.js', 'app/projects.js', 'app/guide.js'];
 const api = new Function('location', sources.map(read).join('\n') +
   '\nreturn { steps, checkpoint, seedProject, branchProject, ideaRecord, planFromIdea, agentSetup, project, guideContract, selectGuideMode,' +
   ' guideInput, capturedTurns, intentFragments, wordingToCheck, contributionText, titleOf, acceptGuideTurn, confirmedForSetup, browserAvailability, recordedResults, derive, aim, stateOf, latest, validate, agentRecord, migrate, guideResponse }')(
@@ -466,10 +466,16 @@ test('accurate wording needs no additional acknowledgement', () => {
 test('Tune the Loom keeps a separate note and carries its source through preview and handoff', () => {
   const elements = {};
   const get = key => elements[key] ??= {
-    value: '', after() {}, setCustomValidity() {}, querySelectorAll: () => [],
+    value: '', after() {}, focus() {}, setCustomValidity() {}, querySelectorAll: () => [],
+    children: [], replaceChildren() { this.children = []; }, append(node) { this.children.push(node); },
   };
   const saved = { 'branchloom:thought': 'An unrelated idea' };
-  const form = new Function('location', '$', 'read', 'showStepHelp', sources.map(read).join('\n') +
+  const form = new Function('location', '$', 'read', 'showStepHelp', sources.map(read).join('\n') + `
+    function el(tag, text) { return { text }; }
+    function button(label, onclick) {
+      return { onclick, setAttribute(name, value) { this[name] = value; }, append(...nodes) { this.nodes = nodes; } };
+    }
+    ` +
     '\nreturn {showSetup, seedFromForm, stateOf, validate};')(
     { protocol: 'https:', origin: 'https://pilot.branchloom.org' }, get, key => saved[key], () => {},
   );
@@ -485,7 +491,31 @@ test('Tune the Loom keeps a separate note and carries its source through preview
   assert.equal(preview.notes, get('thought').value);
   assert.equal(JSON.parse(preview.context).source, 'https://github.com/maximbr/Branchloom');
   assert.doesNotMatch(preview.context, /unrelated/);
+  assert.equal(get('guide-starters').hidden, true);
+  assert.equal(get('first-impression').hidden, false);
+  assert.match(contract.build(preview)[0].content, /not for them is a successful outcome/);
   form.showSetup('idea');
   assert.equal(get('thought').value, saved['branchloom:thought']);
   assert.equal(JSON.parse(inputOf(form.seedFromForm()).context).source, undefined);
+  const starters = get('guide-starters');
+  for (const key of ['anything', 'loom', 'how', 'about', 'create', 'improve', 'garden', 'cards']) {
+    form.showSetup('idea', key + '/riff');
+    assert.equal(get('first-impression').hidden, true);
+    assert.equal(starters.hidden, false);
+    assert.equal(starters.children[1]['aria-pressed'], 'true');
+    assert.deepEqual(starters.children.map(item => item.nodes[0].text), ['Vibe', 'Riff', 'Masterwork']);
+    get('thought').value = 'Only on weekends.';
+    for (const item of starters.children) {
+      assert.equal(item.type, 'button');
+      item.onclick();
+      assert.equal(item['aria-pressed'], 'true');
+      const input = inputOf(form.seedFromForm());
+      assert.equal(input.notes, 'Only on weekends.');
+      assert.ok(JSON.parse(input.context).projectBackground.notes.includes(item.nodes[1].text));
+      assert.doesNotMatch(contract.build(input)[0].content, /not for them is a successful outcome/);
+    }
+  }
+  form.showSetup('idea', 'garden/riff/private-text');
+  assert.ok(starters.children.every(item => item['aria-pressed'] === 'false'));
+  assert.doesNotMatch(inputOf(form.seedFromForm()).context, /private-text|garden/i);
 });

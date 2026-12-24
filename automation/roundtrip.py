@@ -100,6 +100,10 @@ def exercise(browser, width, sites, routed_page, fork):
             expect(page.locator('#modal')).to_contain_text('Shopping list')
             expect(page.locator('#modal').get_by_text('Ask the GitHub AI guide →')).to_have_attribute(
                 'href', smoke.PILOT + '/#idea/create')
+            options = page.locator('#modal .guide-choice')
+            expect(options.locator('strong')).to_have_text(['Vibe', 'Riff', 'Masterwork'])
+            expect(options.nth(1)).to_have_attribute('href', smoke.PILOT + '/#idea/create/riff')
+            expect(options.nth(1)).to_contain_text('cook for more')
             page.get_by_role('button', name='Try it here').click()
             expect(work).to_contain_text('240 g')
             work.get_by_text('← Welcome').click()
