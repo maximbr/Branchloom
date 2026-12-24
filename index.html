@@ -135,7 +135,21 @@
           <div class="welcome-art">
             <div>
               <img src="app/loom-end.webp" width="1280" height="720" alt="Two people weave threads between open projects on a watercolor shore.">
-              <button id="watch-film" hidden type="button">▶︎ Watch the intro · 20s</button>
+              <div class="film-invite">
+                <svg aria-hidden="true" viewBox="0 0 300 80" preserveAspectRatio="none">
+                  <path fill="#f6f4df" opacity=".77" d="M9 24Q42 1 127 8T294 9L281 21 298 22 282 37 291 39 266 55 285 57Q218 76 150 70T6 72L24 60 1 56 17 45 5 39 26 24Z"/>
+                  <path fill="#fffdf4" d="M2 33Q37 10 119 12T286 13L272 24 296 23 281 35 289 39 264 52 279 54Q245 66 153 64T12 67L24 57 5 52 21 38Z"/>
+                  <g fill="none" stroke-linecap="round">
+                    <path stroke="#488881" stroke-width="1.7" d="M16 61C84 39 141 81 214 59Q246 49 267 53"/>
+                    <path stroke="#87aaa0" stroke-width="1.3" d="M34 59C85 76 160 42 249 65"/>
+                    <path stroke="#346f69" d="M208 61Q246 58 264 34"/>
+                  </g>
+                  <path fill="#38746e" d="M247 49Q248 32 266 28Q264 41 247 49M242 52Q260 42 274 48Q261 58 242 52"/>
+                  <path fill="#77a597" d="M235 55Q226 43 238 34Q242 46 235 55"/>
+                </svg>
+                <button id="watch-film" hidden type="button">Watch the intro · 20s</button>
+                <a id="film-credit" hidden aria-label="credit for the welcome film" href="https://github.com/maximbr/Branchloom/commit/7fe259b1eef50d7eea3c1a3aef01471cdebcf755">credit</a>
+              </div>
               <section id="welcome-film" hidden aria-label="Welcome to Branchloom">
                 <div class="film-frame">
                   <video playsinline preload="none" aria-label="How Branchloom works"></video>
@@ -162,7 +176,6 @@
               <a id="request-feature" href="https://pilot.branchloom.org/#idea/feedback" aria-describedby="request-note">Request a feature</a>
             </div>
             <p id="request-note">Guided by GitHub AI · No coding needed</p>
-            <small class="film-credit">Intro suggested by <a class="text-link" href="https://github.com/maximbr/Branchloom/commit/2d87ecb841ca9d7c0820070d9e1573f17715b885">@maximbr</a> after visitor feedback</small>
             <noscript><a href="app/welcome.mp4">Watch the intro (20s)</a> · <a href="https://github.com/maximbr/Branchloom/issues/new">Open a GitHub issue without AI</a></noscript>
           </div>
           <div class="next-step">

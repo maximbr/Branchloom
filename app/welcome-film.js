@@ -1,6 +1,7 @@
 // Keep the original invitation usable until a visitor explicitly asks to play.
 (() => {
   const watch = document.querySelector('#watch-film');
+  const credit = document.querySelector('#film-credit');
   const film = document.querySelector('#welcome-film');
   const video = film.querySelector('video');
   const toggle = film.querySelector('#film-toggle');
@@ -33,12 +34,13 @@
     video.load();
   }
 
-  function collapse(focus = true) {
+  function collapse(focus = true, completed = false) {
     if (film.hidden) return;
     film.hidden = true;
     stop();
     watch.hidden = false;
-    watch.textContent = '↻ Replay intro · 20s';
+    credit.hidden = !completed;
+    watch.textContent = completed ? 'Replay' : 'Watch the intro · 20s';
     if (focus) watch.focus({preventScroll: true});
   }
 
@@ -70,7 +72,7 @@
   watch.onclick = () => {
     captions.setAttribute('aria-live', 'off');
     film.hidden = video.hidden = toggle.hidden = false;
-    watch.hidden = still.hidden = back.hidden = next.hidden = true;
+    credit.hidden = watch.hidden = still.hidden = back.hidden = next.hidden = true;
     status.textContent = '';
     show(0);
     toggle.textContent = 'Pause';
@@ -91,7 +93,7 @@
     if (!film.hidden && still.hidden) show(cues.findLastIndex(cue => Number(cue.dataset.at) <= video.currentTime));
   };
   video.onerror = slides;
-  video.onended = () => collapse(film.contains(document.activeElement));
+  video.onended = () => collapse(film.contains(document.activeElement), true);
   toggle.onclick = () => {
     if (video.paused) play();
     else {
@@ -101,7 +103,7 @@
   };
   close.onclick = () => collapse();
   back.onclick = () => show(index - 1);
-  next.onclick = () => index === cues.length - 1 ? collapse() : show(index + 1);
+  next.onclick = () => index === cues.length - 1 ? collapse(true, true) : show(index + 1);
   film.onkeydown = event => { if (event.key === 'Escape') collapse(); };
   document.querySelector('#request-feature').addEventListener('click', () => collapse(false));
   window.addEventListener('hashchange', () => collapse(false));

@@ -12,7 +12,7 @@ function player() {
     removeAttribute(name) { delete this.attributes[name]; },
     addEventListener(name, callback) { this['on' + name] = callback; },
   });
-  const watch = element(true), request = element();
+  const watch = element(true), credit = element(true), request = element();
   const video = element(), toggle = element(), back = element(true), next = element(true);
   const close = element(), status = element(), still = element(true), captions = element();
   captions.attributes['aria-live'] = 'off';
@@ -29,13 +29,13 @@ function player() {
   video.pause = () => {};
   video.load = () => {};
   video.play = () => Promise.resolve();
-  document.querySelector = selector => ({ '#watch-film': watch, '#welcome-film': film,
+  document.querySelector = selector => ({ '#watch-film': watch, '#film-credit': credit, '#welcome-film': film,
     '#request-feature': request })[selector];
   const window = { addEventListener() {} };
   new Function('document', 'window', 'setTimeout', 'clearTimeout', source)(
     document, window, () => 1, () => {},
   );
-  return { document, watch, request, film, video, toggle, back, next, close, still, captions, cues };
+  return { document, watch, credit, request, film, video, toggle, back, next, close, still, captions, cues };
 }
 
 test('fallback announces captions and replay disables announcements during video', () => {
@@ -79,4 +79,28 @@ test('explicit Escape still returns focus to replay', () => {
   p.film.onkeydown({ key: 'Escape' });
   assert.equal(p.document.activeElement, p.watch);
   assert.equal(p.film.hidden, true);
+});
+
+test('credit appears only after completion, beside Replay', () => {
+  for (const slides of [false, true]) {
+    const p = player();
+    assert.equal(p.credit.hidden, true);
+    p.watch.onclick();
+    if (slides) p.video.onerror();
+    p.close.onclick();
+    assert.equal(p.credit.hidden, true);
+    p.watch.onclick();
+    if (slides) {
+      p.video.onerror();
+      p.next.onclick();
+      assert.equal(p.credit.hidden, true);
+      p.next.onclick();
+    } else p.video.onended();
+    assert.equal(p.credit.hidden, false);
+    assert.equal(p.watch.textContent, 'Replay');
+    p.watch.onclick();
+    assert.equal(p.credit.hidden, true);
+    p.film.onkeydown({ key: 'Escape' });
+    assert.equal(p.credit.hidden, true);
+  }
 });
