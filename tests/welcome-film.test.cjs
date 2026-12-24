@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const source = fs.readFileSync(require.resolve('../app/welcome-film.js'), 'utf8');
 
 function player() {
-  const document = { activeElement: null };
+  const document = { activeElement: null, body: { dataset: { view: 'start' } } };
   const element = (hidden = false) => ({
     hidden, style: {}, dataset: {}, attributes: {},
     focus() { document.activeElement = this; },
@@ -12,13 +12,13 @@ function player() {
     removeAttribute(name) { delete this.attributes[name]; },
     addEventListener(name, callback) { this['on' + name] = callback; },
   });
-  const watch = element(true), credit = element(true), request = element();
+  const bar = element(true), watch = element(), sound = element(), request = element();
   const video = element(), toggle = element(), back = element(true), next = element(true);
   const close = element(), status = element(), still = element(true), captions = element();
   captions.attributes['aria-live'] = 'off';
   const cues = [element(), element(true)];
   cues.forEach((cue, i) => { cue.dataset = { at: String(i), src: i + '.webp' }; });
-  const children = { video, '#film-toggle': toggle, '#film-back': back, '#film-next': next,
+  const children = { video, '#film-sound': sound, '#film-toggle': toggle, '#film-back': back, '#film-next': next,
     '#film-close': close, '#film-status': status, '#film-still': still, '#film-captions': captions };
   const film = {
     hidden: true,
@@ -26,16 +26,21 @@ function player() {
     querySelectorAll: () => cues,
     contains: target => Object.values(children).includes(target) || cues.includes(target),
   };
+  video.hasAttribute = name => !!video[name];
   video.pause = () => {};
   video.load = () => {};
   video.play = () => Promise.resolve();
-  document.querySelector = selector => ({ '#watch-film': watch, '#film-credit': credit, '#welcome-film': film,
-    '#request-feature': request })[selector];
-  const window = { addEventListener() {} };
+  document.querySelector = selector => ({ '#watch-film': watch, '#film-bar': bar, '#welcome-film': film,
+    '#start-guide': request })[selector];
+  const window = {
+    addEventListener(name, callback) { this[name] = callback; },
+    location: { hash: '' },
+    matchMedia: () => ({ matches: false }),
+  };
   new Function('document', 'window', 'setTimeout', 'clearTimeout', source)(
     document, window, () => 1, () => {},
   );
-  return { document, watch, credit, request, film, video, toggle, back, next, close, still, captions, cues };
+  return { window, document, watch, bar, sound, request, film, video, toggle, back, next, close, still, captions, cues };
 }
 
 test('fallback announces captions and replay disables announcements during video', () => {
@@ -73,7 +78,7 @@ test('asynchronous completion and fallback only move focus from within the film'
   }
 });
 
-test('explicit Escape still returns focus to replay', () => {
+test('explicit Escape returns focus to Play video', () => {
   const p = player();
   p.watch.onclick();
   p.film.onkeydown({ key: 'Escape' });
@@ -81,26 +86,37 @@ test('explicit Escape still returns focus to replay', () => {
   assert.equal(p.film.hidden, true);
 });
 
-test('credit appears only after completion, beside Replay', () => {
-  for (const slides of [false, true]) {
+test('silent preview keeps focus, Sound starts over once and completion restores the bar', () => {
+  const p = player();
+  p.request.focus();
+  p.window.DOMContentLoaded();
+  assert.equal(p.document.activeElement, p.request);
+  assert.ok(p.video.muted && p.video.loop && p.bar.hidden && !p.sound.hidden);
+  p.video.currentTime = 12;
+  p.sound.onclick();
+  assert.equal(p.video.currentTime, 0);
+  assert.equal(p.video.muted, false);
+  assert.equal(p.video.loop, false);
+  assert.equal(p.sound.hidden, true);
+  p.video.onended();
+  assert.equal(p.bar.hidden, false);
+  assert.equal(p.film.hidden, true);
+  p.watch.onclick();
+  assert.equal(p.video.muted, false);
+  p.close.onclick();
+  assert.equal(p.bar.hidden, false);
+});
+
+test('autoplay denial, reduced motion and non-Welcome routes offer manual playback', async () => {
+  for (const mode of ['blocked', 'reduced', 'other']) {
     const p = player();
-    assert.equal(p.credit.hidden, true);
-    p.watch.onclick();
-    if (slides) p.video.onerror();
-    p.close.onclick();
-    assert.equal(p.credit.hidden, true);
-    p.watch.onclick();
-    if (slides) {
-      p.video.onerror();
-      p.next.onclick();
-      assert.equal(p.credit.hidden, true);
-      p.next.onclick();
-    } else p.video.onended();
-    assert.equal(p.credit.hidden, false);
-    assert.equal(p.watch.textContent, 'Replay');
-    p.watch.onclick();
-    assert.equal(p.credit.hidden, true);
-    p.film.onkeydown({ key: 'Escape' });
-    assert.equal(p.credit.hidden, true);
+    if (mode === 'reduced') p.window.matchMedia = () => ({ matches: true });
+    if (mode === 'other') p.document.body.dataset.view = 'workshop';
+    p.video.play = () => Promise.reject({ name: 'NotAllowedError' });
+    p.window.DOMContentLoaded();
+    await Promise.resolve();
+    assert.equal(p.bar.hidden, false);
+    assert.equal(p.film.hidden, true);
+    if (mode !== 'blocked') assert.equal(p.video.src, undefined);
   }
 });

@@ -1,9 +1,10 @@
-// Keep the original invitation usable until a visitor explicitly asks to play.
+// Only Welcome starts a silent preview. A deliberate play always starts at zero.
 (() => {
+  const bar = document.querySelector('#film-bar');
   const watch = document.querySelector('#watch-film');
-  const credit = document.querySelector('#film-credit');
   const film = document.querySelector('#welcome-film');
   const video = film.querySelector('video');
+  const sound = film.querySelector('#film-sound');
   const toggle = film.querySelector('#film-toggle');
   const back = film.querySelector('#film-back');
   const next = film.querySelector('#film-next');
@@ -34,20 +35,18 @@
     video.load();
   }
 
-  function collapse(focus = true, completed = false) {
+  function collapse(focus = true) {
     if (film.hidden) return;
     film.hidden = true;
     stop();
-    watch.hidden = false;
-    credit.hidden = !completed;
-    watch.textContent = completed ? 'Replay' : 'Watch the intro · 20s';
+    bar.hidden = false;
     if (focus) watch.focus({preventScroll: true});
   }
 
   function slides() {
     if (film.hidden || !still.hidden) return;
     const focus = film.contains(document.activeElement);
-    video.hidden = toggle.hidden = true;
+    video.hidden = sound.hidden = toggle.hidden = true;
     still.hidden = back.hidden = next.hidden = false;
     stop();
     captions.setAttribute('aria-live', 'polite');
@@ -61,31 +60,40 @@
   }
 
   function play() {
-    const current = attempt;
+    const current = ++attempt;
     waitForMedia();
-    video.play().catch(() => {
-      if (current === attempt) slides();
+    video.play().catch(error => {
+      if (current !== attempt) return;
+      // A device may disallow autoplay even for muted video. Offer a manual start.
+      if (video.muted && error.name === 'NotAllowedError') collapse(false);
+      else slides();
     });
   }
 
-  watch.hidden = false;
-  watch.onclick = () => {
-    captions.setAttribute('aria-live', 'off');
-    film.hidden = video.hidden = toggle.hidden = false;
-    credit.hidden = watch.hidden = still.hidden = back.hidden = next.hidden = true;
-    status.textContent = '';
-    show(0);
+  function start(silent) {
+    bar.hidden = still.hidden = back.hidden = next.hidden = true;
+    film.hidden = video.hidden = false;
+    sound.hidden = !silent;
+    toggle.hidden = silent;
     toggle.textContent = 'Pause';
-    toggle.focus({preventScroll: true});
-    video.src = 'app/welcome.mp4';
+    status.textContent = '';
+    captions.setAttribute('aria-live', 'off');
+    show(0);
+    video.loop = video.muted = silent;
+    if (!video.hasAttribute('src')) video.src = 'app/welcome.mp4';
+    else video.currentTime = 0;
     play();
-  };
-  video.onwaiting = waitForMedia;
+    if (!silent) toggle.focus({preventScroll: true});
+  }
+
+  watch.onclick = sound.onclick = () => start(false);
+  video.onwaiting = () => { if (!video.paused) waitForMedia(); };
   video.onplaying = () => {
     clearTimeout(timeout);
     toggle.textContent = 'Pause';
   };
   video.onpause = () => {
+    if (!video.paused) return;
     clearTimeout(timeout);
     toggle.textContent = 'Resume';
   };
@@ -93,7 +101,7 @@
     if (!film.hidden && still.hidden) show(cues.findLastIndex(cue => Number(cue.dataset.at) <= video.currentTime));
   };
   video.onerror = slides;
-  video.onended = () => collapse(film.contains(document.activeElement), true);
+  video.onended = () => collapse(film.contains(document.activeElement));
   toggle.onclick = () => {
     if (video.paused) play();
     else {
@@ -103,9 +111,13 @@
   };
   close.onclick = () => collapse();
   back.onclick = () => show(index - 1);
-  next.onclick = () => index === cues.length - 1 ? collapse(true, true) : show(index + 1);
+  next.onclick = () => index === cues.length - 1 ? collapse() : show(index + 1);
   film.onkeydown = event => { if (event.key === 'Escape') collapse(); };
-  document.querySelector('#request-feature').addEventListener('click', () => collapse(false));
   window.addEventListener('hashchange', () => collapse(false));
   window.addEventListener('pagehide', () => collapse(false));
+  window.addEventListener('DOMContentLoaded', () => {
+    const onWelcome = document.body.dataset.view === 'start' && (!window.location.hash || window.location.hash === '#welcome');
+    if (onWelcome && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) start(true);
+    else bar.hidden = false;
+  });
 })();

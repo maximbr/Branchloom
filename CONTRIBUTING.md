@@ -62,7 +62,7 @@ Private and internal projects keep their access restrictions. A private push is 
 
 ### Leave feedback
 
-1. Choose **Request a feature → Continue with GitHub AI** on Welcome or in an example. Sign in with a GitHub account that has AI access. Only the example name travels to the guide. Your draft starts on the pilot.
+1. On Welcome, open **Why GitHub? → Request a feature**. In an example, open **Branchloom Guide → Suggest a change**. Then choose **Continue with GitHub AI**. Sign in with a GitHub account that has AI access. Only the example name travels to the guide. Your draft starts on the pilot.
 2. Pick what to add, improve or remove. Say who needs it and when. **Ask the guide** sends your words and project context to GitHub AI. Check the wording and choose **Confirm and review commit** when ready. This saves a local draft.
 3. Inspect the history, including removed text, and your credit. **Check GitHub destination** previews the account, repository, visibility and files. GitHub may ask you to grant repository access. You can still stop.
 4. Approve the public commit only if you want to publish that history. Contributors create or reuse their own public fork. The project owner uses a separate branch in the original repository. Copy the commit link for an exact reference. Opening a pull request is optional.

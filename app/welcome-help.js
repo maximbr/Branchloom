@@ -13,7 +13,6 @@
   }
   for (const [hash, sheet] of sheets) {
     const links = [...document.querySelectorAll('a[href="' + hash + '"]')];
-    if (hash === '#welcome/request') links.push($('request-feature'));
     for (const link of links) {
       link.addEventListener('click', event => {
         if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey || event.button !== 0) return;
