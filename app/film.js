@@ -89,3 +89,23 @@
   };
   $('copy-setup').onclick = () => copyText($('setup-prompt').textContent, $('copy-local'));
 })();
+
+(() => {
+  const panel = document.getElementById('fit');
+  const choices = panel.querySelectorAll('button[data-fit]');
+  const output = panel.querySelector('[role=status]');
+  const original = output.textContent;
+  for (const item of choices) {
+    item.setAttribute('aria-pressed', 'false');
+    item.onclick = () => {
+      for (const other of choices) other.setAttribute('aria-pressed', String(other === item));
+      output.textContent = item.dataset.fit;
+    };
+  }
+  document.getElementById('fit-close').onclick = () => {
+    panel.open = false;
+    output.textContent = original;
+    for (const other of choices) other.setAttribute('aria-pressed', 'false');
+    panel.querySelector('summary').focus();
+  };
+})();

@@ -370,3 +370,10 @@ body:has(.start-help[open]) { overflow: hidden; }
 @media (max-width: 370px) {
   .guide-starters .guide-choice { grid-template-columns: 1fr; gap: .1rem; }
 }
+
+#fit { max-width:34rem; margin:1rem auto; text-align:center; color:#173f3c; }
+#fit summary { cursor:pointer; font-size:1.13rem; padding:.6rem; }
+#fit p { margin:.75rem auto; line-height:1.55; max-width:30rem; }
+#fit button { min-height:44px; font:inherit; padding:.55rem .9rem; color:inherit; background:#fffcf5; border:1px solid #80aca4; border-radius:18px; margin:.2rem; cursor:pointer; }
+#fit button[aria-pressed=true] { color:white; background:#185d55; }
+#fit #fit-close { background:transparent; border:none; text-decoration:underline; }

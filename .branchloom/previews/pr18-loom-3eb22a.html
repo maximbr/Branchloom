@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Is Branchloom for me?</title>
+<style>body{font:1rem/1.5 system-ui;background:#fcf8ee;color:#173f3c;text-align:center;padding:1rem}h1{font:2rem Georgia,serif}small{display:block;margin-top:2rem}#fit { max-width:34rem; margin:1rem auto; text-align:center; color:#173f3c; }
+#fit summary { cursor:pointer; font-size:1.13rem; padding:.6rem; }
+#fit p { margin:.75rem auto; line-height:1.55; max-width:30rem; }
+#fit button { min-height:44px; font:inherit; padding:.55rem .9rem; color:inherit; background:#fffcf5; border:1px solid #80aca4; border-radius:18px; margin:.2rem; cursor:pointer; }
+#fit button[aria-pressed=true] { color:white; background:#185d55; }
+#fit #fit-close { background:transparent; border:none; text-decoration:underline; }
+</style>
+<h1>Branchloom</h1>
+<p>Adapt an open-source app or make one of your own.</p>
+<details id="fit">
+  <summary>Is this for me?</summary>
+  <p>What are you starting with?</p>
+  <div>
+    <button type="button" data-fit="Keep what works. Check the license, then try one change in your own copy.">An open-source app</button>
+    <button type="button" data-fit="Start with one task. Describe what you need and how you’ll know your new app works.">A new idea</button>
+    <button type="button" data-fit="A closed app doesn’t give us permission to copy its code. Start fresh with a new idea for the task you care about.">A closed app</button>
+  </div>
+  <p role="status">Choose a starting point. No sign-in needed.</p>
+  <button type="button" id="fit-close">Maybe later</button>
+</details><small>Welcome preview · Open index.html in this branch to try it on the full page.</small>
+<script>(() => {
+  const panel = document.getElementById('fit');
+  const choices = panel.querySelectorAll('button[data-fit]');
+  const output = panel.querySelector('[role=status]');
+  const original = output.textContent;
+  for (const item of choices) {
+    item.setAttribute('aria-pressed', 'false');
+    item.onclick = () => {
+      for (const other of choices) other.setAttribute('aria-pressed', String(other === item));
+      output.textContent = item.dataset.fit;
+    };
+  }
+  document.getElementById('fit-close').onclick = () => {
+    panel.open = false;
+    output.textContent = original;
+    for (const other of choices) other.setAttribute('aria-pressed', 'false');
+    panel.querySelector('summary').focus();
+  };
+})();
+</script></html>
