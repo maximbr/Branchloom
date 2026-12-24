@@ -118,6 +118,86 @@
       "kind": "visit",
       "stage": "define",
       "changes": {}
+    },
+    {
+      "id": "82100c98db54860d0c0bb29668ddcf75",
+      "at": "2026-12-24T15:39:07.590Z",
+      "kind": "edit",
+      "stage": "define",
+      "changes": {
+        "notes": "A short welcome video should play out making itself the example of what Branchloom is. Looming in contributions to work towards open and free software"
+      },
+      "guideQuestion": "What should change for someone?"
+    },
+    {
+      "id": "3316210e075c06cbe234b676ef522c1a",
+      "at": "2026-12-24T15:40:47.013Z",
+      "kind": "edit",
+      "stage": "define",
+      "changes": {
+        "notes": "A short welcome video should play out making itself the example of what Branchloom is. Looming in contributions to work towards open and free software\n\nA slide show of the captions with relevant video frames \nAll video captions should be in HTML form so when browser translation is on it will automatically translate the captions"
+      },
+      "guideQuestion": "What should a visitor see if the video cannot play?",
+      "guideSuggestion": "New expectation: Add a short welcome video to the landing page. It should itself be an example of Branchloom, looming in contributions toward open and free software. It should explain what visitors are experiencing or asked to do, and why. A successful visit would leave someone understanding those things. What should happen if the video cannot play, and what existing page content should be preserved, remain open.",
+      "guidePhrases": "A short welcome video\nmaking itself the example of what Branchloom is"
+    },
+    {
+      "id": "a072b42d73617fa8ccc51feb697b6c54",
+      "at": "2026-12-24T15:44:24.295Z",
+      "kind": "edit",
+      "stage": "define",
+      "changes": {
+        "notes": "A short welcome video should play out making itself the example of what Branchloom is. Looming in contributions to work towards open and free software\n\nA slide show of the captions with relevant video frames \nAll video captions should be in HTML form so when browser translation is on it will automatically translate the captions\n\nDefer explicit design, instruct only for the visual language of the app and start/end frames to fit and match. After one play should collapse down so the regular next actions are prominent, allow Replay and credit the video with this branch idea"
+      },
+      "guideQuestion": "What existing landing-page content should stay?",
+      "guideSuggestion": "New expectation: Add a short welcome video to the landing page. It should show itself as an example of Branchloom, bringing contributions together toward open and free software. It should explain what visitors are experiencing or asked to do, and why. A successful visit means someone watches the video and understands those things. If it cannot play, show a slideshow of its captions with relevant video frames. Keep all video captions in HTML so browser translation can translate them. Which existing landing-page content should stay is still open.",
+      "guidePhrases": "A short welcome video\nAll video captions should be in HTML form"
+    },
+    {
+      "id": "51da46ac5ae46b401793bfc83820cde5",
+      "at": "2026-12-24T15:45:30.593Z",
+      "kind": "edit",
+      "stage": "define",
+      "changes": {
+        "notes": "A short welcome video should play out making itself the example of what Branchloom is. Looming in contributions to work towards open and free software\n\nA slide show of the captions with relevant video frames \nAll video captions should be in HTML form so when browser translation is on it will automatically translate the captions\n\nDefer explicit design, instruct only for the visual language of the app and start/end frames to fit and match. After one play should collapse down so the regular next actions are prominent, allow Replay and credit the video with this branch idea\n\nInstead of the video if there is a playback error. Regular captions should always be prominently displayed over the video."
+      },
+      "guideQuestion": "When should the caption slideshow appear?",
+      "guideSuggestion": "Before: First-time visitors use the landing page without this welcome video. After: A short video explains Branchloom, what visitors are experiencing or asked to do, and why. The video itself shows contributions coming together toward open and free software. After one play, it collapses so regular next actions are prominent. Visitors can replay it, and it credits this branch idea. A slideshow uses captions and relevant video frames; when it appears is still open. Captions are in HTML so browser translation can translate them. Defer explicit design, but match the app’s visual language and its start and end frames.",
+      "guidePhrases": "All video captions should be in HTML form\nDefer explicit design"
+    },
+    {
+      "id": "85ea1a1cb5841e329eb12494f819f3b8",
+      "at": "2026-12-24T15:46:25.638Z",
+      "kind": "review",
+      "stage": "define",
+      "changes": {},
+      "review": {
+        "quote1": "A short welcome video should play out making itself the example of what Branchloom is.",
+        "quote2": "Instead of the video if there is a playback error. Regular captions should always be prominently displayed over the video.",
+        "gap": "",
+        "action": "Review the proposed welcome and playback-error experience.",
+        "proposal": "Before: First-time visitors need to understand Branchloom and what they are asked to do. After: A short landing-page video explains this and why, while showing contributions coming together toward open and free software. For example, a visitor watches it once, then it collapses so regular next actions are prominent. Replay remains available, and the video credits this branch idea. Captions are always prominent over the video and use HTML so browser translation can translate them. If playback fails, show a slideshow of captions and relevant video frames instead. Defer explicit design, but match the app’s visual language and start/end frames. The current landing-page behavior is not confirmed.",
+        "phrases": "All video captions should be in HTML form\nAfter one play should collapse down"
+      }
+    },
+    {
+      "id": "37e910e72d58adb0eb4741fe276f466b",
+      "at": "2026-12-24T15:46:25.638Z",
+      "kind": "complete",
+      "stage": "define",
+      "changes": {},
+      "guide": {
+        "style": "plain",
+        "lens": "people",
+        "observed": false
+      }
+    },
+    {
+      "id": "9e6601bce6ad42e80698cf00f3cd1e8c",
+      "at": "2026-12-24T15:46:25.638Z",
+      "kind": "visit",
+      "stage": "design",
+      "changes": {}
     }
   ],
   "flow": {

@@ -369,3 +369,28 @@ body:has(.start-help[open]) { overflow: hidden; }
 @media (max-width: 370px) {
   .guide-starters .guide-choice { grid-template-columns: 1fr; gap: .1rem; }
 }
+
+/* Let the intro share the illustration's space and keep the invitation nearby. */
+#watch-film {
+  position: absolute; top: 42%; left: 50%; transform: translate(-50%, -50%);
+  background: #fffdf4f5; color: #143f41; border: 1px solid #426f64;
+  box-shadow: 0 3px 15px #173c3829; white-space: nowrap; border-radius: 3rem;
+  min-height: 44px; padding: .6rem 1.1rem; font: 600 .95rem/1.3 var(--body);
+}
+#watch-film:hover { background: white; }
+.welcome-art:has(#welcome-film:not([hidden])) img { display: none; }
+#start #welcome-film:not([hidden]) + #request-feature { position: static; transform: none; }
+.film-frame { position: relative; background: #eee7d6; border-radius: 1rem; overflow: hidden; }
+.film-frame video, #film-still { display: block; width: 100%; aspect-ratio: 910/512; background-size: cover; }
+#film-captions {
+  position: absolute; bottom: 5%; inset-inline: 4%; text-align: center;
+  font: 600 clamp(.98rem, 1.5vw, 1.26rem)/1.45 var(--body); text-wrap: balance;
+  color: white; overflow-wrap: anywhere;
+}
+#film-captions span {
+  background: #102f32ed; padding: .12em .42em; border-radius: .28em;
+  box-decoration-break: clone; -webkit-box-decoration-break: clone;
+}
+.film-controls { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; justify-content: center; margin: .35rem 0; }
+.film-controls button { min-height: 44px; padding: .4rem .7rem; border-radius: 2rem; }
+.film-credit { display: block; margin-top: .4rem; color: var(--muted); font-size: .85rem; }

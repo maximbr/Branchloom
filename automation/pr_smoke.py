@@ -639,6 +639,8 @@ def exercise(browser, width, sites, revision, copilot):
         url = urlsplit(request.url)
         origin = f'{url.scheme}://{url.netloc}'
         if origin in sites:
+            if url.path == '/app/welcome.mp4':
+                return route.fulfill(status=404, body='Missing video')
             if url.path == '/app/woven-tree-header.webp':
                 tree_requests.append(origin)
             if origin == smoke.RECOVERY and route.request.method == 'POST':
@@ -775,7 +777,14 @@ def exercise(browser, width, sites, revision, copilot):
         page.evaluate("""() => Object.defineProperty(navigator, 'clipboard', {
             configurable: true, value: {writeText: async text => {window.copied = text;}}
         })""")
-        expect(page.locator('video')).to_have_count(0)
+        assert not page.locator('#welcome-film video').get_attribute('src')
+        page.locator('#watch-film').click()
+        expect(page.locator('#film-still')).to_be_visible()
+        expect(page.locator('#film-captions span:visible')).to_have_text('Previous visitors asked for a video.')
+        page.locator('#film-next').click()
+        expect(page.locator('#film-captions span:visible')).to_have_text('That’s how Branchloom works.')
+        page.locator('#film-close').click()
+        expect(page.locator('#watch-film')).to_contain_text('Replay')
         expect(page.locator('.welcome-art img')).to_have_attribute('src', 'app/loom-end.webp')
         expect(page.locator('#first-note')).to_contain_text('require GitHub AI access')
         expect(page.locator('#tune-loom')).to_have_attribute('href', smoke.PILOT + '/#idea/branchloom')
