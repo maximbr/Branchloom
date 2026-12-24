@@ -18,7 +18,7 @@
     index = i;
     cues.forEach((cue, n) => { cue.hidden = n !== i; });
     if (still.hidden) return;
-    still.style.backgroundImage = 'url("app/welcome-' + cues[i].dataset.frame + '.webp")';
+    still.style.backgroundImage = 'url("' + cues[i].dataset.src + '")';
     status.textContent = 'Slides · ' + (i + 1) + '/' + cues.length;
     back.disabled = i === 0;
     next.textContent = i === cues.length - 1 ? 'Finish' : 'Next';
