@@ -1,0 +1,130 @@
+{
+  "protocol": "2.0.0",
+  "project": "branchloom",
+  "process": "collaborative-creation@1.0.0",
+  "extensions": [],
+  "id": "feedback-7f84c8d505d6998ab203cf68d483ecd8",
+  "parents": [
+    {
+      "id": "branchloom",
+      "revision": "e82b33d4d93a13a89debb1a5664d26d6e1c5be7c",
+      "repository": "maximbr/Branchloom",
+      "relation": "refines",
+      "title": "Branchloom",
+      "credit": "maximbr/Branchloom contributors",
+      "intent": "Anyone can take a software idea as far as they want, then leave it so others can understand, try, extend or combine it.",
+      "location": "https://github.com/maximbr/Branchloom/tree/e82b33d4d93a13a89debb1a5664d26d6e1c5be7c"
+    }
+  ],
+  "events": [
+    {
+      "id": "208490caf4e24da9555ab3a1a2e9eacf",
+      "at": "2026-12-24T15:28:03.394Z",
+      "kind": "branch",
+      "stage": "imagine",
+      "changes": {
+        "notes": "Got some feedback from friends and family in person, that they find video introductions helpful as a first visitor experience",
+        "source": "https://github.com/maximbr/Branchloom/tree/e82b33d4d93a13a89debb1a5664d26d6e1c5be7c"
+      }
+    },
+    {
+      "id": "c4b57dbd16cf4e106c5af915909cab4c",
+      "at": "2026-12-24T15:28:03.394Z",
+      "kind": "edit",
+      "stage": "imagine",
+      "changes": {
+        "context": "Feature request for Branchloom",
+        "credit": "@maximbr proposed this change",
+        "next": "Review this feedback and agree on one way to try the change."
+      }
+    },
+    {
+      "id": "8ae471eceac5db89a3d39df26314dcdf",
+      "at": "2026-12-24T15:29:04.813Z",
+      "kind": "edit",
+      "stage": "imagine",
+      "changes": {
+        "notes": "Got some feedback from friends and family in person, that they find video introductions helpful as a first visitor experience\n\nSimply if they understood what it is they are experiencing/asked to do and why"
+      },
+      "guideQuestion": "Which visitor experience should the welcome video appear in, and which family or friend scenario prompted this feedback?",
+      "guideSuggestion": "Add a short welcome video to the Branchloom first-visitor experience, presented clearly as a video introduction for new visitors.",
+      "guidePhrases": "video introductions\nfirst visitor experience"
+    },
+    {
+      "id": "74a3e5e5cbbf421717b1220947ee56fa",
+      "at": "2026-12-24T15:29:46.051Z",
+      "kind": "edit",
+      "stage": "imagine",
+      "changes": {
+        "notes": "Got some feedback from friends and family in person, that they find video introductions helpful as a first visitor experience\n\nSimply if they understood what it is they are experiencing/asked to do and why\n\nExplain what they understood about Branchloom"
+      },
+      "guideQuestion": "What were your friends or family seeing or being asked to do when this came up?",
+      "guideSuggestion": "Friends and family said that a video introduction would help first-time visitors understand what they’re experiencing, what they’re being asked to do, and why. A short welcome video could address that, but the exact moment it should explain is still unclear."
+    },
+    {
+      "id": "762a9d462c313a7be62c22419709c031",
+      "at": "2026-12-24T15:30:20.720Z",
+      "kind": "edit",
+      "stage": "imagine",
+      "changes": {
+        "notes": "Got some feedback from friends and family in person, that they find video introductions helpful as a first visitor experience\n\nSimply if they understood what it is they are experiencing/asked to do and why\n\nExplain what they understood about Branchloom\n\nThe landing page"
+      },
+      "guideQuestion": "What page or moment were they reacting to?",
+      "guideSuggestion": "Friends and family I spoke with in person said video introductions help first-time visitors. I’d like to explore an introduction that explains what Branchloom is, what visitors are experiencing or being asked to do, and why. I’m not yet sure what specific moment prompted the feedback.",
+      "guidePhrases": "Explain what they understood about Branchloom"
+    },
+    {
+      "id": "1b023600c025662b21d5908bcf1dbc67",
+      "at": "2026-12-24T15:31:03.775Z",
+      "kind": "edit",
+      "stage": "imagine",
+      "changes": {
+        "notes": "Got some feedback from friends and family in person, that they find video introductions helpful as a first visitor experience\n\nSimply if they understood what it is they are experiencing/asked to do and why\n\nExplain what they understood about Branchloom\n\nThe landing page\n\nYes very good"
+      },
+      "guideQuestion": "Does this capture what they meant?",
+      "guideSuggestion": "Friends and family said video introductions can help first-time visitors. I’d like to explore a short video on the landing page that explains what Branchloom is, what visitors are experiencing or being asked to do, and why.",
+      "guidePhrases": "The landing page"
+    },
+    {
+      "id": "294c092790cdd0bc3cc6a995a67f2104",
+      "at": "2026-12-24T15:31:45.929Z",
+      "kind": "review",
+      "stage": "imagine",
+      "changes": {},
+      "review": {
+        "quote1": "The landing page",
+        "quote2": "Got some feedback from friends and family in person, that they find video introductions helpful as a first visitor experience\n\nSimply if they understood what it is they are experiencing/asked to do and why",
+        "gap": "",
+        "action": "Share this request with the maintainer, or stop here.",
+        "proposal": "Friends and family said video introductions are helpful for first-time visitors. Please consider a short video on the landing page explaining Branchloom, what visitors are experiencing or asked to do, and why.",
+        "phrases": "Explain what they understood about Branchloom\nThe landing page"
+      }
+    },
+    {
+      "id": "b9645eb5e2ba26a031b69a17b6de5329",
+      "at": "2026-12-24T15:31:45.929Z",
+      "kind": "complete",
+      "stage": "imagine",
+      "changes": {},
+      "guide": {
+        "style": "plain",
+        "lens": "people",
+        "observed": false
+      }
+    },
+    {
+      "id": "44286e6e5010ebd8004401c7f11db2d8",
+      "at": "2026-12-24T15:31:45.930Z",
+      "kind": "visit",
+      "stage": "define",
+      "changes": {}
+    }
+  ],
+  "flow": {
+    "kind": "branch",
+    "repo": "maximbr/Branchloom",
+    "revision": "e82b33d4d93a13a89debb1a5664d26d6e1c5be7c",
+    "visibility": "public",
+    "change": "change"
+  }
+}
