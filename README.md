@@ -2,7 +2,11 @@
 
 # Branchloom
 
-**What would you change?** Make an app work your way with AI. Share your version so others can build on it. Visitors asked for a short video, so you can [watch this 10-second introduction](app/branchloom.mp4).
+**What would you change?** Make an app work your way with AI. Share your version so others can build on it.
+
+**[Request a feature](https://www.branchloom.org/#welcome/request)** with a GitHub account. Write one sentence, such as “Let me share my shopping list with my family.” Choose **Review on GitHub**, check the public issue and choose **Create**. You can stop there. The issue links your GitHub name to the request. No code, project setup or AI access required.
+
+To work on it yourself, try either guide.
 
 - [Tune anything](https://pilot.branchloom.org/#idea) to adapt a public open-source app or make your own.
 - [Tune the Loom](https://pilot.branchloom.org/#idea/branchloom) to change any feature of Branchloom itself.
@@ -64,6 +68,8 @@ Review your agent’s changes and test results before approving a push. Return t
 
 Open the [Living Loom](https://pilot.branchloom.org/#living) and enter any public GitHub repository. **Copy Loom link** gives everyone a view of the same project. No account, AI access, special branch name or Branchloom files are needed to see public changes.
 
+**Picking up a request?** Open [Branchloom’s Living Loom](https://pilot.branchloom.org/#living/maximbr/Branchloom) and select **Open issues**. Find the issue number or author and choose **Loom it in**. Review the full issue. **Copy coding task** includes the source and credit for your agent. **Copy credit** gives you the line for a PR. You can also download the handoff as a guest or start a credited draft when signed in. [How to keep credit through integration](CONTRIBUTING.md#pick-up-a-request).
+
 1. **Find a starting point.** Look at the default branch, compare a parallel branch, or open a pull request. **Copy starting point** gives you a GitHub link at the exact commit, the branch name and the shared Loom link. Take them to any editor or coding assistant.
 2. **Keep working anywhere.** Commit and push to a public branch or GitHub fork. Other visitors see the work when the Loom checks GitHub, even before a pull request. Project history includes recent commits, merges and closed requests. Matching branches inherited by a fork are folded away.
 3. **Keep a version.** Choose **Sign in to contribute** to return to this project after sign-in. Choose **Pin to idea** to save a source, revision and available attribution with a local idea. On the website, Looming follows the most recently pinned project while that step is open. Later pushes leave the pin intact. Review the license and contributors before reuse. A pin never confirms a stage or authorizes a write.
@@ -72,7 +78,7 @@ For a separate project, share its own Loom link. The [Branchloom view](https://p
 
 **What updates automatically?** The page checks GitHub at open, on return after a minute away and on reconnect. While visible it checks roughly every 10–27 minutes depending on request volume. **Check now** requests an earlier check. Closing the page stops polling. GitHub holds the history. Local edits, private repositories and unpushed changes stay outside this view.
 
-Large projects show a window of the activity. Each check reads up to 300 branches per inspected repository, 200 open and 100 recent closed requests, six recent default-branch commits and up to 200 listed forks. It inspects branches in the six most recently pushed of those forks, with a total budget of 20 requests. Other listed forks have their own links. When GitHub limits access or only part of the network could be read, check the coverage message and use the direct GitHub links.
+Large projects show a window of the activity. For projects with issues enabled, one page of up to 100 recently updated open items includes both issues and pull requests. Only issues appear in the issues list. The default view shows up to three matching issues. Each check reads up to 300 branches per inspected repository, 200 open and 100 recent closed pull requests, six recent default-branch commits and up to 200 listed forks. It inspects branches in the six most recently pushed of those forks, with a total budget of 20 requests. Other listed forks have their own links. When GitHub limits access or only part of the network could be read, check the coverage message and use the direct GitHub links.
 
 ## Use your own AI offline
 

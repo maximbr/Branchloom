@@ -38,7 +38,7 @@
     <link rel="stylesheet" href="app/watercolor.css" />
     <link rel="prefetch" href="app/woven-tree.webp" as="image" />
     <link rel="preload" href="app/paper.webp" as="image" />
-    <link rel="preload" href="app/loom-start.webp" as="image" />
+    <link rel="preload" href="app/loom-end.webp" as="image" />
     <link rel="prefetch" href="app/weave.webp" as="image" />
     <link rel="prefetch" href="app/shore-loom.webp" as="image" />
     <link rel="prefetch" href="app/shore.webp" as="image" />
@@ -71,7 +71,7 @@
     <script defer src="app/try-here.js"></script>
     <script defer src="app/journey.js"></script>
     <script defer src="app/field-guide.js"></script>
-    <script defer src="app/film.js"></script>
+    <script defer src="app/welcome-help.js"></script>
     <script defer src="app/welcome-status.js"></script>
   </head>
   <body>
@@ -131,29 +131,12 @@
             <p class="intro" id="grove-intro">Make an app work your way with AI. Share your version so others can build on it.</p>
             <div id="recent-apps" hidden></div>
           </div>
-          <div class="film-cover" lang="en" dir="ltr">
-            <div id="film-stage">
-              <video id="film" controls playsinline preload="none" width="1280" height="720"
-                aria-label="How Branchloom works, 10 seconds" poster="app/loom-start.webp" src="app/branchloom.mp4"></video>
-              <img id="last-frame" hidden src="app/loom-end.webp" width="1280" height="720" alt="">
-              <button id="play-film" hidden type="button" aria-controls="film">
-                <span class="film-pill">
-                  <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.9A1 1 0 0 1 6.5 2L18 9.2a1 1 0 0 1 0 1.6L6.5 18a1 1 0 0 1-1.5-.9Z" fill="currentColor"/></svg>
-                  <span id="film-label">Watch the intro</span><time datetime="PT10S">0:10</time>
-                </span>
-              </button>
+          <div class="welcome-art">
+            <div>
+              <img src="app/loom-end.webp" width="1280" height="720" alt="Two people weave threads between open projects on a watercolor shore.">
+              <a id="request-feature" href="https://github.com/maximbr/Branchloom/issues/new?body=Requested%20from%20%5BBranchloom%5D%28https%3A%2F%2Fwww.branchloom.org%2F%29." aria-describedby="request-note">Request a feature</a>
             </div>
-            <div class="film-credit">
-              <span>Visitors asked for this video.</span>
-              <details id="transcript">
-                <summary>Transcript</summary>
-                <p><span data-start="0">Previous visitors asked for a video.</span>
-                  <span data-start="2.55">That’s how Branchloom works.</span>
-                  <span data-start="4.7">See how AI enables you to promote your open projects</span>
-                  <span data-start="7.95">and build on others.</span></p>
-              </details>
-            </div>
-            <p id="film-error" role="status" hidden>Playback is unavailable here. <a href="app/branchloom.mp4">Open the video</a> or read the transcript.</p>
+            <p id="request-note">Public on GitHub · No code or AI needed</p>
           </div>
           <div class="next-step">
             <div class="promises">
@@ -168,7 +151,7 @@
                 <span class="go" aria-hidden="true">→</span>
               </a>
             </div>
-            <p id="first-note">GitHub AI access required. Sign in to start.</p>
+            <p id="first-note">Both Tune options require GitHub AI access.</p>
             <div class="access-options">
               <a id="why-github" href="#welcome/github">Why GitHub?</a>
               <span aria-hidden="true">·</span>
@@ -228,7 +211,7 @@
               <noscript>Enable JavaScript to try these apps or <a href="https://github.com/maximbr/Branchloom">browse the source</a>.</noscript>
             </div>
           </div>
-          <div class="film-example" lang="en" dir="ltr">
+          <div class="garden-example" lang="en" dir="ltr">
             <div>
               <p class="eyebrow">Another example · Garden shifts</p>
               <h2>Which Saturday <br><em>still has room?</em></h2>
@@ -306,7 +289,7 @@
       <section id="living" class="stack" hidden aria-labelledby="living-title">
         <div class="living-intro paper stack">
           <h1 id="living-title">The Living Loom</h1>
-          <p>Follow a public GitHub project and see what people are changing, even before their work is merged. Paste a project link to explore it.</p>
+          <p>Find a request, a working branch or a fix. Choose <strong>Loom it in</strong> on an issue to keep the author’s credit with your change.</p>
           <details class="step-help">
             <summary>Which link should I keep?</summary>
             <p><strong>Copy Loom link</strong> shares this project’s changing public activity. The page checks for updates while open. A missing update may be outside the latest results.</p>
@@ -328,9 +311,10 @@
             <option value="active">Latest &amp; in progress</option>
             <option value="history">Project history</option>
             <option value="forks">Forks</option>
+            <option value="issues">Open issues</option>
             <option value="all">All changes</option>
           </select>
-          <input id="living-query" type="search" placeholder="Find a change, branch or person" aria-label="Filter this view" />
+          <input id="living-query" type="search" placeholder="Find an issue, branch or person" aria-label="Filter this view" />
         </div>
         <div id="living-result" class="stack"></div>
         <div id="living-related" class="stack"></div>
@@ -372,7 +356,7 @@
           <div>
             <p class="eyebrow">About Branchloom</p>
             <h1 id="about-title">One person asks. <em>Another benefits.</em></h1>
-            <p class="lead">Visitors wanted a quicker way to understand Branchloom. Their suggestion became <a class="text-link" href="#welcome">the 10-second introduction on Welcome</a>.</p>
+            <p class="lead">A request can be one sentence. “Let me share my shopping list with my family.” <a class="text-link" href="#welcome/request">Request a feature</a> and your GitHub name stays with the idea.</p>
             <p>What would make an app more useful to you? Start with an open-source project or make your own. A public version gives others a place to try your change, see who helped and build on it later.</p>
             <div class="row welcome-links">
               <a class="button primary" href="https://pilot.branchloom.org/#idea">Tune anything →</a>
@@ -395,7 +379,7 @@
           <p>You can keep your version even if nobody joins. Sharing public work gives others a place to start. They decide whether to use it.</p>
           <details>
             <summary>Who helped with these examples?</summary>
-            <p>Visitors suggested a short introduction. Max Braitmaiere supplied the watercolor video and its narration. We added captions and a transcript. The projects pictured illustrate public work. Their appearance implies no partnership or endorsement. We adapted the recipe, practice cards and garden calendar from <a href="https://github.com/maximbr/Branchloom/blob/3aeda831acb5ad3bc82398004445e11f8efc1ce2/app/examples.js" class="text-link">Branchloom contributors’ work</a>. These examples ship with the site. You can try them without sharing anything.</p>
+            <p>Max Braitmaiere supplied the watercolor artwork. The projects pictured illustrate public work. Their appearance implies no partnership or endorsement. We adapted the recipe, practice cards and garden calendar from <a href="https://github.com/maximbr/Branchloom/blob/3aeda831acb5ad3bc82398004445e11f8efc1ce2/app/examples.js" class="text-link">Branchloom contributors’ work</a>. These examples ship with the site. You can try them without sharing anything.</p>
           </details>
         </section>
         <section class="example-strip" aria-label="Garden Shifts example">
@@ -442,6 +426,7 @@
           <p class="eyebrow">Branchloom workspace</p>
           <h1 id="access-title"><span id="access-start">Sign in with </span><em id="access-end">GitHub.</em></h1>
           <p id="access-next" class="lead">Continue a handoff, contribute to a project or work with the guide.</p>
+          <a id="skip-to-request" class="text-link" href="https://www.branchloom.org/#welcome/request" hidden>Request a feature without AI →</a>
           <a id="skip-guide" class="text-link" href="#welcome" hidden>Not for me right now · Back to Welcome</a>
           <div id="access-details">
             <p>The online Loom Guide requires GitHub AI access. Asking a question uses your allowance. Signing in sends no idea to AI.</p>
@@ -570,7 +555,7 @@
               <a class="text-link" href="#try/garden">Try this calendar with your own filter →</a>
             </div>
             <div id="calendar-learn">
-              <div class="garden" id="film-calendar">
+              <div class="garden" id="garden-calendar">
                 <h3>Garden shifts</h3>
                 <label><input type="checkbox" role="switch" id="saturdays" /> Open Saturdays only</label>
                 <ul id="garden-rows"></ul>
@@ -616,7 +601,7 @@
         <section class="learn-intro">
           <p class="eyebrow">01 &nbsp; / &nbsp; Your turn</p>
           <h2>What would <em>you change?</em></h2>
-          <p>A visitor’s request became the video on Welcome. Use <strong>Tune the Loom</strong> to suggest any change to Branchloom. Use <strong>Tune anything</strong> for another open-source app or a new one. Both open the <a class="text-link" href="#welcome/github">guide with GitHub AI</a>. You can also <a class="text-link" href="#welcome/local">run on your own</a>.</p>
+          <p><a class="text-link" href="#welcome/request">Request a feature</a> with just a GitHub account. Or use <strong>Tune the Loom</strong> to work on Branchloom yourself. Use <strong>Tune anything</strong> for another open-source app or a new one. Both open the <a class="text-link" href="#welcome/github">guide with GitHub AI</a>. You can also <a class="text-link" href="#welcome/local">run on your own</a>.</p>
           <p><a class="text-link" href="#try/improve">Change Branchloom to make the text larger</a> or <a class="text-link" href="#try/create">make a shopping list for your table</a>. Change the servings and watch the amounts update. Download the app to use it again.</p>
           <p>Choose <strong>Keep on this device</strong> to save your edits in this browser. Anyone using this browser can open them.</p>
           <p data-min="1">You can <a id="learn-browse" class="text-link" href="https://pilot.branchloom.org/#living">browse public projects</a> without signing in. The online guide needs a GitHub account with AI access. Talking to the guide never publishes a change.</p>
@@ -1216,10 +1201,24 @@
       <button class="link" id="offline-options" hidden>AI settings</button><span id="version"></span>
     </footer>
     <input type="file" id="file" accept=".json,application/json" hidden />
+    <dialog class="start-help" id="request-help" aria-labelledby="request-title">
+      <form method="dialog"><button aria-label="Close">×</button></form>
+      <h2 id="request-title">Request a feature</h2>
+      <form id="request-form" action="https://github.com/maximbr/Branchloom/issues/new" method="get" target="_blank" rel="noopener noreferrer">
+        <label for="request-text" id="request-label">What would you add to Branchloom?</label>
+        <textarea name="title" id="request-text" dir="auto" autofocus required maxlength="120" rows="3"
+          aria-describedby="request-privacy" placeholder="Let me see what’s new since my last visit."></textarea>
+        <input type="hidden" name="body" id="request-source">
+        <p id="request-privacy">Leave out private details. Your sentence goes in the link. On GitHub, review the issue and choose Create to post it publicly.</p>
+        <button type="submit" class="primary" id="request-review">Review on GitHub →</button>
+        <p id="request-credit">Your GitHub name stays with the request in the Living Loom.</p>
+      </form>
+    </dialog>
     <dialog class="start-help" id="github-help" aria-labelledby="github-title" aria-describedby="github-intro">
       <form method="dialog"><button aria-label="Close" autofocus>×</button></form>
       <h2 id="github-title">Why GitHub?</h2>
       <p id="github-intro">Keep your version, show what changed and give others a link to the code.</p>
+      <p>Just want to suggest a change? <a href="#welcome/request">Request a feature</a> with a GitHub account. No AI access needed.</p>
       <h3>Public projects are free</h3>
       <p><a href="https://docs.github.com/en/get-started/learning-about-github/githubs-plans" target="_blank" rel="noopener noreferrer">GitHub Free</a> hosts public projects and their history. You can build on open-source code under its license and keep the original credits. If an app is closed, start your own from the idea.</p>
       <h3>AI has a separate allowance</h3>

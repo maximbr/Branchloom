@@ -72,14 +72,12 @@ class SmokeTests(unittest.TestCase):
                          '/app/welcome-status.js', '/app/try-here.js',
                          '/app/journey.js',
                          '/app/paper.webp',
-                         '/app/loom-start.webp',
                          '/app/loom-end.webp',
                          '/app/tree-of-work.webp',
                          '/app/weave.webp',
                          '/app/shore-loom.webp',
                          '/app/watercolor.css',
-                         '/app/film.js',
-                         '/app/branchloom.mp4'):
+                         '/app/welcome-help.js'):
                 status, headers, data = get(self.site, path)
                 self.assertEqual(status, 200)
                 self.responses[smoke.PILOT + path] = data.replace(SITE.encode(), smoke.PILOT.encode()), headers
@@ -90,12 +88,11 @@ class SmokeTests(unittest.TestCase):
             headers = {'Content-Type': 'image/jpeg'} if path.endswith('.jpg') else {}
             self.responses[smoke.PAGES + '/' + path] = self.read(path), headers
 
-    def test_film_delivered_as_video_within_the_release_read_limit(self):
-        movie, headers = self.responses[smoke.PILOT + '/app/branchloom.mp4']
-        self.assertEqual(headers['Content-Type'], 'video/mp4')
-        self.assertEqual(movie[4:8], b'ftyp')
-        self.assertLessEqual(len(movie), smoke.MOVIE_LIMIT)
-        self.assertLess(movie.index(b'moov'), movie.index(b'mdat'))
+    def test_welcome_uses_static_art(self):
+        html = self.read('index.html')
+        self.assertIn(b'app/loom-end.webp', html)
+        self.assertNotIn(b'<video', html)
+        self.assertNotIn(b'.mp4', self.read('app/assets.json'))
 
     def run_check(self):
         smoke.check(SHA, self.read, lambda url, rev: self.responses[url])

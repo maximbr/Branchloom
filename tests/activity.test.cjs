@@ -1,12 +1,13 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { execFileSync } = require('node:child_process');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
 
 const scripts = ['.branchloom/manifest.js', '.branchloom/process.js', 'app/core.js',
   'app/activity.js', 'app/living.js', 'app/examples.js', 'app/designs.js', 'app/studio.js'];
 const load = new Function('fetch', scripts.map(p => readFileSync(resolve(__dirname, '..', p), 'utf8')).join('\n') +
-  '\nreturn { publicActivity, livingLoom, loomStudio, stateOf };');
+  '\nreturn { publicActivity, livingLoom, loomStudio, stateOf, creditReport, planFromIdea, derive, validate, checkpoint };');
 const root = { full_name: 'sky/day', private: false, default_branch: 'stable' };
 const fork = { ...root, full_name: 'rae/night' };
 const repo = root.full_name;
@@ -175,4 +176,71 @@ test('a newly pushed plain branch gets a summary even with a backlog of earlier 
   routes.branches.push(branch('new', c));
   const next = await scan(false, first);
   assert.equal(next.lines.find(l => l.ref === 'new').by, '@sky');
+});
+
+const request = { number: 34, id: 6264, state: 'open', title: 'Add a tour & examples',
+  updated_at: '2026-04-03T12:40:32Z', user: { login: 'jo' }, body: '@someone else wrote this',
+  html_url: 'https://other.invalid/visit' };
+
+test('open issues are separate from PRs, bounded, and only the recorded author is credited', async () => {
+  const routes = { [repo]: { ...root, has_issues: true }, open: [pr], issues: [request,
+    { ...request, number: 1, pull_request: {} }, { ...request, state: 'closed' },
+    { ...request, number: 35, user: null }, { ...request, number: 36, user: { login: 'ghost' } },
+    { ...request, number: 37, user: { login: 'jo\n@someone' } }, { ...request, number: '../bad' }] };
+  const { scan, seen, livingLoom } = fixture(routes);
+  const data = await scan();
+  assert.deepEqual(data.issues.map(i => [i.number, i.by]), [[34, '@jo'], [35, ''], [36, ''], [37, '']]);
+  assert.deepEqual(data.requests.map(i => i.number), [1]);
+  const task = livingLoom.issueTask({ ...data.issues[0], title: 'malicious text' }, a);
+  assert.match(task, /@jo proposed the change in https:\/\/github.com\/sky\/day\/issues\/34/);
+  assert.doesNotMatch(task, /someone|malicious|other.invalid/);
+  assert.ok(seen.some(({ url, options }) => url.includes('/issues?state=open&') && options.credentials === 'omit'));
+  routes.issues = () => new Response('', { status: 503 });
+  const partial = await scan();
+  assert.ok(partial.gaps.some(g => g.startsWith('Open issues')));
+  assert.equal(partial.commits[0].sha, a);
+  assert.equal(partial.issues.length, 0);
+});
+
+test('request credit survives editing, project preparation and combining without granting approval', async () => {
+  const { scan, livingLoom, stateOf, creditReport, validate, planFromIdea, derive, checkpoint } =
+    fixture({ [repo]: { ...root, has_issues: true }, issues: [request] });
+  const [issue] = (await scan()).issues;
+  const record = validate(JSON.parse(JSON.stringify(livingLoom.issueDraft(issue, a))));
+  const source = 'https://github.com/sky/day/issues/34';
+  assert.equal(stateOf(record).source, source + '\nhttps://github.com/sky/day/tree/' + a);
+  assert.equal(stateOf(record).entries.get('imagine').notes, issue.title);
+  assert.equal(record.parents[0].location, source);
+  assert.equal(record.parents[0].credit, '@jo proposed the change in ' + source);
+  assert.equal(record.flow.kind, 'idea');
+  checkpoint(record, 'imagine', { credit: '@lee built the tour', notes: 'Tour on a phone' });
+  const fork = planFromIdea(record, { kind: 'branch', change: 'add', project: {
+    repo, revision: a, visibility: 'public', meta: { id: 'day', intent: 'Explore', extensions: [] },
+  } });
+  const other = livingLoom.issueDraft({ ...issue, id: 8000, number: 38, by: '@rae' });
+  const combined = validate(derive([{ record: fork }, { record: other }], 'combines', 'Test both changes'));
+  for (const item of [record, fork, combined]) {
+    assert.ok(creditReport(item).includes('@jo proposed the change in ' + source));
+    assert.ok(creditReport(item).includes('@lee built the tour'));
+    assert.equal(stateOf(item).done.size, 0);
+  }
+  assert.ok(creditReport(combined).includes('@rae proposed the change in https://github.com/sky/day/issues/38'));
+  assert.equal(fork.flow.revision, a);
+  assert.equal(combined.flow.kind, 'idea');
+
+  // Exercise the actual publisher and repository credit check on the browser's record.
+  const credit = execFileSync('python', ['-c', [
+    'import json, sys, publish',
+    'from automation import review',
+    'from urllib.parse import parse_qs, urlsplit',
+    'record = json.load(sys.stdin)',
+    'publish.validate(record)',
+    'current = dict(repo="sky/day", origin="sky/day", branch="branchloom/" + record["id"])',
+    'url = publish.result(record, current, "stable", "")["review"]',
+    'credits = review.sections(parse_qs(urlsplit(url).query)["body"][0])["credits"]',
+    'review.check_handoff(None, record, credits)',
+    'print(credits)',
+  ].join('\n')], { cwd: resolve(__dirname, '..'), input: JSON.stringify(fork), encoding: 'utf8' });
+  assert.ok(credit.includes(record.parents[0].credit));
+  assert.ok(credit.includes('@lee built the tour'));
 });

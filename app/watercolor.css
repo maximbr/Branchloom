@@ -25,11 +25,11 @@ button.primary, a.button.primary { border-radius: 999px; }
 #start #grove {
   display: grid; align-items: center; padding: clamp(2rem,4vw,4.3rem) 0 0;
   grid-template-columns: 42% 54%; column-gap: 4%;
-  grid-template-areas: "copy film" "next film" "thread thread" "demo demo" "sample sample";
+  grid-template-areas: "copy art" "next art" "thread thread" "demo demo" "sample sample";
   grid-template-rows: auto auto auto auto auto;
 }
 #start #grove-title { font: 400 clamp(3.45rem,6.25vw,5.25rem)/.96 var(--serif); letter-spacing: -.055em; margin: 0 0 1.05rem; text-wrap: balance; }
-#start #grove-title em, #start .film-example h2 em, #story h1 em, #learn h2 em, #about .hero h1 em { font-style: italic; color: var(--pine); }
+#start #grove-title em, #start .garden-example h2 em, #story h1 em, #learn h2 em, #about .hero h1 em { font-style: italic; color: var(--pine); }
 #start #grove[lang=he] h1 { font: 550 clamp(2.6rem,5vw,4.8rem)/1.06 var(--body); }
 #start #grove-intro { font-size: clamp(1.04rem,1.44vw,1.23rem); line-height: 1.53; max-width: 39ch; text-wrap: pretty; }
 #start #grove.large :is(#grove-intro, .promises a) { font-size: 1.4rem; }
@@ -50,7 +50,7 @@ button.primary, a.button.primary { border-radius: 999px; }
 .promises a:first-child svg { color: #fce4ae; }
 .promises a + a svg { color: var(--clay); }
 .access-options, .sample-links { display: flex; align-items: center; flex-wrap: wrap; gap: 0 .82rem; }
-.access-options a, .sample-links a, .start-help a, #film-error a {
+.access-options a, .sample-links a, .start-help a {
   font-weight: 620; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .24em;
   color: var(--pine); display: inline-block;
 }
@@ -65,64 +65,55 @@ button.primary, a.button.primary { border-radius: 999px; }
 #start #first-note { font-size: .91rem; color: var(--muted); }
 #recent-apps:not([hidden]) { border-inline-start: 2px solid var(--gold); padding-inline-start: 1rem; }
 #recent-apps a { width: fit-content; }
-.film-cover { grid-area: film; width: 100%; align-self: center; }
-#film-stage { position: relative; width: 100%; aspect-ratio: 16/9; }
-#film, #last-frame, #play-film { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
-#film { object-fit: contain; border-radius: 6px; box-shadow: 0 12px 22px #3c392618,0 2px 4px #3c39261a; }
-#film::cue { font-family: var(--body); background: #0b302fea; color: #fff; }
-#film-stage.finished #film { visibility: hidden; }
-#last-frame {
-  mix-blend-mode: multiply;
+.welcome-art { grid-area: art; width: 100%; align-self: center; text-align: center; }
+.welcome-art > div { position: relative; }
+.welcome-art img {
+  display: block; width: 100%; height: auto; mix-blend-mode: multiply;
   mask-image: linear-gradient(to right,transparent,#000 4% 94%,transparent),linear-gradient(transparent,#000 8% 87%,transparent);
   mask-composite: intersect;
 }
-#play-film { padding: 0; background: transparent; border: 0; border-radius: 6px; cursor: pointer; box-shadow: none; }
-.film-pill {
-  position: absolute; bottom: 13%; left: 50%; transform: translateX(-50%);
-  display: inline-flex; align-items: center; gap: .66rem; white-space: nowrap;
-  padding: .8rem 1.15rem; color: #fff; background: #143f41f7; border-radius: 60px;
-  box-shadow: 0 2px 16px #1d444326; font: 600 .98rem/1.32 var(--body); min-height: 46px;
+#start #request-feature {
+  position: absolute; bottom: 2%; left: 50%; transform: translateX(-50%); white-space: nowrap;
+  display: inline-flex; align-items: center; min-height: 46px; padding: .75rem 1.35rem;
+  color: #fff; background: #143f41; border-radius: 60px; box-shadow: 0 2px 16px #1d444326;
+  font: 600 .98rem/1.32 var(--body);
 }
-.film-pill svg { color: #ffe1a5; }
-.film-pill time { color: #ffe5af; font-variant-numeric: tabular-nums; font-size: .9em; padding-left: .68rem; border-left: 1px solid #fff6; }
-#play-film:hover .film-pill { background: var(--pine); }
-.finished .film-pill { bottom: 2%; }
-.finished time { display: none; }
-#start .film-credit {
-  display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1rem; align-items: baseline;
-  font: italic 1.13rem/1.4 var(--serif); color: #44625f; margin-top: .7rem; text-align: center;
-}
-#transcript { border: 0; margin: 0; padding: 0; font: 500 .875rem/1.48 var(--body); background: none; box-shadow: none; }
-#transcript summary { padding: .52rem .08rem; min-height: 0; font: inherit; color: var(--pine); cursor: pointer; }
-#transcript[open] { flex-basis: 100%; }
-#transcript p { text-wrap: pretty; max-width: 57ch; margin: 0 auto; }
-#start #film-error { font-size: .9rem; text-align: center; }
+#start #request-feature:hover { background: var(--pine); }
+#start #request-note { font: italic 1.13rem/1.4 var(--serif); color: #44625f; margin: .7rem 0 0; }
+#modal { overflow-wrap: anywhere; }
+#modal pre { white-space: pre-wrap; }
+#request-form { clear: both; padding-top: .3rem; }
+#request-form label { margin-top: .5rem; }
+#request-form textarea { font: 400 1rem/1.45 var(--body); }
+#request-form #request-credit { font-size: .875rem; }
+#request-form p { margin: .6rem 0; }
+#request-form button { margin-top: .35rem; }
 .crossing { position: relative; grid-area: thread; height: clamp(40px,5vw,68px); margin-block: 1.6rem 2rem; display: grid; place-items: center; }
 .crossing svg { display: block; width: 100%; height: 100%; mask-image: linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent); }
 .crossing i { position: absolute; top: 45%; width: 13px; height: 13px; background: var(--gold); border: 2px solid var(--paper); transform: rotate(45deg); }
-#start .grove :is(.film-example,#first-change), #story > .example {
+#start .grove :is(.garden-example,#first-change), #story > .example {
   display: grid; grid-template-columns: minmax(0, .95fr) minmax(0,1.05fr);
   gap: clamp(2rem,6vw,5rem); align-items: center;
 }
-#start .film-example { grid-area: sample; margin-top: 3rem; border-top: 1px solid var(--rule); padding-top: 3rem; }
+#start .garden-example { grid-area: sample; margin-top: 3rem; border-top: 1px solid var(--rule); padding-top: 3rem; }
 #start #first-change { grid-area: demo; }
 #start .grove .eyebrow, .eyebrow, #workshop .eyebrow { color: var(--clay); font: 700 .76rem/1.4 var(--body); letter-spacing: .125em; text-transform: uppercase; }
-#start .grove :is(.gallery-copy,.film-example) h2, #start .next-idea h2 {
+#start .grove :is(.gallery-copy,.garden-example) h2, #start .next-idea h2 {
   margin-block: .7rem .9rem; font: 400 clamp(2rem,3.7vw,3.45rem)/1.05 var(--serif); letter-spacing: -.043em; text-wrap: balance;
 }
-#start .grove :is(.gallery-copy,.film-example) > div:first-child > p:not(.eyebrow), #start .gallery-copy > p:not(.eyebrow), .next-idea p {
+#start .grove :is(.gallery-copy,.garden-example) > div:first-child > p:not(.eyebrow), #start .gallery-copy > p:not(.eyebrow), .next-idea p {
   max-width: 39ch; line-height: 1.55; font-size: 1.075rem; color: var(--muted);
 }
-.film-example > div:first-child a, .next-idea a {
+.garden-example > div:first-child a, .next-idea a {
   display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; color: var(--pine); font-size: 1rem;
 }
-#first-change .shelf, #film-calendar, #workshop .panel, #workshop .paper, .paper, #modal {
+#first-change .shelf, #garden-calendar, #workshop .panel, #workshop .paper, .paper, #modal {
   background: #fffef9; border: 1px solid #d5dcd0; box-shadow: 0 9px 24px #1d3d3310; border-radius: 18px;
 }
-#film-calendar { position: relative; padding: clamp(1.2rem,2.35vw,2rem); overflow: hidden; }
-#film-calendar::before { content: ""; position: absolute; inset: 0 0 auto; height: 5px; background: linear-gradient(90deg,#6aafa1,#12635f 37%,#aeccac 65%,#c49b53 96%); }
-#film-calendar h3 { font: 400 1.76rem/1.1 var(--serif); letter-spacing: -.036em; margin: 0 0 .5rem; }
-#film-calendar label { gap: .75rem; margin: 0 0 .5rem; color: var(--pine); font-weight: 650; }
+#garden-calendar { position: relative; padding: clamp(1.2rem,2.35vw,2rem); overflow: hidden; }
+#garden-calendar::before { content: ""; position: absolute; inset: 0 0 auto; height: 5px; background: linear-gradient(90deg,#6aafa1,#12635f 37%,#aeccac 65%,#c49b53 96%); }
+#garden-calendar h3 { font: 400 1.76rem/1.1 var(--serif); letter-spacing: -.036em; margin: 0 0 .5rem; }
+#garden-calendar label { gap: .75rem; margin: 0 0 .5rem; color: var(--pine); font-weight: 650; }
 #saturdays {
   appearance: none; width: 46px; height: 26px; flex: none; padding: 3px; border: none; border-radius: 20px;
   background: #657b79; margin: 0; cursor: pointer;
@@ -130,16 +121,16 @@ button.primary, a.button.primary { border-radius: 999px; }
 #saturdays::after { content: ""; display: block; width: 20px; height: 20px; border-radius: 50%; background: #fffefa; }
 #saturdays:checked { background: var(--pine); }
 #saturdays:checked::after { transform: translateX(20px); }
-#film-calendar ul { min-height: auto; }
+#garden-calendar ul { min-height: auto; }
 #calendar-home { align-self: start; min-height: 17.5rem; }
-#film-calendar li { border-color: #d7e0d7; font-weight: 600; color: var(--muted); }
-#film-calendar li span { color: var(--ink); }
-#film-calendar li.full { color: var(--clay); }
-#film-calendar:has(:checked) li.available { color: var(--pine); background: var(--wash); padding-inline: .65rem; border: 0; border-radius: 7px; }
-#film-calendar #test-outcome:not(:empty) { font-size: .95rem; padding-top: .68rem; color: var(--pine); line-height: 1.35; }
-#film-calendar #replay, #film-calendar a { font-size: .92rem; min-height: 44px; }
-#film-calendar #replay { display: flex; }
-#calendar-home #film-calendar :is(#replay, .text-link) { display: none; }
+#garden-calendar li { border-color: #d7e0d7; font-weight: 600; color: var(--muted); }
+#garden-calendar li span { color: var(--ink); }
+#garden-calendar li.full { color: var(--clay); }
+#garden-calendar:has(:checked) li.available { color: var(--pine); background: var(--wash); padding-inline: .65rem; border: 0; border-radius: 7px; }
+#garden-calendar #test-outcome:not(:empty) { font-size: .95rem; padding-top: .68rem; color: var(--pine); line-height: 1.35; }
+#garden-calendar #replay, #garden-calendar a { font-size: .92rem; min-height: 44px; }
+#garden-calendar #replay { display: flex; }
+#calendar-home #garden-calendar :is(#replay, .text-link) { display: none; }
 #start .welcome-content { max-width: none; padding: 0; }
 .next-idea { display: flex; align-items: center; gap: 7%; justify-content: center; padding: 2.1rem 0 1rem; }
 .next-idea img { width: 23%; height: auto; mask-image: radial-gradient(ellipse 59% 55% at 50% 55%,black 54%,transparent 94%); }
@@ -153,8 +144,8 @@ button.primary, a.button.primary { border-radius: 999px; }
 }
 .start-help::backdrop { background: #0d3234a6; }
 body:has(.start-help[open]) { overflow: hidden; }
-.start-help form { float: right; position: sticky; top: 0; margin: 0 0 0 .6rem; }
-.start-help form button { font: 1.55rem/1 var(--body); width: 44px; height: 44px; border: 1px solid var(--rule); border-radius: 50%; padding: 0; background: #fffdf8; }
+.start-help form[method=dialog] { float: inline-end; position: sticky; top: 0; margin: 0; margin-inline-start: .6rem; }
+.start-help form[method=dialog] button { font: 1.55rem/1 var(--body); width: 44px; height: 44px; border: 1px solid var(--rule); border-radius: 50%; padding: 0; background: #fffdf8; }
 .start-help h2 { font-size: clamp(1.65rem,6vw,2.45rem); margin: 0 0 .65rem; }
 .start-help h3 { margin: 1.15rem 0 .4rem; font-size: 1.12rem; }
 .start-help p { color: var(--muted); line-height: 1.58; font-size: .975rem; margin: .55rem 0; }
@@ -273,35 +264,34 @@ body:has(.start-help[open]) { overflow: hidden; }
   header .brand { font-size: 1.62rem; }
   header nav, body[data-view=start] header nav { justify-content: center; gap: .6rem; }
   header nav a, .my-ideas { font-size: .88rem; }
-  #start #grove { grid-template-columns: 1fr; grid-template-areas: "copy" "film" "next" "thread" "demo" "sample"; grid-template-rows: auto; max-width: 555px; margin: auto; padding-top: 1.28rem; }
+  #start #grove { grid-template-columns: 1fr; grid-template-areas: "copy" "art" "next" "thread" "demo" "sample"; grid-template-rows: auto; max-width: 555px; margin: auto; padding-top: 1.28rem; }
   #start #grove-title { font-size: clamp(2.7rem, 11.2vw, 4rem); margin: 0 0 .7rem; }
   #start #grove-title br { display: none; }
   #start #grove-title { margin-inline: auto; }
   #start #grove-intro { font-size: 1rem; max-width: 41ch; margin: auto; text-wrap: balance; }
   #start .grove-copy, .next-step { text-align: center; }
   .access-options { justify-content: center; }
-  .film-cover { margin: 1.15rem 0 0; width: 100%; justify-self: center; }
-  .film-pill { font-size: .89rem; min-height: 44px; bottom: 12%; padding: .5rem .92rem; }
-  #start .film-credit { font-size: 1rem; margin: .35rem 0 0; gap: 0 .8rem; }
-  #transcript { font-size: .84rem; }
+  .welcome-art { margin: 1.15rem 0 0; width: 100%; justify-self: center; }
+  #start #request-feature { font-size: .92rem; min-height: 44px; padding: .55rem 1.1rem; }
+  #start #request-note { font-size: 1rem; margin: .35rem 0 0; }
   #start .promises { gap: .65rem; margin: .6rem 0 .9rem; }
   #start .promises a { min-height: 48px; padding: .81rem .92rem; font-size: .96rem; gap: .8rem; }
   #start #first-note { font-size: .9rem; }
   #reset-reading { justify-content: center; }
-  #start .grove:has(#recent-apps:not([hidden])) .film-cover { grid-row: 3; }
+  #start .grove:has(#recent-apps:not([hidden])) .welcome-art { grid-row: 3; }
   #start .grove:has(#recent-apps:not([hidden])) .next-step { grid-row: 2; }
   #start #grove.large .promises a { width: 100%; }
   #recent-apps:not([hidden]) { border: none; margin: .6rem auto; }
   #recent-apps a { margin: auto; }
-  #start .grove :is(.film-example,#first-change), #story > .example, #about .hero { grid-template-columns: 1fr; gap: 1.1rem; }
-  #start .film-example { margin-top: 2rem; padding-top: 2rem; }
+  #start .grove :is(.garden-example,#first-change), #story > .example, #about .hero { grid-template-columns: 1fr; gap: 1.1rem; }
+  #start .garden-example { margin-top: 2rem; padding-top: 2rem; }
   .crossing { margin-block: 1.2rem 1.05rem; height: 28px; }
-  #start .film-example h2 br { display: none; }
-  #start .grove :is(.gallery-copy,.film-example) h2, #start .next-idea h2 { font-size: 2.06rem; margin: .4rem 0 .65rem; }
-  #start .grove :is(.gallery-copy,.film-example) > div:first-child > p:not(.eyebrow), #start .gallery-copy > p:not(.eyebrow), .next-idea p { font-size: 1rem; }
-  #start .film-example > div:first-child { display: contents; }
-  #start .grove .film-example h2 { margin: -.55rem 0; }
-  #start .film-example a { grid-row: 5; }
+  #start .garden-example h2 br { display: none; }
+  #start .grove :is(.gallery-copy,.garden-example) h2, #start .next-idea h2 { font-size: 2.06rem; margin: .4rem 0 .65rem; }
+  #start .grove :is(.gallery-copy,.garden-example) > div:first-child > p:not(.eyebrow), #start .gallery-copy > p:not(.eyebrow), .next-idea p { font-size: 1rem; }
+  #start .garden-example > div:first-child { display: contents; }
+  #start .grove .garden-example h2 { margin: -.55rem 0; }
+  #start .garden-example a { grid-row: 5; }
   #calendar-home { min-height: 16rem; }
   .next-idea { padding: 1.5rem 0 0; align-items: start; gap: .75rem; }
   .next-idea img { width: 25%; }
@@ -325,14 +315,14 @@ body:has(.start-help[open]) { overflow: hidden; }
   #start #grove-title br { display: inline; }
   #start #grove-title { font-size: clamp(2.65rem,11.9vw,3.7rem); }
   header nav { justify-content: space-between; gap: 0; }
-  #film-calendar h3 { font-size: 1.48rem; }
-  #film-calendar label { font-size: 1rem; }
-  #film-calendar li { font-size: .9rem; }
+  #garden-calendar h3 { font-size: 1.48rem; }
+  #garden-calendar label { font-size: 1rem; }
+  #garden-calendar li { font-size: .9rem; }
 }
 @media (max-width: 374px) {
   #start .promises a { grid-template-columns: 22px 1fr auto; gap: .6rem; padding: .74rem; }
   #start .promises a svg { width: 22px; }
-  #start .film-credit { font-size: .94rem; gap: 0 .6rem; }
+  #start #request-note { font-size: .94rem; }
   #start #first-note { font-size: .82rem; }
   #start .grove.large .promises a { padding-inline: .55rem; }
   #start #grove.large .promises a { grid-template-columns: 1fr auto; }
@@ -341,14 +331,14 @@ body:has(.start-help[open]) { overflow: hidden; }
   #toolbar label { font-size: .81rem; }
   #start .promises a svg { display: block; }
   header nav a, .my-ideas { font-size: .81rem; padding-inline: .25rem; }
-  #film-calendar { padding: 1rem; }
+  #garden-calendar { padding: 1rem; }
 }
 @media (forced-colors: active) {
   #saturdays { appearance: auto; }
   #saturdays::after { display: none; }
 }
 @media (scripting: none) {
-  .access-options, .sample-links, #start .film-example > div:first-child a, #start .film-example p:not(.eyebrow) { display: none; }
+  .access-options, .sample-links, #start .garden-example > div:first-child a, #start .garden-example p:not(.eyebrow) { display: none; }
   #calendar-home { min-height: auto; }
 }
 

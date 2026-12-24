@@ -190,7 +190,9 @@ const journeyUI = (() => {
     const translated = {
       'grove-kicker': 'נסו כאן ב־Branchloom',
       'grove-title': 'מה הייתם משנים?',
-      'first-note': 'נדרשת כניסה לחשבון עם גישה ל־GitHub AI.',
+      'first-note': 'לשתי האפשרויות נדרשת גישה ל־GitHub AI.',
+      'request-feature': 'בקשת תכונה חדשה',
+      'request-note': 'בקשה פומבית ב־GitHub · בלי קוד או AI',
       'anything-title': 'התאימו יישום לצרכים שלכם',
       'anything-hint': 'שפרו יישום קוד פתוח שאתם אוהבים או צרו יישום משלכם.',
       'loom-title': 'שפרו את Branchloom',
@@ -283,7 +285,7 @@ const journeyUI = (() => {
             'lead',
           ),
           hint('This preference changes the Welcome introduction only. The rest of the site stays in English.'),
-          box('row buttons', build),
+          box('row buttons', build, requestButton('improve')),
           anchor('I want to change something else →', makeURL('other'), 'text-link'),
           discover(
             'What if my app is closed source?',
@@ -365,7 +367,7 @@ const journeyUI = (() => {
       };
       render();
     }
-    tools.append(anchor('Use my coding agent →', makeURL(key)));
+    tools.append(anchor('Use my coding agent →', makeURL(key)), requestButton(key));
     const intro =
       key === 'create'
         ? 'Edit a recipe and change the servings. Download your shopping list as an app you can use offline or pass on with its source.'
@@ -777,6 +779,55 @@ const journeyUI = (() => {
     ['garden', ['Garden shifts', 'Compare the two filters and see what happens when every shift is full.']],
   ]);
 
+  // A request needs only an issue title. Keep drafts in memory per example.
+  // Never serialize an example, account, location or guide conversation into the URL.
+  const requests = new Map();
+  const examples = new Map([
+    ['improve', 'Let me adjust line spacing as well as text size.'],
+    ['create', 'Let me share the shopping list with my family.'],
+    ['cards', 'Let me hear each word before I see the answer.'],
+    ['garden', 'Show the next shift that still has two places.'],
+  ]);
+  function prepareRequest(key = '') {
+    const example = help.get(key)?.[0];
+    const he = !example && $('grove').lang === 'he';
+    const dialog = $('request-help');
+    const field = $('request-text');
+    const url = 'https://www.branchloom.org/' + (example ? '#try/' + key : '#welcome');
+    const area = example ? 'Branchloom · ' + example : 'Branchloom';
+    dialog.dir = he ? 'rtl' : 'ltr';
+    dialog.lang = he ? 'he' : 'en';
+    $('request-title').textContent = he ? 'בקשת תכונה חדשה' : 'Request a feature';
+    dialog.querySelector('[aria-label]').setAttribute('aria-label', he ? 'סגירה' : 'Close');
+    $('request-label').textContent = he ? 'מה הייתם מוסיפים ל־Branchloom?' :
+      'What would you add to ' + (example || 'Branchloom') + '?';
+    field.value = requests.get(key) || '';
+    field.placeholder = he ? 'הייתי רוצה לראות מה התחדש מאז הביקור האחרון.' :
+      examples.get(key) || 'Let me see what’s new since my last visit.';
+    $('request-privacy').textContent = he ?
+      'הבקשה תופיע בקישור ל־GitHub. אל תכללו מידע פרטי. היכנסו לחשבון ובדקו את הנוסח. לחיצה על Create תפרסם את הבקשה בשמכם.' :
+      'Leave out private details. Your sentence goes in the link. On GitHub, review the issue and choose Create to post it publicly.';
+    $('request-review').textContent = he ? 'בדיקה ב־GitHub ←' : 'Review on GitHub →';
+    $('request-credit').textContent = he ? 'מי שישלב את הבקשה דרך ה־Living Loom יוכל לתת לכם קרדיט.' :
+      'Your GitHub name stays with the request in the Living Loom.';
+    $('request-source').value = 'Feature requested from [' + area + '](' + url + ').\n\n' +
+      '[View requests in the Living Loom](https://pilot.branchloom.org/#living/' + project.origin + ')';
+    field.oninput = () => {
+      requests.set(key, field.value);
+      $('request-review').disabled = !field.value.trim();
+    };
+    field.oninput();
+    $('request-form').onformdata = event => event.formData.set('title',
+      (example ? example + ' · ' : '') + field.value.trim().replace(/\s+/g, ' '));
+  }
+
+  function requestButton(key) {
+    return button('Request a feature', () => {
+      prepareRequest(key);
+      $('request-help').showModal();
+    }, 'link');
+  }
+
   function guideBadge(key) {
     const [name, tip] = help.get(key);
     const badge = button('Branchloom Guide', () => {
@@ -806,7 +857,7 @@ const journeyUI = (() => {
     returnDesk.stop();
     if (page === 'learn' || page === 'welcome') {
       const host = $(page === 'learn' ? 'calendar-learn' : 'calendar-home');
-      const calendar = $('film-calendar');
+      const calendar = $('garden-calendar');
       if (calendar.parentElement !== host) host.append(calendar);
       if (page === 'welcome') showGardenTest(false);
     }
@@ -830,5 +881,5 @@ const journeyUI = (() => {
     else returnDesk.open(target, id);
     route.focus({ preventScroll: true });
   }
-  return { show, box, anchor, field, discover, hint, input, requestDrafts };
+  return { show, prepareRequest, box, anchor, field, discover, hint, input, requestDrafts };
 })();

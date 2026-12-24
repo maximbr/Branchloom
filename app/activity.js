@@ -92,12 +92,27 @@ const publicActivity = (() => {
     const repo = meta.full_name;
     const primary = text(meta.default_branch);
     const branches = name => list(name, 'branches', name + ' branches', 3);
-    const [refs, open, closed, forks] = await Promise.all([
+    const [refs, open, closed, forks, inbox] = await Promise.all([
       branches(repo),
       list(repo, 'pulls?state=open&sort=updated&direction=desc', 'Open requests', 2),
       list(repo, 'pulls?state=closed&sort=updated&direction=desc', 'Past requests'),
       list(repo, 'forks?sort=newest', 'Forks', 2),
+      meta.has_issues ? list(repo, 'issues?state=open&sort=updated&direction=desc', 'Open issues') : [],
     ]);
+    // GitHub includes pull requests in this endpoint. Keep issue text out of
+    // commands and links. Only the observed account can supply attribution.
+    const issues = [];
+    for (const item of inbox) {
+      if (item.pull_request || item.state !== 'open') continue;
+      const { number, id, user, updated_at: date, title } = item;
+      if (!Number.isSafeInteger(number) || number < 1 || !Number.isSafeInteger(id) || id < 1 ||
+          !isText(title) || !title.trim() || !isText(date) || !Number.isFinite(Date.parse(date))) {
+        gaps.add('Some issue details unavailable');
+        continue;
+      }
+      const by = validOwner(user?.login) && user.login !== 'ghost' ? author(user) : '';
+      issues.push({ kind: 'issue', repo, number, id, by, date, title });
+    }
     const main = refs.find(b => b.name === primary);
     const projects = [];
     async function findProjects() {
@@ -196,7 +211,7 @@ const publicActivity = (() => {
     lines.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
     return { repo, primary, description: text(meta.description), projects,
       upstream: visible(meta.parent) ? meta.parent.full_name : '',
-      forks: activeForks.map(f => f.full_name), commits, requests, lines, gaps: [...gaps],
+      forks: activeForks.map(f => f.full_name), commits, requests, issues, lines, gaps: [...gaps],
       interval: Math.max(10 * minute, count * perRequest) };
   }
 

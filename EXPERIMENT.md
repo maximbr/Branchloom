@@ -4,7 +4,9 @@
 
 ## Does a newcomer understand?
 
-Ask a first-time visitor to watch the [introduction](app/branchloom.mp4) once. When **Watch again** appears, ask what the two actions will do and when GitHub AI access is required. Ask what they could use today and what someone else could do with a public version. Ask them to find a way to try a change without signing in, then choose a feature of Branchloom they would change. Watch where they pause or expect a sign-in. Repeat with another visitor using captions alone. Record the first action, the result they expected and what actually happened. A play count alone tells us little about understanding.
+Ask a first-time visitor to suggest a change to Branchloom without using AI. Record time to find **Request a feature**, time to reach the review page and any unexpected sign-in. Ask which action makes the request public and how the author will be recognized. Stop before publication unless the visitor wants to post a real request. Ask what the two Tune actions will do and when GitHub AI access is required.
+
+With a consenting author, give a second person only the project link. Can they find the request in **Open issues**, choose **Loom it in** and take it into a tested change? Compare the issue author and link with the credited draft and final PR. Record missing or mistaken credit separately from a decision to decline a request.
 
 ## Take part
 

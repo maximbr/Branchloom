@@ -19,6 +19,8 @@ For a personal agent, a public source with **neither** Branchloom definition may
 
 **Idea** uses the explicit flow `{"kind":"idea"}`. It is a portable, local-only use of the v2 event structure. New ideas start with `project` equal to their ID. Any stage can carry the first notes. The publisher rejects this flow. Older readers may reject it too. Use the current client to reopen the file, or share a text summary. Never strip the flow to emulate an older handoff.
 
+**Loom it in** records a public issue as a non-repository parent. Its ID is `github-issue-<numeric GitHub ID>` and its revision is `updated-<updated_at in epoch milliseconds>`. This identifies an observation of a mutable issue. The parent stores the title as intent, a canonical issue link and the observed GitHub author’s credit. The issue body and comments stay on GitHub. A separate source link can pin the project’s default branch commit. Only a later project choice establishes a destination.
+
 Preparing a destination gives the copy a new ID and flow, copies events, parents and optional extensions, and appends a `reopen` from Imagine. Source URLs remain pinned. A Fork also adds its repository parent. The original is unchanged. Combining an idea with another record keeps the result undecided. This adds a client draft kind without changing published Seed or Fork shapes, process checks or version numbers.
 
 **Seed** sets `project` to the new contribution ID and starts without a destination parent. Its flow carries `kind: seed`, `name` and `visibility`. Initialization writes a README, the manifest with the actual GitHub origin, and the process file on the default branch. The full record travels on its own contribution branch.

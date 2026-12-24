@@ -725,7 +725,7 @@ function showDestination(view, id) {
     $('access-end').textContent = returning ? 'you left off.' : 'GitHub.';
     $('access-details').hidden = $('access-links').hidden = $('guest-brief').hidden = returning;
     $('guest-examples').hidden = !returning;
-    $('skip-guide').hidden = currentView !== '#idea/branchloom';
+    $('skip-to-request').hidden = $('skip-guide').hidden = currentView !== '#idea/branchloom';
     const start = currentView.startsWith('#idea/') && guideStart(id);
     const example = start && start.key !== 'anything' && start.key !== 'branchloom' && start.topic;
     $('access-next').textContent = currentView === '#idea/branchloom' ?

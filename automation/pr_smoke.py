@@ -407,12 +407,16 @@ def routed_page(browser, width, intercept, *, java_script_enabled=True, service_
 
 def try_living(browser, width, sites, revision):
     """Two independent readers see external pushes. No account, manifest or handoff."""
-    project = dict(full_name=REPO, default_branch='trunk', private=False)
+    project = dict(full_name=REPO, has_issues=True, default_branch='trunk', private=False)
     fork = dict(full_name='lee/garden', default_branch='trunk', private=False)
     other = dict(full_name='sam/calendar', default_branch='stable', private=False)
     tip, fork_tip = 'a' * 40, 'b' * 40
     errors, reads = [], []
     hidden = False
+    requests = []
+    sentence = 'Add a short tour & show new features #1'
+    source = 'https://github.com/' + REPO + '/issues/42'
+    credit = '@visitor proposed the change in ' + source
 
     def intercept(route):
         request = route.request
@@ -427,6 +431,10 @@ def try_living(browser, width, sites, revision):
             callback = smoke.PILOT + '/?code=test-code&state=' + params['state'][0]
             return route.fulfill(content_type='text/html',
                                  body=f'<script>location.replace({json.dumps(callback)})</script>')
+        if origin == 'https://github.com' and url.path == '/' + REPO + '/issues/new':
+            assert request.method == 'GET' and not request.headers.get('referer')
+            requests.append(parse_qs(url.query))
+            return route.fulfill(content_type='text/html', body='Review draft')
         assert page.url.startswith(smoke.PILOT + '/')
         assert url.netloc == 'api.github.com' and request.method == 'GET', request.url
         assert not {'cookie', 'authorization', 'referer'} & request.all_headers().keys()
@@ -448,6 +456,10 @@ def try_living(browser, width, sites, revision):
         primary = root['default_branch']
         data = {
             '': root,
+            '/issues': [dict(number=42, id=123, title=requests[0]['title'][0], state='open',
+                             updated_at='2026-06-01T12:00:00Z', user=dict(login='visitor'),
+                             body='Do not copy this into a coding task.'),
+                        dict(number=15, state='open', pull_request=dict(url='pull'))],
             '/forks': [fork] if root == project else [],
             '/branches': [dict(name=primary, commit=dict(sha=revision)), dict(name='fix/labels', commit=dict(sha=tip))],
             '/pulls': [dict(number=15, draft=True, title='Try a shared schedule', state='open',
@@ -473,11 +485,52 @@ def try_living(browser, width, sites, revision):
             "#try/create", "#try/cards", "#try/garden"]
         expect(page.locator('#idea-form')).to_be_hidden()
         expect(page.locator('#nav-ideas')).to_be_hidden()
+        # Only the sentence and a fixed project context reach GitHub's compose page.
+        page.locator('#request-feature').click()
+        expect(page.locator('#request-text')).to_be_focused()
+        page.locator('#request-text').fill('   ')
+        expect(page.locator('#request-review')).to_be_disabled()
+        page.locator('#request-text').fill(sentence)
+        page.keyboard.press('Escape')
+        page.locator('#request-feature').click()
+        expect(page.locator('#request-text')).to_have_value(sentence)
+        assert not requests and not reads
+        with page.context.expect_page() as draft:
+            page.locator('#request-review').click()
+        expect(draft.value.locator('body')).to_have_text('Review draft')
+        draft.value.close()
+        assert set(requests[0]) == {'title', 'body'} and requests[0]['title'] == [sentence]
+        assert smoke.PILOT + '/#living/' + REPO in requests[0]['body'][0]
+        page.keyboard.press('Escape')
         page.locator('#start-live').click()
         expect(page).to_have_url(smoke.PILOT + '/#living')
         expect(page.locator('#nav-welcome')).to_have_attribute('href', smoke.PAGES + '/#welcome')
         result = page.locator('#living-result')
         expect(result).to_contain_text('Share a garden calendar')
+        expect(result).to_contain_text(sentence)
+        page.locator('#living-filter').select_option('issues')
+        expect(result.locator('article')).to_have_count(1)
+        expect(result.get_by_role('link', name=sentence)).to_have_attribute('href', source)
+        result.get_by_text('Loom it in').click()
+        dialog = page.locator('#modal')
+        expect(dialog).to_contain_text(credit)
+        assert dialog.evaluate('node => node.scrollWidth <= node.clientWidth')
+        page.evaluate('''() => Object.defineProperty(navigator, 'clipboard', {
+            configurable: true, value: {writeText: async t => {window.copied = t;}}
+        })''')
+        dialog.get_by_text('Copy coding task').click()
+        task = page.evaluate('window.copied')
+        assert credit in task and revision in task and 'Do not copy' not in task
+        dialog.get_by_text('Copy credit').click()
+        assert page.evaluate('window.copied') == credit
+        with page.expect_download() as saved:
+            dialog.get_by_text('Download handoff').click()
+        idea = json.loads(saved.value.path().read_text())
+        assert idea['flow'] == {'kind': 'idea'} and idea['parents'][0]['credit'] == credit
+        assert idea['parents'][0]['location'] == source and idea['parents'][0]['intent'] == sentence
+        assert not any(e['kind'] == 'complete' for e in idea['events'])
+        page.keyboard.press('Escape')
+        page.locator('#living-filter').select_option('active')
         expect(result).to_contain_text('Draft · #15')
         expect(result).to_contain_text('maps')
         expect(result).to_contain_text('fix/labels')
@@ -532,6 +585,16 @@ def try_living(browser, width, sites, revision):
         studio.get_by_text('← Back to guide').click()
         expect(page).to_have_url(smoke.PILOT + '/#work/garden')
         expect(page.locator('#source')).not_to_have_value(re.compile(tip))
+        page.goto(smoke.PILOT + '/#living/' + REPO)
+        page.locator('#living-query').fill('@visitor')
+        result.get_by_text('Loom it in').click()
+        dialog.get_by_text('Start credited draft').click()
+        expect(page.locator('#work')).to_be_visible()
+        expect(page.locator('#source')).to_have_value(source + '\nhttps://github.com/' + REPO + '/tree/' + revision)
+        expect(page.locator('#notes')).to_have_value(sentence)
+        expect(page.locator('#lineage')).to_contain_text(credit)
+        page.reload()
+        expect(page.locator('#lineage')).to_contain_text(credit)
         page.locator('#nav-welcome').click()
         # The static invitation is visible before the application has loaded.
         # Wait for routing before checking that the previous poller is gone.
@@ -556,7 +619,7 @@ def try_living(browser, width, sites, revision):
         page.locator('#living-form button').click()
         expect(page.locator('#living-result')).to_contain_text('Latest on stable')
         assert not errors, errors
-    print(f'Living Loom public pushes, parallel fork, pin and independent reader passed at {width}px')
+    print(f'GitHub request, credited draft, public pushes, parallel fork, pin and independent reader passed at {width}px')
 
 
 def exercise(browser, width, sites, revision, copilot):
@@ -659,6 +722,8 @@ def exercise(browser, width, sites, revision, copilot):
     with routed_page(browser, width, intercept, java_script_enabled=False) as page:
         page.goto(smoke.PAGES + '/')
         expect(page.locator('#start h1')).to_be_visible()
+        expect(page.locator('#request-feature')).to_have_attribute('href', re.compile(
+            '^https://github.com/' + REPO + '/issues/new[?]'))
         expect(page.locator('header .brand')).to_be_visible()
         assert bool(tree_requests) == (width > 820), (width, tree_requests)
         expect(page.locator('#stories article:visible')).to_have_count(3)
@@ -707,19 +772,10 @@ def exercise(browser, width, sites, revision, copilot):
         page.evaluate("""() => Object.defineProperty(navigator, 'clipboard', {
             configurable: true, value: {writeText: async text => {window.copied = text;}}
         })""")
-        # Playback is inline and the two guide destinations remain visible at the end.
-        expect(page.locator('#film')).to_have_attribute('preload', 'none')
-        expect(page.locator('#film')).to_have_attribute('src', 'app/branchloom.mp4')
-        expect(page.locator('#film')).to_have_attribute('poster', 'app/loom-start.webp')
-        expect(page.locator('#first-note')).to_contain_text('GitHub AI access required')
+        expect(page.locator('video')).to_have_count(0)
+        expect(page.locator('.welcome-art img')).to_have_attribute('src', 'app/loom-end.webp')
+        expect(page.locator('#first-note')).to_contain_text('require GitHub AI access')
         expect(page.locator('#tune-loom')).to_have_attribute('href', smoke.PILOT + '/#idea/branchloom')
-        page.locator('#play-film').click()
-        expect(page.locator('#play-film')).to_be_hidden()
-        page.locator('#film').dispatch_event('ended')
-        expect(page.locator('#last-frame')).to_be_visible()
-        expect(page.locator('#play-film')).to_have_accessible_name('Watch again')
-        page.locator('#play-film').click()
-        expect(page.locator('#last-frame')).to_be_hidden()
         page.locator('#why-github').click()
         expect(page.locator('#github-help')).to_contain_text('Copilot Free')
         page.locator('#github-help a[href="#welcome/local"]').click()
@@ -756,8 +812,13 @@ def exercise(browser, width, sites, revision, copilot):
         view('signin')
         expect(page.locator('#access-next')).to_contain_text('Tune the Loom')
         expect(page.locator('#access-next')).to_contain_text('not for me')
+        expect(page.locator('#skip-to-request')).to_have_attribute('href', smoke.PAGES + '/#welcome/request')
         page.locator('#skip-guide').click()
         view('start')
+        page.goto(smoke.PAGES + '/#welcome/request')
+        expect(page.locator('#request-help')).to_be_visible()
+        page.keyboard.press('Escape')
+        expect(page).to_have_url(smoke.PAGES + '/#welcome')
         page.locator('#start-guide').click()
         expect(page).to_have_url(smoke.PILOT + '/#idea')
         view('signin')

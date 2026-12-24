@@ -7,7 +7,8 @@ Branchloom helps people connect a need to existing work, add one contribution an
 | Entry | Responsibility | Access and data |
 | --- | --- | --- |
 | [Welcome](https://www.branchloom.org/), About and How it works | GitHub Pages offers a local reading preference, an editable recipe download, practice cards, volunteer shifts and an illustrated walkthrough. | Static content with a deferred session check. No GitHub API, sign-in redirect or model call on arrival. |
-| [Living Loom](https://pilot.branchloom.org/#living) | Follow a public project, compare activity and copy a starting point for any editor. | Anonymous GitHub reads on the pilot. No installation or Branchloom files required. |
+| [Request a feature](https://www.branchloom.org/#welcome/request) | A one-sentence proposal opens GitHub’s issue editor. | Only the deliberate review action sends the typed title and fixed page context in a GitHub URL. The visitor submits on GitHub. |
+| [Living Loom](https://pilot.branchloom.org/#living) | Follow a public project, pick up a request or copy a starting point for any editor. | Anonymous GitHub reads on the pilot. No installation or Branchloom files required. |
 | [Personal agent](https://pilot.branchloom.org/#make/new) and [My work](https://pilot.branchloom.org/#returns) | A reviewed goal and check become a GitHub branch. An external coding tool builds the result. The owner can try the resulting HTML. | Draft before sign-in. GitHub sign-in and installation for repository operations. No model request. |
 | [Guide](https://pilot.branchloom.org/#idea) | Start with any contribution, compare sources, choose a path or hand off. | GitHub sign-in and Copilot eligibility. Drafts stay in this browser. Asking sends current context to the guide. |
 | [Explorer](https://pilot.branchloom.org/#home) and [contribution map](https://pilot.branchloom.org/#loom) | Open files, inspect evidence, compare checkpoints and combine handoffs. | Signed-in pilot. Public records and local drafts have separate origins. Combining records leaves code integration to the contributor. |
@@ -48,6 +49,7 @@ The public Living Loom uses different evidence.
 | GitHub activity | How Branchloom finds it | What a reader can infer |
 | --- | --- | --- |
 | Ordinary public commit, branch, pull request or fork | [Activity reader](app/activity.js) and [Living Loom](app/living.js) read current GitHub metadata for a repository and a bounded part of its fork network. | Which revision is available and where to inspect it. No stage or test is inferred. |
+| Open issue | One bounded GitHub issues page when enabled. Pull requests are excluded. | The observed author, title and canonical issue link can become a draft. The issue can change. It supplies neither implementation evidence nor consent to publish. |
 | Independent public repository | Open its direct Loom link. The Branchloom view also requests up to 12 recently updated public README matches. | A search match is a lead. It does not establish ancestry. |
 | Structured contribution | Explorer scans committed `.branchloom/contributions/<id>.json` records on the default branch and `branchloom/` branches. Explicit scans also check reachable forks. | The recorded intent, evidence, parent checkpoints and credits. Assertions still need review. |
 | Private or unpushed change | Only its owner or an authorized collaborator can supply it through an appropriate channel. | No public update. A local file or AI chat is never a public feed. |

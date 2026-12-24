@@ -58,6 +58,15 @@ The **Share** step helps you write a handoff. The **Share** button opens a revie
 
 Private and internal projects keep their access restrictions. A private push is visible only to authorized people.
 
+## Pick up a request
+
+On Welcome or in a working example, **Request a feature** opens a one-sentence draft. Leave out private details. **Review on GitHub** puts the sentence in a URL that may remain in browser history. Check the title, add any details and choose **Create** on GitHub to publish. Keep the issue link to follow the discussion.
+
+1. Open [Branchloom’s Living Loom](https://pilot.branchloom.org/#living/maximbr/Branchloom). Use **Open issues** and search by title, number or author. Select **Check now** for a recent request. For older items, check [GitHub Issues](https://github.com/maximbr/Branchloom/issues).
+2. Select **Loom it in**. Read the issue and comments. Check that the proposed credit fits the work and that the author wants to be credited that way. A reporter may be passing along someone else’s idea. Account details can also be missing. Review these cases on GitHub.
+3. For your own editor, choose **Copy coding task** or **Copy credit**. For a Branchloom record, choose **Start credited draft** when signed in or **Download handoff** as a guest. The draft starts with the title. Review the full request separately. In the guide, open **Choose a path → Improve a project**, check the pinned version and prepare the Fork. The owner can work on a branch in the original project.
+4. Test the change and add your own implementation and testing credits. Check **Share → Creative credits** and the PR’s **Credits** for the requester and original issue URL. Link the result in the discussion after approval. No action on the issue card publishes, closes or merges anything.
+
 ## Loom in a prototype
 
 When you bring work together into a prototype or release, **credit every contributor**, however small their contribution.
