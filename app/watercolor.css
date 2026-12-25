@@ -164,10 +164,40 @@ body:has(.start-help[open]) { overflow: hidden; }
   padding: 2.35rem 0; margin: 0; border-bottom: 1px solid var(--rule); border-radius: 0;
 }
 #about .hero .weaving, #signin .weaving, #welcome .weaving {
-  width: 100%; height: auto; aspect-ratio: 1.65; background: url(shore-loom.webp) center/cover;
+  width: 100%; height: auto; aspect-ratio: 1.65;
   mask-image: radial-gradient(ellipse 64% 61%,black 44%,transparent 87%);
 }
-#signin .weaving, #welcome .weaving { background-image: url(weave.webp); }
+#signin .weaving, #welcome .weaving { background: url(weave.webp) center/cover; }
+#about .hero .weaving {
+  aspect-ratio: 1.28; background: url(tree-of-work.webp) center/contain no-repeat;
+  mask-image: radial-gradient(ellipse 37% 51%, black 68%, transparent 100%);
+  mix-blend-mode: multiply;
+}
+#about .about-origins { padding: 1.65rem 0 1rem; }
+#about :is(.about-origins, .about-reflection) h2 { font-size: clamp(1.85rem,3vw,2.5rem); margin: 0; }
+.root-threads, .about-reflection {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin: 1rem 0;
+}
+.root-threads p {
+  margin: 0; padding-left: 1.1rem; position: relative; color: var(--muted);
+  border-left: 2px solid var(--thread, var(--pine));
+}
+.root-threads p + p { --thread: var(--gold); }
+.root-threads p::before {
+  content: ''; position: absolute; width: .7rem; height: .7rem;
+  left: -.4rem; top: .38rem; border-radius: 80% 15%; background: var(--thread, var(--pine));
+}
+.root-threads a { display: block; width: fit-content; margin-bottom: .28rem; font-size: 1.1rem; }
+.about-reflection {
+  background: linear-gradient(115deg,#def2e8,#ecf6f1); padding: clamp(1.15rem,3vw,2rem);
+  border-radius: 1.5rem; grid-template-columns: 36% 1fr; gap: 6%;
+}
+.about-reflection p { margin: 0 0 1rem; font-size: 1.1rem; }
+.about-reflection p.small { margin: .75rem 0 0; font-size: .86rem; }
+@media (max-width: 740px) {
+  .root-threads, .about-reflection { grid-template-columns: 1fr; gap: 1rem; }
+  .about-reflection a.button { width: 100%; }
+}
 #about .hero h1 { font-size: clamp(2.6rem,4.5vw,4rem); margin-block: 1rem; }
 #about .hero h1 em { display: block; }
 #about .hero p:not(.eyebrow), #story .example p:not(.eyebrow), #about .five-minutes p { font: 400 1.065rem/1.6 var(--body); max-width: 65ch; color: var(--muted); }
@@ -295,7 +325,8 @@ body:has(.start-help[open]) { overflow: hidden; }
   .next-idea img { width: 25%; }
   .next-idea .row { gap: 0; }
   #about .hero { padding-block: 1.3rem; gap: .7rem; }
-  #about .hero .weaving { height: 12rem; width: 100%; }
+  #about .hero .weaving { height: 9rem; width: 11.5rem; justify-self: center; }
+  #about .hero p:not(.eyebrow, .lead) { font-size: 1rem; line-height: 1.5; }
   #about .hero p.lead { font-size: 1.11rem; }
   #learn .chapter, #learn .learn-intro { padding-block: 1.4rem; }
   #story > .example { margin-bottom: 2.3rem; }

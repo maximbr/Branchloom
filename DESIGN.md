@@ -79,6 +79,10 @@ Keep the three illustrated Welcome examples in [index.html](index.html) so a rea
 
 Use the same absolute HTTPS image URL and alt text in the Open Graph and Twitter tags. Check the [public address](ARCHITECTURE.md#public-address-and-sharing) against CNAME.
 
+### About
+
+Lead with the question in [our intent](INTENT.md). Keep free software and open source visible before visitors expand the licensing details. Invite disagreement through the public [observation template](.github/ISSUE_TEMPLATE/thought.md). Reading About and expanding a section should never start a model call or publish work. Keep the Guide available separately for people who want to change the page.
+
 ### Interaction cues
 
 Use the [shared palette](app/theme.css) and [controls](app/controls.css) on Pages, the pilot and offline. Check every view at rest on a phone. A visitor should be able to spot the next action without hovering.

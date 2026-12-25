@@ -493,56 +493,58 @@
         <section class="hero" aria-labelledby="about-title">
           <div>
             <p class="eyebrow">About Branchloom</p>
-            <h1 id="about-title">One person asks. <em>Another benefits.</em></h1>
-            <p class="lead">“Let me share my shopping list with my family.” <a class="text-link" href="#welcome/request">Request a feature</a> with GitHub AI and save your feedback as a public commit with your name.</p>
-            <p>What would make an app more useful to you? Start with an open-source project or make your own. A public version gives others a place to try your change, see who helped and build on it later.</p>
-            <div class="row welcome-links">
-              <a class="button primary" href="https://pilot.branchloom.org/#idea">Tune anything →</a>
-              <a class="text-link" href="https://pilot.branchloom.org/#idea/about">Tune the Loom →</a>
-            </div>
-            <div class="small">
-              GitHub AI access required. <a class="text-link" href="#welcome/github">Why GitHub?</a> · <a class="text-link" href="#welcome/local">Run on your own</a>
-            </div>
+            <h1 id="about-title">Who gets to <em>shape software?</em></h1>
+            <p class="lead">Can someone who spots a problem have as much say as the person who writes the fix?</p>
+            <p>We’re testing whether AI can help people make free software together. Take an idea as far as you like. Leave it so others can try it, adapt it and credit you.</p>
+            <a href="https://github.com/maximbr/Branchloom/blob/main/INTENT.md">Read our founding intent →</a>
           </div>
-          <div class="weaving" role="img" aria-label="A visitor sees a new version of Branchloom take shape on a watercolor shore."></div>
+          <div class="weaving" role="img" aria-label="Different strands of work grow together into a watercolor tree."></div>
         </section>
-        <section class="five-minutes paper">
-          <h2>What can I use right away?</h2>
-          <p><a href="#try/improve" class="text-link">Make the Welcome text larger</a> or <a href="#try/create" class="text-link">turn a recipe into a shopping list</a> that scales with your guests. You can download the list as a working app. Both examples work without an account.</p>
-          <p>For a different change, the AI guide can help you describe it. Your own coding agent can implement it. Test the result yourself before relying on it.</p>
-        </section>
-        <section class="five-minutes paper">
-          <h2>What can I contribute?</h2>
-          <p>A question, a sketch or a failed test can save someone else time. We’re testing whether people can pick up those contributions, make useful software together and give each person credit.</p>
-          <p>You can keep your version even if nobody joins. Sharing public work gives others a place to start. They decide whether to use it.</p>
-          <details>
-            <summary>Who helped with these examples?</summary>
-            <p>Max Braitmaiere supplied the watercolor artwork. The projects pictured illustrate public work. Their appearance implies no partnership or endorsement. We adapted the recipe, practice cards and garden calendar from <a href="https://github.com/maximbr/Branchloom/blob/3aeda831acb5ad3bc82398004445e11f8efc1ce2/app/examples.js" class="text-link">Branchloom contributors’ work</a>. These examples ship with the site. You can try them without sharing anything.</p>
+        <section class="about-origins" aria-labelledby="origins-title">
+          <h2 id="origins-title">Our roots</h2>
+          <div class="root-threads">
+            <p><a href="https://www.gnu.org/philosophy/free-sw.html">Free software</a> You can run the program for any purpose, study and change its code, and share original or modified copies.</p>
+            <p><a href="https://opensource.org/osd">Open source</a> The code comes with a license that lets others build on it and distribute their own versions.</p>
+          </div>
+          <details id="about-roots">
+            <summary>What does that mean here?</summary>
+            <p>The free software movement asks who controls the tools we use. You can keep your own version of Branchloom under its <a href="https://github.com/maximbr/Branchloom/blob/main/LICENSE">MIT license</a>, even if we choose a different direction.</p>
+            <p>Our AI Guide can help describe a change. You decide what to publish. A public GitHub branch keeps the history of who did what. Check each project’s license before reusing its work.</p>
           </details>
+        </section>
+        <section class="about-reflection" aria-labelledby="reflection-title">
+          <h2 id="reflection-title">What do you think?</h2>
+          <div>
+            <p>Would you share an unfinished idea if someone might take it in a different direction? What would you want them to keep?</p>
+            <a class="button primary" id="about-thought" href="https://github.com/maximbr/Branchloom/issues/new?template=thought.md">Share a thought on GitHub →</a>
+            <p class="small">Review your draft on GitHub. Posting makes it public.</p>
+          </div>
         </section>
         <section class="example-strip" aria-label="Garden Shifts example">
           <div>
             <p class="eyebrow">Garden Shifts &nbsp; / &nbsp; An example</p>
             <h2>Which Saturday still has room?</h2>
-            <p>In our example, Maya needs an open shift. Lee finds a full one in the results. Choose a contributor to follow their part, or <a class="text-link" href="#learn">try the fix →</a></p>
+            <p>Maya needs a shift. Lee discovers the calendar still shows full ones. Noor fixes the filter. Whose contribution made the difference? <a href="#learn">Try the example →</a></p>
           </div>
           <div id="meet"></div>
         </section>
         <section class="five-minutes paper">
-          <h2>Can someone pick up where you left off?</h2>
-          <p>Give them your goal, what you tried and one next step. Can they try it in five minutes without reading your chat? <a href="https://github.com/maximbr/Branchloom/blob/main/EXPERIMENT.md" class="text-link">Try the five-minute test →</a></p>
-          <details id="about-roots">
-            <summary>Technical roots and what stays public</summary>
-            <p>The <a class="text-link" href="https://www.gnu.org/philosophy/free-sw.html">free software movement</a> puts people in control of the software they use. The freedoms are to run it for any purpose, study and change its source, and share original or modified copies.</p>
-            <p><a class="text-link" href="https://git-scm.com/book/en/v2/Getting-Started-About-Version-Control">Git</a> keeps a history of versions. Publishing a branch on a public GitHub repository leaves a record of your work that others can inspect, even if the original project never adopts it.</p>
-            <p>Public access alone gives no general right to reuse code. Check the license and keep credit for the original work. For a closed app, describe what you need and build independently.</p>
+          <h2>Could someone carry it forward?</h2>
+          <p>A sketch, a failed test or a working change can all help. Can someone pick up your work in five minutes without reading your chat? <a href="https://github.com/maximbr/Branchloom/blob/main/EXPERIMENT.md">Try the five-minute test →</a></p>
+          <p>AI can help find related work and suggest how the pieces fit. People decide what to combine and check whether it works.</p>
+          <details>
+            <summary>Who helped with these examples?</summary>
+            <p>Max Braitmaiere supplied the watercolor artwork. The projects pictured illustrate public work. Their appearance implies no partnership or endorsement. We adapted the recipe, practice cards and garden calendar from <a href="https://github.com/maximbr/Branchloom/blob/3aeda831acb5ad3bc82398004445e11f8efc1ce2/app/examples.js" class="text-link">Branchloom contributors’ work</a>. These examples ship with the site. You can try them without sharing anything.</p>
           </details>
         </section>
-        <section class="ways" aria-label="Start an idea">
+        <section class="ways" aria-label="Take part">
           <div>
-            <h2>Have a different change in mind?</h2>
-            <p>Start with a task you wish were easier. The AI guide helps you describe one change and decide how to check it.</p>
-            <a class="button primary" id="open-workspace" href="#idea">Tune anything →</a>
+            <h2>Try it yourself</h2>
+            <p><a href="#try/improve">Make the text larger</a> or <a href="#try/create">turn a recipe into a shopping list</a>. Both work without an account.</p>
+            <div class="row">
+              <a id="open-workspace" href="#idea">Start with the AI Guide →</a>
+              <a href="https://pilot.branchloom.org/#idea/about">Improve this page →</a>
+            </div>
           </div>
           <details>
             <summary>What does the online guide need?</summary>
