@@ -861,7 +861,7 @@ const journeyUI = (() => {
         anchor('Use my own coding agent →', makeURL(key === 'improve' ? 'readable' : key), 'text-link')));
     }, 'help-badge');
     const mark = el('img');
-    mark.src = 'branchloom.svg';
+    mark.src = 'app/sprout.webp';
     mark.alt = '';
     mark.width = mark.height = 24;
     badge.prepend(mark);

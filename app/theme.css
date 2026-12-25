@@ -28,6 +28,7 @@
   --page-margin: 3%;
   --radius: 14px;
   --task-width: 56%;
+  --tree-edge: radial-gradient(ellipse 61% 63%, black 71%, transparent 99%);
   --artwork: url('field-guide.webp');
   font-family: var(--body);
 }

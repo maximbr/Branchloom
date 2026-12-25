@@ -37,7 +37,6 @@
     <link rel="stylesheet" href="app/journey.css" />
     <link rel="stylesheet" href="app/watercolor.css" />
     <link rel="stylesheet" href="app/controls.css" />
-    <link rel="prefetch" href="app/woven-tree.webp" as="image" />
     <link rel="preload" href="app/paper.webp" as="image" />
     <link rel="preload" href="app/loom-end.webp" as="image" />
     <link rel="prefetch" href="app/weave.webp" as="image" />
@@ -100,21 +99,17 @@
     <template id="art-share"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13M7 8l5-5 5 5M4 13v8h16v-8"/></svg></template>
     <template id="art-public-tree">
       <div class="growing-tree" aria-hidden="true">
-        <img src="app/woven-tree.webp" alt="" />
+        <img src="app/tree-of-work.webp" alt="" width="672" height="448" />
         <svg viewBox="0 0 320 170" fill="none" stroke-linecap="round">
           <g class="arriving">
-            <path pathLength="1" d="M1 132Q26 116 49 132C96 166 102 102 146 127C165 131 152 101 174 88S212 99 244 55" stroke="#ec9951" stroke-width="4"/>
-            <path pathLength="1" d="M1 144C43 152 64 116 92 126S139 145 158 112C166 95 140 77 187 82Q227 90 245 55" stroke="#099a92" stroke-width="4"/>
-            <path pathLength="1" d="M1 138Q32 133 53 142T105 130Q126 113 156 132" stroke="#f5cb78" stroke-width="2.5"/>
+            <path pathLength="1" d="M0 120Q31 102 54 112T93 113C115 105 126 127 138 114S137 99 149 90S165 80 175 72Q193 58 220 53" stroke="#e17d43" stroke-width="3"/>
+            <path pathLength="1" d="M0 109C30 100 56 131 86 116S128 129 142 110S144 90 167 73Q185 55 220 53" stroke="#087f76" stroke-width="3.5"/>
           </g>
-          <circle cx="38" cy="126" r="8" fill="#fffdf6" stroke="#17857e" stroke-width="4"/>
-          <circle cx="38" cy="126" r="3" fill="#ffa954"/>
+          <circle cx="37" cy="112" r="7" fill="#fffdf6" stroke="#17857e" stroke-width="3"/>
+          <circle cx="37" cy="112" r="3" fill="#ffa954"/>
           <g class="new-leaf">
-            <path d="M243 58Q235 28 271 27Q267 59 243 58" fill="#33b2a0"/>
-            <path d="M243 58Q248 41 264 34" stroke="#e9f7d7" stroke-width="2"/>
-            <path d="M244 56Q223 56 224 35Q246 34 244 56" fill="#f4ae56"/>
-            <path d="M273 50v13m-6-6h12m-40-43v10m-5-5h10" stroke="#de9a3d" stroke-width="2.5"/>
-            <circle cx="282" cy="34" r="3" fill="#37af9a"/>
+            <circle cx="220" cy="53" r="4" fill="#fffdf6" stroke="#087f76" stroke-width="2"/>
+            <path d="M226 46l7-7m-1 15h9m-22-12v-9" stroke="#d48b24" stroke-width="2.5"/>
           </g>
         </svg>
       </div>
@@ -132,10 +127,7 @@
         <path d="M75 0C53 33 112 52 119 25T132 28" stroke="#eba459" stroke-width="3"/>
         <path d="M118 84l3 14-20-11H78a23 23 0 0 1 0-46h28q25 0 25 24 0 13-13 19" fill="#258b81"/>
         <path d="M33 68 24 86l25-12h27a29 29 0 0 0 0-58H48C17 16 9 50 33 68Z" fill="#fffdf4" stroke="#58a89d" stroke-width="2"/>
-        <path d="M50 29c4 16 25 17 22 28-2 7-13 8-18 1" stroke="#f0a44d" stroke-width="5"/>
-        <path d="M78 29C76 45 48 43 56 55" stroke="#159f9b" stroke-width="5"/>
-        <path d="M61 42Q44 44 42 26Q60 24 61 42" fill="#53c5ae"/>
-        <path d="M67 41Q67 23 85 25Q83 42 67 41" fill="#ffc363"/>
+        <image href="app/sprout.webp" x="41" y="23" width="43" height="43"/>
         <path d="M101 71h.1m8 0h.1m8 0h.1" stroke="#fff8da" stroke-width="4"/>
         <path d="M8 73c22 44 49-12 69 10s40 20 63-7" stroke="#e89c57" stroke-width="3"/>
         <path d="M9 82c24 17 38 19 60 6s38 26 72-2" stroke="#30b5ac" stroke-width="3"/>
@@ -189,7 +181,7 @@
     <header>
       <a href="#welcome" class="brand">
         <picture>
-          <source media="(max-width: 820px)" srcset="branchloom.svg" />
+          <source media="(max-width: 820px)" srcset="app/sprout.webp" />
           <img src="app/woven-tree-header.webp" width="60" height="60" alt="" />
         </picture>
         Branchloom
@@ -245,7 +237,7 @@
                   <span hidden data-at="10" data-src="app/welcome-11.webp">Change an open-source app to suit you,</span>
                   <span hidden data-at="12.6" data-src="app/welcome-14.webp">or seed one others can improve.</span>
                   <span hidden data-at="15.6" data-src="app/welcome-16.webp">Branchloom.</span>
-                  <span hidden data-at="17.9" data-src="app/welcome-19.webp">Branchloom. What would you change?</span>
+                  <span hidden id="film-ending" data-at="17" data-src="app/welcome-19.webp">Branchloom. What would you change?</span>
                 </div>
               </div>
               <div class="film-controls">
@@ -331,7 +323,7 @@
               <div id="quick-try" hidden></div>
               <div id="view-actions" hidden>
                 <button type="button" id="change-view" class="primary" aria-controls="stories quick-try">
-                  <img src="branchloom.svg" alt="" width="32" height="32">
+                  <img src="app/sprout.webp" alt="" width="32" height="32">
                   <span id="change-label">Try adding live previews</span>
                 </button>
                 <button type="button" id="undo-view" hidden>Undo</button>
@@ -354,7 +346,7 @@
         </section>
         <div class="welcome-content">
           <div class="next-idea">
-            <img alt="" src="app/tree-of-work.webp" width="368" height="396" loading="lazy">
+            <img alt="" src="app/tree-of-work.webp" width="672" height="448" loading="lazy">
             <div>
               <h2>Have a change in mind?</h2>
               <p>Describe what would help. The AI guide can help you plan a test. Your coding agent can build a version for you to try.</p>
@@ -487,7 +479,7 @@
           <p id="recovery-note" role="status"></p>
           <div id="old-drafts"></div>
         </div>
-        <div class="weaving" role="img" aria-label="A teal thread branches across a watercolor shoreline"></div>
+        <div class="weaving" role="img" aria-label="Hands weave golden and teal branches into one tree"></div>
       </section>
       <div id="about" hidden>
         <section class="hero" aria-labelledby="about-title">
@@ -498,7 +490,7 @@
             <p>We’re testing whether AI can help people make free software together. Take an idea as far as you like. Leave it so others can try it, adapt it and credit you.</p>
             <a href="https://github.com/maximbr/Branchloom/blob/main/INTENT.md">Read our founding intent →</a>
           </div>
-          <div class="weaving" role="img" aria-label="Different strands of work grow together into a watercolor tree."></div>
+          <div class="weaving" role="img" aria-label="Three hands weave teal and gold branches into a tree with shared roots."></div>
         </section>
         <section class="about-origins" aria-labelledby="origins-title">
           <h2 id="origins-title">Our roots</h2>
@@ -607,7 +599,7 @@
       </section>
       <div class="depth-bar" id="toolbar" hidden>
           <div class="row starts">
-              <a class="button" href="#seed"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path id="seed-mark" d="M12 22v-6C12 7 17 4 23 4c0 7-4 11-11 11ZM12 18C12 10 7 8 1 8c0 7 4 10 11 10Z"/></svg>Seed a project</a>
+              <a class="button" href="#seed"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><image id="seed-mark" href="app/sprout.webp" width="24" height="24"/></svg>Seed a project</a>
               <a class="button" href="#fork"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><g id="fork-mark"><circle cx="5" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="18" cy="5" r="3"/><path d="M5 8v8m13-8c0 7-13 2-13 8"/></g></svg>Fork a project</a>
             </div>
           <div id="crumb"><a id="back-home" href="#home">← Explorer</a> <span id="crumb-name"></span></div>
@@ -906,7 +898,7 @@
         </nav>
         <div id="seed">
           <div id="seed-opening">
-            <div id="first-turn" hidden><img src="branchloom.svg" width="36" height="36" alt="" /><strong>Loom Guide</strong></div>
+            <div id="first-turn" hidden><img src="app/sprout.webp" width="36" height="36" alt="" /><strong>Loom Guide</strong></div>
             <h2 id="seed-title">Seed a project</h2>
             <p id="seed-intro">Start an independent project. Seeds are private by default. Choose Public in Project settings to let anyone follow your work.</p>
           </div>
@@ -1127,7 +1119,7 @@
               <div id="guide-card" class="guide-card">
                 <div class="guide-voice">
                   <div class="guide-name">
-                    <img src="branchloom.svg" alt="" width="36" height="36" />
+                    <img src="app/sprout.webp" alt="" width="36" height="36" />
                     <div class="guide-byline">
                       <strong>Loom Guide</strong>
                       <button type="button" class="link" id="guide-provider" aria-controls="provider-details" aria-expanded="false">
@@ -1184,7 +1176,7 @@
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16c0-3-4-4-4-8a7 7 0 0 1 14 0c0 4-4 5-4 8ZM10 19h4m-3 3h2M8 8c0-2 1-3 3-4"/></svg>Hints
                 </button>
                 <button type="button" id="thread-explore" aria-expanded="false" aria-controls="guide-explore">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 22C20 12 10 9 6 6m7 9C12 8 18 7 19 4M11 11Q3 12 2 3q8 0 9 8Zm3-1q0-8 8-8-1 8-8 8Z"/></svg>Explore
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#seed-mark"/></svg>Explore
                 </button>
                 <button type="button" id="thread-draft" aria-expanded="false" aria-controls="guide-notes">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16-1 5 5-1L21 7l-4-4Zm10-10 4 4M4 16l4 4M13 21h8"/></svg>My draft

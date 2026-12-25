@@ -94,13 +94,15 @@ Use the [shared palette](app/theme.css) and [controls](app/controls.css) on Page
 
 ### Illustration palette
 
-The [shore](app/shore-loom.webp) and [branching thread](app/weave.webp) come from the same ten-second watercolor video supplied by Max Braitmaiere. The [paper](app/paper.webp), [tree](app/tree-of-work.webp) and header crop come from the earlier footage. The projects pictured illustrate open work and imply no endorsement. Carry the teal thread from changing an existing app to Fork and the ochre thread from making an app to Seed. Label both paths in words. Keep headlines in serif type and controls in the system font. See [watercolor.css](app/watercolor.css) and the [example cards](app/examples.webp). The [hands and portraits](app/field-guide.webp) and the [README tree](app/woven-tree.webp) use the same watercolor palette with fresh green leaves. Keep the darker ink and link colors in [theme.css](app/theme.css) for legible text.
+The [shore](app/shore-loom.webp) and [branching thread](app/weave.webp) come from the same ten-second watercolor video supplied by Max Braitmaiere. The [paper](app/paper.webp) comes from the earlier footage. The projects pictured illustrate open work and imply no endorsement. Carry the teal thread from changing an existing app to Fork and the ochre thread from making an app to Seed. Label both paths in words. Keep headlines in serif type and controls in the system font. See [watercolor.css](app/watercolor.css) and the [example cards](app/examples.webp). The [portraits](app/field-guide.webp) use the same watercolor palette. Keep the darker ink and link colors in [theme.css](app/theme.css) for legible text.
 
 Welcome, the pilot and the offline brief share one header. Keep the name as live text beside a decorative `<picture>` so the home link reads “Branchloom” once.
 
-- Above 820 pixels, show the [watercolor tree](app/woven-tree-header.webp) at 60 × 60 pixels. Use a square crop of the film tree for sharp high-density displays.
-- At 820 pixels and below, navigation moves to a second row. The fine leaves would blur at 36 pixels, so switch to the [two twisted branches](branchloom.svg). Keep the media query in [index.html](index.html) and [studio.css](app/studio.css) in sync so phones skip the tree download.
-- Use the same teal and apricot sprout for the tab, the guide and the center of the link preview. Leave a clear gap at each crossing so the ribbons remain distinct at 16 pixels.
+Max Braitmaiere supplied the [original tree watercolor](app/woven-tree.webp). Keep the hands and roots visible in the [full scene](app/tree-of-work.webp) on About and after publication. The closing card uses the same tree over the original Welcome film. Align the moving thread with the knot above the right hand.
+
+- Above 820 pixels, show the [square crop](app/woven-tree-header.webp) at 60 × 60 pixels. The 180-pixel file comes from the 940-pixel square starting at (256, 8) in the original.
+- At 820 pixels and below, use the [watercolor sprout](app/sprout.webp) at 36 pixels. Keep the media query in [index.html](index.html) and [studio.css](app/studio.css) in sync. The Guide and smaller controls reuse this 108-pixel asset.
+- The sprout adapts one of the recurring two-leaf shoots with OpenAI image generation. Keep the ribbons thick in the [16-pixel vector](branchloom.svg) and leave enough space around the sprout in [shared links](branchloom-sprout.jpg) for a center square crop. [Compare the sizes](docs/guide-review/marks.jpg).
 
 ## Quick edits
 

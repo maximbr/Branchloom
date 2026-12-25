@@ -1,23 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="136 158 976 976">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <title>Branchloom — woven sprout</title>
+  <!-- Optical-size tracing of the watercolor sprout. The two crossings
+       have a paper gap so the ribbons stay separate on a 16px tab. -->
   <defs>
-    <linearGradient id="sea" gradientUnits="userSpaceOnUse" x1="400" y1="195" x2="490" y2="920">
-      <stop stop-color="#71d1bf"/>
-      <stop offset=".55" stop-color="#20aaa6"/>
-      <stop offset="1" stop-color="#049597"/>
+    <linearGradient id="teal" x2=".8" y2="1">
+      <stop stop-color="#47bda4"/>
+      <stop offset=".5" stop-color="#007b7d"/>
+      <stop offset="1" stop-color="#008d83"/>
     </linearGradient>
-    <linearGradient id="sun" gradientUnits="userSpaceOnUse" x1="980" y1="215" x2="1060" y2="680">
-      <stop stop-color="#ffbf60"/>
-      <stop offset="1" stop-color="#fc8056"/>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#ffbf31"/>
+      <stop offset="1" stop-color="#ed6526"/>
     </linearGradient>
   </defs>
-  <!-- Each stem passes over once and under once. Leave open gaps at icon size. -->
-  <g fill="url(#sea)">
-    <path d="M169 193C306 240 372 196 509 298C572 345 602 417 602 488C600 548 644 569 701 628C778 707 793 831 703 927Q652 886 615 845C685 767 656 719 553 610C506 562 481 556 429 547C236 514 204 369 169 193Z"/>
-    <path d="M207 982Q327 1063 481 922Q523 973 569 1011C408 1148 241 1124 207 982Z"/>
-  </g>
-  <g fill="url(#sun)">
-    <path d="M703 604C660 568 632 542 634 495C639 355 757 259 890 230C955 218 1015 214 1079 189C1049 353 1023 509 812 546Q751 554 703 604Z"/>
-    <path d="M539 619Q578 653 603 686C537 756 547 804 636 894C761 1021 920 1045 1024 975C983 1148 735 1167 520 943C405 824 426 724 539 619Z"/>
-  </g>
+  <path fill="url(#gold)" d="M17 12C17 4 24 5 31 1C31 11 24 12 20 14L19 15Z"/>
+  <path fill="url(#teal)" d="M1 1C5 4 14 3 15 11C15 14 26 18 16 25L13 22C19 18 13 15 10 14C4 13 1 10 1 1Z"/>
+  <path fill="url(#gold)" d="M12 16C3 21 10 33 21 31C25 30 28 26 31 26C26 23 21 30 15 26C11 23 11 21 15 19Z"/>
 </svg>

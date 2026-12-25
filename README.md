@@ -1,4 +1,4 @@
-<p align="center"><img src="app/woven-tree.webp" alt="Branches woven together with Git commits" width="180"></p>
+<p align="center"><img src="app/woven-tree.webp" alt="Hands weaving contributions into a shared tree" width="360"></p>
 
 # Branchloom
 

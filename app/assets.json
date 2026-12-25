@@ -1,5 +1,6 @@
 [
   "branchloom.svg",
+  "app/sprout.webp",
   "app/woven-tree-header.webp",
   "app/style.css",
   "app/explorer.css",
@@ -35,7 +36,6 @@
   "app/studio.js",
   "app/paths.js",
   "app/journey.css",
-  "app/woven-tree.webp",
   "app/kitchen.js",
   "app/returns.js",
   "app/welcome-status.js",
