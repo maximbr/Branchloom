@@ -321,6 +321,8 @@ function resetGuide() {
 
 function invalidateGuide() {
   resetGuide();
+  $('working-title').textContent = $('title').value;
+  $('working-title').hidden = !$('title').value;
   guideContext();
   $('guide-question').textContent = $('question').textContent;
   $('hint-line').textContent = stagePurpose[latest(active).stage].split(/(?<=\.) /)[0];
@@ -355,7 +357,7 @@ function updateButtons() {
   $('keep-guide').textContent = feedback ? 'Confirm and review commit' :
     'Confirm ' + stages.get(stage).name + (next ? ' → ' + next.name : ' and review');
   $('confirm-tip').hidden = !ready;
-  $('confirm-tip').textContent = 'Saves here. You decide when to publish on GitHub.';
+  $('confirm-tip').textContent = 'Saved here until you publish.';
   const completed = !thinking && !writing && !dirty && !guideTurn && confirmedStage(active);
   $('stage-record').hidden = !completed;
   if (completed) {
@@ -398,7 +400,18 @@ function expandConversation(open) {
   for (const node of $('captured').children) node.hidden = !open && !node.classList.contains('current-turn');
 }
 
+// Only a guide-confirmed title can be refined automatically. A contributor's
+// own title stays in place until they clear it in My draft.
+function workingTitle(record, state, reply) {
+  if (!reply?.title) return state.title || '';
+  const last = record.events.findLast(event => Object.hasOwn(event.changes, 'title'));
+  return state.title?.trim() && !last?.guide ? state.title : reply.title;
+}
+
 function renderConversation(state, reply) {
+  const working = workingTitle(active, state, reply);
+  $('working-title').textContent = working;
+  $('working-title').hidden = !working;
   const turns = capturedTurns(active, state);
   const last = turns.at(-1);
   const current = last?.stage === state.stage && !last.label ? last : null;
@@ -466,7 +479,7 @@ function renderConversation(state, reply) {
     $('see-earlier').hidden = turns.length <= (current ? 1 : 0);
     expandConversation(false);
   }
-  const title = titleOf(state);
+  const title = working || titleOf(state);
   // A short opening sentence already appears verbatim in its own bubble.
   $('intent-strip').hidden = !!current && turns.length === 1 && !state.title && !state.intent &&
     current.text.replace(/[.!?]$/, '') === title;
@@ -478,6 +491,7 @@ function renderConversation(state, reply) {
     node.title = 'Show this phrase in your answer';
     return node;
   }));
+  return last;
 }
 
 // A conversational recap is disposable. Keep the full proposal in view whenever
@@ -554,7 +568,7 @@ function displayTurn(reply, input) {
   const state = stateOf(active);
   const differences = report.ready ? wordingToCheck(state, reply.proposal) : [];
   guideTurn = { reply, ready: report.ready, revision: latest(active).id, settings: guideSettings(), differences };
-  renderConversation(state, reply);
+  const last = renderConversation(state, reply);
   $('guide-checks').hidden = !input.notes;
   $('guide-checks').open = false;
   $('guide-coverage').hidden = !differences.length || !report.ready;
@@ -576,7 +590,11 @@ function displayTurn(reply, input) {
     recap = reply.proposal.length <= 200 ? reply.proposal :
       'I’ve drafted some wording. One detail is still open.';
   }
-  guideContext(recap, reply.proposal, report.ready);
+  // A short proposal already visible word for word can stay in its own bubble.
+  const same = report.ready && !last?.label && last?.stage === state.stage &&
+    last.text === reply.proposal && last.text.length <= 240 && last.text.split('\n').length <= 5;
+  if (same) guideContext(recap || 'I’ll keep your wording.');
+  else guideContext(recap, reply.proposal, report.ready);
   if (reply.action && reply.action.length <= 160) $('hint-line').textContent = reply.action;
   const checks = $('guide-evidence');
   checks.replaceChildren();
@@ -723,7 +741,7 @@ function acceptGuideTurn(record, turn, observed, checkedWording = false) {
     checkpoint(record, id, {}, 'reopen');
   if (id === steps.at(-1).id && !state.next) checkpoint(record, id, { next: action });
   checkpoint(record, id, {}, 'review', { review });
-  checkpoint(record, id, {}, 'complete', { guide: { ...turn.settings, observed } });
+  checkpoint(record, id, { title: workingTitle(record, state, reply) }, 'complete', { guide: { ...turn.settings, observed } });
   const next = steps[steps.findIndex((s) => s.id === id) + 1];
   if (next) checkpoint(record, next.id, {}, 'visit');
   return true;

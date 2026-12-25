@@ -234,16 +234,15 @@ def exercise(browser, width, sites, routed_page, fork, feedback=False):
         page.evaluate("""Object.defineProperty(navigator, 'clipboard', {
             configurable: true, value: {writeText: async text => {window.copied = text;}}
         })""")
-        click('Copy next action')
+        click('Copy instructions')
         prompt = page.evaluate('window.copied')
         assert gh.target in prompt and gh.ref in prompt and f'.branchloom/previews/{key}.html' in prompt
-        work.get_by_text('See instructions or open a desktop app').click()
-        click('Prepare Copilot link')
+        click('GitHub Copilot desktop options')
         href = work.get_by_role('link', name='Open GitHub Copilot desktop').get_attribute('href')
         session = parse_qs(urlsplit(href).query)['open'][0]
         assert parse_qs(urlsplit(session).query)['prompt'] == [prompt]
         assert 'Ada tested' not in prompt
-        click('Prepare VS Code link')
+        click('VS Code options')
         link = urlsplit(work.get_by_role('link', name='Open VS Code').get_attribute('href'))
         assert (link.scheme, link.netloc, link.path) == ('vscode', 'agents', '/new')
         assert parse_qs(link.query) == {'prompt': [prompt]}
@@ -357,9 +356,9 @@ def feedback_read(gh, route, url):
 def check_feedback(page, gh, access, width):
     """Check the main feedback route through the actual pilot, publisher and public reader."""
     thought = 'Show what changed since my last visit so I can catch up on a project.'
-    reply = dict(proposal=thought, question='Does this describe your request?', gap='',
+    reply = dict(title='Catch up on project changes', proposal=thought, question='Does this describe your request?', gap='',
                  quote1='since my last visit', quote2='catch up on a project',
-                 action='Try this with a returning contributor.', phrases='', recap='You want to spot new work.')
+                 action='Define the view for new commits and an empty timeline.', phrases='', recap='You want to spot new work.')
     with patch.object(pilot.copilot_guide, 'reply', return_value=reply) as guide:
         page.locator('#why-github').click()
         page.locator('#github-help a[href="#welcome/request"]').click()
@@ -375,6 +374,8 @@ def check_feedback(page, gh, access, width):
         page.locator('#start-seed').click()
         expect(page.locator('#keep-guide')).to_be_visible()
         expect(page.locator('#keep-guide')).to_be_enabled()
+        expect(page.locator('#working-title')).to_have_text(reply['title'])
+        expect(page.locator('#guide-wording')).to_be_empty()
         assert guide.call_count == 1 and guide.call_args.args[2] == thought
         assert 'leave focused feedback' in guide.call_args.args[1]['messages'][0]['content']
         page.locator('#keep-guide').click()
@@ -389,12 +390,30 @@ def check_feedback(page, gh, access, width):
         expect(dialog.get_by_text('View feedback commit')).to_be_visible()
         assert gh.ref and len(gh.writes) == 4 and gh.writes[0][0] == 'repos/' + gh.source + '/forks'
         assert gh.writes[-2][2]['parents'] == [gh.default]
-        assert gh.writes[-2][2]['message'].startswith('Feedback · Show what changed')
+        assert gh.writes[-2][2]['message'].startswith('Feedback · ' + reply['title'])
         assert gh.writes[-1][2]['ref'].startswith('refs/heads/branchloom/feedback-')
         url = f'https://github.com/{gh.target}/commit/{gh.ref}'
         expect(dialog.get_by_text('View feedback commit')).to_have_attribute('href', url)
         expect(dialog).to_contain_text('Imagine published!')
-        dialog.get_by_text('Continue with guide → Define').click()
+        expect(dialog.locator('.growing-tree')).to_be_visible()
+        page.emulate_media(reduced_motion='reduce')
+        assert dialog.locator('.growing-tree').evaluate('node => node.getAnimations({subtree:true}).length') == 0
+        page.emulate_media(reduced_motion='no-preference')
+        expect(dialog.locator('.loom-choice')).to_have_count(2)
+        expect(dialog).to_contain_text('Thanks! Now others can Loom along.')
+        dialog.get_by_role('button', name='Continue Looming with your Coding Agent').click()
+        expect(dialog.locator('.guide-task')).to_contain_text('Imagine → Define')
+        expect(dialog.locator('.guide-task')).to_contain_text(reply['action'])
+        expect(dialog.locator('h2')).to_have_text(reply['title'])
+        expect(dialog.locator('pre')).to_be_hidden()
+        page.evaluate('''Object.defineProperty(navigator, 'clipboard', {
+            configurable: true, value: {writeText: async text => {window.copied = text;}}
+        })''')
+        dialog.get_by_role('button', name='Copy instructions').click()
+        assert gh.ref in page.evaluate('window.copied')
+        expect(dialog).to_contain_text('Copied!')
+        dialog.get_by_text('← Back to choices').click()
+        dialog.get_by_role('button', name='Continue Looming with the AI Guide').click()
         expect(page.locator('#guide-stage')).to_have_text('Define')
         expect(page.locator('#stage-saved')).to_contain_text('published')
         assert guide.call_count == 1 and len(gh.writes) == 4

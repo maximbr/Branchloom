@@ -76,6 +76,81 @@
     <script defer src="app/welcome-film.js"></script>
   </head>
   <body>
+    <!-- The incoming strand is the published branch. It stops at its own leaf. -->
+    <template id="art-public-tree">
+      <div class="growing-tree" aria-hidden="true">
+        <img src="app/woven-tree.webp" alt="" />
+        <svg viewBox="0 0 320 170" fill="none" stroke-linecap="round">
+          <g class="arriving">
+            <path pathLength="1" d="M1 132Q26 116 49 132C96 166 102 102 146 127C165 131 152 101 174 88S212 99 244 55" stroke="#ec9951" stroke-width="4"/>
+            <path pathLength="1" d="M1 144C43 152 64 116 92 126S139 145 158 112C166 95 140 77 187 82Q227 90 245 55" stroke="#099a92" stroke-width="4"/>
+            <path pathLength="1" d="M1 138Q32 133 53 142T105 130Q126 113 156 132" stroke="#f5cb78" stroke-width="2.5"/>
+          </g>
+          <circle cx="38" cy="126" r="8" fill="#fffdf6" stroke="#17857e" stroke-width="4"/>
+          <circle cx="38" cy="126" r="3" fill="#ffa954"/>
+          <g class="new-leaf">
+            <path d="M243 58Q235 28 271 27Q267 59 243 58" fill="#33b2a0"/>
+            <path d="M243 58Q248 41 264 34" stroke="#e9f7d7" stroke-width="2"/>
+            <path d="M244 56Q223 56 224 35Q246 34 244 56" fill="#f4ae56"/>
+            <path d="M273 50v13m-6-6h12m-40-43v10m-5-5h10" stroke="#de9a3d" stroke-width="2.5"/>
+            <circle cx="282" cy="34" r="3" fill="#37af9a"/>
+          </g>
+        </svg>
+      </div>
+    </template>
+    <template id="art-forked-thread">
+      <svg class="forked-thread" viewBox="0 0 320 43" preserveAspectRatio="none" fill="none" aria-hidden="true">
+        <path d="M154 0Q155 17 178 18T237 24Q260 30 242 43M159 8C144 28 74 5 78 43" stroke="#51b9ae"/>
+        <path d="M166 0Q161 22 115 22T78 43M157 10C180 36 250 0 242 43" stroke="#eda262"/>
+        <path d="M59 43Q68 18 107 17T158 6Q172 24 221 22T261 43" stroke="#ebcb78"/>
+      </svg>
+    </template>
+    <template id="art-loom-guide">
+      <svg class="route-art" viewBox="0 0 150 112" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <ellipse cx="73" cy="97" rx="48" ry="5" fill="#bddfd0"/>
+        <path d="M75 0C53 33 112 52 119 25T132 28" stroke="#eba459" stroke-width="3"/>
+        <path d="M118 84l3 14-20-11H78a23 23 0 0 1 0-46h28q25 0 25 24 0 13-13 19" fill="#258b81"/>
+        <path d="M33 68 24 86l25-12h27a29 29 0 0 0 0-58H48C17 16 9 50 33 68Z" fill="#fffdf4" stroke="#58a89d" stroke-width="2"/>
+        <path d="M50 29c4 16 25 17 22 28-2 7-13 8-18 1" stroke="#f0a44d" stroke-width="5"/>
+        <path d="M78 29C76 45 48 43 56 55" stroke="#159f9b" stroke-width="5"/>
+        <path d="M61 42Q44 44 42 26Q60 24 61 42" fill="#53c5ae"/>
+        <path d="M67 41Q67 23 85 25Q83 42 67 41" fill="#ffc363"/>
+        <path d="M101 71h.1m8 0h.1m8 0h.1" stroke="#fff8da" stroke-width="4"/>
+        <path d="M8 73c22 44 49-12 69 10s40 20 63-7" stroke="#e89c57" stroke-width="3"/>
+        <path d="M9 82c24 17 38 19 60 6s38 26 72-2" stroke="#30b5ac" stroke-width="3"/>
+      </svg>
+    </template>
+    <template id="art-loom-agent">
+      <svg class="route-art" viewBox="0 0 150 112" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <ellipse cx="75" cy="96" rx="54" ry="6" fill="#b7d8da"/>
+        <path d="M75 0C95 22 24 47 21 17" stroke="#29a999" stroke-width="3"/>
+        <rect x="27" y="21" width="96" height="68" rx="9" fill="#236278"/>
+        <rect x="33" y="27" width="84" height="54" rx="5" fill="#fffef4"/>
+        <path d="M13 85h124q-2 10-16 10H29Q15 95 13 85" fill="#478ca3"/>
+        <path d="M65 88h20" stroke="#d1ebea" stroke-width="4"/>
+        <path d="m60 44-11 10 11 10m30-20 11 10-11 10" stroke="#208d90" stroke-width="6"/>
+        <path d="m80 40-10 28" stroke="#ef9953" stroke-width="6"/>
+        <path d="M4 71Q23 102 50 85T99 86Q127 106 144 71" stroke="#efad62" stroke-width="3"/>
+        <path d="M5 81Q28 70 44 89T92 92Q119 71 144 85" stroke="#28b8ad" stroke-width="3"/>
+        <path d="M120 8Q123 22 135 23Q122 27 120 39Q117 26 105 23Q117 21 120 8" fill="#ffc367" stroke="#fff9e8" stroke-width="2"/>
+      </svg>
+    </template>
+    <template id="art-copy-task">
+      <svg width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <rect x="11" y="10" width="16" height="19" rx="4"/>
+        <path d="M20 7V6q0-3-3-3H7Q4 3 4 6v13q0 3 4 3"/>
+        <path d="M14 17h10m-10 5h7" stroke="#ffcb86"/>
+      </svg>
+    </template>
+    <template id="badge-copilot">
+      <svg viewBox="0 0 16 16" width="30" height="30" fill="currentColor" aria-hidden="true"><use href="#github-mark"/></svg>
+    </template>
+    <template id="badge-vscode">
+      <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+        <path fill="#007acc" d="M22 2 10 14 4 9l-3 2v10l3 2 6-5 12 12 8-3V5ZM4 13l4 3-4 3zm18-3v12l-9-6z" fill-rule="evenodd"/>
+        <path fill="#28a8ed" d="m22 2 8 3v22l-8 3z"/>
+      </svg>
+    </template>
     <template id="art-idea"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17c0-4-4-4-4-9a7 7 0 1 1 14 0c0 5-4 5-4 9ZM10 21h4"/></svg></template>
     <template id="art-pencil"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 21 5-1L21 7l-4-4L4 16zm11-15 4 4M4 16l4 4"/></svg></template>
     <template id="art-code"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 7-5 5 5 5m12-10 5 5-5 5M14 3l-4 18"/></svg></template>
@@ -1013,6 +1088,7 @@
                 </button>
                 <button class="link" type="button" id="see-earlier" aria-controls="captured" aria-expanded="false">Earlier answers</button>
               </div>
+              <h2 id="working-title" dir="auto" aria-live="polite" hidden></h2>
               <ol id="journey" aria-label="Contribution progress" hidden></ol>
               <div id="stage-record" class="row between" hidden>
                 <strong id="stage-saved" role="status"></strong>
@@ -1065,7 +1141,7 @@
                   </div>
                   <details id="guide-coverage" hidden>
                     <summary id="coverage-summary"></summary>
-                    <p>These details may have changed or been left out. Reword them in your reply or confirm that the proposal works as written.</p>
+                    <p>Check what changed or was left out.</p>
                     <ul id="coverage-list"></ul>
                     <label><input id="checked-wording" type="checkbox" /> I've reviewed these differences.</label>
                   </details>

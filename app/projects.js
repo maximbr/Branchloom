@@ -375,11 +375,12 @@ function reviewProject(record) {
   const seed = record.flow?.kind === 'seed';
   const feedback = isFeedback(record);
   const body = modal(feedback ? 'Review public feedback' : seed ? 'Review seed' : 'Review fork');
-  const summary = el('div', undefined, 'selection');
+  const summary = el('div', undefined, 'selection stage-review');
   const state = stateOf(record);
   const stage = confirmedStage(record);
   summary.append(
-    el('strong', flowLabel(record) || project.origin),
+    el('strong', titleOf(state)),
+    el('small', feedback ? record.flow.repo : flowLabel(record) || project.origin),
     el('p', stage ? stages.get(stage).name + ' · ' + state.confirmed.get(stage) : aim(state)),
     el('small', state.credit || 'Check contributor credit before sharing.'),
     ...(guided ? [button('Edit credits and next step', share, 'link')] : []),
@@ -388,15 +389,16 @@ function reviewProject(record) {
   const history = el('details');
   const count = record.events.length;
   history.append(
-    el('summary', 'Inspect full history · ' + count + (count === 1 ? ' checkpoint' : ' checkpoints')),
+    el('summary', 'History · ' + count + (count === 1 ? ' checkpoint' : ' checkpoints')),
+    el('p', flowLabel(record) || project.origin, 'small'),
     el('pre', JSON.stringify(record, null, 2)),
   );
-  const setup = el('div');
+  const setup = el('div', undefined, 'stage-destination');
   const resume = button('Continue in workspace', () => $('modal').close(), 'link');
   body.append(summary, history,
     el('p', feedback ?
-      'The public commit includes all revisions, even removed text. Check the history before sending the draft to the publisher for review.' :
-      'Check the history, including removed text. Checking the destination sends this full handoff to the publisher for review. Nothing is published until you approve the account, project and visibility.', 'small'),
+      'All revisions become public, including deleted text. Check the history before sending it for review.' :
+      'Checking the destination sends all revisions for review, including deleted text. You approve publication separately.', 'small'),
     setup, resume);
   if (githubConnected()) {
     setup.append(button('Check GitHub destination', () => previewGitHub(record, setup), 'primary'));
@@ -459,75 +461,138 @@ function agentSetup(record) {
   ].join('\n\n');
 }
 
-// A separate, explicit action after a successful reviewed publication.
-function continueWithAgent(saved, compact = false) {
-  const section = el('details');
-  const text = Continuation.prompt(saved);
-  const launcher = el('div', undefined, 'row');
-  const copy = el('div', undefined, 'row');
-  if (!compact) copy.append(button('Copy next action', () => copyText(text, copy), 'primary'));
-  section.className = 'agent-handoff';
-  section.append(
-    el('summary', compact ? 'See instructions or open a desktop app' : 'Build with my coding agent'),
-    el('p', 'Open your project in an agent with repository access. Check the branch and commit before sending.'),
-    copy, el('pre', text),
-    el('p', 'App links include this prompt and project details in the URL. They can appear in browser history. Choose your workspace in VS Code. On a phone, copy the instructions into your agent.', 'small'),
-    launcher,
-  );
-  for (const [name, build] of [['GitHub Copilot desktop', Continuation.copilot], ['VS Code', Continuation.vscode]]) {
-    const prepare = button(name === 'VS Code' ? 'Prepare VS Code link' : 'Prepare Copilot link', () => {
+// The desktop shortcuts only receive the pinned task. Keep AI and user prose
+// inside the reviewed handoff, never in launcher URLs or browser history.
+function loomArt(id) {
+  return $(id).content.cloneNode(true);
+}
+
+function agentControls(saved) {
+  const task = Continuation.prompt(saved);
+  const controls = el('div', undefined, 'agent-handoff');
+  const status = el('div');
+  status.setAttribute('role', 'status');
+  const copy = button('Copy instructions', async () => {
+    await copyText(task, status);
+    const ok = status.querySelector('p');
+    if (ok) ok.textContent = 'Copied! Paste into your coding agent.';
+  }, 'primary copy-task');
+  copy.prepend(loomArt('art-copy-task'));
+  const apps = el('div', undefined, 'agent-badges');
+  const help = el('div', undefined, 'agent-launch');
+  const preview = el('details');
+  preview.append(el('summary', 'Read instructions'), el('pre', task));
+  for (const [id, name, build, hint] of [
+    ['copilot', 'GitHub Copilot desktop', Continuation.copilot, 'Open a session on your branch.'],
+    ['vscode', 'VS Code', Continuation.vscode, 'Choose the workspace for your branch.'],
+  ]) {
+    const badge = button('', () => {
+      const expand = badge.getAttribute('aria-expanded') !== 'true';
+      for (const item of apps.children) item.setAttribute('aria-expanded', 'false');
+      help.replaceChildren();
+      if (!expand) return;
+      badge.setAttribute('aria-expanded', 'true');
       const open = link('Open ' + name, build(saved));
       open.target = '_blank';
       open.rel = 'noopener noreferrer';
       open.referrerPolicy = 'no-referrer';
-      prepare.replaceWith(open);
-      open.focus();
-    });
-    launcher.append(prepare);
+      help.append(el('p', hint + ' The link can leave project details and instructions in browser history.', 'small'), open);
+      open.focus({ preventScroll: true });
+      help.scrollIntoView({ block: 'nearest' });
+    }, 'agent-badge');
+    badge.title = name;
+    badge.setAttribute('aria-label', name + ' options');
+    badge.setAttribute('aria-expanded', 'false');
+    badge.append(loomArt('badge-' + id));
+    apps.append(badge);
   }
-  return section;
+  controls.append(copy, status, apps, help, preview);
+  return controls;
 }
 
-// Replace the whole review after a successful write. Never leave the approval
-// button in the new view, even if this publisher has no usable receipt.
-function showPublication(record, plan, result, saved) {
+function focusMilestone() {
+  $('modal').scrollTop = 0;
+  $('heading').tabIndex = -1;
+  $('heading').focus({ preventScroll: true });
+}
+
+function showAgentTask(saved, state, stage, next, back) {
+  const body = modal('Coding Agent');
+  const panel = el('div', undefined, 'agent-brief');
+  const title = el('h2', titleOf(state));
+  title.dir = 'auto';
+  const direction = stage ? stages.get(stage).name + ' → ' + (next?.name || 'Follow-up') : 'Next step';
+  const summary = state.reviews.get(stage)?.action || state.next;
+  // Older handoffs may have long or missing actions. Keep the full record on GitHub.
+  const task = el('p', summary?.length <= 160 ? summary : next?.prompt ||
+    'Read the saved handoff and propose the smallest testable change.');
+  task.dir = 'auto';
+  const note = el('div', undefined, 'guide-task');
+  note.append(el('strong', direction), task);
+  panel.append(loomArt('art-loom-agent'), title, note, agentControls(saved));
+  const returnLine = el('p', 'Come back anytime', 'small');
+  if (pilotEnabled) returnLine.append(' · ', link('My work →', '#returns/' + saved.contribution));
+  panel.append(returnLine, button('← Back to choices', back, 'link'));
+  body.append(panel);
+  focusMilestone();
+}
+
+// Replace the review only after GitHub confirms the write. The animation
+// represents a public branch, never a merge or a restricted save.
+function showPublication(record, plan, result, saved, replay = false) {
+  const state = stateOf(record);
   const stage = confirmedStage(record);
+  const next = stage && steps[steps.findIndex(step => step.id === stage) + 1];
   const label = stage ? stages.get(stage).name : 'Contribution';
   const publicRecord = plan.visibility === 'public';
-  const body = modal(result.message === 'Already up to date.' ? result.message :
-    label + (publicRecord ? ' published!' : ' saved!'));
+  const unchanged = result.message === 'Already up to date.';
+  const body = modal(unchanged ? result.message : label + (publicRecord ? ' published!' : ' saved!'));
   const banner = el('div', undefined, 'published-stage');
   banner.setAttribute('role', 'status');
-  banner.append(el('strong', publicRecord ? 'Your work is on the public record.' : 'Saved with restricted access.'),
-    el('p', plan.repo));
+  if (publicRecord) {
+    banner.append(loomArt('art-public-tree'));
+    if (replay || unchanged) banner.classList.add('settled');
+  }
+  const title = el('h2', titleOf(state));
+  title.dir = 'auto';
+  banner.append(title, el('p', publicRecord ? 'Thanks! Now others can Loom along.' : 'Saved with restricted access.'));
   body.append(banner);
-  if (saved) {
-    const url = 'https://github.com/' + saved.repository + '/commit/' + saved.commit;
-    const links = el('div', undefined, 'row');
-    const commit = link(isFeedback(record) ? 'View feedback commit' : 'View ' + saved.commit.slice(0, 8), url);
-    commit.target = '_blank';
-    commit.rel = 'noopener noreferrer';
-    links.append(commit, button('Copy commit link', () => copyText(url, links), 'link'));
-    banner.append(links);
-  } else banner.append(el('p', 'Check the saved revision on GitHub before resuming in your editor.'), link('View branch', result.url));
+  const choices = el('div', undefined, 'loom-choices');
+  function choice(kind, label, run) {
+    const pick = button('', run, 'loom-choice ' + kind);
+    pick.append(loomArt('art-loom-' + kind), el('span', kind === 'guide' ? 'Continue Looming with the' : 'Continue Looming with your'), el('strong', label));
+    choices.append(pick);
+    return pick;
+  }
   if (guided && stage) {
-    const next = steps[steps.findIndex(step => step.id === stage) + 1];
-    const resume = button(next ? 'Continue with guide → ' + next.name : 'Review your stages', () => {
+    choice('guide', 'AI Guide', () => {
       $('modal').close();
       if (next && latest(active).stage !== next.id) update('visit', {}, next.id);
       if (!next) disclosure('thread-progress', 'journey', true);
       focusLatest(true);
       (next ? $('answer') : $('thread-progress')).focus({ preventScroll: true });
-    }, 'primary resume-stage');
-    body.append(resume);
+    });
   }
-  if (saved) {
-    body.append(continueWithAgent(saved));
-    if (pilotEnabled) body.append(link('Try returned versions in My work →', '#returns/' + record.id));
-  }
-  const more = el('details');
+  if (saved) choice('agent', 'Coding Agent', () => {
+    showAgentTask(saved, state, stage, next, () => {
+      showPublication(record, plan, result, saved, true);
+      body.querySelector('.loom-choice.agent').focus({ preventScroll: true });
+    });
+  });
+  if (choices.childElementCount === 2) body.append(loomArt('art-forked-thread'));
+  if (choices.childElementCount) body.append(choices);
+  const more = el('details', undefined, 'record-links');
   const navigation = el('div', undefined, 'row');
-  if (saved) navigation.append(link('View branch', result.url));
+  if (saved) {
+    const url = 'https://github.com/' + saved.repository + '/commit/' + saved.commit;
+    const commit = link(isFeedback(record) ? 'View feedback commit' : 'View ' + saved.commit.slice(0, 8), url);
+    commit.target = '_blank';
+    commit.rel = 'noopener noreferrer';
+    commit.className = 'saved-commit';
+    body.append(commit);
+    navigation.append(button('Copy commit link', () => copyText(url, navigation), 'link'), link('View branch', result.url));
+    if (pilotEnabled) navigation.append(link('My work', '#returns/' + record.id));
+  } else body.append(link('View branch', result.url));
   if (result.review) navigation.append(link('Review pull request on GitHub', result.review));
   if (result.repository) navigation.append(link('Open repository', result.repository));
   if (publicRecord) {
@@ -535,11 +600,9 @@ function showPublication(record, plan, result, saved) {
     navigation.append(link('See public work →', '#living/' + plan.origin),
       button('Copy invitation', () => copyText(startUrl, navigation)));
   }
-  more.append(el('summary', 'Branch, repository and pull request'), el('small', plan.branch), navigation);
+  more.append(el('summary', plan.repo), el('small', plan.branch), navigation);
   body.append(more);
-  $('modal').scrollTop = 0;
-  $('heading').tabIndex = -1;
-  $('heading').focus({ preventScroll: true });
+  focusMilestone();
 }
 
 async function previewGitHub(record, panel) {

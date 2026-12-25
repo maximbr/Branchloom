@@ -543,3 +543,28 @@ test('project questions keep Seed independent and Fork pinned to its explicit op
   }
   assert.equal(examples.size, 4);
 });
+
+test('the working title follows confirmed outcomes across stages and respects manual edits', () => {
+  const record = seed();
+  assert.ok(contract.schema.required.includes('title'));
+  assert.match(contract.build(inputOf(record))[0].content, /next deliverable is for Define/);
+  const approve = title => {
+    const proposal = turn(record);
+    proposal.reply.title = title;
+    assert.ok(api.acceptGuideTurn(record, proposal, true, true));
+    return api.stateOf(record).title;
+  };
+  assert.equal(approve('Saturday garden shifts'), 'Saturday garden shifts');
+  assert.equal(inputOf(record).stage, 'define');
+  assert.equal(JSON.parse(inputOf(record).context).title, 'Saturday garden shifts');
+  api.checkpoint(record, 'define', { notes: 'Show open Saturday shifts only.' });
+  assert.equal(approve('Find open Saturday shifts'), 'Find open Saturday shifts');
+  api.checkpoint(record, 'design', { notes: 'Try a Saturday filter.', title: 'Our garden rota' });
+  assert.equal(approve('Filter Saturday shifts'), 'Our garden rota');
+  assert.equal(api.confirmedStage(api.validate(record)), 'design');
+  assert.equal(record.events[0].changes.notes, 'Neighbors need a shift on Saturday.');
+  assert.equal(record.events.filter(e => e.changes.title).length, 3);
+  for (const title of ['extra\nline', 'x'.repeat(65), 'a\u202eb']) {
+    assert.equal(contract.check({ ...answer('Saturday'), title }, 'Saturday').title, '');
+  }
+});

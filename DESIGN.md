@@ -39,6 +39,12 @@ The offline editor starts at `#offline`. It prepares editable text for someone t
 | Design versions | [app/designs.js](app/designs.js) holds the selected version, local notes and image previews. The cover in the guide opens this same collection. File bytes live in IndexedDB under a scoped key. No image-generation service is called. |
 | Checks | [Studio tests](tests/studio.test.cjs) and [browser smoke](automation/pr_smoke.py) cover the examples, images, source selection, handoff transfer and older paths. |
 
+### Carry the thread through publication
+
+Preview the Guide’s working title alongside each reply. Store it with the confirmed stage, leave a person's manual title intact and keep the original notes. Use the same reply’s action to explain the next deliverable. Choosing a path after publishing should never trigger another model request or GitHub write.
+
+[The publication dialog](app/projects.js) uses the watercolor tree and [woven controls](app/watercolor.css) to show a branch joining the public project. Only animate a newly published public branch. Show the settled illustration for reduced motion and on return from the agent screen. Keep the two illustrated paths usable by touch and keyboard. Preview agent instructions on demand and disclose URL history before opening a desktop shortcut.
+
 ### Explain one step at a time
 
 Use the expandable **What to include and why** on setup, in the guide and in the manual editor. It should work by touch, click or keyboard. Keep the question visible while help is closed. [design.js](app/design.js) supplies the reason for each step. [learn.js](app/learn.js) reuses the Garden Shifts examples and reads both checks from the [installed process](.branchloom/process.js). Keep explanations and examples out of the contributor's notes, guide requests and exported history.

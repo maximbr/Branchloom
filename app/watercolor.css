@@ -414,22 +414,100 @@ body:has(.start-help[open]) { overflow: hidden; }
   margin: 0 0 1rem; gap: .2rem .6rem; font-size: .92rem; color: var(--pine);
 }
 #stage-record button { min-height: 38px; text-decoration: underline; text-underline-offset: .25em; }
-.published-stage {
-  border-radius: 20px; padding: 1.35rem 1rem 1rem;
-  background: linear-gradient(95deg, #e8f6ee 4%, #e8f6eef5 58%, #e8f6ee55), url(tree-of-work.webp) right center / cover;
-  overflow-wrap: anywhere;
+#working-title, .published-stage h2, .agent-brief h2 {
+  font: 500 clamp(1.43rem, 5.9vw, 1.88rem)/1.13 var(--serif);
+  text-align: center; text-wrap: balance; letter-spacing: -.034em; margin: 0;
 }
-.published-stage strong { font: 600 1.38rem/1.15 var(--serif); display: block; max-width: 17rem; }
-.published-stage p { font-size: .9rem; }
-.published-stage .row { margin: 0; gap: 1rem; }
-.agent-handoff { margin-block: .85rem; }
-.agent-handoff summary { color: var(--pine); font-weight: 650; padding-block: .65rem; }
-.agent-handoff pre { max-height: 12rem; overflow: auto; white-space: pre-wrap; }
-@media (prefers-reduced-motion: no-preference) {
-  .published-stage { animation: unfurl .42s ease-out; }
-  @keyframes unfurl { from { opacity: .45; transform: translateY(6px); } }
+#working-title { margin: .15rem auto .8rem; }
+#thread-knots { position: relative; isolation: isolate; }
+#thread-knots::before, #thread-knots::after {
+  content: ""; position: absolute; inset: 15% 0; z-index: -1;
+  border: 1.5px solid #6bb7ac; border-inline: 0; border-radius: 50%; transform: rotate(5deg);
 }
-
+#thread-knots::after { border-color: #f1ae61; transform: rotate(-5deg); }
+#keep-guide, .copy-task { position: relative; overflow: hidden; }
+#keep-guide::before, .copy-task::before {
+  content: ""; position: absolute; width: 17%; height: 65%; left: -5%; top: 20%;
+  background: radial-gradient(ellipse 62% 46% at 32% 27%, transparent 92%, #89d7cb 94% 99%, transparent 102%),
+    radial-gradient(ellipse 60% 50% at 34% 78%, transparent 92%, #ffc482 94% 99%, transparent 102%);
+  mask-image: linear-gradient(to right, black 72%, transparent);
+}
+#modal:has(.published-stage, .agent-brief, .stage-review) { width: min(95%, 490px); max-height: 94dvh; padding: 14px 20px 18px; }
+#modal:has(.published-stage, .agent-brief, .stage-review) > .row { margin: 0; }
+#modal:has(.published-stage, .agent-brief, .stage-review) #heading {
+  font-size: .95rem; color: var(--pine); margin: 0; display: flex; align-items: center; gap: .35rem;
+}
+#modal:has(.published-stage, .agent-brief, .stage-review) #heading::before {
+  content: ""; width: 25px; height: 25px; background: url(../branchloom.svg) center/contain no-repeat;
+}
+#modal:has(.published-stage, .agent-brief, .stage-review) #close { padding: 0; width: 42px; height: 42px; border-radius: 50%; }
+#modal:has(.published-stage, .agent-brief) #body { text-align: center; }
+.stage-review { margin-top: .6rem; padding: .9rem 1rem; border-radius: 12px 26px 26px; }
+.stage-review :is(strong, small) { display: block; }
+.stage-review strong { font: 500 1.35rem/1.2 var(--serif); letter-spacing: -.025em; }
+.stage-review small { color: var(--muted); }
+.stage-review p { margin-block: .5rem; }
+.stage-review button.link { min-height: 36px; padding: 0; }
+.stage-destination .primary { width: 100%; min-height: 48px; }
+#body:has(.stage-review) > details { margin: .65rem 0; }
+#body:has(.stage-review) > .small { margin: .55rem 0; }
+.published-stage { padding: .4rem 0 0; }
+.published-stage p { margin: .4rem 0 0; color: var(--pine); font-size: .95rem; }
+.growing-tree { position: relative; margin: -.75rem auto 0; width: min(100%, 35dvh, 340px); aspect-ratio: 32/17; pointer-events: none; }
+.growing-tree img { position: absolute; height: 100%; inset: 0; margin: auto; mix-blend-mode: multiply; }
+.growing-tree svg { position: absolute; inset: 0; width: 100%; mask-image: linear-gradient(to right, transparent, black 10%); }
+.new-leaf { transform-origin: 243px 58px; }
+.forked-thread { display: block; width: 100%; height: 38px; margin: .35rem auto -1px; stroke-width: 2.3; }
+.loom-choices { display: flex; gap: .65rem; justify-content: center; }
+button.loom-choice {
+  display: flex; flex: 1; flex-direction: column; align-items: center; gap: .15rem;
+  padding: 0 0 .95rem; background: linear-gradient(#e9f7ed,#dbf1e7); border: 1px solid #b0dacf;
+  line-height: 1.18; color: var(--pine); border-radius: 26px; white-space: normal; text-align: center;
+}
+button.loom-choice.agent { background: linear-gradient(#edf6f9,#dceef5); border-color: #bcd9e4; color: #205467; }
+.loom-choice span { font-size: .76rem; font-weight: 450; max-width: 18ch; text-wrap: balance; }
+.loom-choice strong { font-size: clamp(.96rem, 4vw, 1.12rem); }
+.route-art { display: block; width: 100%; max-width: 166px; height: auto; }
+.loom-choice:is(:hover,:focus-visible,:active) { border-color: currentColor; box-shadow: 0 4px 12px #16423a1a; }
+.saved-commit, .record-links { font-size: .85rem; }
+.saved-commit { display: inline-block; padding: .8rem 0 .5rem; }
+.record-links { margin: 0; border-top: 1px solid var(--rule); text-align: start; }
+.record-links summary { text-align: center; color: var(--muted); padding: .6rem 0 .25rem; }
+.agent-brief > .route-art { width: min(140px, 22dvh); margin: -.65rem auto 0; }
+.guide-task { margin: 1rem auto; padding: .8rem 1rem; text-align: start; border-radius: 18px; background: #e5f5ee; }
+.guide-task strong { color: var(--pine); font-size: .85rem; }
+.guide-task p { margin: .2rem 0 0; line-height: 1.4; }
+.agent-handoff { text-align: center; }
+.agent-handoff .copy-task { display: flex; align-items: center; justify-content: center; gap: .7rem; width: 100%; min-height: 60px; font-size: 1.05rem; }
+.agent-handoff .copy-status { margin: .5rem auto; color: var(--pine); }
+.agent-handoff details { margin: .25rem auto .6rem; border: 0; }
+.agent-handoff summary { font-size: .85rem; color: var(--pine); padding: .45rem 0; }
+.agent-handoff pre { max-height: 12rem; overflow: auto; white-space: pre-wrap; text-align: start; }
+.agent-badges { display: flex; justify-content: center; gap: 1rem; margin: .9rem 0 0; }
+.agent-badges button { width: 56px; height: 54px; padding: 0; display: grid; place-items: center; background: white; border-radius: 16px; border: 1px solid var(--rule); color: #192c35; }
+.agent-badges button:is(:hover, [aria-expanded=true]) { background: var(--wash); border-color: var(--pine); }
+.agent-launch:not(:empty) { margin-top: .5rem; padding: .65rem; background: var(--wash); border-radius: 12px; }
+.agent-launch p { margin: 0 0 .5rem; }
+.agent-brief > p { margin: .6rem 0 .1rem; }
+@media(max-width: 365px) {
+  #modal:has(.published-stage, .agent-brief, .stage-review) { padding-inline: 12px; }
+  .loom-choices { gap: 8px; }
+}
+@media(prefers-reduced-motion: no-preference) {
+  .published-stage:not(.settled) .arriving path { stroke-dasharray: 1; animation: weave-in 1.25s ease-in-out both; }
+  .published-stage:not(.settled) .arriving path:nth-child(2) { animation-delay: .12s; }
+  .published-stage:not(.settled) .new-leaf { animation: sprout .55s 1.21s cubic-bezier(.3,1.8,.5,1) both; }
+  .published-stage:has(.growing-tree):not(.settled) ~ .forked-thread { animation: fork-out .55s 1.35s ease-out both; }
+  .published-stage:has(.growing-tree):not(.settled) ~ .loom-choices { animation: unfurl .55s 1.6s ease-out both; }
+  #keep-guide::before, .copy-task::before { transition: transform .4s ease; }
+  #keep-guide:is(:hover, :focus-visible)::before, .copy-task:is(:hover, :focus-visible)::before { transform: translateX(18%) scaleX(1.25); }
+  .loom-choice .route-art { transition: transform .25s; transform-origin: top; }
+  .loom-choice:is(:hover,:focus-visible) .route-art { transform: scale(1.055); }
+  @keyframes weave-in { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes sprout { from { transform: scale(0); } }
+  @keyframes fork-out { from { clip-path: inset(0 0 100%); } to { clip-path: inset(0); } }
+  @keyframes unfurl { from { opacity: .58; transform: translateY(6px); } }
+}
 /* Keep the three project signals in the same order at phone width. */
 #living { max-width: 860px; gap: .8rem; padding-top: .8rem; }
 #site-mode { gap: .5rem; padding: .25rem .7rem; margin: .45rem 0 0; }
