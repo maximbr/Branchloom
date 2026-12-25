@@ -17,6 +17,7 @@
   "app/pilot.js",
   "app/continuation.js",
   "app/projects.js",
+  "app/feedback.js",
   "app/guide-contract.js",
   "app/intent.js",
   "app/guide.js",

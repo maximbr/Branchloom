@@ -77,6 +77,54 @@ const publicActivity = (() => {
     return { file, shas: [...new Set(data.map(row => row.sha))], more };
   }
 
+  // Inspect only the pinned public project. Never submit draft text to GitHub.
+  // Favor explicitly credited work, then shared terms, then recent checkpoints.
+  async function feedbackThreads(record, signal, read = rawFile) {
+    if (!isFeedback(record) || !validSha(record.flow.revision)) throw Error('Check the feedback source.');
+    const { repo, revision } = record.flow;
+    const base = 'repos/' + repo + '/';
+    const directory = '.branchloom/contributions';
+    const { data } = await readPublic(base + 'contents/' + directory + '?ref=' + revision, signal);
+    if (!Array.isArray(data)) throw Error('No contribution list.');
+    const ids = data.filter(row => row?.type === 'file' && isText(row.name) && row.name.endsWith('.json'))
+      .map(row => row.name.slice(0, -5)).filter(id => validId(id) && id !== record.id);
+    const parents = new Set(record.parents.map(parent => parent.id));
+    const words = value => new Set(value.toLowerCase().match(/[\p{L}\p{N}]{4,}/gu) || []);
+    const goal = words(titleOf(stateOf(record)));
+    const results = await Promise.allSettled(ids.sort((a, b) => parents.has(b) - parents.has(a)).slice(0, 8).map(async id => {
+      const file = 'contributions/' + id + '.json';
+      const source = validate(JSON.parse(await read(repo, revision, file)));
+      if (source.id !== id || source.project !== project.id || source.flow?.visibility !== 'public' ||
+          (source.flow.kind === 'branch' && !same(source.flow.repo, repo)) ||
+          !['Compatible', 'Extended'].includes(compatibility(source))) throw Error('Unverified handoff.');
+      const state = stateOf(source);
+      const event = source.events.findLast(e => e.kind !== 'visit');
+      if (!event) throw Error('No stage.');
+      const stage = confirmedStage(source) || event.stage;
+      // Old feedback often opens with a long story. Prefer the confirmed
+      // contributor's exact words for this stage when there is no title.
+      const quote = state.confirmed.has(stage) && state.reviews.get(stage)?.quote1;
+      const title = !state.title?.trim() && quote?.length >= 12 ? quote.slice(0, 100) : titleOf(state);
+      const overlap = [...words(title)].filter(w => goal.has(w)).length;
+      return { id, file, title, stage, parent: parents.has(id), overlap,
+        at: Date.parse(event.at) || 0 };
+    }));
+    const rows = results.filter(r => r.status === 'fulfilled').map(r => r.value);
+    if (!rows.length && results.length) throw Error('Could not verify handoffs.');
+    rows.sort((a, b) => b.parent - a.parent || b.overlap - a.overlap || b.at - a.at);
+    return Promise.all(rows.slice(0, 2).map(async row => {
+      const path = '.branchloom/' + row.file;
+      const query = new URLSearchParams({ sha: revision, path, per_page: '1' });
+      try {
+        const { data } = await readPublic(base + 'commits?' + query, signal);
+        if (validSha(data[0]?.sha)) row.date = summary(data[0]).date;
+      } catch (error) {
+        if (signal.aborted) throw error;
+      }
+      return { ...row, url: 'https://github.com/' + repo + '/blob/' + revision + '/' + path };
+    }));
+  }
+
   async function pinHead(repo, signal) {
     if (!validRepo(repo)) throw Error('Invalid project.');
     const { data } = await readPublic('repos/' + repo + '/commits/HEAD', signal);
@@ -295,5 +343,5 @@ const publicActivity = (() => {
     refresh();
     return { refresh, stop() { controller.abort(); clearTimeout(timer); } };
   }
-  return { scan, watch, search, pinHead, contributionHistory };
+  return { scan, watch, search, pinHead, contributionHistory, feedbackThreads };
 })();

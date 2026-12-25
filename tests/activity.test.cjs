@@ -356,3 +356,38 @@ test('a permalink in a merged PR is only a citation, even with a deleted head', 
   assert.equal(match.item.number, request.number);
   assert.equal(match.item.repo, '');
 });
+
+test('feedback braids use the pinned public source, local matching and actual commit times', async () => {
+  const source = 'maximbr/Branchloom';
+  const ids = ['field-guide', 'responsive-header', 'contributor-credits'];
+  const calls = [];
+  const data = id => readFileSync(resolve(__dirname, '../.branchloom/contributions/' + id + '.json'), 'utf8');
+  const app = load(async (url, options) => {
+    const u = new URL(url);
+    calls.push(url);
+    assert.equal(options.credentials, 'omit');
+    if (u.pathname.endsWith('/contributions')) {
+      assert.equal(u.searchParams.get('ref'), a);
+      return Response.json([...ids, 'mismatch', '../bad'].map(id => ({ type: 'file', name: id + '.json' })));
+    }
+    assert.equal(u.searchParams.get('sha'), a);
+    assert.equal(u.searchParams.get('per_page'), '1');
+    return Response.json([{ sha: b, commit: { committer: { date: '2026-12-23T10:00:00Z' } } }]);
+  });
+  const record = app.branchProject({ repo: source, meta: app.project, revision: a, visibility: 'public' },
+    'add', 'Customize Branchloom on a confidential device', 'feedback-' + c.slice(0, 32));
+  const rows = await app.publicActivity.feedbackThreads(record, signal, async (repo, pin, file) => {
+    assert.equal(repo, source);
+    assert.equal(pin, a);
+    assert.ok(!file.includes('..'));
+    const id = file.split('/').at(-1).slice(0, -5);
+    return data(id === 'mismatch' ? 'field-guide' : id);
+  });
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0].id, 'field-guide');
+  assert.equal(rows[0].stage, 'test');
+  assert.equal(rows[0].date, '2026-12-23T10:00:00Z');
+  assert.ok(rows.every(row => row.url.startsWith('https://github.com/' + source + '/blob/' + a + '/')));
+  assert.equal(calls.length, 3);
+  assert.ok(calls.every(url => !url.includes('confidential') && !url.includes(record.id)));
+});

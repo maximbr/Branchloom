@@ -290,30 +290,24 @@ function renderWork() {
   renderStatus();
   if (guided) showGuide();
 }
+function handoffFile(record) {
+  return new File([JSON.stringify(record, null, 2) + '\n'], record.id + '.json', { type: 'application/json' });
+}
+function downloadHandoff(record) {
+  const file = handoffFile(record);
+  const anchor = link('', URL.createObjectURL(file));
+  anchor.download = file.name;
+  anchor.click();
+  setTimeout(() => URL.revokeObjectURL(anchor.href), 30000);
+}
 function offerDownload(record) {
-  const makeFile = () =>
-    new File([JSON.stringify(record, null, 2) + '\n'], record.id + '.json', {
-      type: 'application/json',
-    });
   const row = el('div', undefined, 'row');
-  row.append(
-    button(
-      'Download handoff',
-      () => {
-        const file = makeFile();
-        const anchor = link('', URL.createObjectURL(file));
-        anchor.download = file.name;
-        anchor.click();
-        setTimeout(() => URL.revokeObjectURL(anchor.href), 30000);
-      },
-      'primary',
-    ),
-  );
-  if (navigator.canShare?.({ files: [makeFile()] }))
+  row.append(button('Download handoff', () => downloadHandoff(record), 'primary'));
+  if (navigator.canShare?.({ files: [handoffFile(record)] }))
     row.append(
       button('Send file', async () => {
         try {
-          await navigator.share({ files: [makeFile()] });
+          await navigator.share({ files: [handoffFile(record)] });
         } catch (error) {
           if (error.name !== 'AbortError') notify('Use Download handoff instead.');
         }

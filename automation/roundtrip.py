@@ -68,6 +68,9 @@ def exercise(browser, width, sites, routed_page, fork, feedback=False):
             callback = smoke.PILOT + '/?code=test-code&state=' + parse_qs(url.query)['state'][0]
             return route.fulfill(content_type='text/html',
                                  body=f'<script>location.replace({json.dumps(callback)})</script>')
+        if feedback and not gh.ref and origin in ('https://api.github.com', 'https://raw.githubusercontent.com'):
+            assert route.request.method == 'GET'
+            return braid_read(gh, route, url)
         if feedback and gh.ref and origin in ('https://api.github.com', 'https://raw.githubusercontent.com'):
             assert route.request.method == 'GET'
             return feedback_read(gh, route, url)
@@ -319,6 +322,24 @@ def exercise(browser, width, sites, routed_page, fork, feedback=False):
     print(f'Welcome, personal GitHub handoff, return, sandbox interaction and local verdict passed for {gh.target} at {width}px')
 
 
+def braid_read(gh, route, url):
+    """Only committed project files and dates are read. No draft or search terms."""
+    directory = '.branchloom/contributions'
+    endpoint = '/repos/' + gh.source
+    names = ['responsive-header.json', 'field-guide.json']
+    if url.netloc == 'raw.githubusercontent.com':
+        name = url.path.split('/')[-1]
+        assert name in names and url.path == f'/{gh.source}/{gh.default}/{directory}/{name}'
+        return route.fulfill(body=(publish.ROOT / directory / name).read_bytes(), content_type='text/plain')
+    if url.path == endpoint + '/contents/' + directory:
+        assert parse_qs(url.query) == {'ref': [gh.default]}
+        return route.fulfill(json=[{'name': name, 'type': 'file'} for name in names])
+    assert url.path == endpoint + '/commits'
+    query = parse_qs(url.query)
+    assert query['sha'] == [gh.default] and query['path'][0] in [directory + '/' + n for n in names]
+    return route.fulfill(json=[dict(sha='c' * 40, commit=dict(committer=dict(date='2026-12-17T09:00:00Z')))])
+
+
 def feedback_read(gh, route, url):
     """The second reader sees only the public fork, its ref and the exact committed file."""
     repo = gh.source
@@ -381,10 +402,22 @@ def check_feedback(page, gh, access, width):
         page.locator('#keep-guide').click()
         dialog = page.locator('#modal')
         expect(dialog).to_contain_text('@ada proposed this change')
-        dialog.get_by_text('Check GitHub destination').click()
-        confirm = dialog.get_by_text('Create public fork and commit')
+        confirm = dialog.get_by_role('button', name='Publish', exact=True)
         expect(confirm).to_be_visible()
-        expect(dialog).to_contain_text('Destination · ada/Branchloom')
+        expect(dialog.locator('.braid-sources a')).to_have_count(2)
+        expect(dialog.locator('.checkpoint-line li')).to_have_count(5)
+        expect(dialog.locator('.checkpoint-legend')).to_contain_text('Imagine ×4')
+        expect(dialog.locator('.checkpoint-line .visit')).to_have_count(1)
+        expect(dialog).to_contain_text('Create public fork · ada/Branchloom')
+        expect(dialog.locator('button.primary')).to_have_count(1)
+        with page.expect_download() as saved:
+            dialog.get_by_text('Download', exact=True).click()
+        assert len(json.loads(saved.value.path().read_text())['events']) == 5
+        dialog.get_by_text('Go back', exact=True).click()
+        expect(dialog).not_to_be_visible()
+        page.locator('#stage-publish').click()
+        expect(confirm).to_be_visible()
+        expect(dialog.locator('.braid-sources a')).to_have_count(2)
         assert not gh.writes
         confirm.click()
         expect(dialog.get_by_text('View feedback commit')).to_be_visible()

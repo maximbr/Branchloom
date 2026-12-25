@@ -133,6 +133,32 @@ class ProjectTests(unittest.TestCase):
         self.assertIn('green/garden/compare/main...ada:branchloom/new?', completed['review'])
         self.assertEqual(json.loads(gh.files[publish.contribution_path(self.branch)]), self.branch)
 
+    def test_feedback_review_counts_only_new_checkpoints_and_binds_tip(self):
+        gh = GitHub(publish.MANIFEST['origin'], 'public')
+        gh.target = 'ada/Branchloom'
+        gh.files[publish.MANIFEST_FILE] = 'const project = ' + json.dumps(publish.MANIFEST) + ';'
+        record = {**self.branch, 'project': publish.MANIFEST['id'], 'id': 'feedback-' + 'd' * 32,
+                  'flow': {**self.branch['flow'], 'repo': gh.source, 'revision': gh.default}}
+        with patch.object(publish, 'api', gh):
+            plan = publish.plan(record)
+            self.assertEqual(plan['feedbackBase'], {'count': 0, 'tip': None})
+            self.assertFalse(gh.writes)
+            publish.execute(record, plan)
+            before = len(gh.writes)
+            self.assertEqual(publish.plan(record)['feedbackBase'], {'count': 1, 'tip': gh.ref})
+            later = deepcopy(record)
+            later['events'].append({'id': 'two', 'stage': 'define', 'changes': {'notes': 'Only open shifts.'}})
+            update = publish.plan(later)
+            self.assertEqual(update['feedbackBase'], {'count': 1, 'tip': gh.ref})
+            gh.ref = 'c' * 40
+            with self.assertRaisesRegex(ValueError, 'plan changed'):
+                publish.execute(later, update)
+            self.assertEqual(len(gh.writes), before)
+            publish.execute(later, publish.plan(later))
+            self.assertEqual(publish.plan(later)['feedbackBase']['count'], 2)
+            with self.assertRaisesRegex(ValueError, 'Different work'):
+                publish.plan(record)
+
     def test_legacy_tip_migrates_once_and_cannot_lose_history(self):
         gh = GitHub('green/garden', 'public')
         gh.created = True

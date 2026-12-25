@@ -374,6 +374,7 @@ function reviewProject(record) {
   if (isIdea(record)) return choosePath(record);
   const seed = record.flow?.kind === 'seed';
   const feedback = isFeedback(record);
+  if (feedback && githubConnected() && guided) return feedbackReview.open(record);
   const body = modal(feedback ? 'Review public feedback' : seed ? 'Review seed' : 'Review fork');
   const summary = el('div', undefined, 'selection stage-review');
   const state = stateOf(record);
@@ -612,17 +613,9 @@ async function previewGitHub(record, panel) {
   panel.replaceChildren(status);
   try {
     const plan = await post('/github/plan', { record: snapshot });
-    const feedback = isFeedback(snapshot);
-    if (feedback) {
-      const details = el('details');
-      details.append(el('summary', 'Branch and file details'), el('pre', plan.summary));
-      status.replaceChildren(el('strong', 'Public commit as @' + plan.user),
-        el('br'), document.createTextNode('Destination · ' + plan.repo));
-      panel.append(details);
-    } else status.textContent = plan.summary;
-    const action = !feedback ? plan.action : plan.create === 'fork' ? 'Create public fork and commit' :
-      plan.repo.toLowerCase() === plan.origin.toLowerCase() ? 'Commit to public branch' : 'Commit to public fork';
-    const confirm = button(action, async () => {
+    const feedback = isFeedback(snapshot) && guided;
+    if (!feedback) status.textContent = plan.summary;
+    const confirm = button(plan.action, async () => {
       confirm.disabled = true;
       status.textContent = 'Working on GitHub…';
       try {
@@ -648,8 +641,11 @@ async function previewGitHub(record, panel) {
         failed(error, true);
       }
     }, 'primary');
-    panel.append(confirm);
-    if (panel.isConnected) confirm.focus();
+    if (feedback) feedbackReview.prepare(snapshot, plan, panel, status, confirm);
+    else {
+      panel.append(confirm);
+      if (panel.isConnected) confirm.focus();
+    }
   } catch (error) {
     failed(error);
   }

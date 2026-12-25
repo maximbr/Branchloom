@@ -54,6 +54,7 @@
     <script defer src="app/pilot.js"></script>
     <script defer src="app/continuation.js"></script>
     <script defer src="app/projects.js"></script>
+    <script defer src="app/feedback.js"></script>
     <script defer src="app/guide-contract.js"></script>
     <script defer src="app/intent.js"></script>
     <script defer src="app/guide.js"></script>
@@ -77,6 +78,25 @@
   </head>
   <body>
     <!-- The incoming strand is the published branch. It stops at its own leaf. -->
+    <template id="art-review-braid">
+      <svg class="braid-spine" viewBox="0 0 36 116" preserveAspectRatio="none" fill="none" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+        <path d="M4 1C4 21 28 29 20 47S0 68 13 89L24 115" stroke="#49afa4"/>
+        <path d="M22 1C22 19 1 33 10 48S32 67 21 88L13 115" stroke="#f0ae62"/>
+        <path d="M34 26Q6 26 16 53T34 73M34 73Q1 73 17 115" stroke="#7baecb"/>
+        <circle cx="29" cy="26" r="4.5" fill="#fffef9" stroke="#49afa4"/>
+        <circle cx="29" cy="73" r="4.5" fill="#fffef9" stroke="#7baecb"/>
+      </svg>
+    </template>
+    <template id="art-publish-thread">
+      <svg class="publish-strand" viewBox="0 0 110 60" preserveAspectRatio="none" fill="none" stroke-width="3" aria-hidden="true">
+        <path d="M-1 17C23 17 41 56 67 36S97 28 110 31" stroke="#ffbd78"/>
+        <path d="M-1 43C26 46 40 7 67 25S92 35 110 27" stroke="#7cdccc"/>
+        <path d="M-1 32C25 7 39 51 65 33S90 30 110 32" stroke="#fde8a3" stroke-width="1.5"/>
+        <circle cx="48" cy="20" r="4" fill="#17645f" stroke="#fff9dc"/>
+      </svg>
+    </template>
+    <template id="art-target"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="13" r="9"/><circle cx="11" cy="13" r="4"/><path d="M11 13 22 2m-5 1v4h4"/></svg></template>
+    <template id="art-share"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13M7 8l5-5 5 5M4 13v8h16v-8"/></svg></template>
     <template id="art-public-tree">
       <div class="growing-tree" aria-hidden="true">
         <img src="app/woven-tree.webp" alt="" />

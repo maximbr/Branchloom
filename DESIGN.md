@@ -39,6 +39,14 @@ The offline editor starts at `#offline`. It prepares editable text for someone t
 | Design versions | [app/designs.js](app/designs.js) holds the selected version, local notes and image previews. The cover in the guide opens this same collection. File bytes live in IndexedDB under a scoped key. No image-generation service is called. |
 | Checks | [Studio tests](tests/studio.test.cjs) and [browser smoke](automation/pr_smoke.py) cover the examples, images, source selection, handoff transfer and older paths. |
 
+### Review public feedback
+
+[Feedback review](app/feedback.js) opens with the confirmed wording and a read-only destination check. The Guide discloses that review sends all revisions to the publisher. Publish is the only write action. Keep Go back and Download available when account checks fail.
+
+Show up to two threads from the pinned public version. [Activity](app/activity.js) samples up to eight compatible project records, ranking credited parents, title overlap and recent edits locally. The leaf marks show the Git change age for each file, with four for under a day, three for under a week, two for under a month and one for older work. Display the date as text and mark missing dates as unknown. The stage describes the record. A stage tag alone does not establish a passing test.
+
+[The publisher](publish.py) compares the saved handoff with the proposed history and binds the existing branch tip to the review. Show only the new checkpoints, with a dashed symbol for opening a stage. Keep full history and credit available before approval.
+
 ### Carry the thread through publication
 
 Preview the Guide’s working title alongside each reply. Store it with the confirmed stage, leave a person's manual title intact and keep the original notes. Use the same reply’s action to explain the next deliverable. Choosing a path after publishing should never trigger another model request or GitHub write.

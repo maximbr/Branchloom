@@ -357,7 +357,8 @@ function updateButtons() {
   $('keep-guide').textContent = feedback ? 'Confirm and review commit' :
     'Confirm ' + stages.get(stage).name + (next ? ' → ' + next.name : ' and review');
   $('confirm-tip').hidden = !ready;
-  $('confirm-tip').textContent = 'Saved here until you publish.';
+  $('confirm-tip').textContent = feedback ? 'Review sends all revisions to the publisher. You choose when to publish.' :
+    'Saved here until you publish.';
   const completed = !thinking && !writing && !dirty && !guideTurn && confirmedStage(active);
   $('stage-record').hidden = !completed;
   if (completed) {
