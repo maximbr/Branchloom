@@ -145,13 +145,12 @@ const feedbackReview = (() => {
     status.replaceChildren(el('strong', destination + ' · ' + plan.repo),
       el('small', 'All revisions become public, including deleted text.'));
     panel.replaceChildren(checkpoints(record, base), details, status);
-    if (base.count === record.events.length && base.tip) {
-      status.textContent = 'All checkpoints are already public.';
-      return;
-    }
+    const resume = base.count === record.events.length && base.tip;
+    if (resume) status.textContent = 'All checkpoints are already public in ' + plan.repo + '.';
     confirm.className = 'primary publish-thread';
-    confirm.replaceChildren(loomArt('art-publish-thread'), el('strong', 'Publish'), loomArt('art-public-tree'));
-    confirm.setAttribute('aria-description', destination + ' as @' + plan.user + ' in ' + plan.repo);
+    confirm.replaceChildren(loomArt('art-publish-thread'), el('strong', resume ? 'Resume' : 'Publish'), loomArt('art-public-tree'));
+    confirm.setAttribute('aria-description', resume ? 'Restore the commit link and continuation choices' :
+      destination + ' as @' + plan.user + ' in ' + plan.repo);
     panel.append(confirm);
   }
   return { open, prepare };

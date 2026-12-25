@@ -68,12 +68,14 @@ def exercise(browser, width, sites, routed_page, fork, feedback=False):
             callback = smoke.PILOT + '/?code=test-code&state=' + parse_qs(url.query)['state'][0]
             return route.fulfill(content_type='text/html',
                                  body=f'<script>location.replace({json.dumps(callback)})</script>')
-        if feedback and not gh.ref and origin in ('https://api.github.com', 'https://raw.githubusercontent.com'):
+        braid = '/contents/.branchloom/contributions' in url.path or gh.source + '/' + gh.default in url.path or (
+            url.path == '/repos/' + str(gh.source) + '/commits' and 'path' in parse_qs(url.query))
+        if feedback and braid and origin in ('https://api.github.com', 'https://raw.githubusercontent.com'):
             assert route.request.method == 'GET'
             return braid_read(gh, route, url)
         if feedback and gh.ref and origin in ('https://api.github.com', 'https://raw.githubusercontent.com'):
             assert route.request.method == 'GET'
-            return feedback_read(gh, route, url)
+            return feedback_read(gh, route, url, landed=width > 820 and gh.user == 'maximbr')
         errors.append(route.request.url)
         route.abort()
 
@@ -340,7 +342,7 @@ def braid_read(gh, route, url):
     return route.fulfill(json=[dict(sha='c' * 40, commit=dict(committer=dict(date='2026-12-17T09:00:00Z')))])
 
 
-def feedback_read(gh, route, url):
+def feedback_read(gh, route, url, landed):
     """The second reader sees only the public fork, its ref and the exact committed file."""
     repo = gh.source
     name = gh.writes[-1][2]['ref'].removeprefix('refs/heads/')
@@ -371,6 +373,8 @@ def feedback_read(gh, route, url):
         fork + '/commits': [dict(sha=tip, author=dict(login='ada'),
                                  commit=dict(message='Unrelated later change'))],
     }
+    if landed:
+        data[upstream + '/commits'].append(dict(sha=tip, commit=dict(message='Accept feedback')))
     return route.fulfill(json=data[url.path])
 
 
@@ -459,6 +463,15 @@ def check_feedback(page, gh, access, width):
         expect(page.locator('#guide-stage')).to_have_text('Define')
         expect(page.locator('#stage-saved')).to_contain_text('published')
         assert guide.call_count == 1 and len(gh.writes) == 4
+        # Simulate reopening the same handoff without the local publication marker.
+        page.evaluate("write('branchloom:published-stage:' + active.id, ''); updateButtons()")
+        page.locator('#stage-publish').click()
+        expect(dialog).to_contain_text('+0 checkpoints')
+        dialog.get_by_role('button', name='Resume', exact=True).click()
+        expect(dialog.get_by_text('View feedback commit')).to_have_attribute('href', url)
+        expect(dialog.locator('.loom-choice')).to_have_count(2)
+        assert len(gh.writes) == 4
+        dialog.get_by_role('button', name='Continue Looming with the AI Guide').click()
         page.locator('#stage-publish').click()
         work = page.locator('#workshop')
         work.get_by_text('Follow this thread in ' + gh.source).click()
@@ -474,8 +487,8 @@ def check_feedback(page, gh, access, width):
         page.locator('#pilot-login').click()
         expect(page.locator('#pilot-user')).to_contain_text('@maximbr')
         result = page.locator('#living-result')
-        expect(result.locator('h2').first).to_contain_text('Feedback commits')
         page.locator('#living-filter').select_option('feedback')
+        expect(result.locator('h2').first).to_contain_text('Feedback on main' if width > 820 else 'Feedback commits')
         expect(result).not_to_contain_text('A separate issue')
         result.get_by_text('Loom it in').click()
         expect(dialog).to_contain_text(thought)

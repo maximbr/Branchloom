@@ -280,7 +280,8 @@ const livingLoom = (() => {
     if (repo && sha) {
       const url = githubURL(repo) + '/tree/' + sha;
       const pin = reference(item, data.repo);
-      if (contributionId(item) && !integrated)
+      // Landing the handoff does not establish that anyone implemented it.
+      if (contributionId(item))
         actions.append(button('Loom it in', () => reviewContribution(item, data), 'primary'));
       actions.append(link('View ' + sha.slice(0, 8), githubURL(repo) + '/commit/' + sha));
       const base = data.commits[0]?.sha;

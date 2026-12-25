@@ -29,7 +29,7 @@ const publicActivity = (() => {
       /(?:https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/(?:commit|tree|blob)\/|\(cherry picked from commit )([a-f0-9]{40})(?![\w-])/gi)) {
       if (match[1] && !validRepo(match[1])) continue;
       const sha = match[2].toLowerCase();
-      refs.set(sha, { sha, repo: match[1] || '' });
+      refs.set(sha, { sha, repo: match[1] || refs.get(sha)?.repo || '' });
       if (refs.size === 32) break;
     }
     return [...refs.values()];

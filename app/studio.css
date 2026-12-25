@@ -25,7 +25,9 @@ header nav a[aria-current], .my-ideas[aria-current] { background: var(--wash); c
 /* Pages opens on Welcome even without scripts. The pilot opens on a separate route. */
 html[data-guide="pilot"] #start { display: none; }
 @media (scripting: none) {
-  header nav, #start .text-link, #offline-link { display: none; }
+  #nav-learn, #about .example-strip, #start .text-link, #offline-link { display: none; }
+  #about:target { display: block !important; }
+  main:has(#about:target) #start { display: none; }
 }
 #start h1, #offline h1, #studio h1, #ideas h1 {
   font: 650 clamp(1.8rem, 3.3vw, 2.7rem)/1.1 var(--body);

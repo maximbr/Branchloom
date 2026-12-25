@@ -813,6 +813,14 @@ def exercise(browser, width, sites, revision, copilot):
         expect(page.locator('#start-live')).to_have_attribute('href', smoke.PILOT + '/#living')
         expect(page.locator('#start-guide')).to_have_attribute('href', smoke.PILOT + '/#idea')
         expect(page.locator('#signin')).to_be_hidden()
+        page.locator('#nav-about').click()
+        expect(page.locator('#start')).to_be_hidden()
+        expect(page.locator('#about-title')).to_be_visible()
+        page.locator('#about-roots summary').click()
+        expect(page.locator('#about-thought')).to_be_visible()
+        expect(page.locator('#about-thought')).to_have_attribute('href', re.compile(r'/issues/new.*thought.md'))
+        page.locator('#nav-welcome').click()
+        expect(page.locator('#start h1')).to_be_visible()
         assert not errors and not actions, (errors, actions)
 
     # Go through the real sign-in and prompt validation routes on our local

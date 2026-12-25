@@ -318,7 +318,7 @@ test('default-branch history distinguishes landed revisions, citations and unrel
   const cited = 'd'.repeat(40), older = 'e'.repeat(40), pick = 'f'.repeat(40);
   const both = '1'.repeat(40);
   const message = 'Use the welcome video\n\nSource: https://github.com/rae/night/commit/' + cited +
-    '\nSource: https://github.com/sky/day/commit/' + both + '\n(cherry picked from commit ' + pick + ')\nhttps://github.com.evil/sky/day/commit/' + c;
+    '\n(cherry picked from commit ' + cited + ')\nSource: https://github.com/sky/day/commit/' + both + '\n(cherry picked from commit ' + pick + ')\nhttps://github.com.evil/sky/day/commit/' + c;
   const closed = { ...pr, state: 'closed', merged_at: '2026-06-01', merge_commit_sha: a };
   const routes = {
     forks: [fork], rae: [branch('feature/1', c), branch('older', older), branch('feedback', cited)],

@@ -544,6 +544,23 @@ test('project questions keep Seed independent and Fork pinned to its explicit op
   assert.equal(examples.size, 4);
 });
 
+test('reconfirming unchanged evidence saves only the new Guide title', () => {
+  const record = seed();
+  for (const title of ['Saturday shifts', 'Open Saturday shifts']) {
+    const proposal = turn(record);
+    proposal.reply.title = title;
+    assert.ok(api.acceptGuideTurn(record, proposal, true, true));
+    assert.equal(api.stateOf(record).title, title);
+    assert.equal(api.confirmedStage(record), 'imagine');
+    api.checkpoint(record, 'imagine', {}, 'visit');
+  }
+  const edits = record.events.filter(e => e.kind === 'edit' && e.guide);
+  assert.equal(edits.length, 1);
+  assert.deepEqual(edits[0].changes, { title: 'Open Saturday shifts' });
+  assert.equal(record.events.filter(e => e.kind === 'complete').length, 1);
+  api.validate(record);
+});
+
 test('the working title follows confirmed outcomes across stages and respects manual edits', () => {
   const record = seed();
   assert.ok(contract.schema.required.includes('title'));

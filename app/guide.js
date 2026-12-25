@@ -742,7 +742,11 @@ function acceptGuideTurn(record, turn, observed, checkedWording = false) {
     checkpoint(record, id, {}, 'reopen');
   if (id === steps.at(-1).id && !state.next) checkpoint(record, id, { next: action });
   checkpoint(record, id, {}, 'review', { review });
-  checkpoint(record, id, { title: workingTitle(record, state, reply) }, 'complete', { guide: { ...turn.settings, observed } });
+  const changes = { title: workingTitle(record, state, reply) };
+  const metadata = { guide: { ...turn.settings, observed } };
+  // Reconfirming the same evidence can still refine its working title.
+  if (!checkpoint(record, id, changes, 'complete', metadata) && state.done.has(id))
+    checkpoint(record, id, changes, 'edit', metadata);
   const next = steps[steps.findIndex((s) => s.id === id) + 1];
   if (next) checkpoint(record, next.id, {}, 'visit');
   return true;
