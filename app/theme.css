@@ -3,6 +3,13 @@
   --paper: #faf8f0;
   --ink: #173f43;
   --pine: #12635f;
+  --action: #006964;
+  --action-edge: #55948b;
+  --action-wash: #e3f4ed;
+  --link: #075e91;
+  --link-line: #4e91ad;
+  --field-edge: #507f8a;
+  --lift: 0 2px 0 #124f4933, 0 3px 9px #124f4909;
   --muted: #455e5c;
   --rule: #ced9ce;
   --wash: #e1f0e9;

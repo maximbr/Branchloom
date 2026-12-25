@@ -861,6 +861,10 @@ def exercise(browser, width, sites, revision, copilot):
         page.locator('#film-close').click()
         expect(page.locator('#watch-film')).to_have_text('Play video')
         expect(page.locator('#film-credit')).to_be_visible()
+        # Navigation, commands and descriptive copy must differ before hover.
+        expect(page.locator('#film-credit')).to_have_css('text-decoration-line', 'underline')
+        expect(page.locator('#watch-film')).to_have_css('border-top-style', 'solid')
+        expect(page.locator('#grove-intro')).to_have_css('text-decoration-line', 'none')
         expect(page.locator('#first-note')).to_contain_text('require GitHub AI access')
         expect(page.locator('#tune-loom')).to_have_attribute('href', smoke.PILOT + '/#idea/branchloom')
         page.locator('#why-github').click()

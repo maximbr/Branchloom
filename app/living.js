@@ -256,7 +256,7 @@ const livingLoom = (() => {
     if (number) {
       heading.append(link(title || 'Pull request', githubURL(data.repo) + '/pull/' + number));
     } else heading.textContent = feedback ?
-      (title?.startsWith('Feedback · ') ? title.slice(11) : 'View submitted feedback') : title || ref;
+      (title?.startsWith('Feedback · ') ? title.slice(11) : 'Submitted feedback') : title || ref;
     box.append(caption, heading);
     if (match) box.append(evidence(data, match));
     if (integrated && !match && sha) {

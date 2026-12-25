@@ -185,7 +185,7 @@ body:has(.start-help[open]) { overflow: hidden; }
 #story > .example { margin-bottom: 3.6rem; }
 #story > .example h1 { margin: .65rem 0 0; }
 #story .example h1 em { display: block; }
-#story .example > div:first-child > .text-link { display: inline-block; color: var(--pine); margin-top: 1.05rem; }
+#story .example > div:first-child > .text-link { display: inline-block; margin-top: 1.05rem; }
 #learn .chapter > p:not(.eyebrow), #learn .chapter > div > p, #learn .learn-intro > p:not(.eyebrow) { font: 400 1.055rem/1.65 var(--body); max-width: 70ch; }
 #learn :is(.chapter,.learn-intro) > h2 { font-size: clamp(2rem,3.2vw,2.92rem); line-height: 1.09; }
 #learn .chapter h3 { font-size: clamp(1.45rem,2.3vw,2rem); }

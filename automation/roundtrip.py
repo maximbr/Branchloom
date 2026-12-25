@@ -406,6 +406,15 @@ def check_feedback(page, gh, access, width):
         expect(confirm).to_be_visible()
         expect(dialog.locator('.braid-sources a')).to_have_count(2)
         expect(dialog.locator('.checkpoint-line li')).to_have_count(5)
+        # Only the linked title carries the navigation cue, never the stage or age.
+        expect(dialog.locator('.braid-title').first).to_have_css('text-decoration-line', 'underline')
+        for tag in ('.strand-age', '.stage-tag', '.checkpoint-line li'):
+            expect(dialog.locator(tag).first).to_have_css('text-decoration-line', 'none')
+        history = dialog.locator('.review-history > summary')
+        history.press('Enter')
+        expect(dialog.locator('.review-history')).to_have_attribute('open', '')
+        history.press('Enter')
+        expect(dialog.locator('.review-history')).not_to_have_attribute('open', '')
         expect(dialog.locator('.checkpoint-legend')).to_contain_text('Imagine ×4')
         expect(dialog.locator('.checkpoint-line .visit')).to_have_count(1)
         expect(dialog).to_contain_text('Create public fork · ada/Branchloom')

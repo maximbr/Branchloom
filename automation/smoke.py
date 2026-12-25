@@ -83,6 +83,7 @@ def check(revision, read, fetch=get):
                  'app/weave.webp',
                  'app/shore-loom.webp',
                  'app/watercolor.css',
+                 'app/controls.css',
                  'app/welcome-film.js', 'app/welcome-help.js'):
         for name, site in (('Pages', PAGES), ('Render', PILOT), ('Recovery', RECOVERY)):
             if fetch(site + '/' + path, revision)[0] != read(path):

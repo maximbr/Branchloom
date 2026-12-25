@@ -79,6 +79,15 @@ Keep the three illustrated Welcome examples in [index.html](index.html) so a rea
 
 Use the same absolute HTTPS image URL and alt text in the Open Graph and Twitter tags. Check the [public address](ARCHITECTURE.md#public-address-and-sharing) against CNAME.
 
+### Interaction cues
+
+Use the [shared palette](app/theme.css) and [controls](app/controls.css) on Pages, the pilot and offline. Check every view at rest on a phone. A visitor should be able to spot the next action without hovering.
+
+- Use solid teal for the primary action and raised, pale buttons for secondary commands. Use a segmented bar for navigation and fill the current segment.
+- Underline destinations in ocean blue. In a linked braid, underline the title alone. Keep the stage, age and checkpoint count in their own colors.
+- Use a turning chevron for disclosures and a clear edge around editable fields. Keep keyboard focus visible and honor reduced motion.
+- Give selectable thread counts a hollow marker that fills on selection. Leave read-only markers flat.
+
 ### Illustration palette
 
 The [shore](app/shore-loom.webp) and [branching thread](app/weave.webp) come from the same ten-second watercolor video supplied by Max Braitmaiere. The [paper](app/paper.webp), [tree](app/tree-of-work.webp) and header crop come from the earlier footage. The projects pictured illustrate open work and imply no endorsement. Carry the teal thread from changing an existing app to Fork and the ochre thread from making an app to Seed. Label both paths in words. Keep headlines in serif type and controls in the system font. See [watercolor.css](app/watercolor.css) and the [example cards](app/examples.webp). The [hands and portraits](app/field-guide.webp) and the [README tree](app/woven-tree.webp) use the same watercolor palette with fresh green leaves. Keep the darker ink and link colors in [theme.css](app/theme.css) for legible text.
