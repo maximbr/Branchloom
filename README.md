@@ -1,4 +1,4 @@
-<p align="center"><img src="app/woven-tree.webp" alt="Branches woven together with Git commits" width="180"></p>
+<p align="center"><img src="app/woven-tree.webp" alt="Hands weaving contributions into a shared tree" width="360"></p>
 
 # Branchloom
 
@@ -54,7 +54,7 @@ Under **What are you bringing?**, choose the kind of help you can offer. Open **
 
 1. Choose **Find public work**. Type search words you are comfortable sending to GitHub. Add promising versions, then ask the guide what fits and what still needs work. It sees the notes and references you send. It cannot verify code or reuse rights. Check sources, licenses and credit yourself.
 2. Choose **Use what exists** to recommend a solution, **Improve a project** for a compatible Fork, or **Start a new project** for a Seed. Preparing a project makes a copy. The original stays in **My ideas**. Publication needs separate approval.
-3. Stop when you have something useful. **Confirm and hand off** saves one checked contribution without asking another question. **Share** can also pass on an unfinished draft. Include one next step so someone can continue without your chat.
+3. Stop when you have something useful. Choose **Confirm Imagine → Define** to save your first stage and see the next question. Each stage works the same way. Choose **Review & publish** before answering the next question, or **Choose where to publish** if your idea needs a project. A new destination reopens the checks. For a public record, select a public destination, check your credit and approve the commit separately. **Share** can also pass on an unfinished draft. Include one next step so someone can continue without your chat.
 
 Just looking around? [Welcome](https://www.branchloom.org/) illustrates three possibilities. [Browse public work](https://pilot.branchloom.org/#living) without signing in. Working in another editor? Push public changes there and share the project Loom link.
 
@@ -62,7 +62,7 @@ Just looking around? [Welcome](https://www.branchloom.org/) illustrates three po
 
 ## Build from your saved version
 
-After saving, open [My work](https://pilot.branchloom.org/#returns). If using the guide, you can also expand **Build with my coding agent** after a reviewed save. Check the project and starting commit in the prompt. Use **Copy next action** for a coding agent with access to that repository. For GitHub Copilot desktop, **Prepare Copilot link** shows a separate launcher. Its URL includes the standard prompt, project, branch and commit. Keep sensitive project references out of links.
+After saving, open [My work](https://pilot.branchloom.org/#returns). If using the guide, you can also expand **Build with my coding agent** after a reviewed save. Check the project and starting commit in the prompt. Use **Copy next action** for a coding agent with access to that repository. The success screen links to your commit. **Continue with guide** opens the next step without sending a prompt. The last stage lets you review all six steps. For [GitHub Copilot desktop](https://docs.github.com/en/copilot/how-tos/github-copilot-app/open-with-deep-links) or [VS Code](https://code.visualstudio.com/docs/configure/command-line#_prepare-a-new-agent-session-draft), prepare a link, then open the app and review the draft. Select your workspace in VS Code. Both URLs include the standard prompt, project, branch and commit. Keep sensitive project references out of links.
 
 Review your agent’s changes and test results before approving a push. Return to **My work** with the same account. A valid session in this tab can show **Resume** on Welcome. My work rechecks the last opened project and shows any unfinished requests in this tab. Opening the page never runs a preview or approves a write. If the agent used a new branch, select it or paste the result branch or commit link. From a new device, use the saved contribution file permalink to restore the starting point.
 
@@ -76,13 +76,15 @@ Open the [Living Loom](https://pilot.branchloom.org/#living) and enter any publi
 
 1. **Find a starting point.** Look at the default branch, compare a parallel branch, or open a pull request. **Copy starting point** gives you a GitHub link at the exact commit, the branch name and the shared Loom link. Take them to any editor or coding assistant.
 2. **Keep working anywhere.** Commit and push to a public branch or GitHub fork. Other visitors see the work when the Loom checks GitHub, even before a pull request. Project history includes recent commits, merges and closed requests. Matching branches inherited by a fork are folded away.
-3. **Keep a version.** Choose **Sign in to contribute** to return to this project after sign-in. Choose **Pin to idea** to save a source, revision and available attribution with a local idea. On the website, Looming follows the most recently pinned project while that step is open. Later pushes leave the pin intact. Review the license and contributors before reuse. A pin never confirms a stage or authorizes a write.
+3. **Keep a version.** Choose **Sign in to contribute** to return to this project after sign-in. Choose **Pin to idea** to save a source, revision and available attribution with a local idea. On the website, Looming follows the most recently pinned project while that step is open and checks each pinned version from that project. In **My work**, open **Follow this thread** to check a public save on this device. Later pushes leave the pin intact. Review the license and contributors before reuse. A pin never confirms a stage or authorizes a write.
+
+**Follow a thread.** Choose the merge count to see the default branch’s recent merges and commits, including sources they cite. A merge into another branch stays under **Project history**. A solid line marks default-branch history. Dotted lines show sources mentioned in commit messages or merged pull requests. A citation can credit a suggestion without adopting the code. Dashed lines show other activity. A fork may still be identical to its source. None of these signals proves the feature works.
 
 For a separate project, share its own Loom link. The [Branchloom view](https://pilot.branchloom.org/#living/maximbr/Branchloom) also looks for recently updated public projects mentioning Branchloom in their README. New public Seeds include a link automatically. Search depends on GitHub indexing. A detached copy with no public connection cannot be associated reliably with its origin.
 
 **What updates automatically?** The page checks GitHub at open, on return after a minute away and on reconnect. While visible it checks roughly every 10–27 minutes depending on request volume. **Check now** requests an earlier check. Closing the page stops polling. GitHub holds the history. Local edits, private repositories and unpushed changes stay outside this view.
 
-Large projects show a window of the activity. For projects with issues enabled, one page of up to 100 recently updated open items includes both issues and pull requests. Only issues appear in the issues list. The default view shows up to three matching issues. Each check reads up to 300 branches per inspected repository, 200 open and 100 recent closed pull requests, six recent default-branch commits and up to 200 listed forks. It inspects branches in the six most recently pushed of those forks, with a total budget of 20 requests. Other listed forks have their own links. When GitHub limits access or only part of the network could be read, check the coverage message and use the direct GitHub links.
+Large projects show a window of the activity. For projects with issues enabled, one page of up to 100 recently updated open items includes both issues and pull requests. Only issues appear in the issues list. The default view shows up to three matching issues. Each check reads up to 300 branches per inspected repository, 200 open and 100 recent closed pull requests, up to 100 recent default-branch commits and up to 200 listed forks. It inspects branches in the six most recently pushed of those forks, with a total budget of 20 requests. Other listed forks have their own links. When GitHub limits access or only part of the network could be read, check the coverage message and use the direct GitHub links.
 
 ## Use your own AI offline
 

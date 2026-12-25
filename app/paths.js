@@ -118,14 +118,16 @@ function searchProjects() {
   };
 }
 
-function choosePath(record) {
+function choosePath(record, publishing = false) {
   commitEdit();
   if (!isIdea(record) || record !== active) return;
   const revision = latest(record).id;
   const state = stateOf(record);
   const pins = ideaPins(state.source);
-  const body = modal('Choose a path');
-  const intro = el('p', 'Choose what fits your goal, or close this window and keep exploring. A project copy keeps your history and reopens the checks for its new destination. Nothing is published.');
+  const body = modal(publishing ? 'Publish your idea' : 'Choose a path');
+  const intro = el('p', publishing ?
+    'Choose a public fork or a new repository. You’ll check this stage again in the project copy before approving a commit. Your original idea stays here.' :
+    'Choose what fits your goal, or close this window and keep exploring. A project copy keeps your history and reopens the checks for its new destination. Nothing is published.');
   const options = el('div', undefined, 'stack');
   const details = el('div', undefined, 'stack');
   const message = el('p', '', 'small');
@@ -167,7 +169,7 @@ function choosePath(record) {
     for (const pin of pins) select.add(new Option(pin.repo + ' · ' + pin.revision.slice(0, 8), pin.repo));
     return select;
   };
-  choice('Use what exists', 'It already solves the problem. Pass on a recommendation without creating a repository.', () => {
+  if (!publishing) choice('Use what exists', 'It already solves the problem. Pass on a recommendation without creating a repository.', () => {
     const note = el('textarea');
     note.rows = 3;
     note.maxLength = 2000;

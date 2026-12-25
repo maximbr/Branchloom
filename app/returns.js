@@ -129,16 +129,7 @@ const returnDesk = (() => {
     const permalink = github + '/blob/' + saved.commit + '/' + saved.path;
     const folder = 'branchloom:result:' + saved.repository + ':' + id + ':' + saved.commit;
     const action = box('stack tight');
-    const handoff = continueWithAgent(saved, true);
-    action.append(
-      el('h2', 'Ready for your agent'),
-      el(
-        'p',
-        'Give your coding agent the next action and access to this branch. Review its code and preview before approving a push. Return here to try the result.',
-      ),
-      button('Copy next action', () => copyText(Continuation.prompt(saved), action), 'primary'),
-      handoff,
-    );
+    action.append(el('h2', 'Ready for your agent'), agentControls(saved));
     const detail = discover(
       'Branch and recovery link',
       anchor('Open my branch ↗', github + '/tree/' + saved.branch, 'text-link'),
@@ -155,6 +146,29 @@ const returnDesk = (() => {
       hint(saved.repository + ' · ' + saved.visibility),
       detail,
     );
+    // A restored permalink alone cannot opt a project into anonymous lookups.
+    // Only follow a reviewed public destination, while the reader asks for it.
+    const record = library.get(id);
+    if (record && (confirmedStage(record) || read('branchloom:published:' + id) === saved.repository))
+      intro.append(anchor('Continue with the guide →', '#work/' + id, 'text-link'));
+    if (saved.visibility === 'public' && record?.flow?.visibility === 'public' &&
+        read('branchloom:published:' + id) === saved.repository) {
+      const follow = record.flow.kind === 'branch' ? record.flow.repo : saved.repository;
+      if (validRepo(follow)) {
+        const panel = box('stack tight');
+        const threads = discover('Follow this thread in ' + follow, panel);
+        let watch;
+        threads.ontoggle = () => {
+          watch?.stop();
+          panel.replaceChildren();
+          if (!threads.open || signal.aborted) return;
+          watch = livingLoom.preview({ follow, repo: saved.repository, branch: saved.branch, revision: saved.commit });
+          panel.append(watch.node);
+        };
+        signal.addEventListener('abort', () => watch?.stop(), { once: true });
+        intro.append(threads);
+      }
+    }
     const pane = box('stack preview-pane'),
       status = box('stack tight'),
       announcement = hint('');

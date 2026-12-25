@@ -261,8 +261,16 @@ def try_idea_paths(page, view, revision, actions):
     if page.locator('#guide-coverage').is_visible():
         page.locator('#coverage-summary').click()
         page.locator('#checked-wording').check()
-    page.locator('#finish-here').click()
-    expect(dialog).to_contain_text('Pass it on')
+    expect(page.locator('#keep-guide')).to_have_text('Confirm Imagine → Define')
+    page.locator('#keep-guide').click()
+    expect(page.locator('#guide-stage')).to_have_text('Define')
+    expect(page.locator('#stage-saved')).to_have_text('✓ Imagine confirmed')
+    page.locator('#stage-publish').click()
+    expect(dialog).to_contain_text('Publish your idea')
+    page.locator('#close').click()
+    assert actions == ['/api/guide']
+    page.locator('#handoff').click()
+    expect(dialog).to_contain_text('Imagine confirmed')
     expect(dialog.get_by_text('Review GitHub setup')).to_have_count(0)
     dialog.get_by_label('Contributors and sources').fill('Lee found the full shift.')
     dialog.get_by_label('Next step').fill('Check capacity.')
@@ -464,9 +472,13 @@ def try_living(browser, width, sites, revision):
             '/branches': [dict(name=primary, commit=dict(sha=revision)), dict(name='fix/labels', commit=dict(sha=tip))],
             '/pulls': [dict(number=15, draft=True, title='Try a shared schedule', state='open',
                             user=dict(login='lee'), head=dict(repo=fork, sha='c' * 40, ref='schedule'),
-                            base=dict(ref=primary))] if parse_qs(url.query).get('state') == ['open'] else [],
+                            base=dict(ref=primary))] if parse_qs(url.query).get('state') == ['open'] else [
+                dict(number=14, title='Show open shifts', state='closed', merged_at='2026-06-01T12:00:00Z',
+                     head=dict(repo=fork, sha='f' * 40, ref='open-shifts'), base=dict(ref=primary))],
             '/commits': [dict(sha=revision, author=dict(login='sam'),
-                              commit=dict(message='Share a garden calendar', committer=dict(date='2026-06-01T12:00:00Z')))],
+                              commit=dict(message='Share a garden calendar\nSource: https://github.com/' +
+                                          root['full_name'] + '/commit/' + 'a' * 40,
+                                          committer=dict(date='2026-06-01T12:00:00Z')))],
         }
         if suffix not in data:
             errors.append(request.url)
@@ -513,6 +525,13 @@ def try_living(browser, width, sites, revision):
         result = page.locator('#living-result')
         expect(result).to_contain_text('Share a garden calendar')
         expect(result).to_contain_text(sentence)
+        expect(result.locator('.thread-proof')).to_contain_text('Cited on trunk')
+        page.locator('[data-filter=landed]').click()
+        expect(result).to_contain_text('Merged into trunk')
+        expect(result).to_contain_text('Show open shifts')
+        expect(result).not_to_contain_text('Try a shared schedule')
+        page.locator('[data-filter=forks]').click()
+        expect(result).to_contain_text('lee/garden')
         page.locator('#living-filter').select_option('issues')
         expect(result.locator('article')).to_have_count(1)
         expect(result.get_by_role('link', name=sentence)).to_have_attribute('href', source)
@@ -575,6 +594,7 @@ def try_living(browser, width, sites, revision):
         tip = 'e' * 40
         page.clock.fast_forward(15 * 60000)
         expect(studio).to_contain_text('This branch changed')
+        expect(studio.locator('.thread-proof')).to_contain_text('Cited on stable')
         expect(studio.locator(f'a[href$="/tree/{old}"]').first).to_be_visible()
         # A guided project with no local design board should be a pin target too.
         handoff = record()
@@ -650,7 +670,9 @@ def try_film_playback(browser, width, sites):
         expect(captions).to_have_text('That’s how Branchloom works.', timeout=10000)
         video.evaluate('v => { v.playbackRate = 4; }')
         expect(captions).to_have_text('Branchloom. What would you change?', timeout=30000)
+        expect(video).to_have_css('opacity', '0')
         expect(captions).to_have_text('Previous visitors asked for a video.')
+        expect(video).to_have_css('opacity', '1')
         video.evaluate('v => { v.playbackRate = 1; }')
         expect(captions).to_have_text('That’s how Branchloom works.', timeout=10000)
         page.locator('#film-sound').click()
@@ -768,9 +790,10 @@ def exercise(browser, width, sites, revision, copilot):
         expect(brand).to_have_accessible_name('Branchloom')
         expect(brand).to_have_attribute('href', home)
         image = brand.locator('img')
-        path, pixels = ('branchloom.svg', 36) if size <= 820 else ('app/woven-tree-header.webp', 60)
+        path, pixels = ('app/sprout.webp', 36) if size <= 820 else ('app/woven-tree-header.webp', 60)
         expect(image).to_have_js_property('currentSrc', urljoin(page.url, path))
         image.evaluate('img => img.decode()')
+        expect(image).to_have_js_property('naturalWidth', pixels * 3)
         expect(image).to_have_css('width', f'{pixels}px')
         expect(image).to_have_css('height', f'{pixels}px')
         mark = brand.bounding_box()
@@ -790,6 +813,14 @@ def exercise(browser, width, sites, revision, copilot):
         expect(page.locator('#start-live')).to_have_attribute('href', smoke.PILOT + '/#living')
         expect(page.locator('#start-guide')).to_have_attribute('href', smoke.PILOT + '/#idea')
         expect(page.locator('#signin')).to_be_hidden()
+        page.locator('#nav-about').click()
+        expect(page.locator('#start')).to_be_hidden()
+        expect(page.locator('#about-title')).to_be_visible()
+        page.locator('#about-roots summary').click()
+        expect(page.locator('#about-thought')).to_be_visible()
+        expect(page.locator('#about-thought')).to_have_attribute('href', re.compile(r'/issues/new.*thought.md'))
+        page.locator('#nav-welcome').click()
+        expect(page.locator('#start h1')).to_be_visible()
         assert not errors and not actions, (errors, actions)
 
     # Go through the real sign-in and prompt validation routes on our local
@@ -800,7 +831,7 @@ def exercise(browser, width, sites, revision, copilot):
         view('start')
         check_header()
         expect(page.locator('link[rel="icon"]')).to_have_attribute('href', 'branchloom.svg')
-        expect(page.locator('.guide-name img')).to_have_attribute('src', 'branchloom.svg')
+        expect(page.locator('.guide-name img')).to_have_attribute('src', 'app/sprout.webp')
         if width > 820:
             for size in (820, 821, width):
                 page.set_viewport_size(dict(width=size, height=850))
@@ -838,9 +869,19 @@ def exercise(browser, width, sites, revision, copilot):
         expect(page.locator('#film-captions span:visible')).to_have_text('Previous visitors asked for a video.')
         page.locator('#film-next').click()
         expect(page.locator('#film-captions span:visible')).to_have_text('That’s how Branchloom works.')
+        for _ in range(page.locator('#film-captions [data-at]').count() - 2):
+            page.locator('#film-next').click()
+        expect(page.locator('#film-ending')).to_be_visible()
+        expect(page.locator('.film-frame')).to_have_css('background-image', re.compile(r'welcome-19\.webp'))
+        page.locator('#film-back').click()
+        expect(page.locator('#film-ending')).to_be_hidden()
         page.locator('#film-close').click()
         expect(page.locator('#watch-film')).to_have_text('Play video')
         expect(page.locator('#film-credit')).to_be_visible()
+        # Navigation, commands and descriptive copy must differ before hover.
+        expect(page.locator('#film-credit')).to_have_css('text-decoration-line', 'underline')
+        expect(page.locator('#watch-film')).to_have_css('border-top-style', 'solid')
+        expect(page.locator('#grove-intro')).to_have_css('text-decoration-line', 'none')
         expect(page.locator('#first-note')).to_contain_text('require GitHub AI access')
         expect(page.locator('#tune-loom')).to_have_attribute('href', smoke.PILOT + '/#idea/branchloom')
         page.locator('#why-github').click()
@@ -971,12 +1012,22 @@ def exercise(browser, width, sites, revision, copilot):
         copilot.create_session.assert_not_called()
         page.locator('#nav-about').click()
         view('about')
+        expect(page.locator('#about-title')).to_contain_text('Who gets to shape software?')
+        for source in ('https://www.gnu.org/philosophy/free-sw.html', 'https://opensource.org/osd'):
+            expect(page.locator(f'.root-threads a[href="{source}"]')).to_be_visible()
+        thought = page.locator('#about-thought')
+        expect(thought).to_be_visible()
+        expect(thought).to_have_attribute('href', f'https://github.com/{REPO}/issues/new?template=thought.md')
+        expect(page.locator('.about-reflection')).to_contain_text('public')
         roots = page.locator('#about-roots')
         expect(roots.locator('p').first).to_be_hidden()
         roots.locator('summary').click()
         expect(roots.locator('p').first).to_be_visible()
         expect(roots).to_contain_text('free software movement')
         expect(roots).to_contain_text('GitHub')
+        expect(roots).to_contain_text('MIT license')
+        assert not actions
+        copilot.create_session.assert_not_called()
         expect(page.locator('.join')).to_have_attribute('href', 'https://github.com/' + REPO)
         expect(page.locator('#nav-explore')).to_be_hidden()
         page.locator('#nav-learn').click()
@@ -1118,10 +1169,13 @@ def exercise(browser, width, sites, revision, copilot):
 
         page.route(smoke.PILOT + '/github/publish', fake_save)
         page.get_by_role('button', name='Create repository and branch').click()
-        page.get_by_text('Build with my coding agent', exact=True).click()
+        expect(page.locator('.published-stage')).to_contain_text('restricted access')
+        expect(page.locator('#modal')).not_to_contain_text('public record')
+        expect(page.locator('.growing-tree')).to_have_count(0)
+        page.get_by_role('button', name='Continue Looming with your Coding Agent').click()
         launcher = page.get_by_role('link', name='Open GitHub Copilot desktop')
         expect(launcher).to_have_count(0)
-        page.get_by_role('button', name='Prepare Copilot link').click()
+        page.get_by_role('button', name='GitHub Copilot desktop options').click()
         url = urlsplit(launcher.get_attribute('href'))
         assert (url.scheme, url.netloc, url.path) == ('https', 'github.com', '/copilot/app/launch')
         params = parse_qs(urlsplit(parse_qs(url.query)['open'][0]).query)

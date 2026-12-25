@@ -39,6 +39,20 @@ The offline editor starts at `#offline`. It prepares editable text for someone t
 | Design versions | [app/designs.js](app/designs.js) holds the selected version, local notes and image previews. The cover in the guide opens this same collection. File bytes live in IndexedDB under a scoped key. No image-generation service is called. |
 | Checks | [Studio tests](tests/studio.test.cjs) and [browser smoke](automation/pr_smoke.py) cover the examples, images, source selection, handoff transfer and older paths. |
 
+### Review public feedback
+
+[Feedback review](app/feedback.js) opens with the confirmed wording and a read-only destination check. The Guide discloses that review sends all revisions to the publisher. Publish is the only write action. Keep Go back and Download available when account checks fail.
+
+Show up to two threads from the pinned public version. [Activity](app/activity.js) samples up to eight compatible project records, ranking credited parents, title overlap and recent edits locally. The leaf marks show the Git change age for each file, with four for under a day, three for under a week, two for under a month and one for older work. Display the date as text and mark missing dates as unknown. The stage describes the record. A stage tag alone does not establish a passing test.
+
+[The publisher](publish.py) compares the saved handoff with the proposed history and binds the existing branch tip to the review. Show only the new checkpoints, with a dashed symbol for opening a stage. Keep full history and credit available before approval.
+
+### Carry the thread through publication
+
+Preview the Guide’s working title alongside each reply. Store it with the confirmed stage, leave a person's manual title intact and keep the original notes. Use the same reply’s action to explain the next deliverable. Choosing a path after publishing should never trigger another model request or GitHub write.
+
+[The publication dialog](app/projects.js) uses the watercolor tree and [woven controls](app/watercolor.css) to show a branch joining the public project. Only animate a newly published public branch. Show the settled illustration for reduced motion and on return from the agent screen. Keep the two illustrated paths usable by touch and keyboard. Preview agent instructions on demand and disclose URL history before opening a desktop shortcut.
+
 ### Explain one step at a time
 
 Use the expandable **What to include and why** on setup, in the guide and in the manual editor. It should work by touch, click or keyboard. Keep the question visible while help is closed. [design.js](app/design.js) supplies the reason for each step. [learn.js](app/learn.js) reuses the Garden Shifts examples and reads both checks from the [installed process](.branchloom/process.js). Keep explanations and examples out of the contributor's notes, guide requests and exported history.
@@ -65,15 +79,30 @@ Keep the three illustrated Welcome examples in [index.html](index.html) so a rea
 
 Use the same absolute HTTPS image URL and alt text in the Open Graph and Twitter tags. Check the [public address](ARCHITECTURE.md#public-address-and-sharing) against CNAME.
 
+### About
+
+Lead with the question in [our intent](INTENT.md). Keep free software and open source visible before visitors expand the licensing details. Invite disagreement through the public [observation template](.github/ISSUE_TEMPLATE/thought.md). Reading About and expanding a section should never start a model call or publish work. Keep the Guide available separately for people who want to change the page.
+
+### Interaction cues
+
+Use the [shared palette](app/theme.css) and [controls](app/controls.css) on Pages, the pilot and offline. Check every view at rest on a phone. A visitor should be able to spot the next action without hovering.
+
+- Use solid teal for the primary action and raised, pale buttons for secondary commands. Use a segmented bar for navigation and fill the current segment.
+- Underline destinations in ocean blue. In a linked braid, underline the title alone. Keep the stage, age and checkpoint count in their own colors.
+- Use a turning chevron for disclosures and a clear edge around editable fields. Keep keyboard focus visible and honor reduced motion.
+- Give selectable thread counts a hollow marker that fills on selection. Leave read-only markers flat.
+
 ### Illustration palette
 
-The [shore](app/shore-loom.webp) and [branching thread](app/weave.webp) come from the same ten-second watercolor video supplied by Max Braitmaiere. The [paper](app/paper.webp), [tree](app/tree-of-work.webp) and header crop come from the earlier footage. The projects pictured illustrate open work and imply no endorsement. Carry the teal thread from changing an existing app to Fork and the ochre thread from making an app to Seed. Label both paths in words. Keep headlines in serif type and controls in the system font. See [watercolor.css](app/watercolor.css) and the [example cards](app/examples.webp). The [hands and portraits](app/field-guide.webp) and the [README tree](app/woven-tree.webp) use the same watercolor palette with fresh green leaves. Keep the darker ink and link colors in [theme.css](app/theme.css) for legible text.
+The [shore](app/shore-loom.webp) and [branching thread](app/weave.webp) come from the same ten-second watercolor video supplied by Max Braitmaiere. The [paper](app/paper.webp) comes from the earlier footage. The projects pictured illustrate open work and imply no endorsement. Carry the teal thread from changing an existing app to Fork and the ochre thread from making an app to Seed. Label both paths in words. Keep headlines in serif type and controls in the system font. See [watercolor.css](app/watercolor.css) and the [example cards](app/examples.webp). The [portraits](app/field-guide.webp) use the same watercolor palette. Keep the darker ink and link colors in [theme.css](app/theme.css) for legible text.
 
 Welcome, the pilot and the offline brief share one header. Keep the name as live text beside a decorative `<picture>` so the home link reads “Branchloom” once.
 
-- Above 820 pixels, show the [watercolor tree](app/woven-tree-header.webp) at 60 × 60 pixels. Use a square crop of the film tree for sharp high-density displays.
-- At 820 pixels and below, navigation moves to a second row. The fine leaves would blur at 36 pixels, so switch to the [two twisted branches](branchloom.svg). Keep the media query in [index.html](index.html) and [studio.css](app/studio.css) in sync so phones skip the tree download.
-- Use the same teal and apricot sprout for the tab, the guide and the center of the link preview. Leave a clear gap at each crossing so the ribbons remain distinct at 16 pixels.
+Max Braitmaiere supplied the [original tree watercolor](app/woven-tree.webp). Keep the hands and roots visible in the [full scene](app/tree-of-work.webp) on About and after publication. The closing card uses the same tree over the original Welcome film. Align the moving thread with the knot above the right hand.
+
+- Above 820 pixels, show the [square crop](app/woven-tree-header.webp) at 60 × 60 pixels. The 180-pixel file comes from the 940-pixel square starting at (256, 8) in the original.
+- At 820 pixels and below, use the [watercolor sprout](app/sprout.webp) at 36 pixels. Keep the media query in [index.html](index.html) and [studio.css](app/studio.css) in sync. The Guide and smaller controls reuse this 108-pixel asset.
+- The sprout adapts one of the recurring two-leaf shoots with OpenAI image generation. Keep the ribbons thick in the [16-pixel vector](branchloom.svg) and leave enough space around the sprout in [shared links](branchloom-sprout.jpg) for a center square crop. [Compare the sizes](docs/guide-review/marks.jpg).
 
 ## Quick edits
 

@@ -15,7 +15,7 @@ const guideContract = (() => {
   };
   const fields = { proposal: 3200, question: 420, gap: 500, action: 420, quote1: 600, quote2: 600 };
   // Recaps explain the current question. They never supply evidence or wording for approval.
-  const replyKeys = [...Object.keys(fields), 'phrases', 'recap'];
+  const replyKeys = [...Object.keys(fields), 'phrases', 'recap', 'title'];
   const schema = {
     type: 'object',
     properties: Object.fromEntries(replyKeys.map(key => [key, { type: 'string' }])),
@@ -39,6 +39,7 @@ const guideContract = (() => {
       throw Error('Use a supported guide setting and keep the current contribution under 24,000 characters.');
     const step = workflow.stages.find((s) => s.id === input.stage);
     if (!step) throw Error('Unknown contribution stage.');
+    const next = workflow.stages[workflow.stages.indexOf(step) + 1];
     const context = JSON.parse(input.context);
     const firstVisit = input.operation === 'idea' && context?.projectBackground?.notes === welcome;
     const system = [
@@ -76,7 +77,11 @@ const guideContract = (() => {
       'In proposal, draft the complete wording the person could confirm for this step. Keep it separate from the conversational recap. Mention uncertainty honestly. Never invent evidence or agreement.',
       'In gap name the most important missing fact. Leave it empty only when both checks are satisfied.',
       'In question, ask one short follow-up about the gap, or ask whether the proposal is accurate if ready. Keep the question in this field only. Never ask a list or repeat an answered question.',
-      'In action suggest one practical next action. Provide plain text in each field. Return only a JSON object matching this schema.',
+      'In title, refine the working title on every reply. Name the specific outcome in 3–7 words, up to 64 characters. Reflect the latest intent across stages, not the stage name, an example or a claim of success. Keep a good title if the goal is unchanged.',
+      'In action, suggest how to close the gap if this step is incomplete. Otherwise describe one concrete deliverable for the coding agent. Use plain language, a verb and the contributor’s specific goal. Stay under 120 characters. Do not authorize writes or assume results.',
+      next ? 'When ready, the next deliverable is for ' + next.name + '. Use these criteria to describe it briefly: ' + next.checks.join(' / ') :
+        'After Share, suggest one small follow-up to verify or improve the result.',
+      'Provide plain text in each field. Return only a JSON object matching this schema.',
       JSON.stringify(schema),
       styles[input.style],
       lenses[input.lens],
@@ -93,14 +98,16 @@ const guideContract = (() => {
     const value = typeof raw === 'string' ? JSON.parse(raw) : raw;
     const keys = Object.keys(fields);
     // Local models, earlier providers and saved replies may omit these presentation fields.
-    for (const key of ['phrases', 'recap']) if (value && Object.hasOwn(value, key)) keys.push(key);
+    for (const key of ['phrases', 'recap', 'title']) if (value && Object.hasOwn(value, key)) keys.push(key);
     if (!exactKeys(value, keys) ||
+        (keys.includes('title') && typeof value.title !== 'string') ||
         (keys.includes('recap') && typeof value.recap !== 'string') ||
         (keys.includes('phrases') && (typeof value.phrases !== 'string' || value.phrases.length > 320)) ||
         Object.entries(fields).some(([k, max]) => typeof value[k] !== 'string' || value[k].length > max) ||
         !value.proposal.trim() || !value.question.trim() || !value.action.trim())
       throw Error('Incomplete guide reply.');
     const reply = Object.fromEntries(Object.entries(value).map(([key, text]) => [key, text.trim()]));
+    if (reply.title && (reply.title.length > 64 || /[\u0000-\u001f\u2028-\u202e\u2066-\u2069]/.test(reply.title))) reply.title = '';
     if (reply.recap && (reply.recap.length > 200 || /[\r\n?؟？]/.test(reply.recap))) reply.recap = '';
     if (reply.phrases) reply.phrases = reply.phrases.split('\n').map(s => s.trim())
       .filter(s => s.length <= 48 && /[\p{L}\p{N}]/u.test(s) && notes.includes(s)).slice(0, 4).join('\n');

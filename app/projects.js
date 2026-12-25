@@ -374,27 +374,32 @@ function reviewProject(record) {
   if (isIdea(record)) return choosePath(record);
   const seed = record.flow?.kind === 'seed';
   const feedback = isFeedback(record);
+  if (feedback && githubConnected() && guided) return feedbackReview.open(record);
   const body = modal(feedback ? 'Review public feedback' : seed ? 'Review seed' : 'Review fork');
-  const summary = el('div', undefined, 'selection');
+  const summary = el('div', undefined, 'selection stage-review');
   const state = stateOf(record);
+  const stage = confirmedStage(record);
   summary.append(
-    el('strong', flowLabel(record) || project.origin),
-    el('p', feedback ? state.confirmed.get('imagine') || aim(state) : aim(state)),
-    ...(feedback ? [el('p', state.credit || 'Check contributor credit before sharing.')] : []),
+    el('strong', titleOf(state)),
+    el('small', feedback ? record.flow.repo : flowLabel(record) || project.origin),
+    el('p', stage ? stages.get(stage).name + ' · ' + state.confirmed.get(stage) : aim(state)),
+    el('small', state.credit || 'Check contributor credit before sharing.'),
+    ...(guided ? [button('Edit credits and next step', share, 'link')] : []),
     ...(feedback ? [] : [el('small', branchName(record))]),
   );
   const history = el('details');
   const count = record.events.length;
   history.append(
-    el('summary', 'Inspect full history · ' + count + (count === 1 ? ' checkpoint' : ' checkpoints')),
+    el('summary', 'History · ' + count + (count === 1 ? ' checkpoint' : ' checkpoints')),
+    el('p', flowLabel(record) || project.origin, 'small'),
     el('pre', JSON.stringify(record, null, 2)),
   );
-  const setup = el('div');
+  const setup = el('div', undefined, 'stage-destination');
   const resume = button('Continue in workspace', () => $('modal').close(), 'link');
   body.append(summary, history,
     el('p', feedback ?
-      'The public commit includes all revisions, even removed text. Check the history before sending the draft to the publisher for review.' :
-      'Check the history, including removed text. Checking the destination sends this full handoff to the publisher for review. Nothing is published until you approve the account, project and visibility.', 'small'),
+      'All revisions become public, including deleted text. Check the history before sending it for review.' :
+      'Checking the destination sends all revisions for review, including deleted text. You approve publication separately.', 'small'),
     setup, resume);
   if (githubConnected()) {
     setup.append(button('Check GitHub destination', () => previewGitHub(record, setup), 'primary'));
@@ -407,12 +412,15 @@ function reviewProject(record) {
       (seed ? 'set up your repository and branch.' : 'save your branch in your repository or fork.')));
   }
   const actions = offerDownload(record);
-  body.append(actions);
+  actions.querySelector('.primary')?.classList.remove('primary');
+  const other = el('details');
+  other.append(el('summary', 'Download or publish another way'), actions);
+  body.append(other);
   if (guideMode !== 'off') {
     const task = el('details');
     task.append(el('summary', 'Preview agent task and handoff'), el('pre', agentSetup(record)));
     actions.append(button('Copy GitHub task', () => copyText(agentSetup(record), setup)));
-    body.append(el('p', 'Copy GitHub task includes the full handoff. Paste it into a coding agent with access to the destination.', 'small'), task);
+    other.append(el('p', 'Copy GitHub task includes the full handoff. Paste it into a coding agent with access to the destination.', 'small'), task);
   }
   const instructions = el('details');
   const command = 'python publish.py ' + record.id + '.json';
@@ -426,7 +434,7 @@ function reviewProject(record) {
     el('p', 'For in-browser setup, run python local.py and open this handoff at http://127.0.0.1:8765.'),
     link('Download Branchloom', downloadUrl),
   );
-  body.append(instructions);
+  other.append(instructions);
 }
 
 function agentSetup(record) {
@@ -454,29 +462,148 @@ function agentSetup(record) {
   ].join('\n\n');
 }
 
-// A separate, explicit action after a successful reviewed publication.
-function continueWithAgent(saved, compact = false) {
-  const section = el('details');
-  const text = Continuation.prompt(saved);
-  const launcher = el('div');
-  section.append(
-    el('summary', compact ? 'See instructions or open Copilot desktop' : 'Build with my coding agent'),
-    el('p', 'Give your agent access to this copy. Check the starting version, then ask for a result you can try.'),
-    el('pre', text),
-    ...(compact ? [] : [button('Copy next action', () => copyText(text, section))]),
-    el('p', 'The Copilot desktop link shares this prompt, project, branch and commit with GitHub in a URL. ' +
-      'It can appear in browser history. For sensitive work, use Copy next action in an approved workspace.', 'small'),
-    launcher,
-  );
-  launcher.append(button('Prepare Copilot link', () => {
-    const open = link('Open GitHub Copilot desktop', Continuation.copilot(saved));
-    open.target = '_blank';
-    open.rel = 'noopener noreferrer';
-    open.referrerPolicy = 'no-referrer';
-    launcher.replaceChildren(open);
-    open.focus();
-  }));
-  return section;
+// The desktop shortcuts only receive the pinned task. Keep AI and user prose
+// inside the reviewed handoff, never in launcher URLs or browser history.
+function loomArt(id) {
+  return $(id).content.cloneNode(true);
+}
+
+function agentControls(saved) {
+  const task = Continuation.prompt(saved);
+  const controls = el('div', undefined, 'agent-handoff');
+  const status = el('div');
+  status.setAttribute('role', 'status');
+  const copy = button('Copy instructions', async () => {
+    await copyText(task, status);
+    const ok = status.querySelector('p');
+    if (ok) ok.textContent = 'Copied! Paste into your coding agent.';
+  }, 'primary copy-task');
+  copy.prepend(loomArt('art-copy-task'));
+  const apps = el('div', undefined, 'agent-badges');
+  const help = el('div', undefined, 'agent-launch');
+  const preview = el('details');
+  preview.append(el('summary', 'Read instructions'), el('pre', task));
+  for (const [id, name, build, hint] of [
+    ['copilot', 'GitHub Copilot desktop', Continuation.copilot, 'Open a session on your branch.'],
+    ['vscode', 'VS Code', Continuation.vscode, 'Choose the workspace for your branch.'],
+  ]) {
+    const badge = button('', () => {
+      const expand = badge.getAttribute('aria-expanded') !== 'true';
+      for (const item of apps.children) item.setAttribute('aria-expanded', 'false');
+      help.replaceChildren();
+      if (!expand) return;
+      badge.setAttribute('aria-expanded', 'true');
+      const open = link('Open ' + name, build(saved));
+      open.target = '_blank';
+      open.rel = 'noopener noreferrer';
+      open.referrerPolicy = 'no-referrer';
+      help.append(el('p', hint + ' The link can leave project details and instructions in browser history.', 'small'), open);
+      open.focus({ preventScroll: true });
+      help.scrollIntoView({ block: 'nearest' });
+    }, 'agent-badge');
+    badge.title = name;
+    badge.setAttribute('aria-label', name + ' options');
+    badge.setAttribute('aria-expanded', 'false');
+    badge.append(loomArt('badge-' + id));
+    apps.append(badge);
+  }
+  controls.append(copy, status, apps, help, preview);
+  return controls;
+}
+
+function focusMilestone() {
+  $('modal').scrollTop = 0;
+  $('heading').tabIndex = -1;
+  $('heading').focus({ preventScroll: true });
+}
+
+function showAgentTask(saved, state, stage, next, back) {
+  const body = modal('Coding Agent');
+  const panel = el('div', undefined, 'agent-brief');
+  const title = el('h2', titleOf(state));
+  title.dir = 'auto';
+  const direction = stage ? stages.get(stage).name + ' → ' + (next?.name || 'Follow-up') : 'Next step';
+  const summary = state.reviews.get(stage)?.action || state.next;
+  // Older handoffs may have long or missing actions. Keep the full record on GitHub.
+  const task = el('p', summary?.length <= 160 ? summary : next?.prompt ||
+    'Read the saved handoff and propose the smallest testable change.');
+  task.dir = 'auto';
+  const note = el('div', undefined, 'guide-task');
+  note.append(el('strong', direction), task);
+  panel.append(loomArt('art-loom-agent'), title, note, agentControls(saved));
+  const returnLine = el('p', 'Come back anytime', 'small');
+  if (pilotEnabled) returnLine.append(' · ', link('My work →', '#returns/' + saved.contribution));
+  panel.append(returnLine, button('← Back to choices', back, 'link'));
+  body.append(panel);
+  focusMilestone();
+}
+
+// Replace the review only after GitHub confirms the write. The animation
+// represents a public branch, never a merge or a restricted save.
+function showPublication(record, plan, result, saved, replay = false) {
+  const state = stateOf(record);
+  const stage = confirmedStage(record);
+  const next = stage && steps[steps.findIndex(step => step.id === stage) + 1];
+  const label = stage ? stages.get(stage).name : 'Contribution';
+  const publicRecord = plan.visibility === 'public';
+  const unchanged = result.message === 'Already up to date.';
+  const body = modal(unchanged ? result.message : label + (publicRecord ? ' published!' : ' saved!'));
+  const banner = el('div', undefined, 'published-stage');
+  banner.setAttribute('role', 'status');
+  if (publicRecord) {
+    banner.append(loomArt('art-public-tree'));
+    if (replay || unchanged) banner.classList.add('settled');
+  }
+  const title = el('h2', titleOf(state));
+  title.dir = 'auto';
+  banner.append(title, el('p', publicRecord ? 'Thanks! Now others can Loom along.' : 'Saved with restricted access.'));
+  body.append(banner);
+  const choices = el('div', undefined, 'loom-choices');
+  function choice(kind, label, run) {
+    const pick = button('', run, 'loom-choice ' + kind);
+    pick.append(loomArt('art-loom-' + kind), el('span', kind === 'guide' ? 'Continue Looming with the' : 'Continue Looming with your'), el('strong', label));
+    choices.append(pick);
+    return pick;
+  }
+  if (guided && stage) {
+    choice('guide', 'AI Guide', () => {
+      $('modal').close();
+      if (next && latest(active).stage !== next.id) update('visit', {}, next.id);
+      if (!next) disclosure('thread-progress', 'journey', true);
+      focusLatest(true);
+      (next ? $('answer') : $('thread-progress')).focus({ preventScroll: true });
+    });
+  }
+  if (saved) choice('agent', 'Coding Agent', () => {
+    showAgentTask(saved, state, stage, next, () => {
+      showPublication(record, plan, result, saved, true);
+      body.querySelector('.loom-choice.agent').focus({ preventScroll: true });
+    });
+  });
+  if (choices.childElementCount === 2) body.append(loomArt('art-forked-thread'));
+  if (choices.childElementCount) body.append(choices);
+  const more = el('details', undefined, 'record-links');
+  const navigation = el('div', undefined, 'row');
+  if (saved) {
+    const url = 'https://github.com/' + saved.repository + '/commit/' + saved.commit;
+    const commit = link(isFeedback(record) ? 'View feedback commit' : 'View ' + saved.commit.slice(0, 8), url);
+    commit.target = '_blank';
+    commit.rel = 'noopener noreferrer';
+    commit.className = 'saved-commit';
+    body.append(commit);
+    navigation.append(button('Copy commit link', () => copyText(url, navigation), 'link'), link('View branch', result.url));
+    if (pilotEnabled) navigation.append(link('My work', '#returns/' + record.id));
+  } else body.append(link('View branch', result.url));
+  if (result.review) navigation.append(link('Review pull request on GitHub', result.review));
+  if (result.repository) navigation.append(link('Open repository', result.repository));
+  if (publicRecord) {
+    const startUrl = 'https://pilot.branchloom.org/#fork/' + plan.origin;
+    navigation.append(link('See public work →', '#living/' + plan.origin),
+      button('Copy invitation', () => copyText(startUrl, navigation)));
+  }
+  more.append(el('summary', plan.repo), el('small', plan.branch), navigation);
+  body.append(more);
+  focusMilestone();
 }
 
 async function previewGitHub(record, panel) {
@@ -486,17 +613,9 @@ async function previewGitHub(record, panel) {
   panel.replaceChildren(status);
   try {
     const plan = await post('/github/plan', { record: snapshot });
-    const feedback = isFeedback(snapshot);
-    if (feedback) {
-      const details = el('details');
-      details.append(el('summary', 'Branch and file details'), el('pre', plan.summary));
-      status.replaceChildren(el('strong', 'Public commit as @' + plan.user),
-        el('br'), document.createTextNode('Destination · ' + plan.repo));
-      panel.append(details);
-    } else status.textContent = plan.summary;
-    const action = !feedback ? plan.action : plan.create === 'fork' ? 'Create public fork and commit' :
-      plan.repo.toLowerCase() === plan.origin.toLowerCase() ? 'Commit to public branch' : 'Commit to public fork';
-    const confirm = button(action, async () => {
+    const feedback = isFeedback(snapshot) && guided;
+    if (!feedback) status.textContent = plan.summary;
+    const confirm = button(plan.action, async () => {
       confirm.disabled = true;
       status.textContent = 'Working on GitHub…';
       try {
@@ -505,49 +624,28 @@ async function previewGitHub(record, panel) {
         const result = await post('/github/publish', { record: snapshot, plan, confirmed: true });
         write('branchloom:published:' + record.id, plan.repo);
         if (active === record) renderProjectInfo(record);
-        const links = el('div', undefined, 'row');
-        if (feedback && validSha(result.commit)) {
-          const url = 'https://github.com/' + plan.repo + '/commit/' + result.commit;
-          links.append(link('View feedback commit', url),
-            button('Copy commit link', () => copyText(url, panel), 'link'));
-        }
-        const navigation = feedback ? el('div', undefined, 'row') : links;
-        navigation.append(link('View branch', result.url));
-        if (result.review) navigation.append(link('Review pull request on GitHub', result.review));
-        if (result.repository) navigation.append(link('Open repository', result.repository));
-        if (plan.visibility === 'public') {
-          const startUrl = 'https://pilot.branchloom.org/#fork/' + plan.origin;
-          links.append(link('See public work →', '#living/' + plan.origin));
-          navigation.append(button('Copy invitation', () => copyText(startUrl, panel)));
-        }
-        panel.replaceChildren(el('p', feedback ? 'Your feedback is public in ' + plan.repo + '.' : result.message), links);
-        if (feedback) {
-          const more = el('details');
-          more.append(el('summary', 'Branch, repository and pull request'), navigation);
-          panel.append(more);
-        }
-        // A missing receipt or older publisher must never turn a successful push into a retry.
-        if (validSha(result.commit) && plan.branch === branchName(snapshot)) {
-          try {
-            const saved = Continuation.receipt({
-              repository: plan.repo, contribution: snapshot.id, branch: plan.branch,
-              visibility: plan.visibility, commit: result.commit,
-            });
-            if (pilotEnabled) {
-              returnDesk.keep(saved);
-              panel.append(link('Try returned versions in My work →', '#returns/' + snapshot.id));
-            }
-            panel.append(continueWithAgent(saved));
-          } catch {
-            panel.append(el('p', 'Use View branch to check the saved revision before resuming in your editor.'));
-          }
+        let saved;
+        try {
+          saved = Continuation.receipt({
+            repository: plan.repo, contribution: snapshot.id, branch: plan.branch,
+            visibility: plan.visibility, commit: result.commit,
+          });
+          if (pilotEnabled) returnDesk.keep(saved);
+          write('branchloom:published-stage:' + snapshot.id, latest(snapshot).id);
+        } catch { /* Older publishers may omit the exact revision. */ }
+        if (active === record && panel.isConnected && $('modal').open) {
+          showPublication(snapshot, plan, result, saved);
+          if (guided) updateButtons();
         }
       } catch (error) {
         failed(error, true);
       }
     }, 'primary');
-    panel.append(confirm);
-    if (feedback && panel.isConnected) confirm.focus();
+    if (feedback) feedbackReview.prepare(snapshot, plan, panel, status, confirm);
+    else {
+      panel.append(confirm);
+      if (panel.isConnected) confirm.focus();
+    }
   } catch (error) {
     failed(error);
   }

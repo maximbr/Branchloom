@@ -321,6 +321,28 @@ def contribution_path(record):
     return f".branchloom/contributions/{record['id']}.json"
 
 
+def feedback_base(record, repo, branch, create):
+    """Count only the exact handoff prefix at the pinned base or an existing branch tip."""
+    ref = None if create else api(f'repos/{repo}/git/ref/heads/{branch}', missing=True)
+    tip = ref['object']['sha'] if ref else None
+    if ref and not re.fullmatch(SHA, tip or ''):
+        raise ValueError('Check the feedback branch revision.')
+    source = repo if ref else record['flow']['repo']
+    revision = tip or record['flow']['revision']
+    entry = file_at(source, contribution_path(record), revision, missing=True)
+    if entry is None and ref:
+        entry = file_at(source, LEGACY_FILE, revision, missing=True)
+        if not entry or json.loads(entry).get('id') != record['id']:
+            raise ValueError('Existing branch has no matching handoff. Choose a fresh branch.')
+    count = 0
+    if entry is not None:
+        previous = json.loads(entry)
+        validate(previous)
+        unchanged_or_conflict(previous, record)
+        count = len(previous['events'])
+    return {'tip': tip, 'count': count}
+
+
 def plan(record):
     """Read-only preview. Never trust an origin, owner or command inside a remote manifest."""
     validate(record)
@@ -367,9 +389,13 @@ def plan(record):
         source += f"Detected license · {flow['external']['spdx']} · Check terms and keep attribution.\n"
     summary = (f'{action} as @{user} · {visibility}\n{source}Destination · {repo}\n'
                f'{files}{contribution_path(record)} on {branch} · History length {len(record["events"])}.')
-    return dict(user=user, repo=repo, origin=origin, create=create, visibility=visibility,
-                branch=branch, summary=summary, action=action,
-                digest=hashlib.sha256(json.dumps(record, sort_keys=True).encode()).hexdigest())
+    preview = dict(user=user, repo=repo, origin=origin, create=create, visibility=visibility,
+                   branch=branch, summary=summary, action=action,
+                   digest=hashlib.sha256(json.dumps(record, sort_keys=True).encode()).hexdigest())
+    if (origin == MANIFEST['origin'] and flow.get('kind') == 'branch' and visibility == 'public' and
+            re.fullmatch(r'feedback-[a-f0-9]{32}', record['id'])):
+        preview['feedbackBase'] = feedback_base(record, repo, branch, create)
+    return preview
 
 
 def write_files(repo, parent, files, branch, message, new_branch=False):
@@ -444,6 +470,8 @@ def execute(record, approved):
             raise ValueError('New repository contains unexpected work. Inspect it before continuing.')
         parent = write_files(repo, parent, seed_files(record, repo), default, 'Seed ' + flow['name'])
     ref = api(base + '/git/ref/heads/' + branch, missing=True)
+    if 'feedbackBase' in current and current['feedbackBase']['tip'] != (ref['object']['sha'] if ref else None):
+        raise ValueError('The feedback branch changed. Review it again.')
     if ref:
         parent = ref['object']['sha']
     elif create != 'seed':

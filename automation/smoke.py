@@ -69,10 +69,9 @@ def check(revision, read, fetch=get):
                  'app/paths.js', 'app/core.js', 'app/guide.js', 'app/guide-contract.js', 'app/field-guide.js',
                  'app/field-guide.css', 'app/theme.css', 'app/studio.css', 'app/studio.js', 'app/design.js',
                  'app/designs.js', 'app/examples.js', 'app/discovery.js', 'app/activity.js', 'app/living.js', 'app/learn.js',
-                 'branchloom.svg', 'app/woven-tree-header.webp', 'app/field-guide.webp', 'app/shore.webp', 'app/examples.webp',
+                 'branchloom.svg', 'app/sprout.webp', 'app/woven-tree-header.webp', 'app/field-guide.webp', 'app/shore.webp', 'app/examples.webp',
                  'app/continuation.js',
                  'app/journey.css',
-                 'app/woven-tree.webp',
                  'app/kitchen.js',
                  'app/returns.js',
                  'app/welcome-status.js', 'app/try-here.js',
@@ -83,6 +82,7 @@ def check(revision, read, fetch=get):
                  'app/weave.webp',
                  'app/shore-loom.webp',
                  'app/watercolor.css',
+                 'app/controls.css',
                  'app/welcome-film.js', 'app/welcome-help.js'):
         for name, site in (('Pages', PAGES), ('Render', PILOT), ('Recovery', RECOVERY)):
             if fetch(site + '/' + path, revision)[0] != read(path):

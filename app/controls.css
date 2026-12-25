@@ -1,0 +1,281 @@
+/* Shared interaction cues for the public pages, workspace and offline tools.
+   These must work at rest, including on touch screens and without scripts. */
+.map-paper, .example-strip { --link: #a5e7fb; --link-line: #7fbfce; }
+
+/* Destinations. An illustrated link only needs a line on its title. */
+:is(main, footer, dialog) a[href]:not(.button, .example-card, .promises a, .braid-sources a, #studio-bar a),
+.braid-sources a .braid-title, .example-card[href] strong {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-color: var(--link-line);
+  text-decoration-thickness: .085em;
+  text-underline-offset: .19em;
+  text-decoration-skip-ink: auto;
+}
+.braid-sources a:hover, a.example-card:hover, a.button:hover { text-decoration: none; }
+.braid-sources .braid-title { line-height: 1.32; }
+#stories article > a h3 { color: var(--link); }
+
+/* The main navigation stays on a single line even on small phones. */
+header nav, body.workspace header nav, body[data-view=start] header nav {
+  gap: 0;
+  background: #fffefaab;
+  border-radius: 2rem;
+  box-shadow: inset 0 0 0 1px #89b6ac;
+}
+header nav a {
+  color: var(--action);
+  position: relative;
+  font-weight: 600;
+  justify-content: center;
+  border-radius: 2rem;
+}
+header nav a:not([aria-current]) + a:not([aria-current])::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  height: 1.1em;
+  border-left: 1px solid #a6c3b8;
+}
+body[data-view=start] header #nav-learn::before { display: none; }
+header nav a:hover { background: var(--action-wash); color: var(--action); }
+#studio-bar { gap: 0 1.1rem; padding-block: .25rem; }
+#studio-bar a {
+  padding: .65rem 0;
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-color: var(--link-line);
+  text-underline-offset: .2em;
+}
+#studio-bar a[aria-current] {
+  color: var(--action);
+  font-weight: 750;
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 3px;
+}
+header nav a[aria-current], header .my-ideas[aria-current],
+header #my-results[aria-current], #site-mode .primary {
+  color: white;
+  background: var(--action);
+  box-shadow: var(--lift);
+  text-decoration: none;
+}
+#site-mode .primary { padding-inline: 1rem; }
+header #my-results:not([data-active],[aria-current]), header .my-ideas:not([aria-current]) {
+  background: var(--action-wash);
+  color: var(--action);
+  border-color: var(--action-edge);
+  box-shadow: var(--lift);
+}
+@media (min-width: 821px) and (max-width: 960px) {
+  header, body.workspace header { column-gap: .4rem; }
+  header nav a, header #my-results, header #nav-ideas { font-size: .87rem; padding-inline: .5rem; }
+}
+@media (max-width: 820px) {
+  header nav, body.workspace header nav { margin-block: .35rem; }
+  body[data-view=start] header { display: grid; grid-template-columns: 1fr auto; }
+  body[data-view=start] header nav { grid-column: 1 / -1; grid-row: 2; width: auto; margin-inline: auto; }
+  header nav a { flex: auto; padding-inline: .4rem; }
+  body[data-view=start] header nav a { flex: none; padding-inline: 1rem; }
+  #studio-bar a { font-size: .86rem; }
+}
+@media (max-width: 560px) {
+  body.workspace header #nav-ideas { order: 0; }
+  header:has(#nav-ideas:not([hidden])), body.workspace header { column-gap: .28rem; }
+  header:has(#nav-ideas:not([hidden])) .brand { font-size: clamp(1.15rem, 5.9vw, 1.6rem); gap: .2rem; margin-right: auto; }
+  header:has(#nav-ideas:not([hidden])) :is(#my-results,#nav-ideas) {
+    font-size: clamp(.75rem, 3.5vw, .88rem);
+    padding-inline: .55em;
+  }
+  #studio-bar { display: grid; grid-template-columns: auto auto; justify-content: space-around; }
+}
+@media (max-width: 395px) {
+  header nav a { font-size: clamp(.72rem, 3.52vw, .85rem); padding-inline: .12rem; }
+  body[data-view=start] header nav a { font-size: .88rem; }
+}
+
+/* One solid next action. Secondary commands stay raised, including commands
+   that used to be plain text, such as copying a link or refreshing a Loom. */
+button.primary, a.button.primary, #start .promises a, #change-view {
+  box-shadow: 0 2px 0 #103f3c, 0 5px 12px #16544919;
+}
+#start .promises a + a {
+  background: linear-gradient(110deg, #f9fff9, var(--action-wash));
+  color: var(--action);
+  border-color: var(--action-edge);
+  box-shadow: var(--lift);
+}
+#start .promises a .go {
+  display: grid;
+  place-items: center;
+  width: 1.92rem;
+  height: 1.92rem;
+  border-radius: 50%;
+  background: #ffffff26;
+}
+#start .promises a + a .go { background: var(--action); color: white; }
+button:where(:not(.primary,.link,[aria-pressed],.node,.loom-choice,.agent-badge)), a.button:where(:not(.primary)) {
+  background-color: #f5fcf8;
+  border-color: var(--action-edge);
+  color: var(--action);
+  box-shadow: var(--lift);
+}
+button.link:not([aria-pressed],[data-depth]), #thread-bar button, #thread-bar #handoff,
+#guide-provider, #film-bar #watch-film, #welcome-film .film-controls button, #workshop .device-save button {
+  color: var(--action);
+  background: var(--action-wash);
+  border: 1px solid #84b4a9;
+  border-radius: 2rem;
+  padding-inline: .8em;
+  text-decoration: none;
+  box-shadow: var(--lift);
+}
+#film-bar #watch-film::before {
+  content: '';
+  width: .84em;
+  height: 1em;
+  background: currentColor;
+  clip-path: polygon(10% 0,100% 50%,10% 100%);
+}
+#thread-bar button[aria-expanded=true], #guide-provider[aria-expanded=true] {
+  background: var(--action);
+  color: white;
+}
+#guide-provider svg { color: inherit; }
+#guide-branches button { box-shadow: none; background: transparent; }
+#guide-branches button[aria-expanded=true] { text-decoration: underline; text-underline-offset: .2em; }
+#guide-branches button svg {
+  border: 1px solid currentColor;
+  box-shadow: 0 0 0 4px var(--paper), 0 3px 0 4px #16493c26;
+}
+@media (max-width: 380px) {
+  #thread-bar { gap: .3rem; }
+  #thread-bar button, #thread-bar #handoff { padding-inline: .52em; }
+}
+
+/* Disclosure is a separate operation from navigating away. */
+body details > summary, #body details > summary, #living .living-intro details > summary,
+#workshop details > summary, #guide-panel details > summary {
+  list-style: none;
+  color: var(--action);
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+  line-height: 1.35;
+  min-height: 44px;
+  align-content: center;
+}
+summary::-webkit-details-marker { display: none; }
+details > summary::before {
+  content: '';
+  display: inline-block;
+  width: 1.55em;
+  height: 1.55em;
+  vertical-align: -.39em;
+  margin-inline-end: .47em;
+  /* A CSS chevron works offline and under the hosted image policy. */
+  background:
+    linear-gradient(45deg, transparent 35%, currentColor 37% 62%, transparent 64%) 51% 35% / 30% 30% no-repeat,
+    linear-gradient(135deg, transparent 35%, currentColor 37% 62%, transparent 64%) 51% 65% / 30% 30% no-repeat,
+    var(--action-wash);
+  border: 1px solid #82b8aa;
+  border-radius: 50%;
+}
+details[open] > summary::before { transform: rotate(90deg); background-color: #bce7d8; }
+#guide-coverage summary { color: var(--clay); }
+
+/* Filters and stages keep their own thread colours. */
+#portraits button strong, #map-list button strong { color: var(--action); }
+#portraits button .portrait, .node .portrait {
+  outline: 1px solid var(--action-edge);
+  outline-offset: 2px;
+  box-shadow: var(--lift);
+}
+.node .portrait { outline-color: var(--mint); }
+.node:not([aria-pressed=true]) > span:last-child { color: var(--link); }
+.node[aria-pressed=true] > span:last-child { color: var(--highlight); }
+#portraits button[aria-pressed=true] strong {
+  color: white;
+  background: var(--action);
+  padding-inline: .36em;
+  border-radius: 1em;
+}
+#story-stages button, #roles button, .view-switch button, .loom-signals button {
+  border-color: var(--action-edge);
+  box-shadow: var(--lift);
+}
+.loom-signals button { position: relative; border-color: currentColor; }
+.loom-signals button::after {
+  content: '';
+  position: absolute;
+  top: .48rem;
+  right: .48rem;
+  width: .78rem;
+  height: .78rem;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  background: white;
+}
+.loom-signals button[aria-pressed=true] { box-shadow: inset 0 0 0 1px currentColor; }
+.loom-signals button[aria-pressed=true]::after { background: currentColor; box-shadow: inset 0 0 0 2px white; }
+#toolbar .depth-control button.link {
+  color: var(--action);
+  border-radius: 0;
+  border-bottom: 2px solid #85b6ae;
+}
+#toolbar .depth-control button[aria-pressed=true] { text-decoration: none; border-bottom: 4px solid var(--clay); color: var(--clay); }
+
+/* Editing surfaces */
+input:not([type=checkbox],[type=radio],[type=range],[type=file]), select, textarea:not(#answer), .reply-composer {
+  background-color: white;
+  border-color: var(--field-edge);
+  box-shadow: inset 0 2px 3px #0a504412;
+  caret-color: var(--action);
+}
+input, textarea, select { accent-color: var(--action); }
+select { cursor: pointer; }
+:where(input,textarea)::placeholder { color: #51696b; opacity: 1; }
+
+/* Keep success illustrations and stage markers intact. */
+button.loom-choice { border-color: currentColor; }
+.agent-badges button.agent-badge { border-color: var(--action-edge); }
+button.loom-choice, .agent-badges button.agent-badge {
+  box-shadow: var(--lift);
+}
+.loom-choice strong::after {
+  content: '';
+  display: inline-block;
+  width: .42em;
+  height: .42em;
+  margin-inline-start: .48em;
+  border: solid currentColor;
+  border-width: 2px 2px 0 0;
+  transform: translateY(-.08em) rotate(45deg);
+}
+#body .review-captions button.link {
+  background: transparent;
+  color: var(--action);
+  text-decoration: underline;
+  text-underline-offset: .22em;
+  box-shadow: none;
+  border: 0;
+  padding-inline: .25rem;
+}
+#close, .start-help form[method=dialog] button { color: var(--action); border-color: var(--action-edge); background: var(--action-wash); }
+
+/* Keyboard, touch and mouse feedback. */
+body :is(a[href], button, input, textarea, select, summary, [tabindex]):focus-visible {
+  outline: 3px solid #a45c08;
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  body :is(a[href], button:enabled, summary):hover { filter: brightness(.92); }
+  body a[href]:hover { text-decoration-thickness: .14em; }
+}
+body :is(a[href], button:enabled, summary):active { filter: brightness(.85); }
+body button:disabled { box-shadow: none; cursor: not-allowed; }
+@media (prefers-reduced-motion: no-preference) {
+  details > summary::before { transition: transform .18s ease; }
+  a, button, summary { transition: filter .14s, box-shadow .14s, translate .1s; }
+  body :is(button:enabled, a.button):active { translate: 0 1px; }
+}

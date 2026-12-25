@@ -10,7 +10,7 @@ const sources = ['.branchloom/manifest.js', '.branchloom/process.js', 'app/core.
   'app/guide-contract.js', 'app/design.js', 'app/intent.js', 'app/projects.js', 'app/guide.js'];
 const api = new Function('location', sources.map(read).join('\n') +
   '\nreturn { steps, checkpoint, seedProject, branchProject, ideaRecord, planFromIdea, agentSetup, project, guideContract, selectGuideMode,' +
-  ' guideStart, withQuestion, guideInput, capturedTurns, intentFragments, wordingToCheck, contributionText, titleOf, acceptGuideTurn, confirmedForSetup, browserAvailability, recordedResults, derive, aim, stateOf, latest, validate, agentRecord, migrate, guideResponse }')(
+  ' guideStart, withQuestion, guideInput, capturedTurns, intentFragments, wordingToCheck, contributionText, titleOf, acceptGuideTurn, confirmedStage, confirmedForSetup, browserAvailability, recordedResults, derive, aim, stateOf, latest, validate, agentRecord, migrate, guideResponse }')(
     { protocol: 'https:', origin: 'https://www.branchloom.org' },
   );
 const { guideContract: contract } = api;
@@ -224,6 +224,8 @@ test('all six guided steps require user confirmation and preserve original words
       assert.equal(api.acceptGuideTurn(record, proposal, false, true), false);
     assert.ok(api.acceptGuideTurn(record, proposal, true, true));
     assert.equal(api.acceptGuideTurn(record, proposal, true, true), false);
+    assert.equal(api.confirmedStage(record), step.id);
+    assert.equal(api.confirmedForSetup(record), true);
     assert.equal(api.stateOf(record).entries.get(step.id).result, 'Human result.');
     assert.equal(api.agentRecord(record).confirmedProposals[step.id], proposal.reply.proposal);
   }
@@ -540,4 +542,46 @@ test('project questions keep Seed independent and Fork pinned to its explicit op
     assert.equal(JSON.parse(input.context).projectBackground.notes, start.topic + ' · Masterwork · ' + start.question);
   }
   assert.equal(examples.size, 4);
+});
+
+test('reconfirming unchanged evidence saves only the new Guide title', () => {
+  const record = seed();
+  for (const title of ['Saturday shifts', 'Open Saturday shifts']) {
+    const proposal = turn(record);
+    proposal.reply.title = title;
+    assert.ok(api.acceptGuideTurn(record, proposal, true, true));
+    assert.equal(api.stateOf(record).title, title);
+    assert.equal(api.confirmedStage(record), 'imagine');
+    api.checkpoint(record, 'imagine', {}, 'visit');
+  }
+  const edits = record.events.filter(e => e.kind === 'edit' && e.guide);
+  assert.equal(edits.length, 1);
+  assert.deepEqual(edits[0].changes, { title: 'Open Saturday shifts' });
+  assert.equal(record.events.filter(e => e.kind === 'complete').length, 1);
+  api.validate(record);
+});
+
+test('the working title follows confirmed outcomes across stages and respects manual edits', () => {
+  const record = seed();
+  assert.ok(contract.schema.required.includes('title'));
+  assert.match(contract.build(inputOf(record))[0].content, /next deliverable is for Define/);
+  const approve = title => {
+    const proposal = turn(record);
+    proposal.reply.title = title;
+    assert.ok(api.acceptGuideTurn(record, proposal, true, true));
+    return api.stateOf(record).title;
+  };
+  assert.equal(approve('Saturday garden shifts'), 'Saturday garden shifts');
+  assert.equal(inputOf(record).stage, 'define');
+  assert.equal(JSON.parse(inputOf(record).context).title, 'Saturday garden shifts');
+  api.checkpoint(record, 'define', { notes: 'Show open Saturday shifts only.' });
+  assert.equal(approve('Find open Saturday shifts'), 'Find open Saturday shifts');
+  api.checkpoint(record, 'design', { notes: 'Try a Saturday filter.', title: 'Our garden rota' });
+  assert.equal(approve('Filter Saturday shifts'), 'Our garden rota');
+  assert.equal(api.confirmedStage(api.validate(record)), 'design');
+  assert.equal(record.events[0].changes.notes, 'Neighbors need a shift on Saturday.');
+  assert.equal(record.events.filter(e => e.changes.title).length, 3);
+  for (const title of ['extra\nline', 'x'.repeat(65), 'a\u202eb']) {
+    assert.equal(contract.check({ ...answer('Saturday'), title }, 'Saturday').title, '');
+  }
 });
