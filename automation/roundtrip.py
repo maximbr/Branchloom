@@ -225,6 +225,8 @@ def exercise(browser, width, sites, routed_page, fork, feedback=False):
         expect(work).to_contain_text('Waiting for code')
         key = page.url.split('/')[-1]
         assert gh.ref and f'.branchloom/contributions/{key}.json' in gh.files
+        if not fork:
+            expect(work.get_by_text('Follow this thread', exact=False)).to_have_count(0)
         assert gh.writes[0][0] == ('repos/maximbr/Branchloom/forks' if fork else 'user/repos')
         if not fork:
             assert gh.writes[0][2]['private']
@@ -235,12 +237,16 @@ def exercise(browser, width, sites, routed_page, fork, feedback=False):
         click('Copy next action')
         prompt = page.evaluate('window.copied')
         assert gh.target in prompt and gh.ref in prompt and f'.branchloom/previews/{key}.html' in prompt
-        work.get_by_text('See instructions or open Copilot desktop').click()
+        work.get_by_text('See instructions or open a desktop app').click()
         click('Prepare Copilot link')
         href = work.get_by_role('link', name='Open GitHub Copilot desktop').get_attribute('href')
         session = parse_qs(urlsplit(href).query)['open'][0]
         assert parse_qs(urlsplit(session).query)['prompt'] == [prompt]
         assert 'Ada tested' not in prompt
+        click('Prepare VS Code link')
+        link = urlsplit(work.get_by_role('link', name='Open VS Code').get_attribute('href'))
+        assert (link.scheme, link.netloc, link.path) == ('vscode', 'agents', '/new')
+        assert parse_qs(link.query) == {'prompt': [prompt]}
         fits()
         # Same tab. The production pilot fixture validates its own session.
         page.goto(smoke.PAGES + '/')
@@ -335,7 +341,8 @@ def feedback_read(gh, route, url):
         '/search/repositories': dict(items=[]),
         upstream: dict(full_name=repo, default_branch='main', private=False, has_issues=True),
         upstream + '/branches': [dict(name='main', commit=dict(sha=gh.default))],
-        upstream + '/commits': [dict(sha=gh.default, commit=dict(message='Welcome'))],
+        upstream + '/commits': [dict(sha=gh.default, commit=dict(
+            message=f'Welcome\nSource: https://github.com/{gh.target}/commit/{gh.ref}'))],
         upstream + '/issues': [dict(number=42, id=42, state='open', user=dict(login='sam'),
                                    title='A separate issue', updated_at='2026-06-01T12:00:00Z')],
         upstream + '/pulls': [],
@@ -366,11 +373,11 @@ def check_feedback(page, gh, access, width):
         assert not guide.called and not gh.writes
         page.locator('#thought').fill(thought)
         page.locator('#start-seed').click()
-        expect(page.locator('#finish-here')).to_be_visible()
-        expect(page.locator('#finish-here')).to_be_enabled()
+        expect(page.locator('#keep-guide')).to_be_visible()
+        expect(page.locator('#keep-guide')).to_be_enabled()
         assert guide.call_count == 1 and guide.call_args.args[2] == thought
         assert 'leave focused feedback' in guide.call_args.args[1]['messages'][0]['content']
-        page.locator('#finish-here').click()
+        page.locator('#keep-guide').click()
         dialog = page.locator('#modal')
         expect(dialog).to_contain_text('@ada proposed this change')
         dialog.get_by_text('Check GitHub destination').click()
@@ -386,7 +393,19 @@ def check_feedback(page, gh, access, width):
         assert gh.writes[-1][2]['ref'].startswith('refs/heads/branchloom/feedback-')
         url = f'https://github.com/{gh.target}/commit/{gh.ref}'
         expect(dialog.get_by_text('View feedback commit')).to_have_attribute('href', url)
-        page.locator('#close').click()
+        expect(dialog).to_contain_text('Imagine published!')
+        dialog.get_by_text('Continue with guide → Define').click()
+        expect(page.locator('#guide-stage')).to_have_text('Define')
+        expect(page.locator('#stage-saved')).to_contain_text('published')
+        assert guide.call_count == 1 and len(gh.writes) == 4
+        page.locator('#stage-publish').click()
+        work = page.locator('#workshop')
+        work.get_by_text('Follow this thread in ' + gh.source).click()
+        expect(work.locator('.thread-proof')).to_contain_text('Cited on main')
+        expect(work).to_contain_text('This branch changed')
+        work.get_by_text('Continue with the guide →').click()
+        expect(page.locator('#guide-stage')).to_have_text('Define')
+        assert guide.call_count == 1 and len(gh.writes) == 4
         page.locator('#pilot-login').click()
         expect(page.locator('#login-label')).to_have_text('Sign in with GitHub')
         gh.user = 'maximbr'
@@ -399,6 +418,7 @@ def check_feedback(page, gh, access, width):
         expect(result).not_to_contain_text('A separate issue')
         result.get_by_text('Loom it in').click()
         expect(dialog).to_contain_text(thought)
+        expect(dialog.locator('.thread-proof')).to_contain_text('Cited on main')
         expect(dialog).to_contain_text('@ada proposed this change')
         expect(dialog.get_by_text('View original commit')).to_have_attribute('href', url)
         page.evaluate('''() => Object.defineProperty(navigator, 'clipboard', {

@@ -645,13 +645,15 @@ const loomStudio = (() => {
       link('Open the Living Loom →', workspaceLink('#living'))));
     // Only a source deliberately pinned in the Living Loom opts into reads.
     // Never send a manually typed name, imported handoff or private draft.
-    const followed = d.refs.findLast(r => validRepo(r.follow) && validSha(r.revision));
-    if (liveSubscription?.pin !== followed) {
+    const pinned = d.refs.filter(r => validRepo(r.follow) && validSha(r.revision));
+    const followed = pinned.at(-1);
+    const pins = pinned.filter(r => r.follow === followed.follow);
+    if (liveSubscription?.pin !== followed || liveSubscription?.pins?.length !== pins.length) {
       liveSubscription?.stop();
       liveSubscription = null;
     }
     if (followed && workspaceOpen() && location.protocol === 'https:') {
-      liveSubscription ||= livingLoom.preview(followed);
+      liveSubscription ||= livingLoom.preview(followed, pins);
       panel.append(liveSubscription.node);
     }
     const list = group('stack');

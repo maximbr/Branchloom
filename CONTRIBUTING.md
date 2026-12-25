@@ -35,7 +35,7 @@ Choose any step. Open **What to include and why** beside the question or follow 
 | [Test](https://www.branchloom.org/#learn/test) | Record the version, steps, expected and actual results. | Try a full Saturday and state what remains untested. A failure is useful evidence. |
 | [Share](https://www.branchloom.org/#learn/share) | Identify the starting point and credit everyone who helped. | Summarize evidence or gaps and give one next action. |
 
-The **Share** step helps you write a handoff. The **Share** button opens a review at any step, even for an unfinished file. For one checked step, choose **Confirm and hand off** to stop, or **Confirm and continue** for the next question. With the guide, expand each check to see your quoted words. Correct any misunderstanding before confirming. Build and Test also require you to verify what happened. In [manual mode](README.md#choose-how-to-work), check both criteria yourself before choosing **Mark complete**.
+The **Share** step helps you write a handoff. The **Share** button opens a review at any step, even for an unfinished file. Confirm the named step to save it and open the next local question. Before replying, use **Review & publish** for a public project or **Review private save** for a restricted one. An idea without a project offers **Choose where to publish**. Check the stage again in the new copy. With the guide, expand each check to see your quoted words. Correct any misunderstanding before confirming. Build and Test also require you to verify what happened. In [manual mode](README.md#choose-how-to-work), check both criteria yourself before choosing **Mark complete**.
 
 ## Set up GitHub
 

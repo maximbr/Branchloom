@@ -324,17 +324,21 @@
       <section id="living" class="stack" hidden aria-labelledby="living-title">
         <div class="living-intro paper stack">
           <h1 id="living-title">The Living Loom</h1>
-          <p>Find feedback, work in progress or a fix. Choose <strong>Loom it in</strong> to keep the source and credit with your change.</p>
           <details class="step-help">
-            <summary>Which link should I keep?</summary>
+            <summary>How to follow a thread</summary>
+            <p>Browse and copy links freely. Pinning a version requires sign-in and GitHub AI access. <strong>Loom it in</strong> keeps the source and credit.</p>
+            <p>Counts cover recent GitHub results. A merge reached the default branch. A citation credits a source, while a fork can be a starting copy. Check the result before relying on it.</p>
             <p><strong>Copy Loom link</strong> shares this project’s changing public activity. The page checks for updates while open. A missing update may be outside the latest results.</p>
             <p><strong>Copy starting point</strong> includes the exact version you can try in another editor. <strong>Pin to idea</strong> keeps that version with a draft after sign-in, even if someone pushes a newer one.</p>
           </details>
-          <form id="living-form" class="row">
-            <label for="living-repo" class="sr">Public GitHub repository</label>
-            <input id="living-repo" dir="ltr" placeholder="owner/repository or GitHub URL" required />
-            <button class="primary">Open project</button>
-          </form>
+          <details id="switch-project">
+            <summary>Change project</summary>
+            <form id="living-form" class="row">
+              <label for="living-repo" class="sr">Public GitHub repository</label>
+              <input id="living-repo" dir="ltr" placeholder="owner/repository or GitHub URL" required />
+              <button class="primary">Open project</button>
+            </form>
+          </details>
         </div>
         <div id="living-project"></div>
         <div class="row between">
@@ -343,14 +347,16 @@
         </div>
         <div id="living-controls" class="row" hidden>
           <select id="living-filter" aria-label="Show public work">
-            <option value="active">Latest &amp; in progress</option>
+            <option value="active">Overview</option>
             <option value="feedback">Feedback commits</option>
+            <option value="landed">On the default branch</option>
+            <option value="parallel">In progress</option>
             <option value="history">Project history</option>
             <option value="forks">Forks</option>
             <option value="issues">Open issues</option>
             <option value="all">All changes</option>
           </select>
-          <input id="living-query" type="search" placeholder="Find feedback, a branch or a person" aria-label="Filter this view" />
+          <input id="living-query" type="search" placeholder="Find a thread" aria-label="Filter this view" />
         </div>
         <div id="living-result" class="stack"></div>
         <div id="living-related" class="stack"></div>
@@ -1008,6 +1014,10 @@
                 <button class="link" type="button" id="see-earlier" aria-controls="captured" aria-expanded="false">Earlier answers</button>
               </div>
               <ol id="journey" aria-label="Contribution progress" hidden></ol>
+              <div id="stage-record" class="row between" hidden>
+                <strong id="stage-saved" role="status"></strong>
+                <button type="button" id="stage-publish" class="link"></button>
+              </div>
               <section id="guide-history" aria-label="Conversation" hidden>
                 <div class="trail-heading" hidden>
                   <strong>Earlier answers</strong>
@@ -1061,11 +1071,8 @@
                   </details>
                   <label id="observed-label" hidden><input id="observed" type="checkbox" />
                     I’ve checked that the observations match what actually happened.</label>
-                  <div class="row">
-                    <button type="button" id="keep-guide" class="primary" hidden>Confirm and continue</button>
-                    <button type="button" id="finish-here" hidden>Confirm and hand off</button>
-                  </div>
-                  <p class="small" id="confirm-tip" hidden>Continue asks the guide again. Hand off stops here.</p>
+                  <button type="button" id="keep-guide" class="primary" hidden>Confirm stage</button>
+                  <p class="small" id="confirm-tip" hidden></p>
                 </form>
               </div>
               <div id="guide-branches" role="group" aria-label="Alongside your reply">

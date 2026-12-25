@@ -26,6 +26,7 @@ function fixture(routes) {
     const [, , owner, name, kind] = u.pathname.split('/');
     if (kind === 'commits') {
       const sha = u.searchParams.get('sha');
+      if (routes.history && u.searchParams.get('per_page') === '100') return Response.json(routes.history);
       return Response.json([{ sha, commit: { message: 'Label windows\nKeep the light' }, author: { login: 'sky' } }]);
     }
     const key = kind === 'pulls' ? u.searchParams.get('state') : u.pathname.startsWith('/search/') ?
@@ -311,4 +312,47 @@ test('Loom it in scopes the task to the selected handoff and excludes unrelated 
   await assert.rejects(read('day'));
   rows = [{ sha: 'main' }];
   await assert.rejects(read('day'));
+});
+
+test('default-branch history distinguishes landed revisions, citations and unrelated fork activity', async () => {
+  const cited = 'd'.repeat(40), older = 'e'.repeat(40), pick = 'f'.repeat(40);
+  const both = '1'.repeat(40);
+  const message = 'Use the welcome video\n\nSource: https://github.com/rae/night/commit/' + cited +
+    '\nSource: https://github.com/sky/day/commit/' + both + '\n(cherry picked from commit ' + pick + ')\nhttps://github.com.evil/sky/day/commit/' + c;
+  const closed = { ...pr, state: 'closed', merged_at: '2026-06-01', merge_commit_sha: a };
+  const routes = {
+    forks: [fork], rae: [branch('feature/1', c), branch('older', older), branch('feedback', cited)],
+    closed: [closed, { ...closed, number: 2, head: { ...head, sha: c }, base: { ref: 'experiment' } },
+      { ...closed, number: 3, merged_at: null, head: { ...head, sha: c }, body: 'https://github.com/sky/day/tree/' + c }],
+    history: [{ sha: a, commit: { message } }, { sha: both }, { sha: older, commit: { message: 'Earlier version' } }],
+  };
+  const { scan, livingLoom, seen } = fixture(routes);
+  const data = await scan();
+  const trace = sha => livingLoom.trace(data, sha);
+  assert.equal(trace(b).kind, 'merged');
+  assert.equal(trace(b).item.number, 1);
+  assert.equal(trace(older).kind, 'commit');
+  assert.equal(trace(cited).kind, 'citation');
+  assert.equal(trace(pick).kind, 'citation');
+  assert.equal(trace(c), undefined);
+  assert.equal(trace('abc'), undefined);
+  assert.equal(trace(both).kind, 'commit');
+  assert.equal(trace(both).mention.sha, a);
+  assert.deepEqual(data.commits[0].cites, [
+    { repo: 'rae/night', sha: cited }, { repo: 'sky/day', sha: both }, { repo: '', sha: pick },
+  ]);
+  assert.deepEqual(livingLoom.parallelWork(data).map(r => r.sha).sort(), [c, cited]);
+  assert.ok(seen.length <= 20);
+  assert.ok(!JSON.stringify(data).includes('github.com.evil'));
+});
+
+test('a permalink in a merged PR is only a citation, even with a deleted head', async () => {
+  const request = { ...pr, state: 'closed', merged_at: '2026-06-01', head: { repo: null },
+    body: 'Credit: https://github.com/sky/day/blob/' + b + '/.branchloom/contributions/idea.json' };
+  const { scan, livingLoom } = fixture({ closed: [request] });
+  const data = await scan();
+  const match = livingLoom.trace(data, b);
+  assert.equal(match.kind, 'citation');
+  assert.equal(match.item.number, request.number);
+  assert.equal(match.item.repo, '');
 });

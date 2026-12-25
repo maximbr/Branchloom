@@ -261,8 +261,16 @@ def try_idea_paths(page, view, revision, actions):
     if page.locator('#guide-coverage').is_visible():
         page.locator('#coverage-summary').click()
         page.locator('#checked-wording').check()
-    page.locator('#finish-here').click()
-    expect(dialog).to_contain_text('Pass it on')
+    expect(page.locator('#keep-guide')).to_have_text('Confirm Imagine → Define')
+    page.locator('#keep-guide').click()
+    expect(page.locator('#guide-stage')).to_have_text('Define')
+    expect(page.locator('#stage-saved')).to_have_text('✓ Imagine confirmed')
+    page.locator('#stage-publish').click()
+    expect(dialog).to_contain_text('Publish your idea')
+    page.locator('#close').click()
+    assert actions == ['/api/guide']
+    page.locator('#handoff').click()
+    expect(dialog).to_contain_text('Imagine confirmed')
     expect(dialog.get_by_text('Review GitHub setup')).to_have_count(0)
     dialog.get_by_label('Contributors and sources').fill('Lee found the full shift.')
     dialog.get_by_label('Next step').fill('Check capacity.')
@@ -464,9 +472,13 @@ def try_living(browser, width, sites, revision):
             '/branches': [dict(name=primary, commit=dict(sha=revision)), dict(name='fix/labels', commit=dict(sha=tip))],
             '/pulls': [dict(number=15, draft=True, title='Try a shared schedule', state='open',
                             user=dict(login='lee'), head=dict(repo=fork, sha='c' * 40, ref='schedule'),
-                            base=dict(ref=primary))] if parse_qs(url.query).get('state') == ['open'] else [],
+                            base=dict(ref=primary))] if parse_qs(url.query).get('state') == ['open'] else [
+                dict(number=14, title='Show open shifts', state='closed', merged_at='2026-06-01T12:00:00Z',
+                     head=dict(repo=fork, sha='f' * 40, ref='open-shifts'), base=dict(ref=primary))],
             '/commits': [dict(sha=revision, author=dict(login='sam'),
-                              commit=dict(message='Share a garden calendar', committer=dict(date='2026-06-01T12:00:00Z')))],
+                              commit=dict(message='Share a garden calendar\nSource: https://github.com/' +
+                                          root['full_name'] + '/commit/' + 'a' * 40,
+                                          committer=dict(date='2026-06-01T12:00:00Z')))],
         }
         if suffix not in data:
             errors.append(request.url)
@@ -513,6 +525,13 @@ def try_living(browser, width, sites, revision):
         result = page.locator('#living-result')
         expect(result).to_contain_text('Share a garden calendar')
         expect(result).to_contain_text(sentence)
+        expect(result.locator('.thread-proof')).to_contain_text('Cited on trunk')
+        page.locator('[data-filter=landed]').click()
+        expect(result).to_contain_text('Merged into trunk')
+        expect(result).to_contain_text('Show open shifts')
+        expect(result).not_to_contain_text('Try a shared schedule')
+        page.locator('[data-filter=forks]').click()
+        expect(result).to_contain_text('lee/garden')
         page.locator('#living-filter').select_option('issues')
         expect(result.locator('article')).to_have_count(1)
         expect(result.get_by_role('link', name=sentence)).to_have_attribute('href', source)
@@ -575,6 +594,7 @@ def try_living(browser, width, sites, revision):
         tip = 'e' * 40
         page.clock.fast_forward(15 * 60000)
         expect(studio).to_contain_text('This branch changed')
+        expect(studio.locator('.thread-proof')).to_contain_text('Cited on stable')
         expect(studio.locator(f'a[href$="/tree/{old}"]').first).to_be_visible()
         # A guided project with no local design board should be a pin target too.
         handoff = record()
@@ -1118,6 +1138,8 @@ def exercise(browser, width, sites, revision, copilot):
 
         page.route(smoke.PILOT + '/github/publish', fake_save)
         page.get_by_role('button', name='Create repository and branch').click()
+        expect(page.locator('.published-stage')).to_contain_text('restricted access')
+        expect(page.locator('#modal')).not_to_contain_text('public record')
         page.get_by_text('Build with my coding agent', exact=True).click()
         launcher = page.get_by_role('link', name='Open GitHub Copilot desktop')
         expect(launcher).to_have_count(0)

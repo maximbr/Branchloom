@@ -10,7 +10,7 @@ const sources = ['.branchloom/manifest.js', '.branchloom/process.js', 'app/core.
   'app/guide-contract.js', 'app/design.js', 'app/intent.js', 'app/projects.js', 'app/guide.js'];
 const api = new Function('location', sources.map(read).join('\n') +
   '\nreturn { steps, checkpoint, seedProject, branchProject, ideaRecord, planFromIdea, agentSetup, project, guideContract, selectGuideMode,' +
-  ' guideStart, withQuestion, guideInput, capturedTurns, intentFragments, wordingToCheck, contributionText, titleOf, acceptGuideTurn, confirmedForSetup, browserAvailability, recordedResults, derive, aim, stateOf, latest, validate, agentRecord, migrate, guideResponse }')(
+  ' guideStart, withQuestion, guideInput, capturedTurns, intentFragments, wordingToCheck, contributionText, titleOf, acceptGuideTurn, confirmedStage, confirmedForSetup, browserAvailability, recordedResults, derive, aim, stateOf, latest, validate, agentRecord, migrate, guideResponse }')(
     { protocol: 'https:', origin: 'https://www.branchloom.org' },
   );
 const { guideContract: contract } = api;
@@ -224,6 +224,8 @@ test('all six guided steps require user confirmation and preserve original words
       assert.equal(api.acceptGuideTurn(record, proposal, false, true), false);
     assert.ok(api.acceptGuideTurn(record, proposal, true, true));
     assert.equal(api.acceptGuideTurn(record, proposal, true, true), false);
+    assert.equal(api.confirmedStage(record), step.id);
+    assert.equal(api.confirmedForSetup(record), true);
     assert.equal(api.stateOf(record).entries.get(step.id).result, 'Human result.');
     assert.equal(api.agentRecord(record).confirmedProposals[step.id], proposal.reply.proposal);
   }

@@ -377,10 +377,12 @@ function reviewProject(record) {
   const body = modal(feedback ? 'Review public feedback' : seed ? 'Review seed' : 'Review fork');
   const summary = el('div', undefined, 'selection');
   const state = stateOf(record);
+  const stage = confirmedStage(record);
   summary.append(
     el('strong', flowLabel(record) || project.origin),
-    el('p', feedback ? state.confirmed.get('imagine') || aim(state) : aim(state)),
-    ...(feedback ? [el('p', state.credit || 'Check contributor credit before sharing.')] : []),
+    el('p', stage ? stages.get(stage).name + ' · ' + state.confirmed.get(stage) : aim(state)),
+    el('small', state.credit || 'Check contributor credit before sharing.'),
+    ...(guided ? [button('Edit credits and next step', share, 'link')] : []),
     ...(feedback ? [] : [el('small', branchName(record))]),
   );
   const history = el('details');
@@ -407,12 +409,15 @@ function reviewProject(record) {
       (seed ? 'set up your repository and branch.' : 'save your branch in your repository or fork.')));
   }
   const actions = offerDownload(record);
-  body.append(actions);
+  actions.querySelector('.primary')?.classList.remove('primary');
+  const other = el('details');
+  other.append(el('summary', 'Download or publish another way'), actions);
+  body.append(other);
   if (guideMode !== 'off') {
     const task = el('details');
     task.append(el('summary', 'Preview agent task and handoff'), el('pre', agentSetup(record)));
     actions.append(button('Copy GitHub task', () => copyText(agentSetup(record), setup)));
-    body.append(el('p', 'Copy GitHub task includes the full handoff. Paste it into a coding agent with access to the destination.', 'small'), task);
+    other.append(el('p', 'Copy GitHub task includes the full handoff. Paste it into a coding agent with access to the destination.', 'small'), task);
   }
   const instructions = el('details');
   const command = 'python publish.py ' + record.id + '.json';
@@ -426,7 +431,7 @@ function reviewProject(record) {
     el('p', 'For in-browser setup, run python local.py and open this handoff at http://127.0.0.1:8765.'),
     link('Download Branchloom', downloadUrl),
   );
-  body.append(instructions);
+  other.append(instructions);
 }
 
 function agentSetup(record) {
@@ -458,25 +463,83 @@ function agentSetup(record) {
 function continueWithAgent(saved, compact = false) {
   const section = el('details');
   const text = Continuation.prompt(saved);
-  const launcher = el('div');
+  const launcher = el('div', undefined, 'row');
+  const copy = el('div', undefined, 'row');
+  if (!compact) copy.append(button('Copy next action', () => copyText(text, copy), 'primary'));
+  section.className = 'agent-handoff';
   section.append(
-    el('summary', compact ? 'See instructions or open Copilot desktop' : 'Build with my coding agent'),
-    el('p', 'Give your agent access to this copy. Check the starting version, then ask for a result you can try.'),
-    el('pre', text),
-    ...(compact ? [] : [button('Copy next action', () => copyText(text, section))]),
-    el('p', 'The Copilot desktop link shares this prompt, project, branch and commit with GitHub in a URL. ' +
-      'It can appear in browser history. For sensitive work, use Copy next action in an approved workspace.', 'small'),
+    el('summary', compact ? 'See instructions or open a desktop app' : 'Build with my coding agent'),
+    el('p', 'Open your project in an agent with repository access. Check the branch and commit before sending.'),
+    copy, el('pre', text),
+    el('p', 'App links include this prompt and project details in the URL. They can appear in browser history. Choose your workspace in VS Code. On a phone, copy the instructions into your agent.', 'small'),
     launcher,
   );
-  launcher.append(button('Prepare Copilot link', () => {
-    const open = link('Open GitHub Copilot desktop', Continuation.copilot(saved));
-    open.target = '_blank';
-    open.rel = 'noopener noreferrer';
-    open.referrerPolicy = 'no-referrer';
-    launcher.replaceChildren(open);
-    open.focus();
-  }));
+  for (const [name, build] of [['GitHub Copilot desktop', Continuation.copilot], ['VS Code', Continuation.vscode]]) {
+    const prepare = button(name === 'VS Code' ? 'Prepare VS Code link' : 'Prepare Copilot link', () => {
+      const open = link('Open ' + name, build(saved));
+      open.target = '_blank';
+      open.rel = 'noopener noreferrer';
+      open.referrerPolicy = 'no-referrer';
+      prepare.replaceWith(open);
+      open.focus();
+    });
+    launcher.append(prepare);
+  }
   return section;
+}
+
+// Replace the whole review after a successful write. Never leave the approval
+// button in the new view, even if this publisher has no usable receipt.
+function showPublication(record, plan, result, saved) {
+  const stage = confirmedStage(record);
+  const label = stage ? stages.get(stage).name : 'Contribution';
+  const publicRecord = plan.visibility === 'public';
+  const body = modal(result.message === 'Already up to date.' ? result.message :
+    label + (publicRecord ? ' published!' : ' saved!'));
+  const banner = el('div', undefined, 'published-stage');
+  banner.setAttribute('role', 'status');
+  banner.append(el('strong', publicRecord ? 'Your work is on the public record.' : 'Saved with restricted access.'),
+    el('p', plan.repo));
+  body.append(banner);
+  if (saved) {
+    const url = 'https://github.com/' + saved.repository + '/commit/' + saved.commit;
+    const links = el('div', undefined, 'row');
+    const commit = link(isFeedback(record) ? 'View feedback commit' : 'View ' + saved.commit.slice(0, 8), url);
+    commit.target = '_blank';
+    commit.rel = 'noopener noreferrer';
+    links.append(commit, button('Copy commit link', () => copyText(url, links), 'link'));
+    banner.append(links);
+  } else banner.append(el('p', 'Check the saved revision on GitHub before resuming in your editor.'), link('View branch', result.url));
+  if (guided && stage) {
+    const next = steps[steps.findIndex(step => step.id === stage) + 1];
+    const resume = button(next ? 'Continue with guide → ' + next.name : 'Review your stages', () => {
+      $('modal').close();
+      if (next && latest(active).stage !== next.id) update('visit', {}, next.id);
+      if (!next) disclosure('thread-progress', 'journey', true);
+      focusLatest(true);
+      (next ? $('answer') : $('thread-progress')).focus({ preventScroll: true });
+    }, 'primary resume-stage');
+    body.append(resume);
+  }
+  if (saved) {
+    body.append(continueWithAgent(saved));
+    if (pilotEnabled) body.append(link('Try returned versions in My work →', '#returns/' + record.id));
+  }
+  const more = el('details');
+  const navigation = el('div', undefined, 'row');
+  if (saved) navigation.append(link('View branch', result.url));
+  if (result.review) navigation.append(link('Review pull request on GitHub', result.review));
+  if (result.repository) navigation.append(link('Open repository', result.repository));
+  if (publicRecord) {
+    const startUrl = 'https://pilot.branchloom.org/#fork/' + plan.origin;
+    navigation.append(link('See public work →', '#living/' + plan.origin),
+      button('Copy invitation', () => copyText(startUrl, navigation)));
+  }
+  more.append(el('summary', 'Branch, repository and pull request'), el('small', plan.branch), navigation);
+  body.append(more);
+  $('modal').scrollTop = 0;
+  $('heading').tabIndex = -1;
+  $('heading').focus({ preventScroll: true });
 }
 
 async function previewGitHub(record, panel) {
@@ -505,49 +568,25 @@ async function previewGitHub(record, panel) {
         const result = await post('/github/publish', { record: snapshot, plan, confirmed: true });
         write('branchloom:published:' + record.id, plan.repo);
         if (active === record) renderProjectInfo(record);
-        const links = el('div', undefined, 'row');
-        if (feedback && validSha(result.commit)) {
-          const url = 'https://github.com/' + plan.repo + '/commit/' + result.commit;
-          links.append(link('View feedback commit', url),
-            button('Copy commit link', () => copyText(url, panel), 'link'));
-        }
-        const navigation = feedback ? el('div', undefined, 'row') : links;
-        navigation.append(link('View branch', result.url));
-        if (result.review) navigation.append(link('Review pull request on GitHub', result.review));
-        if (result.repository) navigation.append(link('Open repository', result.repository));
-        if (plan.visibility === 'public') {
-          const startUrl = 'https://pilot.branchloom.org/#fork/' + plan.origin;
-          links.append(link('See public work →', '#living/' + plan.origin));
-          navigation.append(button('Copy invitation', () => copyText(startUrl, panel)));
-        }
-        panel.replaceChildren(el('p', feedback ? 'Your feedback is public in ' + plan.repo + '.' : result.message), links);
-        if (feedback) {
-          const more = el('details');
-          more.append(el('summary', 'Branch, repository and pull request'), navigation);
-          panel.append(more);
-        }
-        // A missing receipt or older publisher must never turn a successful push into a retry.
-        if (validSha(result.commit) && plan.branch === branchName(snapshot)) {
-          try {
-            const saved = Continuation.receipt({
-              repository: plan.repo, contribution: snapshot.id, branch: plan.branch,
-              visibility: plan.visibility, commit: result.commit,
-            });
-            if (pilotEnabled) {
-              returnDesk.keep(saved);
-              panel.append(link('Try returned versions in My work →', '#returns/' + snapshot.id));
-            }
-            panel.append(continueWithAgent(saved));
-          } catch {
-            panel.append(el('p', 'Use View branch to check the saved revision before resuming in your editor.'));
-          }
+        let saved;
+        try {
+          saved = Continuation.receipt({
+            repository: plan.repo, contribution: snapshot.id, branch: plan.branch,
+            visibility: plan.visibility, commit: result.commit,
+          });
+          if (pilotEnabled) returnDesk.keep(saved);
+          write('branchloom:published-stage:' + snapshot.id, latest(snapshot).id);
+        } catch { /* Older publishers may omit the exact revision. */ }
+        if (active === record && panel.isConnected && $('modal').open) {
+          showPublication(snapshot, plan, result, saved);
+          if (guided) updateButtons();
         }
       } catch (error) {
         failed(error, true);
       }
     }, 'primary');
     panel.append(confirm);
-    if (feedback && panel.isConnected) confirm.focus();
+    if (panel.isConnected) confirm.focus();
   } catch (error) {
     failed(error);
   }

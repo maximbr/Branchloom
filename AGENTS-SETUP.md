@@ -6,7 +6,7 @@ Use [About](https://www.branchloom.org/#about) and [How it works](https://www.br
 
 Select a step under **What are you bringing?** and open **What to include and why**. Its example and checks are built in. Changing the selection preserves your words. Reading the help sends no prompt and supplies no evidence.
 
-**Peek & Tweak** shows the next prompt and the last request for the current step. Choose plain language, an example or more detail, then choose what the guide should focus on. Only these preferences change the instructions. Leave the panel open when you confirm a step to preview the next request before sending. With the panel closed, continuing asks the next question automatically. **Confirm and hand off** stops without a follow-up request.
+**Peek & Tweak** shows the next prompt and the last request for the current step. Choose plain language, an example or more detail, then choose what the guide should focus on. Only these preferences change the instructions. Leave the panel open when you confirm a step to preview the next request before sending. Confirming a stage shows the next question locally. You can publish the confirmed stage or pass on a file before choosing **Ask the guide** again.
 
 The guide sees the current contribution, including notes, context, source links and credits when present. Inspect the preview before sending private information. Simply opening a handoff does not contact a model. Find public work sends the search words you type to GitHub. The guide can compare selected references when asked. It has no automatic code index.
 

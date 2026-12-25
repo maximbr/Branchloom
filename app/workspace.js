@@ -323,7 +323,8 @@ function offerDownload(record) {
 }
 function share() {
   commitEdit();
-  const body = modal('Pass it on');
+  const stage = guided && confirmedStage(active);
+  const body = modal(stage ? stages.get(stage).name + ' confirmed' : 'Pass it on');
   const state = stateOf(active);
   const handoff = state.confirmed.get('share');
   const outcome = handoff || aim(state);
@@ -380,7 +381,10 @@ function share() {
       copyText([...new Set(lines.filter(Boolean))].join('\n'), body);
     }),
   );
+  if (stage) body.querySelector('.row button.primary')?.classList.remove('primary');
   if (isIdea(active)) {
+    if (stage && !$('answer').value.trim())
+      body.prepend(button('Choose where to publish', () => choosePath(active, true), 'primary'));
     body.append(el('p', 'This idea can travel as a file. To work on GitHub, choose where it belongs first.', 'small'),
       button('Choose a path', () => choosePath(active)));
   } else if (!guided || guideCanShare()) {
@@ -389,10 +393,11 @@ function share() {
       (active.flow?.visibility && active.flow.visibility !== 'public'
         ? 'This repository has restricted access.'
         : 'Your GitHub history will be public.'), 'small'));
-    body.append(button('Review GitHub setup', () => {
+    const review = button('Review GitHub setup', () => {
       if (guided && !guideCanShare()) return share();
       reviewProject(active);
-    }));
+    }, 'primary');
+    body.prepend(review);
   } else {
     body.append(el('p', 'You can hand off a draft now. To set up GitHub, confirm a step with the guide first.', 'small'));
   }
@@ -714,8 +719,7 @@ function showDestination(view, id) {
   const live = view === 'living';
   $('site-mode').hidden = !live;
   if (live) {
-    $('site-label').textContent = 'Live on GitHub · Public view';
-    $('site-hint').textContent = 'Browse and copy links freely. Saving a version to an idea requires GitHub sign-in and AI access.';
+    $('site-label').textContent = 'Public view';
     $('site-action').textContent = 'Sign in to contribute →';
     $('site-action').href = '#join' + (validRepo(id) ? '/' + id : '');
   } else {

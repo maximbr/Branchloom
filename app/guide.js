@@ -92,8 +92,14 @@ function initGuide() {
       (guideMode === 'copilot' ? ' A request already sent may still count toward your allowance.' : ''));
     $('send-guide').focus({ preventScroll: true });
   };
-  $('keep-guide').onclick = () => confirmGuide(false);
-  $('finish-here').onclick = () => confirmGuide(true);
+  $('keep-guide').onclick = confirmGuide;
+  $('stage-publish').onclick = () => {
+    if (guideRequest || dirty || $('answer').value.trim() || !confirmedStage(active)) return;
+    const published = read('branchloom:published-stage:' + active.id) === latest(active).id;
+    if (published && pilotEnabled) location.hash = '#returns/' + active.id;
+    else if (isIdea(active)) choosePath(active, true);
+    else if (guideCanShare()) reviewProject(active);
+  };
   $('answer').oninput = () => {
     write(answerKey(), $('answer').value);
     updateButtons();
@@ -343,21 +349,23 @@ function updateButtons() {
   $('keep-guide').hidden = !ready;
   $('keep-guide').disabled = !ready || (observed && !$('observed').checked) ||
     (guideTurn?.differences.length > 0 && !$('checked-wording').checked);
-  $('keep-guide').textContent = latest(active).stage === steps.at(-1).id ? 'Confirm and share' : 'Confirm and continue';
-  $('finish-here').hidden = !ready || latest(active).stage === steps.at(-1).id;
-  $('confirm-tip').hidden = $('finish-here').hidden;
-  $('confirm-tip').textContent = $('peek').open
-    ? 'Continue lets you review the next prompt first. Hand off stops here.'
-    : 'Continue asks the guide again. Hand off stops here.';
-  const feedback = isFeedback(active) && latest(active).stage === 'imagine';
-  const primary = $(feedback ? 'finish-here' : 'keep-guide');
-  const secondary = $(feedback ? 'keep-guide' : 'finish-here');
-  if (primary.previousElementSibling === secondary) primary.parentElement.prepend(primary);
-  $('finish-here').textContent = feedback ? 'Confirm and review commit' : 'Confirm and hand off';
-  $('finish-here').classList.toggle('primary', feedback);
-  $('keep-guide').classList.toggle('primary', !feedback);
-  if (feedback) $('confirm-tip').textContent = 'Review saves your wording here. You approve the public commit separately.';
-  $('finish-here').disabled = $('keep-guide').disabled;
+  const stage = latest(active).stage;
+  const next = steps[steps.findIndex(step => step.id === stage) + 1];
+  const feedback = isFeedback(active) && stage === 'imagine';
+  $('keep-guide').textContent = feedback ? 'Confirm and review commit' :
+    'Confirm ' + stages.get(stage).name + (next ? ' → ' + next.name : ' and review');
+  $('confirm-tip').hidden = !ready;
+  $('confirm-tip').textContent = 'Saves here. You decide when to publish on GitHub.';
+  const completed = !thinking && !writing && !dirty && !guideTurn && confirmedStage(active);
+  $('stage-record').hidden = !completed;
+  if (completed) {
+    const saved = pilotEnabled && read('branchloom:published-stage:' + active.id) === latest(active).id;
+    const restricted = active.flow?.visibility && active.flow.visibility !== 'public';
+    $('stage-saved').textContent = '✓ ' + stages.get(completed).name + (saved ?
+      (restricted ? ' saved on GitHub' : ' published') : ' confirmed');
+    $('stage-publish').textContent = saved ? 'Open My work' : isIdea(active) ?
+      'Choose where to publish' : restricted ? 'Review private save' : 'Review & publish';
+  }
   showPending(thinking);
   $('send-label').textContent = writing || guideTurn ? 'Send reply' : 'Ask the guide';
   $('send-guide').disabled = thinking || (!!guideTurn && !writing);
@@ -721,7 +729,7 @@ function acceptGuideTurn(record, turn, observed, checkedWording = false) {
   return true;
 }
 
-function confirmGuide(stopHere = false) {
+function confirmGuide() {
   if (!guided || !active || guideRequest || dirty || !guideTurn || preferencesChanged() || $('answer').value.trim()) return;
   const disk = read(storagePrefix + active.id);
   if (!temporary && disk && compareHistory(active, JSON.parse(disk)) !== 'same') {
@@ -729,18 +737,18 @@ function confirmGuide(stopHere = false) {
     return;
   }
   const final = latest(active).stage === steps.at(-1).id;
+  const feedback = isFeedback(active) && latest(active).stage === 'imagine';
   const key = suggestionKey();
   if (!acceptGuideTurn(active, guideTurn, $('observed').checked, $('checked-wording').checked)) return;
   write(key, '');
   saveRecord(active);
   renderWork();
-  if (stopHere && isFeedback(active) && guideCanShare()) reviewProject(active);
-  else if (final || stopHere) share();
+  if (feedback && guideCanShare()) reviewProject(active);
+  else if (final) share();
   else {
-    focusLatest();
-    if ($('peek').open) {
-      showGuideBranch('hints');
-      guideStatus('The next prompt is ready to review. Choose Ask the guide when you’re ready.');
-    } else if (!$('answer').value.trim()) askGuide();
+    // Show the next question locally. Publishing this exact checkpoint remains
+    // available before the next answer changes the record.
+    focusLatest(true);
+    if ($('peek').open) showGuideBranch('hints');
   }
 }

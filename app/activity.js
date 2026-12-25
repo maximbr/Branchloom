@@ -20,6 +20,21 @@ const publicActivity = (() => {
       date: text(c.commit?.committer?.date) };
   }
 
+  // Extract immutable source identifiers only. A citation is weaker than
+  // membership in the default branch and never authorizes importing anything.
+  function citations(message) {
+    if (!isText(message)) return [];
+    const refs = new Map();
+    for (const match of message.slice(0, 64000).matchAll(
+      /(?:https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/(?:commit|tree|blob)\/|\(cherry picked from commit )([a-f0-9]{40})(?![\w-])/gi)) {
+      if (match[1] && !validRepo(match[1])) continue;
+      const sha = match[2].toLowerCase();
+      refs.set(sha, { sha, repo: match[1] || '' });
+      if (refs.size === 32) break;
+    }
+    return [...refs.values()];
+  }
+
   async function readPublic(url, signal) {
     if (signal.aborted) throw signal.reason;
     if (Date.now() < limitedUntil) throw Error('GitHub is limiting requests.');
@@ -157,9 +172,10 @@ const publicActivity = (() => {
       if (!validSha(main?.commit?.sha) && !refs.length && meta.size === 0) return;
       try {
         const sha = validSha(main?.commit?.sha) ? '&sha=' + main.commit.sha : '';
-        const { data } = await get(path(repo) + '/commits?per_page=6' + sha);
+        const { data } = await get(path(repo) + '/commits?per_page=100' + sha);
         for (const c of data) {
-          if (validSha(c?.sha)) commits.push({ kind: 'commit', repo, ref: primary, sha: c.sha, ...summary(c) });
+          if (validSha(c?.sha)) commits.push({ kind: 'commit', repo, ref: primary, sha: c.sha,
+            cites: citations(c.commit?.message), ...summary(c) });
         }
       } catch (error) {
         if (signal.aborted) throw error;
@@ -178,6 +194,8 @@ const publicActivity = (() => {
       if (source && (pr.state === 'open' || (pr.merged_at && pr.base?.ref === primary)))
         represented.add(key(source, head.ref, head.sha));
       requests.push({ kind: 'request', number: pr.number, state, title: text(pr.title),
+        merge: pr.merged_at && validSha(pr.merge_commit_sha) ? pr.merge_commit_sha : '',
+        cites: pr.merged_at && pr.base?.ref === primary ? citations(pr.body) : [],
         repo: source, sha: source ? head.sha : '', ref: source ? text(head.ref) : '',
         target: text(pr.base?.ref), by: author(pr.user), date: text(pr.updated_at) });
     }

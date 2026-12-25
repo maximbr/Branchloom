@@ -14,7 +14,42 @@ const livingLoom = (() => {
     new Date(value).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '';
   const open = r => r.state === 'Open' || r.state === 'Draft';
 
-  const parallelWork = data => [...data.requests.filter(open), ...data.lines]
+  const landed = (item, data) => item.state === 'Merged' && !!data.primary && item.target === data.primary;
+
+  // Match immutable revisions across the fork network. A branch name can be
+  // reused, a merge can be squashed and a cited commit may only be an idea.
+  function trace(data, sha) {
+    if (!validSha(sha)) return;
+    const mention = data.commits.find(c => c.cites?.some(ref => ref.sha === sha)) ||
+      data.requests.find(r => landed(r, data) && r.cites?.some(ref => ref.sha === sha));
+    const merged = data.requests.find(r => landed(r, data) && r.sha === sha);
+    if (merged) return { kind: 'merged', item: merged, mention };
+    const commit = data.commits.find(c => c.sha === sha);
+    if (commit) return { kind: 'commit', item: commit, mention };
+    if (mention) return { kind: 'citation', item: mention };
+  }
+
+  function evidence(data, match) {
+    const { item, kind } = match;
+    const label = kind === 'merged' ? 'Merged into ' : kind === 'commit' ? 'In the history of ' :
+      item.number ? 'Cited by a PR merged into ' : 'Cited on ';
+    const target = item.number ? '/pull/' + item.number : '/commit/' + item.sha;
+    const proof = link(label + data.primary + ' · ' + (item.number ? '#' + item.number : item.sha.slice(0, 8)),
+      githubURL(data.repo) + target);
+    proof.className = 'thread-proof ' + kind;
+    if (match.mention && match.mention !== item)
+      return group('row', proof, evidence(data, { kind: 'citation', item: match.mention }));
+    return proof;
+  }
+
+  const inHistory = (data, sha) => data.commits.some(c => c.sha === sha) ||
+    data.requests.some(r => landed(r, data) && r.sha === sha);
+
+  const finishedFeedback = data => [...data.lines, ...data.requests.filter(r => landed(r, data))]
+    .filter(item => feedbackId(item, data.repo) && inHistory(data, item.sha));
+
+  const parallelWork = data => [...data.requests.filter(open),
+    ...data.lines.filter(line => !inHistory(data, line.sha))]
     .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
   function reference(item, root) {
@@ -196,6 +231,8 @@ const livingLoom = (() => {
       const preview = el('details');
       preview.append(el('summary', 'Review coding task'), el('pre', task));
       const count = history.shas.length;
+      const match = history.shas.map(sha => trace(data, sha)).find(Boolean);
+      if (match) body.prepend(evidence(data, match), note('Check what this earlier work covers before combining it.'));
       body.append(preview, note(count + (history.more ? '+' : '') + (count === 1 ? ' handoff commit' : ' handoff commits') +
         ' selected for review. The agent can assess any extra changes separately. Nothing is merged here.'));
     } catch {
@@ -206,6 +243,9 @@ const livingLoom = (() => {
   function card(item, data) {
     const { repo, sha, ref, title, kind, number } = item;
     const box = el('article', undefined, 'living-card');
+    const match = kind === 'branch' || open(item) ? trace(data, sha) : null;
+    const integrated = kind === 'commit' || landed(item, data) || match?.kind === 'commit' || match?.kind === 'merged';
+    box.classList.add(integrated ? 'landed' : match ? 'cited' : 'parallel');
     const feedback = feedbackId(item, data.repo);
     const type = feedback ? 'Feedback commit' : kind === 'commit' ? 'Commit' : kind === 'branch' ?
       (repo === data.repo ? 'Branch' : 'Fork') : item.state + ' · #' + number;
@@ -218,6 +258,20 @@ const livingLoom = (() => {
     } else heading.textContent = feedback ?
       (title?.startsWith('Feedback · ') ? title.slice(11) : 'View submitted feedback') : title || ref;
     box.append(caption, heading);
+    if (match) box.append(evidence(data, match));
+    if (integrated && !match && sha) {
+      const source = trace(data, sha)?.mention;
+      if (source && source !== item) box.append(evidence(data, { kind: 'citation', item: source }));
+    }
+    if (integrated && item.cites?.length) {
+      const refs = group('row', el('small', 'Sources cited'));
+      for (const source of item.cites) {
+        refs.append(link(source.sha.slice(0, 8), githubURL(source.repo || data.repo) + '/commit/' + source.sha));
+      }
+      box.append(refs);
+    }
+    if (integrated && item.merge)
+      actions.append(link('Merge ' + item.merge.slice(0, 8), githubURL(data.repo) + '/commit/' + item.merge));
     if (kind === 'branch' && title && !feedback) box.append(note(ref));
     if (number || repo !== data.repo) {
       const from = repo ? repo + (number ? ' / ' + ref : '') : 'Source unavailable';
@@ -226,9 +280,9 @@ const livingLoom = (() => {
     if (repo && sha) {
       const url = githubURL(repo) + '/tree/' + sha;
       const pin = reference(item, data.repo);
-      if (contributionId(item))
+      if (contributionId(item) && !integrated)
         actions.append(button('Loom it in', () => reviewContribution(item, data), 'primary'));
-      actions.append(link('View ' + sha.slice(0, 8), url));
+      actions.append(link('View ' + sha.slice(0, 8), githubURL(repo) + '/commit/' + sha));
       const base = data.commits[0]?.sha;
       if (kind === 'branch' && base && sha !== base)
         actions.append(link('Compare', githubURL(data.repo) + '/compare/' + base + '...' + sha));
@@ -253,6 +307,7 @@ const livingLoom = (() => {
     const label = $('living-project');
     let snapshot, subscription, limit = 12;
     repoInput.value = root;
+    $('switch-project').open = !validRepo(root);
     filter.value = 'active';
     query.value = '';
     controls.hidden = check.hidden = true;
@@ -281,21 +336,29 @@ const livingLoom = (() => {
       if (!snapshot) return;
       const { commits, requests, issues, forks, repo, primary } = snapshot;
       const term = query.value.trim().toLowerCase();
-      const matches = item => [item.title, item.ref, item.target, item.by, item.repo, item.sha, item.state,
+      const matches = item => [item.merge, ...(item.cites || []).flatMap(r => [r.repo, r.sha]),
+        item.title, item.ref, item.target, item.by, item.repo, item.sha, item.state,
         item.number && '#' + item.number, item.kind === 'issue' ? issueURL(item) : ''].join(' ').toLowerCase().includes(term);
       const parallel = parallelWork(snapshot);
       const feedback = parallel.filter(item => feedbackId(item, repo));
+      const completed = ['Feedback on ' + primary, finishedFeedback(snapshot)];
       const progress = parallel.filter(item => !feedbackId(item, repo));
-      const other = requests.filter(r => !open(r));
+      const merged = requests.filter(r => landed(r, snapshot));
+      const other = requests.filter(r => !open(r) && !landed(r, snapshot));
+      const reached = 'Merged into ' + primary;
+      const cited = commits.filter(c => c.cites?.length);
+      const history = [[reached, merged], ['Recent commits', commits], ['Other merges and closed requests', other]];
       const sections = {
         active: [['Feedback commits', feedback], ['Latest on ' + primary, commits.slice(0, 1)],
-          ['In progress', progress], ['Open issues', issues, 3]],
-        feedback: [['Feedback commits', feedback]],
+          completed, [reached, merged, 2], ['In progress', progress], ['Open issues', issues, 3]],
+        landed: [['Commits with sources', cited], [reached, merged], ['Other commits', commits.filter(c => !c.cites?.length)]],
+        parallel: [['Feedback commits', feedback], ['In progress', progress]],
+        feedback: [['Feedback commits', feedback], completed],
         issues: [['Open issues', issues]],
-        history: [['Recent commits', commits], ['Merged and closed', other]],
+        history,
         forks: [['Public forks', forks.map(repo => ({ kind: 'fork', repo }))]],
         all: [['Feedback commits', feedback], ['In progress', progress], ['Open issues', issues],
-          ['Recent commits', commits], ['Merged and closed', other]],
+          ...history],
       };
       const parts = [];
       let remaining = limit, total = 0;
@@ -312,8 +375,8 @@ const livingLoom = (() => {
           else list.append(card(item, snapshot));
           remaining--;
         }
-        if (max && items.length > max) parts.push(button('See all matching issues', () => {
-          filter.value = 'issues';
+        if (max && items.length > max) parts.push(button(rows === issues ? 'See all matching issues' : 'See all merges →', () => {
+          filter.value = rows === issues ? 'issues' : 'landed';
           filter.onchange();
           filter.focus();
         }, 'link'));
@@ -322,6 +385,8 @@ const livingLoom = (() => {
       else if (total > limit) parts.push(button('Show more', () => { limit += 12; draw(); }));
       parts.push(group('row', link('All branches', githubURL(repo) + '/branches'),
         link('Issues', githubURL(repo) + '/issues'), link('Pull requests', githubURL(repo) + '/pulls'), link('Forks', githubURL(repo) + '/forks')));
+      for (const choice of label.querySelectorAll('[data-filter]'))
+        choice.setAttribute('aria-pressed', String(choice.dataset.filter === filter.value));
       result.replaceChildren(...parts);
     }
     filter.onchange = query.oninput = () => { limit = 12; draw(); };
@@ -336,26 +401,43 @@ const livingLoom = (() => {
       if (!data) {
         status.textContent = message;
         snapshot = null;
+        $('switch-project').open = true;
         controls.hidden = true;
         for (const node of [label, result, related]) node.replaceChildren();
         return;
       }
       const { repo, gaps, projects, upstream } = data;
-      status.textContent = 'Checked at ' + new Date(last).toLocaleTimeString() +
-        ' · Updates about every ' + Math.ceil(data.interval / 60000) + ' min while open.' +
+      status.textContent = 'Checked ' + new Date(last).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) +
+        ' · Every ' + Math.ceil(data.interval / 60000) + ' min' +
         (gaps.length ? ' Partial results · ' + gaps.join(' · ') : '');
       if (JSON.stringify(data) === JSON.stringify(snapshot)) return;
       snapshot = data;
-      const tools = group('row', link(repo, githubURL(repo)),
+      const tools = group('row between', link(repo, githubURL(repo)),
         button('Copy Loom link', () => copyText(share(repo), tools), 'link'));
       if (upstream) tools.append(link('From ' + upstream + ' →', address(upstream)));
       label.replaceChildren(tools);
-      if (data.description) label.append(note(data.description));
+      const counts = group('loom-signals');
+      for (const [key, count, name] of [
+        ['landed', data.requests.filter(r => landed(r, data)).length, 'Merged into ' + data.primary],
+        ['parallel', parallelWork(data).length, 'In progress'],
+        ['forks', data.forks.length, 'Public forks'],
+      ]) {
+        const choice = button('', () => {
+          filter.value = filter.value === key ? 'active' : key;
+          filter.onchange();
+        });
+        choice.dataset.filter = key;
+        choice.append(el('strong', String(count)), el('span', name));
+        counts.append(choice);
+      }
+      label.append(counts);
+      filter.querySelector('[value="landed"]').textContent = 'On ' + data.primary;
       controls.hidden = false;
       filter.querySelector('[value="forks"]').textContent = 'Forks (' + data.forks.length + ')';
       const commits = filter.querySelector('[value="feedback"]');
       commits.hidden = repo.toLowerCase() !== project.origin.toLowerCase();
-      commits.textContent = 'Feedback commits (' + parallelWork(data).filter(item => feedbackId(item, repo)).length + ')';
+      const activeFeedback = parallelWork(data).filter(item => feedbackId(item, repo));
+      commits.textContent = 'Feedback commits (' + (activeFeedback.length + finishedFeedback(data).length) + ')';
       filter.querySelector('[value="issues"]').textContent = 'Open issues (' + data.issues.length + ')';
       related.replaceChildren();
       if (projects.length) related.append(el('h2', 'More public projects'),
@@ -366,26 +448,38 @@ const livingLoom = (() => {
     return subscription;
   }
 
-  function preview(pin) {
+  function preview(pin, pins = [pin]) {
     const node = group('stack hint');
     const title = link(pin.follow + ' · Living Loom →', address(pin.follow));
     const subscription = publicActivity.watch(pin.follow, false, ({ data, message, busy }) => {
       if (!data) return node.replaceChildren(title, note(busy ? 'Checking public work…' : message));
       const parallel = parallelWork(data);
-      const current = [data.commits[0], ...parallel].find(item =>
-        item?.repo === pin.repo && item.ref === pin.branch);
-      const status = current && current.sha !== pin.revision ?
-        'This branch changed. Your pin still points to ' + pin.revision.slice(0, 8) + '.' :
-        'Pinned at ' + pin.revision.slice(0, 8) + '.';
       const latest = data.commits[0];
-      node.replaceChildren(title, note(status + (data.gaps.length ? ' Partial results.' : '')));
+      node.replaceChildren(title);
+      if (data.gaps.length) node.append(note('Partial results. Check the project for full history.'));
+      for (const ref of pins) {
+        const current = [latest, ...data.lines, ...data.requests.filter(open)].find(item => item?.repo === ref.repo && item.ref === ref.branch);
+        const status = current && current.sha !== ref.revision ?
+          'This branch changed. Your pin still points to ' : 'Pinned at ';
+        const row = group('pin-state', el('strong', ref.branch || ref.repo),
+          note(status + ref.revision.slice(0, 8) + '.'));
+        const match = trace(data, ref.revision);
+        if (match) row.append(evidence(data, match));
+        else {
+          const pending = parallel.find(r => r.sha === ref.revision && r.number);
+          if (pending) row.append(link(pending.state + ' · #' + pending.number, githubURL(data.repo) + '/pull/' + pending.number));
+          else row.append(note('No merge found for this pin in recent activity.'));
+        }
+        node.append(row);
+      }
+      node.append(note(parallel.length + ' in progress · ' + data.forks.length + ' public forks'));
       if (latest) node.append(el('strong', data.primary + ' · ' + (latest.title || latest.sha.slice(0, 8))));
       for (const item of parallel.slice(0, 3))
         node.append(link((item.title || item.ref) + ' · ' + (item.by || item.repo),
           item.number ? githubURL(data.repo) + '/pull/' + item.number : githubURL(item.repo) + '/tree/' + item.sha));
       if (parallel.length > 3) node.append(link('See all ' + parallel.length + ' in progress →', address(pin.follow)));
     });
-    return { node, pin, stop: subscription.stop };
+    return { node, pin, pins, stop: subscription.stop };
   }
-  return { show, preview, reference, issueDraft, issueTask, contributionDraft, integrationTask };
+  return { show, preview, trace, parallelWork, reference, issueDraft, issueTask, contributionDraft, integrationTask };
 })();

@@ -155,6 +155,29 @@ const returnDesk = (() => {
       hint(saved.repository + ' · ' + saved.visibility),
       detail,
     );
+    // A restored permalink alone cannot opt a project into anonymous lookups.
+    // Only follow a reviewed public destination, while the reader asks for it.
+    const record = library.get(id);
+    if (record && confirmedStage(record))
+      intro.append(anchor('Continue with the guide →', '#work/' + id, 'text-link'));
+    if (saved.visibility === 'public' && record?.flow?.visibility === 'public' &&
+        read('branchloom:published:' + id) === saved.repository) {
+      const follow = record.flow.kind === 'branch' ? record.flow.repo : saved.repository;
+      if (validRepo(follow)) {
+        const panel = box('stack tight');
+        const threads = discover('Follow this thread in ' + follow, panel);
+        let watch;
+        threads.ontoggle = () => {
+          watch?.stop();
+          panel.replaceChildren();
+          if (!threads.open || signal.aborted) return;
+          watch = livingLoom.preview({ follow, repo: saved.repository, branch: saved.branch, revision: saved.commit });
+          panel.append(watch.node);
+        };
+        signal.addEventListener('abort', () => watch?.stop(), { once: true });
+        intro.append(threads);
+      }
+    }
     const pane = box('stack preview-pane'),
       status = box('stack tight'),
       announcement = hint('');

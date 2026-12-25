@@ -402,3 +402,104 @@ body:has(.start-help[open]) { overflow: hidden; }
   background: #102f32ed; padding: .12em .42em; border-radius: .28em;
   box-decoration-break: clone; -webkit-box-decoration-break: clone;
 }
+
+/* The reply yields to a single stage decision once the wording is ready. */
+#guide-form:has(#keep-guide:not([hidden])) #send-guide { display: none; }
+#guide-form:has(#keep-guide:not([hidden])) #answer { min-height: 2.3rem; }
+#keep-guide, .resume-stage { width: 100%; margin-top: .7rem; min-height: 48px; }
+#confirm-tip { text-align: center; margin: .35rem 0 0; }
+#guide-coverage:not([hidden]) { background: var(--peach); padding: .65rem .9rem; border-radius: 14px; }
+#stage-record {
+  background: var(--wash); border-radius: 18px; padding: .5rem 1rem;
+  margin: 0 0 1rem; gap: .2rem .6rem; font-size: .92rem; color: var(--pine);
+}
+#stage-record button { min-height: 38px; text-decoration: underline; text-underline-offset: .25em; }
+.published-stage {
+  border-radius: 20px; padding: 1.35rem 1rem 1rem;
+  background: linear-gradient(95deg, #e8f6ee 4%, #e8f6eef5 58%, #e8f6ee55), url(tree-of-work.webp) right center / cover;
+  overflow-wrap: anywhere;
+}
+.published-stage strong { font: 600 1.38rem/1.15 var(--serif); display: block; max-width: 17rem; }
+.published-stage p { font-size: .9rem; }
+.published-stage .row { margin: 0; gap: 1rem; }
+.agent-handoff { margin-block: .85rem; }
+.agent-handoff summary { color: var(--pine); font-weight: 650; padding-block: .65rem; }
+.agent-handoff pre { max-height: 12rem; overflow: auto; white-space: pre-wrap; }
+@media (prefers-reduced-motion: no-preference) {
+  .published-stage { animation: unfurl .42s ease-out; }
+  @keyframes unfurl { from { opacity: .45; transform: translateY(6px); } }
+}
+
+/* Keep the three project signals in the same order at phone width. */
+#living { max-width: 860px; gap: .8rem; padding-top: .8rem; }
+#site-mode { gap: .5rem; padding: .25rem .7rem; margin: .45rem 0 0; }
+#site-mode > div:first-child { flex: 1 1 auto; }
+#site-mode .row { width: auto; }
+#site-mode .primary { background: transparent; border-color: transparent; color: var(--pine); padding: .25rem; }
+#living .living-intro {
+  display: grid; grid-template-columns: 1fr auto; gap: .2rem .4rem;
+  padding: .85rem 1.15rem; border-radius: 20px;
+}
+#living-title, #living .living-intro details[open] { grid-column: 1/-1; }
+#living .living-intro details[open] { order: 1; }
+#living .living-intro summary { color: var(--pine); cursor: pointer; }
+#living .living-intro #switch-project { justify-self: end; }
+#living .living-intro #switch-project[open] { justify-self: stretch; }
+#living .living-intro #switch-project summary { font-weight: 650; }
+#living-controls { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1fr); }
+#living-controls :is(select,input) { min-width: 0; width: 100%; }
+.pin-state { word-break: break-word; border-left: 3px solid var(--pine); padding-left: .8rem; overflow-wrap: anywhere; }
+.pin-state p { margin: .15rem 0; }
+#living .living-intro h1 { font: 600 clamp(1.85rem, 3.5vw, 2.55rem)/1.1 var(--serif); }
+#living .living-intro :is(p, h1), #living-status { margin: 0; }
+#living .living-intro details p { margin-bottom: .7rem; }
+#living .living-intro details { font-size: .88rem; max-width: 34rem; border: 0; padding: 0; margin: 0; }
+#living .living-intro summary { min-height: 40px; padding-block: .62rem; }
+#living-project > .row { gap: .4rem 1rem; }
+.loom-signals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; }
+.loom-signals button {
+  display: flex; align-items: center; justify-content: start; text-align: left;
+  padding: .8rem 1rem; border: 1px solid transparent; background: var(--wash);
+  font-size: .93rem; color: var(--pine); border-radius: 16px; gap: .65rem;
+}
+.loom-signals [data-filter=parallel] { color: #764612; background: #fcf0d9; }
+.loom-signals [data-filter=forks] { color: #265970; background: #e2eff4; }
+.loom-signals button:is([aria-pressed=true], :hover) { border-color: currentColor; }
+.loom-signals strong { font: bold 1.75rem/1.1 var(--serif); }
+#living-result { gap: .7rem; }
+#living-result h2 { margin: .5rem 0 0; font-size: 1.06rem; }
+#living-result .living-list { border: 0; background: transparent; }
+#living-result article {
+  position: relative; margin-left: .5rem; padding: .6rem .2rem .8rem 1.25rem;
+  border-left: 2px dashed #bb9662;
+}
+#living-result .landed { border-left: 2px solid #478877; }
+#living-result .cited { border-left: 2px dotted #478877; }
+#living-result article::before {
+  content: ''; position: absolute; top: .88rem; left: -7px; border: 2px solid #a67535;
+  width: 12px; height: 12px; border-radius: 50%; background: var(--paper);
+}
+#living-result article.landed::before { background: var(--pine); border-color: var(--pine); }
+#living-result article.cited::before { border-color: var(--pine); }
+#living-result article h3 { font: 600 1.15rem/1.25 var(--serif); }
+#living-result article p { margin: .25rem 0; }
+#living-result article .row:last-child { margin-top: .35rem; gap: .35rem .85rem; }
+#living-result article button { min-height: 38px; padding: .45rem .7rem; }
+#living-result article .primary { background: var(--pine); color: white; }
+.thread-proof { display: inline-block; padding: .38rem .7rem; background: var(--wash); border-radius: 12px; font-size: .88rem; }
+.thread-proof.citation { background: #e2eff4; }
+@media (max-width: 680px) {
+  #living .living-intro {
+    padding: .95rem; background: linear-gradient(100deg, #fffefafc 12%, #fffefad6 72%, #fffefa75), url(shore.webp) center / cover;
+  }
+  #living .living-intro p { font-size: .93rem; }
+  #living-controls { gap: .4rem; }
+  #living-controls :is(select,input) { padding-inline: .55rem; }
+  #living .living-intro details { font-size: .82rem; }
+  #living-form { flex-wrap: nowrap; gap: .4rem; }
+  #living-form button { width: auto; flex: none; padding-inline: .65rem; font-size: .85rem; }
+  #living-form input { min-width: 0; }
+  .loom-signals button { flex-direction: column; gap: .18rem; font-size: .78rem; text-align: center; padding: .55rem .18rem; }
+  .loom-signals strong { font-size: 1.5rem; }
+  #living-result .living-card .row { font-size: .84rem; }
+}
