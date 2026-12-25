@@ -191,8 +191,10 @@ const journeyUI = (() => {
       'grove-kicker': 'נסו כאן ב־Branchloom',
       'grove-title': 'מה הייתם משנים?',
       'first-note': 'לשתי האפשרויות נדרשת גישה ל־GitHub AI.',
-      'request-feature': 'בקשת תכונה חדשה',
-      'request-note': 'בהנחיית GitHub AI · ללא צורך בתכנות',
+      'film-sound-label': 'צליל',
+      'film-close-label': 'סגירה',
+      'watch-film': 'ניגון הסרטון',
+      'film-credit': 'קרדיטים',
       'anything-title': 'התאימו יישום לצרכים שלכם',
       'anything-hint': 'שפרו יישום קוד פתוח שאתם אוהבים או צרו יישום משלכם.',
       'loom-title': 'שפרו את Branchloom',
@@ -285,7 +287,7 @@ const journeyUI = (() => {
             'lead',
           ),
           hint('This preference changes the Welcome introduction only. The rest of the site stays in English.'),
-          box('row buttons', build, requestButton('improve')),
+          box('row buttons', build),
           anchor('I want to change something else →', makeURL('other'), 'text-link'),
           discover(
             'What if my app is closed source?',
@@ -367,7 +369,7 @@ const journeyUI = (() => {
       };
       render();
     }
-    tools.append(anchor('Use my coding agent →', makeURL(key)), requestButton(key));
+    tools.append(anchor('Use my coding agent →', makeURL(key)));
     const intro =
       key === 'create'
         ? 'Edit a recipe and change the servings. Download your shopping list as an app you can use offline or pass on with its source.'
@@ -833,19 +835,20 @@ const journeyUI = (() => {
       (example ? example + ' · ' : '') + field.value.trim().replace(/\s+/g, ' '));
   }
 
-  function requestButton(key) {
-    return button('Request a feature', () => {
-      prepareRequest(key);
-      $('request-help').showModal();
-    }, 'link');
-  }
-
   function guideBadge(key) {
     const [name, tip] = help.get(key);
     const badge = button('Branchloom Guide', () => {
       const panel = modal(name);
+      const suggestion = anchor('Suggest a change', '#welcome/request', 'text-link');
+      suggestion.onclick = event => {
+        event.preventDefault();
+        $('modal').close();
+        prepareRequest(key);
+        $('request-help').showModal();
+      };
       panel.append(box('stack',
         el('p', tip),
+        suggestion,
         button('Try it here', () => $('modal').close(), 'primary'),
         el('strong', 'What would you try next?'),
         box('guide-starters', ...guideModes.map((mode, index) => {

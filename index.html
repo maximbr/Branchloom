@@ -133,50 +133,45 @@
             <div id="recent-apps" hidden></div>
           </div>
           <div class="welcome-art">
-            <div>
-              <img src="app/loom-end.webp" width="1280" height="720" alt="Two people weave threads between open projects on a watercolor shore.">
-              <div class="film-invite">
-                <svg aria-hidden="true" viewBox="0 0 300 80" preserveAspectRatio="none">
-                  <path fill="#f6f4df" opacity=".77" d="M9 24Q42 1 127 8T294 9L281 21 298 22 282 37 291 39 266 55 285 57Q218 76 150 70T6 72L24 60 1 56 17 45 5 39 26 24Z"/>
-                  <path fill="#fffdf4" d="M2 33Q37 10 119 12T286 13L272 24 296 23 281 35 289 39 264 52 279 54Q245 66 153 64T12 67L24 57 5 52 21 38Z"/>
-                  <g fill="none" stroke-linecap="round">
-                    <path stroke="#488881" stroke-width="1.7" d="M16 61C84 39 141 81 214 59Q246 49 267 53"/>
-                    <path stroke="#87aaa0" stroke-width="1.3" d="M34 59C85 76 160 42 249 65"/>
-                    <path stroke="#346f69" d="M208 61Q246 58 264 34"/>
-                  </g>
-                  <path fill="#38746e" d="M247 49Q248 32 266 28Q264 41 247 49M242 52Q260 42 274 48Q261 58 242 52"/>
-                  <path fill="#77a597" d="M235 55Q226 43 238 34Q242 46 235 55"/>
-                </svg>
-                <button id="watch-film" hidden type="button">Watch the intro · 20s</button>
-                <a id="film-credit" hidden aria-label="credit for the welcome film" href="https://github.com/maximbr/Branchloom/commit/7fe259b1eef50d7eea3c1a3aef01471cdebcf755">credit</a>
-              </div>
-              <section id="welcome-film" hidden aria-label="Welcome to Branchloom">
-                <div class="film-frame">
-                  <video playsinline preload="none" aria-label="How Branchloom works"></video>
-                  <div id="film-still" hidden></div>
-                  <div id="film-captions" aria-live="off" aria-atomic="true">
-                    <span data-at="0" data-src="app/welcome-1.webp">Previous visitors asked for a video.</span>
-                    <span hidden data-at="2.8" data-src="app/welcome-4.webp">That’s how Branchloom works.</span>
-                    <span hidden data-at="4.7" data-src="app/welcome-6.webp">See how AI enables you to promote your open projects</span>
-                    <span hidden data-at="8" data-src="app/welcome-9.webp">and build on others’.</span>
-                    <span hidden data-at="10" data-src="app/welcome-11.webp">Change an open-source app to suit you,</span>
-                    <span hidden data-at="12.6" data-src="app/welcome-14.webp">or seed one others can improve.</span>
-                    <span hidden data-at="15.6" data-src="app/welcome-16.webp">Branchloom.</span>
-                    <span hidden data-at="17.9" data-src="app/welcome-19.webp">Branchloom. What would you change?</span>
-                  </div>
-                </div>
-                <div class="film-controls">
-                  <button type="button" id="film-toggle">Pause</button>
-                  <button type="button" id="film-back" hidden>Back</button>
-                  <small role="status" id="film-status"></small>
-                  <button type="button" id="film-next" hidden>Next</button>
-                  <button type="button" id="film-close">Close</button>
-                </div>
-              </section>
-              <a id="request-feature" href="https://pilot.branchloom.org/#idea/feedback" aria-describedby="request-note">Request a feature</a>
+            <div id="film-bar" hidden>
+              <button id="watch-film" type="button" aria-controls="welcome-film">Play video</button>
+              <a id="film-credit" href="https://github.com/maximbr/Branchloom/commit/7fe259b1eef50d7eea3c1a3aef01471cdebcf755">Credits</a>
             </div>
-            <p id="request-note">Guided by GitHub AI · No coding needed</p>
-            <noscript><a href="app/welcome.mp4">Watch the intro (20s)</a> · <a href="https://github.com/maximbr/Branchloom/issues/new">Open a GitHub issue without AI</a></noscript>
+            <section id="welcome-film" hidden aria-label="Welcome to Branchloom">
+              <div class="film-frame">
+                <video playsinline muted loop preload="none" poster="app/loom-end.webp" aria-label="How Branchloom works"></video>
+                <div id="film-still" hidden></div>
+                <div id="film-captions" aria-live="off" aria-atomic="true">
+                  <span data-at="0" data-src="app/welcome-1.webp">Previous visitors asked for a video.</span>
+                  <span hidden data-at="2.8" data-src="app/welcome-4.webp">That’s how Branchloom works.</span>
+                  <span hidden data-at="4.7" data-src="app/welcome-6.webp">See how AI enables you to promote your open projects</span>
+                  <span hidden data-at="8" data-src="app/welcome-9.webp">and build on others’.</span>
+                  <span hidden data-at="10" data-src="app/welcome-11.webp">Change an open-source app to suit you,</span>
+                  <span hidden data-at="12.6" data-src="app/welcome-14.webp">or seed one others can improve.</span>
+                  <span hidden data-at="15.6" data-src="app/welcome-16.webp">Branchloom.</span>
+                  <span hidden data-at="17.9" data-src="app/welcome-19.webp">Branchloom. What would you change?</span>
+                </div>
+              </div>
+              <div class="film-controls">
+                <button type="button" id="film-sound" title="Restart with sound and play once">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zm13-1q4 4 0 8m3-11q7 7 0 14"/></svg>
+                  <span id="film-sound-label">Sound</span>
+                </button>
+                <button type="button" id="film-toggle" hidden>Pause</button>
+                <button type="button" id="film-back" hidden>Back</button>
+                <small role="status" id="film-status"></small>
+                <button type="button" id="film-next" hidden>Next</button>
+                <button type="button" id="film-close">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg>
+                  <span id="film-close-label">Close</span>
+                </button>
+              </div>
+            </section>
+            <noscript>
+              <img src="app/loom-end.webp" width="1280" height="720" alt="Two people weave threads between open projects on a watercolor shore.">
+              <a href="app/welcome.mp4">Play video</a> · <a href="https://github.com/maximbr/Branchloom/commit/7fe259b1eef50d7eea3c1a3aef01471cdebcf755">Credits</a>
+              <a href="https://github.com/maximbr/Branchloom/issues/new">Open a GitHub issue without AI</a>
+            </noscript>
           </div>
           <div class="next-step">
             <div class="promises">

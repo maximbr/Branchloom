@@ -88,10 +88,10 @@ class SmokeTests(unittest.TestCase):
             headers = {'Content-Type': 'image/jpeg'} if path.endswith('.jpg') else {}
             self.responses[smoke.PAGES + '/' + path] = self.read(path), headers
 
-    def test_welcome_defers_video_until_requested(self):
+    def test_welcome_starts_muted_only_after_routing(self):
         html = self.read('index.html')
         self.assertIn(b'app/loom-end.webp', html)
-        self.assertIn(b'<video playsinline preload="none"', html)
+        self.assertIn(b'<video playsinline muted loop preload="none"', html)
         self.assertNotIn(b'<video src=', html)
         self.assertIn(b'app/welcome.mp4', self.read('app/assets.json'))
 
