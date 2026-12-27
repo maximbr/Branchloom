@@ -296,8 +296,13 @@ class PilotTests(unittest.TestCase):
         send = AsyncMock(return_value=SimpleNamespace(data=SimpleNamespace(content=json.dumps(REPLY))))
         session.__aenter__.return_value.send_and_wait = send
         prompt = {'messages': [{'content': 'guide rules'}, {'content': 'notes'}], 'schema': {'type': 'object'}}
-        with patch.dict(sys.modules, {'copilot': sdk}):
+        usage = SimpleNamespace(type=SimpleNamespace(value='assistant.usage'),
+                                data=SimpleNamespace(model='demo', input_tokens=127.0, output_tokens=24))
+        session.__aenter__.return_value.on = MagicMock(side_effect=lambda fn: fn(usage))
+        with patch.dict(sys.modules, {'copilot': sdk}), self.app.sessions[self.key].ledger.measure('Guide'):
             self.assertEqual(pilot.copilot_guide.reply('user-token', prompt, NOTES), REPLY)
+        totals = self.app.sessions[self.key].ledger.history()['entries'][0]
+        self.assertEqual((totals['incoming'], totals['outgoing']), (127, 24))
         config = sdk.CopilotClient.call_args.kwargs
         self.assertEqual(config['mode'], 'empty')
         self.assertEqual(config['github'], {'token': 'user-token', 'use_logged_in_user': False})
@@ -324,6 +329,10 @@ class PilotTests(unittest.TestCase):
             ask.return_value = json.dumps({**REPLY, 'execute': 'anything'})
             failure = self.post('/api/guide', payload, 502)
             self.assertNotIn('anything', json.dumps(failure))
+            history = self.post('/api/usage')
+            self.assertEqual([e['state'] for e in history['entries']], ['failed', 'complete'])
+            self.assertEqual(history['entries'][0]['action'], 'Guide · imagine')
+            self.assertNotIn(NOTES, json.dumps(history))
             self.assertFalse(self.github.writes)
 
 

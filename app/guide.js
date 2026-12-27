@@ -645,7 +645,10 @@ async function guideResponse(mode, input, messages, signal) {
     ? { model: guideModel, messages, schema: guideContract.schema }
     : { input, digest: await guideContract.digest(messages) };
   signal?.throwIfAborted();
-  if (mode === 'copilot') return pilotPost('/api/guide', body, signal);
+  if (mode === 'copilot') {
+    try { return await pilotPost('/api/guide', body, signal); }
+    finally { if (typeof focusDesk !== 'undefined') focusDesk.refresh(); }
+  }
   const response = await fetch(local ? '/guide' : '/api/guide', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body), signal, cache: 'no-store', redirect: 'error',

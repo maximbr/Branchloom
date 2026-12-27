@@ -75,6 +75,8 @@
     <script defer src="app/welcome-help.js"></script>
     <script defer src="app/welcome-status.js"></script>
     <script defer src="app/welcome-film.js"></script>
+    <link rel="stylesheet" href="app/braids.css" />
+    <script defer src="app/braids.js"></script>
   </head>
   <body>
     <!-- The incoming strand is the published branch. It stops at its own leaf. -->
@@ -409,9 +411,22 @@
           <p class="small">To work without a connection, unzip the download and open index.html. Each site or local copy keeps its own drafts.</p>
         </div>
       </section>
+      <section id="focus" class="stack" hidden aria-label="Community focus">
+        <div class="row between">
+          <h1>Community focus</h1>
+          <a class="text-link" id="focus-live" href="#living">Living Loom →</a>
+        </div>
+        <form id="focus-form">
+          <input id="focus-repo" aria-label="Public GitHub repository" placeholder="owner/repository or GitHub URL" dir="ltr" required />
+          <button id="focus-read">Read repo</button>
+        </form>
+        <p class="small" id="focus-status" role="status"></p>
+        <div id="focus-result"></div>
+      </section>
       <section id="living" class="stack" hidden aria-labelledby="living-title">
         <div class="living-intro paper stack">
           <h1 id="living-title">The Living Loom</h1>
+          <a id="focus-link" class="text-link" href="#focus">Explore community focus →</a>
           <details class="step-help">
             <summary>How to follow a thread</summary>
             <p>Browse and copy links freely. Pinning a version requires sign-in and GitHub AI access. <strong>Loom it in</strong> keeps the source and credit.</p>
@@ -459,6 +474,14 @@
       <div id="pilot" class="row between" hidden>
         <div>
           <strong id="pilot-user">GitHub</strong>
+          <div id="ai-account" hidden>
+            <button id="ai-history" aria-haspopup="dialog">
+              <img id="ai-avatar" hidden alt="" width="34" height="34" referrerpolicy="no-referrer" />
+              <span><strong><svg viewBox="0 0 16 16" aria-hidden="true" width="14" height="14" fill="currentColor"><use href="#github-mark"/></svg> GitHub AI</strong>
+              <span id="ai-tokens">View usage</span></span>
+            </button>
+            <a href="#focus" class="text-link">Focus</a>
+          </div>
           <p class="small" id="pilot-note" role="status"></p>
         </div>
         <button id="pilot-login" class="primary">

@@ -751,7 +751,7 @@ function route() {
   $('modal').close();
   currentView = location.hash;
   // Older invitations use #branch. The handoff format still uses kind: branch.
-  const [, routeName, id] = currentView.match(/^#(welcome|offline|studio|living|join|ideas|about|work|loom|home|learn|idea|seed|fork|branch|make|returns|try)(?:\/(.+))?$/) || [];
+  const [, routeName, id] = currentView.match(/^#(welcome|offline|studio|living|focus|join|ideas|about|work|loom|home|learn|idea|seed|fork|branch|make|returns|try)(?:\/(.+))?$/) || [];
   const ready = workspaceOpen();
   const entry = pilotEnabled ? 'idea' : offlineWorkspace ? 'offline' : 'welcome';
   let requested = routeName === 'fork' ? 'branch' : (routeName || entry);
@@ -768,7 +768,7 @@ function route() {
     history.replaceState(null, '', currentView);
   }
   if (pilotEnabled && requested === 'try') requested = 'make';
-  if (!pilotEnabled && ['make', 'returns'].includes(requested)) requested = 'welcome';
+  if (!pilotEnabled && ['make', 'returns', 'focus'].includes(requested)) requested = 'welcome';
   const publicPage = pilotEnabled ? ['living', 'make'].includes(requested) :
     ['welcome', 'offline', 'studio', 'ideas', 'learn', 'about', 'try'].includes(requested);
   const page = ready || publicPage ? requested : 'signin';
@@ -781,8 +781,8 @@ function route() {
   const setup = page === 'idea' || page === 'seed' || page === 'branch';
   const view = ['make', 'returns', 'try'].includes(page) ? 'workshop' :
     active ? 'work' : page === 'welcome' ? 'start' :
-    ['offline', 'studio', 'living', 'ideas', 'loom', 'learn', 'about', 'signin'].includes(page) ? page : setup ? 'setup' : 'home';
-  for (const name of ['workshop', 'start', 'offline', 'studio', 'living', 'ideas', 'about', 'signin', 'work', 'loom', 'home', 'learn', 'setup']) $(name).hidden = name !== view;
+    ['offline', 'studio', 'living', 'focus', 'ideas', 'loom', 'learn', 'about', 'signin'].includes(page) ? page : setup ? 'setup' : 'home';
+  for (const name of ['workshop', 'start', 'offline', 'studio', 'living', 'focus', 'ideas', 'about', 'signin', 'work', 'loom', 'home', 'learn', 'setup']) $(name).hidden = name !== view;
   showFieldGuide(view, id);
   if (!ready) showDestination(view, id);
   // Put the first question ahead of secondary project links, including in tab order.
@@ -795,6 +795,7 @@ function route() {
   $('nav-studio').ariaCurrent = studioTab ? 'page' : null;
   $('nav-ideas').ariaCurrent = view === 'ideas' ? 'page' : null;
   if (typeof journeyUI !== 'undefined') journeyUI.show(page, id);
+  if (typeof focusDesk !== 'undefined') focusDesk.route(view, id);
   if (view === 'living') liveSubscription = livingLoom.show(id);
   if (['offline', 'studio', 'ideas'].includes(view)) loomStudio.render(view, id);
   if (active) {
