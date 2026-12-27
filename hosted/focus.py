@@ -1,4 +1,5 @@
 """Read-only public GitHub evidence, validated themes and an account-scoped AI ledger."""
+import asyncio
 from concurrent.futures import ThreadPoolExecutor
 from contextvars import ContextVar
 from contextlib import contextmanager
@@ -67,7 +68,8 @@ class Ledger:
 
             models = ', '.join(sorted({event['model'] for event in events}))
             with self.lock:
-                row.update(state=state, models=models, calls=len(events),
+                calls = None if any(e.get('aggregate') for e in events) else len(events)
+                row.update(state=state, models=models, calls=calls,
                            incoming=total('input_tokens'), outgoing=total('output_tokens'))
 
 
@@ -86,24 +88,51 @@ def restore(key, uid, repo, cached):
         return result
 
 
+def model_usage(data, model):
+    item = {}
+    for field in ('input_tokens', 'output_tokens'):
+        value = getattr(data, field, None)
+        item[field] = int(value) if (type(value) in (float, int) and 0 <= value < 10**12
+                                     and math.isfinite(value) and value == int(value)) else None
+    model = str(model or '')
+    item['model'] = model if re.fullmatch(r'[a-zA-Z0-9._:/ -]{1,90}', model) else 'auto'
+    return item
+
+
 def subscribe(session):
     events = METER.get()
     if events is None:
         return
+
     def observe(event):
         kind = getattr(event, 'type', None)
-        if getattr(kind, 'value', kind) != 'assistant.usage':
-            return
-        data = event.data
-        item = {}
-        for field in ('input_tokens', 'output_tokens'):
-            value = getattr(data, field, None)
-            item[field] = int(value) if (type(value) in (float, int) and 0 <= value < 10**12
-                                         and math.isfinite(value) and value == int(value)) else None
-        model = str(getattr(data, 'model', '') or '')
-        item['model'] = model if re.fullmatch(r'[a-zA-Z0-9._:/ -]{1,90}', model) else 'auto'
-        events.append(item)
+        if getattr(kind, 'value', kind) == 'assistant.usage':
+            events.append(model_usage(event.data, getattr(event.data, 'model', None)))
     session.on(observe)
+
+
+async def recover_usage(session):
+    """One new SDK session per action. Query missing counts without requesting another turn."""
+    events = METER.get()
+    fields = ('input_tokens', 'output_tokens')
+    if events is None or (events and all(e[k] is not None for e in events for k in fields)):
+        return
+    try:
+        metrics = await asyncio.wait_for(session.rpc.usage.get_metrics(), timeout=3)
+        summary = [model_usage(m.usage, name) for name, m in metrics.model_metrics.items()]
+    except Exception:
+        # Provider diagnostics may contain sensitive data. Never discard a good reply.
+        return
+    if not events:
+        # Per-model totals do not indicate the number of calls.
+        events.extend(dict(row, aggregate=True) for row in summary)
+        return
+    for field in fields:
+        if any(e[field] is None for e in events) and summary and all(m[field] is not None for m in summary):
+            # Replace this dimension with its session total. Never add the total to a partial sum.
+            for e in events:
+                e[field] = 0
+            events[0][field] = sum(m[field] for m in summary)
 
 
 DISCUSSIONS = """query($owner:String!,$name:String!){

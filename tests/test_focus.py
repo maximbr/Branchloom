@@ -1,9 +1,10 @@
 """Signed-in focus, evidence and accounting. No network, credentials or model required."""
+import asyncio
 import json
 import time
 from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 from hosted import focus, pilot
 from tests.test_pilot import call
@@ -180,3 +181,25 @@ class FocusTests(unittest.TestCase):
         rest = ledger.history(page['before'])
         self.assertEqual(len(rest['entries']), 1)
         self.assertEqual(len({r['id'] for r in page['entries']+rest['entries']}), 51)
+
+    def test_poll_missing_github_usage_and_never_double_count(self):
+        ledger = focus.Ledger()
+        metrics = SimpleNamespace(model_metrics={'demo': SimpleNamespace(
+            usage=SimpleNamespace(input_tokens=60, output_tokens=35))})
+        poll = AsyncMock(return_value=metrics)
+        session = SimpleNamespace(rpc=SimpleNamespace(usage=SimpleNamespace(get_metrics=poll)))
+        with ledger.measure('Guide'):
+            meter(10, 4)
+            asyncio.run(focus.recover_usage(session))
+        poll.assert_not_called()
+        with ledger.measure('Focus'):
+            meter(25, 13)
+            meter(35, None)
+            asyncio.run(focus.recover_usage(session))
+        with ledger.measure('Guide'):
+            asyncio.run(focus.recover_usage(session))
+        poll.side_effect = TimeoutError()
+        with ledger.measure('Guide'):
+            asyncio.run(focus.recover_usage(session))
+        self.assertEqual([(e['incoming'], e['outgoing'], e['calls']) for e in ledger.history()['entries']],
+                         [(None, None, 0), (60, 35, None), (60, 35, 2), (10, 4, 1)])

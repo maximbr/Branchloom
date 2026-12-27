@@ -134,8 +134,11 @@ async def ask(token, prompt):
             system_message={'mode': 'append', 'content': system['content']},
         ) as session:
             focus.subscribe(session)
-            answer = await session.send_and_wait(user['content'], response_schema=prompt['schema'])
-            return answer.data.content
+            try:
+                answer = await session.send_and_wait(user['content'], response_schema=prompt['schema'])
+                return answer.data.content
+            finally:
+                await focus.recover_usage(session)
 
 
 def complete(token, prompt):

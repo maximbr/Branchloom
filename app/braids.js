@@ -129,7 +129,7 @@ const focusDesk = (() => {
     if (temporary) status.append(' Storage unavailable. New entries may disappear when you leave.');
     if (result.offline) status.append(' Unable to check the latest requests.');
     summary.textContent = totals(result);
-    if (!result.entries.length) list.append(note('No AI requests recorded on this device.'));
+    if (!result.entries.length && !result.offline) list.append(note('No AI requests recorded on this device.'));
     let offset = 0;
     const more = button('More history', nextPage, 'link');
     root.append(more);
@@ -165,7 +165,7 @@ const focusDesk = (() => {
       readRepo(name);
     };
     $('focus-live').href = '#living/'+repo;
-    if (last?.repo === repo && last.themes) render(last);
+    if (last?.repo === repo && last.themes) readRepo(repo);
     else {
       $('focus-result').replaceChildren();
       $('focus-status').textContent = 'Read public activity first. You decide whether to use GitHub AI.';
