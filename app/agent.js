@@ -144,7 +144,21 @@ $('refresh').onclick = async () => {
     $('task').textContent = error.message;
   }
 };
+$('agent-provider').onclick = () => {
+  const local = $('provider').value === 'local';
+  const body = modal($('agent-provider').textContent);
+  body.append(el('p', local ? 'Model · ' + ($('model').value || 'No model selected') :
+    'Your connected agent chooses the model. Preparing a handoff does not start a model call.'),
+    el('p', 'Operation · ' + mode + (local ? ' on this computer using your prompt and project context.' : ' via the local bridge.')));
+  if (local) {
+    const status = link('Local Ollama status ↗', 'http://127.0.0.1:11434/');
+    status.target = '_blank';
+    status.rel = 'noopener noreferrer';
+    body.append(status);
+  }
+};
 $('provider').onchange = () => {
+  $('agent-provider').textContent = $('provider').selectedOptions[0].textContent;
   prepare(mode);
   $('models').hidden = $('provider').value !== 'local';
 };

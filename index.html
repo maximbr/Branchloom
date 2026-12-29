@@ -39,6 +39,7 @@
     <link rel="stylesheet" href="app/controls.css" />
     <link rel="preload" href="app/paper.webp" as="image" />
     <link rel="preload" href="app/loom-end.webp" as="image" />
+    <link rel="prefetch" href="app/guide-modes.webp" as="image" />
     <link rel="prefetch" href="app/weave.webp" as="image" />
     <link rel="prefetch" href="app/shore-loom.webp" as="image" />
     <link rel="prefetch" href="app/shore.webp" as="image" />
@@ -907,7 +908,7 @@
               <a class="text-link" href="#welcome">Not for me right now</a>
               · <a class="text-link" href="#idea/loom">Tune another feature</a>
             </div>
-            <div id="guide-starters" class="guide-starters" role="group" aria-label="Choose a question or write your own idea" hidden></div>
+            <div id="guide-starters" class="guide-starters" role="group" aria-label="Choose a guide mode" hidden></div>
             <div id="feedback-settings" hidden>
               <label for="feedback-change">Type of change</label>
               <select id="feedback-change">
@@ -918,8 +919,9 @@
               <p id="feedback-status" class="small" role="status"></p>
             </div>
             <label id="thought-question" for="thought">What should someone be able to do?</label>
-            <textarea id="thought" rows="3" required maxlength="12000"
+            <textarea aria-describedby="guide-direction" id="thought" rows="3" required maxlength="12000"
               placeholder="I want neighbors to find a garden where they can volunteer."></textarea>
+            <p class="mode-direction" id="guide-direction" aria-live="polite" hidden></p>
             <details id="idea-options" hidden>
               <summary id="idea-step">Change starting step</summary>
               <label for="idea-stage">What are you bringing?</label>
@@ -948,7 +950,7 @@
               <p class="small">We’ll prepare a README, the project intent, and the Branchloom files others need to contribute.</p>
             </details>
             <div id="seed-peek"></div>
-            <button class="primary" id="start-seed">Review seed</button>
+            <div class="ai-action" id="seed-action"><button class="primary" id="start-seed">Review seed</button></div>
           </form>
         </div>
         <div id="branch" hidden>
@@ -989,12 +991,13 @@
                 <label><input type="radio" name="operation" value="remove" />Remove</label>
               </div>
             </fieldset>
-            <div id="fork-starters" class="guide-starters" role="group" aria-label="Choose a question or describe your change" hidden></div>
+            <div id="fork-starters" class="guide-starters" role="group" aria-label="Choose a guide mode" hidden></div>
             <label id="outcome" for="change"></label>
-            <textarea id="change" rows="3" required maxlength="12000"></textarea>
+            <textarea aria-describedby="fork-direction" id="change" rows="3" required maxlength="12000"></textarea>
+            <p class="mode-direction" id="fork-direction" aria-live="polite" hidden></p>
             <p class="small">Your suggestion stays separate until someone reviews it. The original project stays intact.</p>
             <div id="branch-peek"></div>
-            <button class="primary" id="start-branch">Review fork</button>
+            <div class="ai-action" id="branch-action"><button class="primary" id="start-branch">Review fork</button></div>
           </form>
         </div>
         <p class="small" id="device-note" role="status" hidden></p>
@@ -1122,13 +1125,8 @@
                     <img src="app/sprout.webp" alt="" width="36" height="36" />
                     <div class="guide-byline">
                       <strong>Loom Guide</strong>
-                      <button type="button" class="link" id="guide-provider" aria-controls="provider-details" aria-expanded="false">
-                        <svg viewBox="0 0 16 16" aria-hidden="true" width="15" height="15" fill="currentColor"><use/></svg>
-                        <span id="provider-label"></span>
-                      </button>
                     </div>
                   </div>
-                  <div id="provider-details" hidden></div>
                   <div id="guide-feedback">
                     <span id="guide-dots" aria-hidden="true" hidden><i></i><i></i><i></i></span>
                     <span id="guide-status" role="status"></span>
@@ -1149,11 +1147,18 @@
                 <form id="guide-form">
                   <div class="reply-composer">
                     <textarea rows="2" id="answer" dir="auto" aria-describedby="guide-reply" maxlength="6000" placeholder="Reply in your own words"></textarea>
-                    <button id="send-guide" class="primary">
-                      <span id="send-label">Ask the guide</span>
-                      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12m-6-6 6 6-6 6"/></svg>
-                    </button>
+                    <div class="reply-action">
+                      <button id="send-guide" class="primary">
+                        <span id="send-label">Ask the guide</span>
+                        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12m-6-6 6 6-6 6"/></svg>
+                      </button>
+                      <button type="button" class="link" id="guide-provider" aria-controls="provider-details" aria-expanded="false">
+                        <svg viewBox="0 0 16 16" aria-hidden="true" width="15" height="15" fill="currentColor"><use/></svg>
+                        <span id="provider-label"></span>
+                      </button>
+                    </div>
                   </div>
+                  <div id="provider-details" hidden><p class="small" id="provider-settings"></p></div>
                   <details id="guide-coverage" hidden>
                     <summary id="coverage-summary"></summary>
                     <p>Check what changed or was left out.</p>
@@ -1191,7 +1196,7 @@
                   <p id="hint-line"></p>
                   <div id="hint-help"></div>
                   <div id="work-peek"></div>
-                  <button type="button" id="ask-again" hidden>Ask again</button>
+                  <div class="ai-action"><button type="button" id="ask-again" hidden>Ask again</button></div>
                 </div>
                 <div id="guide-explore" hidden>
                   <div id="guide-tools"></div>
@@ -1280,7 +1285,7 @@
                       <button id="refresh">Find models</button>
                       <select id="model" aria-label="Local model"></select>
                     </div>
-                    <button id="request">Send to agent</button>
+                    <div class="ai-action"><button type="button" class="provider-badge" id="agent-provider" aria-haspopup="dialog">Ollama</button><button id="request">Send to agent</button></div>
                     <div id="waiting" hidden>
                       <button id="collect">Get reply</button><button id="cancel">Cancel</button>
                     </div>

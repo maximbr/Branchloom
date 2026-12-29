@@ -889,6 +889,10 @@ async function init() {
   }
   initProjects();
   initGuide();
+  if (guided) {
+    weaveGuide($('begin'), $('thought'), $('start-seed'));
+    weaveGuide($('contribute'), $('change'), $('start-branch'));
+  }
   const founding = {
     id: 'founding',
     revision: 'v1',
