@@ -50,6 +50,11 @@ body.workspace #pilot-note.notice { display: block; }
   #loom-discovery .focus-card { margin-inline: .5rem; }
   #loom-discovery h2 { font-size: 1.2rem; }
 }
+@media(max-width: 380px) {
+  .discovery-bar strong { grid-column: 1; }
+  .discovery-bar :is(button,a) { grid-column: 2; grid-row: 1; }
+  .discovery-bar select { grid-column: 1 / -1; grid-row: 2; }
+}
 #loom-discovery .small, #focus-status, .ai-panel .small, #provider-details .small {
   font-size: .91rem; color: var(--muted); line-height: 1.45; margin: 0;
 }
