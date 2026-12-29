@@ -409,6 +409,7 @@ body:has(.start-help[open]) { overflow: hidden; }
 .mode-direction {
   margin: .6rem 1.75rem 1.2rem; font-size: .92rem; line-height: 1.45; color: var(--muted);
 }
+#contribute:has(#fork-starters:not([hidden])) #fork-direction + p { margin: -.65rem 1.75rem .9rem; font-size: .92rem; }
 .mode-direction::before { content: 'Guide · '; color: var(--pine); font-weight: 650; }
 /* Flowing paths sit behind the controls, with short crossings over the paper edges. */
 #begin, #contribute { position: relative; isolation: isolate; }
@@ -418,13 +419,13 @@ body:has(.start-help[open]) { overflow: hidden; }
   z-index: -1;
 }
 .guide-weave.front { z-index: 1; }
-#begin > details:is(#idea-options,#peek) > summary {
+:is(#begin,#contribute) > details:is(#idea-options,#seed-options,#peek) > summary {
   width: fit-content; max-width: calc(100% - 4.5rem); line-height: 1.35;
 }
-#begin > details:is(#idea-options,#peek)[open] {
+:is(#begin,#contribute) > details:is(#idea-options,#seed-options,#peek)[open] {
   background: #fffdf6ed; padding: 0 1rem 1rem; border-radius: 18px; box-shadow: var(--quiet-shadow);
 }
-#begin > details:is(#idea-options,#peek)[open] > summary { margin-bottom: .6rem; }
+:is(#begin,#contribute) > details:is(#idea-options,#seed-options,#peek)[open] > summary { margin-bottom: .6rem; }
 
 #first-impression { margin-block: .75rem; font-size: .93rem; }
 

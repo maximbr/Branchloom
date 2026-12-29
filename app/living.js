@@ -283,6 +283,8 @@ const livingLoom = (() => {
       // Landing the handoff does not establish that anyone implemented it.
       if (contributionId(item))
         actions.append(button('Loom it in', () => reviewContribution(item, data), 'primary'));
+      else if (typeof focusDesk !== 'undefined' && pilotEnabled && workspaceOpen() && validSha(data.commits[0]?.sha))
+        actions.append(button('Start Looming', () => focusDesk.startFromActivity(item,data.repo,data.commits[0].sha)));
       actions.append(link('View ' + sha.slice(0, 8), githubURL(repo) + '/commit/' + sha));
       const base = data.commits[0]?.sha;
       if (kind === 'branch' && base && sha !== base)

@@ -2,6 +2,7 @@
 from collections import deque
 from dataclasses import dataclass, field
 from http import HTTPStatus
+import hmac
 import json
 import os
 from pathlib import Path
@@ -13,14 +14,14 @@ from urllib.error import HTTPError, URLError
 from urllib.request import build_opener, HTTPRedirectHandler, Request
 
 import publish
-from . import copilot_guide, returns
+from . import copilot_guide, returns, focus
 from .preview import Preview, RENDER_ORIGIN, WORKSPACE_ORIGIN
 
 SITE = 'https://www.branchloom.org'
 APP_SLUG = os.getenv('GITHUB_APP_SLUG', 'branchloom-pilot')
 GITHUB = 'https://api.github.com/'
 TOKEN_URL = 'https://github.com/login/oauth/access_token'
-ROUTES = {'/auth/login', '/auth/logout', '/auth/session', '/api/guide', '/github/list', '/github/project',
+ROUTES = {'/api/usage', '/api/focus/read', '/api/focus/generate', '/auth/login', '/auth/logout', '/auth/session', '/api/guide', '/github/list', '/github/project',
           '/github/plan', '/github/publish', '/github/check', '/github/connect', '/github/return'}
 
 
@@ -78,6 +79,8 @@ class Session:
     expires: float
     auto_only: bool = False
     personal: bool = False
+    ledger: focus.Ledger = field(default_factory=focus.Ledger, repr=False)
+    scan: tuple | None = field(default=None, repr=False)
     preview: tuple | None = field(default=None, repr=False)
     review: tuple | None = None
     pending: tuple | None = field(default=None, repr=False)
@@ -111,6 +114,7 @@ def personal_installation(session, required=False):
 class Pilot:
     def __init__(self, client, secret, invited, site=SITE):
         self.site = site
+        self.cache_key = hmac.digest((secret or '').encode(), b'Branchloom focus cache v1', 'sha256')
         self.client = client
         self.secret = secret
         self.public = invited == '*'
@@ -207,10 +211,60 @@ class Pilot:
             if prompt.get('stale'):
                 raise Problem(409, 'The guide was updated. Reload to see the current prompt.')
             try:
-                return copilot_guide.reply(session.token, prompt, data['input']['notes'])
+                action = 'Guide · ' + data['input']['stage']
+                with session.ledger.measure(action):
+                    return copilot_guide.reply(session.token, prompt, data['input']['notes'])
             except Exception:
                 # SDK errors and provider responses may contain project or account details.
                 raise Problem(502, 'GitHub AI couldn’t answer. Check your AI access and remaining allowance, then try again.') from None
+        finally:
+            self.guide.release()
+
+    def read_focus(self, session, data):
+        uid = session.user_id
+        self.limit(12, uid)
+        repo = focus.repository(data.get('repo'))
+        with self.lock:
+            session.scan = None
+        try:
+            snapshot = focus.collect(repo, github(session.token), github(None))
+        except ValueError:
+            raise Problem(422, 'Choose a public repository with readable commits. Check GitHub limits and retry.') from None
+        key = snapshot['fingerprint']
+        previous = focus.restore(self.cache_key, uid, repo, data.get('cache'))
+        if previous and previous['fingerprint'] == key:
+            with session.ledger.measure('Focus', repo, cached=True):
+                return dict(**snapshot, themes=previous['themes'], cached=True)
+        plan = focus.plan(snapshot, previous)
+        ticket = secrets.token_urlsafe(24)
+        with self.lock:
+            session.scan = (time.monotonic()+600, ticket, snapshot, plan)
+        return dict(**snapshot, ticket=ticket, reuse=len(plan['previous']), preview=plan)
+
+    def generate_focus(self, session, data):
+        with self.lock:
+            scan = session.scan
+            if not scan or scan[0] <= time.monotonic() or scan[1] != data.get('ticket') or data.get('confirm') is not True:
+                raise Problem(409, 'Read the repository again and confirm the current evidence.')
+            session.scan = None
+        _, _, snapshot, plan = scan
+        uid, repo, key = session.user_id, snapshot['repo'], snapshot['fingerprint']
+        if session.personal:
+            session.auto_only = self.check_guide(session.token, session.login) == 'auto'
+            session.personal = False
+        if not self.guide.acquire(blocking=False):
+            raise Problem(429, 'GitHub AI is busy. Read the repository again shortly.')
+        try:
+            self.limit(12, uid)
+            try:
+                with session.ledger.measure('Update' if plan['previous'] else 'Focus', repo):
+                    raw = copilot_guide.complete(session.token, focus.prompt(plan))
+                    result = focus.validate(raw, snapshot)
+                    result['fingerprint'] = key
+                    tag = focus.receipt(self.cache_key, uid, repo, result)
+                return dict(themes=result['themes'], cached=False, cache=dict(result=result, tag=tag))
+            except Exception:
+                raise Problem(502, 'No verified themes returned. Check usage before trying again.') from None
         finally:
             self.guide.release()
 
@@ -316,6 +370,12 @@ class Pilot:
             raise Problem(401, 'Sign in again with GitHub.')
         if path == '/auth/session':
             return self.identity(session)
+        if path == '/api/usage':
+            return session.ledger.history(data.get('before'))
+        if path == '/api/focus/read':
+            return self.read_focus(session, data)
+        if path == '/api/focus/generate':
+            return self.generate_focus(session, data)
         if path == '/api/guide':
             return self.ask(session, data)
         binding = publish.transport.set(github(session.token))

@@ -38,7 +38,9 @@ function githubConnected() {
 
 function showAccount(message) {
   const user = pilotAccount?.login;
+  if (typeof focusDesk !== 'undefined') focusDesk.account(pilotAccount);
   $('pilot-user').textContent = user ? 'GitHub · @' + user : 'GitHub';
+  $('pilot-note').classList.toggle('notice', !!message);
   $('pilot-note').textContent = message || (user
     ? pilotAccount.provider === 'github' ? 'Your own agent runs separately. The optional guide uses GitHub AI.' :
       'Guide replies use your GitHub AI allowance.' + (pilotAccount.autoOnly ? ' GitHub chooses the model automatically.' : '')

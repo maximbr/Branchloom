@@ -6,6 +6,8 @@ const guideProviders = {
   copilot: {
     name: 'GitHub AI', mark: 'github-mark', help: 'access-links', status: 'https://www.githubstatus.com/', model: 'Auto',
     disclosure: 'GitHub AI reads your draft and project context and uses your AI allowance. Leave out secrets.',
+    focus: 'The Guide uses public activity and matching ideas. Asking uses your AI allowance.',
+    usage: 'Asking the Guide for help or ideas uses your AI allowance. Reading activity is free.',
   },
   browser: {
     name: 'Browser AI · on this device', badge: 'Browser AI', model: 'Browser default',

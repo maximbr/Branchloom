@@ -1198,9 +1198,6 @@ dialog .row {
   #guide-form .row .primary { flex-grow: 1; }
   #guide-form button { padding: 9px 10px; }
   #guide-form #send-guide { min-width: 46px; min-height: 46px; }
-  #guide-form:has(#send-guide:disabled) #send-label, #guide-form:has(#answer:not(:placeholder-shown)) #send-label {
-    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
-  }
   #answer { padding: .35rem .45rem; }
   #guide-feedback { padding-left: 0; }
 }

@@ -17,6 +17,8 @@
   "app/workspace.js",
   "app/agent.js",
   "app/pilot.js",
+  "app/braids.js",
+  "app/braids.css",
   "app/continuation.js",
   "app/projects.js",
   "app/feedback.js",

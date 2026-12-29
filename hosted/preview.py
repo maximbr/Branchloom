@@ -13,7 +13,7 @@ WORKSPACE_ORIGIN = 'https://pilot.branchloom.org'
 
 PUBLIC = Path(__file__).parent / 'dist' / 'site'
 POLICY = ("default-src 'self'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; "
-          "object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
+          "img-src 'self' https://avatars.githubusercontent.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
 
 
 def setup_page(site):

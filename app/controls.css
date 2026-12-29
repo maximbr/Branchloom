@@ -284,7 +284,18 @@ body button:disabled { box-shadow: none; cursor: not-allowed; }
 .ai-action:has(#ask-again[hidden]) { display: none; }
 #guide-form #guide-provider { padding: .2rem .5rem; min-height: 32px; font-size: .78rem; box-shadow: none; }
 #guide-form #guide-provider::after { width: .35rem; height: .35rem; }
-.reply-action { display: grid; justify-items: center; gap: .2rem; flex: none; }
+.reply-action { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; justify-content: end; flex: none; }
+#guide-form #ask-again { margin-top: 0; }
+#guide-form .ai-action:has(#ask-again:not([hidden])) { margin-top: .7rem; }
+#guide-form #provider-details:not([hidden]) {
+  padding: .8rem 1rem; border-radius: 18px; margin-top: .6rem; background: var(--action-wash);
+}
+#guide-form #provider-details > * + * { margin-top: .5rem; }
+@media(max-width: 640px) {
+  .reply-composer { flex-direction: column; }
+  #guide-form #answer { width: 100%; }
+  #guide-form:has(#keep-guide:not([hidden])) .reply-composer { flex-direction: row; }
+}
 .ai-action .provider-badge {
   display: inline-flex; align-items: center; gap: .3rem; padding: .3rem .55rem;
   color: var(--pine); font-size: .78rem; font-weight: 600; background: #e6f4ed;
@@ -292,17 +303,17 @@ body button:disabled { box-shadow: none; cursor: not-allowed; }
 }
 .ai-action .provider-badge { order: -1; }
 .provider-badge:not(.provider-mark)::after { content: 'ⓘ'; }
-.ai-action .guide-action {
-  display: inline-flex; align-items: center; gap: .7rem; padding: .55rem .65rem .55rem 1.2rem;
+.ai-action .guide-action, #guide-form #send-guide.guide-action {
+  display: inline-flex; align-items: center; gap: .7rem; padding: .55rem .65rem .55rem 1.2rem; min-height: 46px;
   border-radius: 2rem;
 }
 .guide-action::after {
-  content: ''; width: 1.7rem; height: 1.7rem; border-radius: 50%;
+  content: ''; width: 1.7rem; height: 1.7rem; flex: none; border-radius: 50%;
   background: #fffdf5 url(../branchloom.svg) center / 78% no-repeat;
 }
 .ai-action .provider-mark, #guide-form #guide-provider.provider-mark {
   display: inline-flex; justify-content: center; align-items: center;
-  padding: 0; width: 40px; height: 40px; min-height: 40px; border-radius: 50%;
+  padding: 0; width: 44px; height: 44px; min-height: 44px; border-radius: 50%;
   background: #fffdf6; color: var(--pine); border: 1px solid #8bb6a9;
   box-shadow: 0 2px 5px #15433b1f;
 }

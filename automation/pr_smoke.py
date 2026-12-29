@@ -17,6 +17,7 @@ from automation import smoke
 from automation.roundtrip import journeys
 from hosted import pilot, preview
 from publish import ROOT
+from tests.test_focus import meter
 from tests.test_pilot import NOTES, REPLY, auto_catalog, copilot_account, record
 
 REPO = 'maximbr/Branchloom'
@@ -217,6 +218,11 @@ def try_idea_paths(page, view, revision, actions):
     expect(page.locator('#provider-details')).to_be_hidden()
     page.locator('#guide-provider').click()
     expect(page.locator('#provider-details')).to_contain_text('AI allowance')
+    expect(page.locator('#provider-usage')).to_be_visible()
+    page.locator('#provider-usage').click()
+    expect(page.locator('#modal .ai-log')).to_contain_text('Guide')
+    expect(page.locator('#modal .ai-total')).to_have_text('— in · — out')
+    page.keyboard.press('Escape')
     page.locator('#guide-provider').press('Escape')
     expect(page.locator('#provider-details')).to_be_hidden()
     guide_branch(page, 'draft')
@@ -224,6 +230,9 @@ def try_idea_paths(page, view, revision, actions):
     guide_branch(page, 'hints')
     expect(page.locator('#guide-notes')).to_be_hidden()
     expect(page.locator('#ask-again')).to_be_visible()
+    expect(page.locator('#ask-again')).to_have_class(re.compile('guide-action'))
+    expect(page.locator('#send-guide')).to_have_class(re.compile('guide-action'))
+    expect(page.locator('.ai-action:has(#ask-again) .provider-mark use')).to_have_attribute('href', '#github-mark')
     page.locator('#step-help summary').click()
     expect(page.locator('#step-help blockquote')).to_contain_text('Saturdays')
     expect(page.locator('#step-help li')).to_have_count(2)
@@ -405,12 +414,95 @@ def routed_page(browser, width, intercept, *, java_script_enabled=True, service_
                              java_script_enabled=java_script_enabled, is_mobile=mobile, has_touch=mobile,
                              device_scale_factor=2 if mobile else 1) as context:
         context.route(re.compile(r'^https?://'), intercept)
+
+        def avatar(route):
+            assert route.request.method == 'GET' and 'authorization' not in route.request.headers
+            route.fulfill(content_type='image/webp', body=(ROOT / 'app/sprout.webp').read_bytes())
+        context.route(re.compile(r'^https://avatars[.]githubusercontent[.]com/u/\d+[?]s=80$'), avatar)
         try:
             yield context.new_page()
         finally:
             # Image preloads can outlive the page load event. Let the local
             # fetches finish before the context disposes their request client.
             context.unroute_all(behavior='wait')
+
+
+def try_focus(page, revision):
+    """Exercise the signed-in flow without a provider request or any GitHub writes."""
+    source = 'https://github.com/' + REPO + '/commit/' + revision
+    item = dict(id='c123', kind='commit', url=source, title='Shared calendar',
+                credit='@visitor', count=2, updated='2026-12-22T12:00:00Z')
+    sample = dict(repo=REPO.lower(), head=revision, fingerprint=revision, evidence=[item],
+                  sources=dict(commit='read', issue='read', discussion='disabled', fork='read'))
+
+    def answer(token, prompt):
+        meter(133, 41)
+        return json.dumps(dict(themes=[
+            dict(name='Calendar', direction='Add shift reminders.',
+                 finding='Garden shifts', test='Try Saturday', refs=['c123']),
+            dict(name='Availability', direction='Show free days.',
+                 finding='Weekday shifts', test='Try Monday', refs=['c123']),
+        ]))
+
+    with (patch.object(pilot.focus, 'collect', return_value=sample),
+          patch.object(pilot.copilot_guide, 'complete', side_effect=answer) as model):
+        page.locator('#ai-account a').click()
+        page.locator('#focus-read').click()
+        generate = page.locator('#focus-result button.primary')
+        expect(generate).to_have_text('Ask for ideas')
+        expect(generate).to_have_class(re.compile('guide-action'))
+        badge = page.locator('#focus-result .provider-badge')
+        expect(badge.locator('use')).to_have_attribute('href', '#github-mark')
+        badge.click()
+        expect(page.locator('#modal')).to_contain_text('Model: Auto')
+        expect(page.locator('#modal')).to_contain_text('public activity')
+        expect(page.locator('#modal a[href="https://www.githubstatus.com/"]')).to_be_visible()
+        page.keyboard.press('Escape')
+        # Opening a source directly preserves its credit and makes no AI request.
+        page.locator('.focus-all summary').click()
+        page.locator('.focus-all .focus-item button').click()
+        expect(page.locator('#work')).to_be_visible()
+        expect(page.locator('#lineage')).to_contain_text('@visitor')
+        expect(page.locator('#source')).to_have_value(re.compile(re.escape(source)))
+        page.locator('#ai-focus').click()
+        page.locator('#focus-read').click()
+        expect(generate).to_be_visible()
+        model.assert_not_called()
+        generate.click()
+        expect(page.locator('.focus-suggestion')).to_contain_text('Add shift reminders.')
+        expect(page.locator('#ai-tokens')).to_contain_text('133 in')
+        second = page.locator('.focus-tabs button').last
+        second.press('Enter')
+        expect(second).to_be_focused()
+        expect(second).to_have_attribute('aria-pressed', 'true')
+        expect(page.locator('.focus-card')).to_contain_text('Try Monday')
+        strands = page.locator('.focus-flow .guide-weave.front path')
+        expect(strands.first).to_be_attached()
+        closed = strands.count()
+        page.locator('.focus-cited summary').click()
+        expect(strands.nth(closed)).to_be_attached()
+        expect(page.locator('.focus-cited')).to_contain_text('Weekday shifts')
+        expect(page.locator('.focus-cited a')).to_have_attribute('href', source)
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        # A fresh session has no server receipts. Reopen the same browser's saved records.
+        page.locator('#pilot-login').click()
+        expect(page.locator('#pilot-login')).to_contain_text('Sign in')
+        page.goto(smoke.PILOT + '/#focus/' + REPO)
+        page.locator('#pilot-login').click()
+        expect(page.locator('#focus-read')).to_be_visible()
+        expect(page.locator('#ai-tokens')).to_contain_text('133 in')
+        page.locator('#focus-read').click()
+        expect(page.locator('#focus-status')).to_contain_text('Cached')
+        page.locator('#ai-history').click()
+        expect(page.locator('.ai-log')).to_contain_text('133 in · 41 out')
+        expect(page.locator('.ai-log')).to_contain_text('cached')
+        expect(page.locator('.ai-total')).to_have_text('133 in · 41 out')
+        page.keyboard.press('Escape')
+        page.locator('.focus-suggestion .primary').click()
+        expect(page.locator('#work')).to_be_visible()
+        expect(page.locator('#notes')).to_have_value('Add shift reminders.')
+        expect(page.locator('#source')).to_have_value(re.compile(re.escape(source)))
+        model.assert_called_once()
 
 
 def try_living(browser, width, sites, revision):
@@ -620,6 +712,7 @@ def try_living(browser, width, sites, revision):
         expect(page.locator('#lineage')).to_contain_text(credit)
         page.reload()
         expect(page.locator('#lineage')).to_contain_text(credit)
+        try_focus(page, revision)
         page.locator('#nav-welcome').click()
         # The static invitation is visible before the application has loaded.
         # Wait for routing before checking that the previous poller is gone.
@@ -725,7 +818,7 @@ def exercise(browser, width, sites, revision, copilot):
                 assert url.path == '/auth/recover'
                 assert set(route.request.post_data_json) == {'code', 'verifier'}
                 assert 'authorization' not in route.request.headers
-            if url.path.startswith(('/github/', '/api/')):
+            if url.path.startswith(('/github/', '/api/')) and url.path != '/api/usage':
                 actions.append(url.path)
             local = sites[origin] + url.path + ('?' + url.query if url.query else '')
             return route.fulfill(response=route.fetch(url=local, max_redirects=0))
@@ -1213,12 +1306,35 @@ def exercise(browser, width, sites, revision, copilot):
         page.locator('.starts [href="#seed"]').click()
         view('setup')
         expect(page.locator('#guide-starters button')).to_have_count(3)
+        expect(page.locator('#seed-options > summary')).to_contain_text('Private')
+        page.locator('#seed-options > summary').click()
+        page.locator('#visibility').select_option('public')
+        page.locator('#seed-options > summary').click()
+        expect(page.locator('#seed-options > summary')).to_contain_text('Public')
         page.locator('#thought').fill('My project')
         page.locator('#guide-starters button').first.click()
         expect(page.locator('#next-prompt')).to_contain_text('New project · Vibe')
         page.reload()
         view('setup')
         expect(page.locator('#thought')).to_have_value('My project')
+        # The first selected fork has its question in the field, before the user
+        # ever switches operation. Inspect the prompt without asking the Guide.
+        page.route(smoke.PILOT + '/github/project', lambda route: route.fulfill(json=dict(
+            revision=revision, visibility='public', manifest=(ROOT / '.branchloom/manifest.js').read_text(),
+            process=(ROOT / '.branchloom/process.js').read_text())), times=1)
+        page.goto(smoke.PILOT + '/#fork')
+        page.locator('#example').click()
+        expect(page.locator('#fork-starters button')).to_have_count(3)
+        expect(page.locator('#outcome')).to_have_class('sr')
+        page.locator('#fork-starters button').nth(1).click()
+        page.locator('#change').fill('Keep the original sources visible.')
+        page.locator('#contribute > #peek > summary').click()
+        expect(page.locator('#next-prompt')).to_contain_text('Keep the original sources visible.')
+        page.locator('#branch-action .provider-mark').click()
+        expect(page.locator('#modal')).to_contain_text('Model: Auto')
+        page.keyboard.press('Escape')
+        expect(page.locator('#change')).to_have_value('Keep the original sources visible.')
+        view('setup')
         page.locator('#pilot-login').click()
         view('signin')
         expect(page.locator('#nav-explore')).to_be_hidden()

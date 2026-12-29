@@ -1,4 +1,5 @@
 """Isolated Copilot runtimes for account checks and tool-free guide turns. No persistent model sessions."""
+from . import focus
 import asyncio
 import json
 import logging
@@ -132,13 +133,21 @@ async def ask(token, prompt):
             model='auto', tools={'available_tools': []},
             system_message={'mode': 'append', 'content': system['content']},
         ) as session:
-            answer = await session.send_and_wait(user['content'], response_schema=prompt['schema'])
-            return answer.data.content
+            focus.subscribe(session)
+            try:
+                answer = await session.send_and_wait(user['content'], response_schema=prompt['schema'])
+                return answer.data.content
+            finally:
+                await focus.recover_usage(session)
 
 
-def reply(token, prompt, notes):
+def complete(token, prompt):
     async def run():
         return await asyncio.wait_for(ask(token, prompt), timeout=70)
 
-    raw = asyncio.run(run())
+    return asyncio.run(run())
+
+
+def reply(token, prompt, notes):
+    raw = complete(token, prompt)
     return verify('reply', {'reply': raw, 'notes': notes})
