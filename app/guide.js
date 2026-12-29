@@ -29,6 +29,7 @@ async function browserAvailability() {
 async function checkDevice() {
   if (await browserAvailability() !== 'unavailable') return;
   deviceUnavailable = true;
+  for (const id of ['start-seed', 'start-branch']) $(id).classList.remove('guide-action');
   const message = 'This browser can save a draft, but it can’t run the AI guide.';
   $('device-note').hidden = false;
   $('device-note').textContent = message;
@@ -50,7 +51,12 @@ function addProviderBadge(id, provider) {
   const badge = el('button', provider.badge || provider.name, 'provider-badge');
   badge.type = 'button';
   badge.setAttribute('aria-haspopup', 'dialog');
-  badge.setAttribute('aria-label', badge.textContent + ' settings and activity');
+  badge.title = provider.name + ' · Settings and activity';
+  badge.setAttribute('aria-label', badge.title);
+  if (provider.mark) {
+    badge.classList.add('provider-mark');
+    badge.replaceChildren($('guide-provider').querySelector('svg').cloneNode(true));
+  }
   badge.onclick = () => {
     const body = modal(provider.name);
     const privacy = $('guide-privacy').cloneNode(true);
@@ -77,7 +83,8 @@ function initGuide() {
   $('seed-options').open = false;
   $('repo-name').required = false;
   $('repo-name').placeholder = 'Suggested from your words';
-  $('start-seed').textContent = $('start-branch').textContent = 'Ask the guide →';
+  $('start-seed').textContent = $('start-branch').textContent = 'Ask the guide';
+  for (const id of ['start-seed', 'start-branch']) $(id).classList.add('guide-action');
   $('setup-info').textContent = 'Saved on this device. You decide when to share or make changes on GitHub.';
   $('hint-help').append($('step-help'));
   $('guide-tools').append($('work-tools'));
@@ -93,7 +100,12 @@ function initGuide() {
   $('guide-provider').setAttribute('aria-label', provider.name + ' · Settings and activity');
   $('peek').ontoggle = () => { if (active) updateButtons(); };
   const mark = $('guide-provider').querySelector('svg');
-  if (provider.mark) mark.querySelector('use').setAttribute('href', '#' + provider.mark);
+  $('guide-provider').title = provider.name + ' · Settings and activity';
+  if (provider.mark) {
+    mark.querySelector('use').setAttribute('href', '#' + provider.mark);
+    $('guide-provider').classList.add('provider-mark');
+    $('provider-label').className = 'sr';
+  }
   else mark.remove();
   if (provider.status) {
     const status = link('Provider status ↗', provider.status);

@@ -291,5 +291,23 @@ body button:disabled { box-shadow: none; cursor: not-allowed; }
   border: 1px solid #afd0c5; border-radius: 2rem; box-shadow: none; min-height: 32px;
 }
 .ai-action .provider-badge { order: -1; }
-.provider-badge::after { content: 'ⓘ'; }
+.provider-badge:not(.provider-mark)::after { content: 'ⓘ'; }
+.ai-action .guide-action {
+  display: inline-flex; align-items: center; gap: .7rem; padding: .55rem .65rem .55rem 1.2rem;
+  border-radius: 2rem;
+}
+.guide-action::after {
+  content: ''; width: 1.7rem; height: 1.7rem; border-radius: 50%;
+  background: #fffdf5 url(../branchloom.svg) center / 78% no-repeat;
+}
+.ai-action .provider-mark, #guide-form #guide-provider.provider-mark {
+  display: inline-flex; justify-content: center; align-items: center;
+  padding: 0; width: 40px; height: 40px; min-height: 40px; border-radius: 50%;
+  background: #fffdf6; color: var(--pine); border: 1px solid #8bb6a9;
+  box-shadow: 0 2px 5px #15433b1f;
+}
+.ai-action .provider-mark { margin-right: -.4rem; }
+#guide-form #guide-provider.provider-mark::after { display: none; }
+.provider-mark svg { width: 22px; height: 22px; }
+#guide-form #guide-provider.provider-mark[aria-expanded=true] { background: var(--pine); color: white; }
 #peek-panel > #guide-privacy { display: none; }

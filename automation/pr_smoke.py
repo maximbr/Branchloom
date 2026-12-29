@@ -946,6 +946,8 @@ def exercise(browser, width, sites, revision, copilot):
         choices = page.locator('#guide-starters button')
         expect(choices.locator('strong')).to_have_text(['Vibe', 'Riff', 'Masterwork'])
         expect(choices.first).to_have_attribute('aria-pressed', 'true')
+        expect(page.locator('#seed-action .provider-badge use')).to_have_attribute('href', '#github-mark')
+        expect(page.locator('#start-seed')).to_have_text('Ask the guide')
         expect(page.locator('#thought')).to_have_attribute('placeholder', 'What would you like to create?')
         expect(page.locator('#guide-direction')).to_have_text('We are exploring an idea. Identify opportunities and possibilities.')
         page.locator('#thought').fill('Keep these words')
@@ -985,8 +987,19 @@ def exercise(browser, width, sites, revision, copilot):
         expect(page.locator('#login-mark')).to_be_hidden()
         expect(page.locator('#seed-options')).to_be_hidden()
         expect(page.locator('#idea-stage')).to_be_hidden()
+        strands = page.locator('#begin .guide-weave.front path')
+        initial = strands.count()
+        assert initial > 0
         page.locator('#idea-step').click()
         expect(page.locator('#idea-stage')).to_be_visible()
+        expect(strands.nth(initial)).to_be_attached()
+        with_stage = strands.count()
+        page.locator('#begin > #peek > summary').click()
+        expect(strands.nth(with_stage)).to_be_attached()
+        page.locator('#begin > #peek > summary').click()
+        expect(strands).to_have_count(with_stage)
+        expect(page.locator('#thought')).to_have_value('Keep these words')
+        assert not actions
         page.locator('#thought').fill(NOTES)
         page.locator('#idea-help summary').press('Enter')
         for stage in ('define', 'design', 'build', 'test', 'share', 'imagine'):
