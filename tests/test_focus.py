@@ -27,6 +27,7 @@ class FocusTests(unittest.TestCase):
         for uid, key in enumerate(('alice', 'bob'), 1):
             self.app.sessions[key] = pilot.Session('never-log', uid, key, time.monotonic()+600)
         self.comments = 5
+        self.pulls = []
         self.private = False
         self.limit = False
         self.forged = False
@@ -55,6 +56,8 @@ class FocusTests(unittest.TestCase):
         path = url.split('?')[0]
         if path.endswith('/commits'):
             return [dict(sha='a'*40, commit=dict(message='Audio sync\nno raw body', committer=dict(date=STAMP)))]
+        if path.endswith('/pulls'):
+            return self.pulls
         if path.endswith('/issues'):
             return [dict(pull_request={}), dict(title='Audio drift', number=9, updated_at=STAMP, state='open',
                                                 comments=self.comments, user=dict(login='max'), body='no raw body')]
@@ -144,6 +147,75 @@ class FocusTests(unittest.TestCase):
         for refs in ([], [commit,commit], [snapshot['evidence'][1]['id']]):
             with self.assertRaises(ValueError):
                 focus.validate(json.dumps(dict(themes=[dict(raw,refs=refs)])), snapshot)
+
+    def test_one_loom_binds_review_to_head_question_and_matching_thread(self):
+        self.pulls = [dict(number=12, title='Correct video sync', state='open', updated_at=STAMP,
+                           head=dict(sha='b'*40), user=dict(login='bruno'))]
+        self.post(READ, repo=REPO, head='b'*40, status=409)
+        for scope in (['pull/90'], ['../another-repo'], ['issues/9']*101):
+            self.post(READ, repo=REPO, scope=scope, status=422)
+        self.post(READ, repo=REPO, question='free text', status=422)
+        review = self.post(READ, repo=REPO, head='a'*40, question='gaps', scope=['pull/12'])
+        self.ai.assert_not_called()
+        pr = review['evidence'][-1]
+        self.assertEqual((pr['kind'], pr['url'], pr['credit']), ('pull','https://github.com/alice/player/pull/12','@bruno'))
+        self.assertIsNone(pr['count'])
+        self.assertEqual(review['preview']['anchors'], [pr['id']])
+        self.assertIn(focus.QUESTIONS['gaps'], focus.prompt(review['preview'])['messages'][0]['content'])
+        generated = self.post(GENERATE, ticket=review['ticket'], confirm=True)
+        cache = generated['cache']
+        self.assertTrue(self.post(READ, repo=REPO, question='gaps', scope=['pull/12'], cache=cache)['cached'])
+        for question, scope in [('connections',['pull/12']), ('gaps',['issues/9']), ('gaps',[])]:
+            other = self.post(READ, repo=REPO, question=question, scope=scope, cache=cache)
+            self.assertNotIn('cached', other)
+            self.assertEqual(other['reuse'], 0)
+        self.ai.assert_called_once()
+
+    def test_hints_and_selected_sources_are_bounded_and_unverified(self):
+        source = 'https://github.com/alice/player/commit/' + 'b'*40
+        message = ('Summary\nIntent: earlier paragraph\n\nThread: Playback\nIntent: Sync video\n'
+                   'Check: Try a slow clip\nRemaining: Captions\nSource: ' + source + '\nPrivate: skip')
+        self.assertEqual(focus.commit_hints(message), dict(thread='Playback', intent='Sync video',
+                         check='Try a slow clip', remaining='Captions', source=REPO+'@'+'b'*40))
+        self.assertFalse(focus.commit_hints('Source: https://example.com/anything\nThread: <span>\nOutcome: '+'x'*181))
+        def remote(path):
+            if path.endswith(REPO):
+                return dict(full_name=REPO, visibility='public', private=False)
+            if '/commits?' in path:
+                return [dict(sha=c*40, commit=dict(message=message if c=='a' else 'Unrelated', committer=dict(date=STAMP)))
+                        for c in 'acdefb']
+            return []
+        snapshot = focus.discovery(focus.collect(REPO, None, remote), 'reuse', ['commit/'+'a'*40])
+        plan = focus.plan(snapshot, None)
+        first, *others, last = plan['evidence']
+        self.assertEqual(len(others), 3)
+        self.assertEqual(first['sourceRef'], last['id'])
+        self.assertNotIn('earlier paragraph', str(plan))
+        self.assertNotIn('Private', str(plan))
+        def cite(*refs):
+            row = dict(name='Sync', finding='Check', direction='Try', test='Replay', refs=list(refs))
+            focus.validate(json.dumps(dict(themes=[row])), snapshot, plan)
+        cite(first['id'], last['id'])
+        with self.assertRaises(ValueError):
+            cite(last['id'])  # No anchor on the chosen thread.
+        with self.assertRaises(ValueError):
+            cite(first['id'], snapshot['evidence'][4]['id'])  # Real but outside reviewed sources.
+
+    def test_rolling_window_resends_changes_and_three_neighbors(self):
+        def window(start):
+            return dict(repo=REPO, sources={'commit':'read'},
+                        evidence=[dict(id='c'+str(i), kind='commit', title=str(i)) for i in range(start, start+30)])
+        themes = [dict(name='Sound', finding='Check', direction='Try', test='Replay',
+                       refs=['c'+str(i) for i in range(n,n+3)]) for n in (3,6,9,12)]
+        previous = focus.validate(json.dumps(dict(themes=themes)), window(1))
+        latest = window(0)
+        plan = focus.plan(latest, previous)
+        self.assertEqual(plan['previous'], themes)
+        self.assertEqual([row['id'] for row in plan['evidence']], ['c0','c1','c2','c15'])
+        latest['evidence'][4]['title'] = 'Changed'
+        updated = focus.plan(latest, previous)
+        self.assertEqual(updated['previous'], themes[1:])
+        self.assertTrue({'c0','c3','c4','c5'}.issubset({r['id'] for r in updated['evidence']}))
 
     def test_failed_validation_preserves_usage_and_never_caches(self):
         self.forged = True

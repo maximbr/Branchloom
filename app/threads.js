@@ -7,6 +7,23 @@ const loomThreads = (() => {
   const first = (value) => (typeof value === 'string' ? value.split(/[\r\n]/, 1)[0].slice(0, 180) : '');
   const time = (item) => Date.parse(item.date) || 0;
 
+  // Treat optional commit trailers as claims. Never execute them or let
+  // them establish ancestry, author identity or test results.
+  function hints(value) {
+    if (typeof value !== 'string' || value.length > 64000) return [];
+    const block = value.trimEnd().split(/\r?\n[ \t]*\r?\n/).at(-1);
+    const fields = [];
+    for (const line of block.split(/\r?\n/)) {
+      const match = /^(Thread|Intent|Outcome|Check|Remaining):[ \t]+(.{1,180})$/i.exec(line);
+      if (!match || !match[2].trim()) continue;
+      const key = match[1].toLowerCase();
+      if (key === 'thread' && !/^[\p{L}\p{N}][\p{L}\p{N}_. -]{0,39}$/u.test(match[2])) continue;
+      fields.push({key, value: match[2].trim()});
+      if (fields.length === 8) break;
+    }
+    return fields;
+  }
+
   // Keep bounded, explicit references, never the PR body. Only construct
   // GitHub URLs from validated identifiers. A reference is not adoption.
   function references(value, repo) {
@@ -60,12 +77,13 @@ const loomThreads = (() => {
       ' ',
     ),
   );
-  function terms(item, repo) {
+  function terms(item, repo, hints) {
     const tokens = new Map();
     const put = (name, weight) => {
       const key = name.toLowerCase();
       if (!tokens.has(key) || tokens.get(key).weight < weight) tokens.set(key, { key, name, weight });
     };
+    for (const hint of hints) if (hint.key === 'thread') put(hint.value, 4);
     const title = first(item.title || item.ref)
       .replace(/^merge (pull request|branch) .*/i, '')
       .replace(/https?:\/\/\S+/g, '');
@@ -97,7 +115,7 @@ const loomThreads = (() => {
   function classify(events, repo) {
     const remaining = new Set(events),
       groups = [];
-    const words = new Map(events.map((e) => [e, terms(e.item, repo)]));
+    const words = new Map(events.map((e) => [e, terms(e.item, repo, e.hints)]));
     const minimum = Math.max(2, Math.ceil(events.length * 0.032));
     while (remaining.size && groups.length < 4) {
       const votes = new Map();
@@ -183,6 +201,8 @@ const loomThreads = (() => {
         lit,
         idea,
         members,
+        hints: [...new Set([item, history.get(sha), ...members])].flatMap((record) =>
+          (record?.hints || []).map((hint) => ({ ...hint, sha: record.sha }))).slice(0, 24),
         date: when || '',
         label: item.number ? '#' + item.number + ' ' + title : title,
         open: status === 'Open' || status === 'Draft',
@@ -276,5 +296,15 @@ const loomThreads = (() => {
     }
     return { events: pool, goals, inputs, history, total: events.length };
   }
-  return { project, references };
+  // Match immutable commits (including PR members) or exact issue and
+  // request URLs. A fork listing or a similar title never implies a match.
+  function anchors(event) {
+    const urls = [event.url];
+    if (event.lit) {
+      for (const sha of [event.sha, ...event.members.map(m => m.sha)])
+        urls.push(github(event.repo) + '/commit/' + sha);
+    }
+    return [...new Set(urls)];
+  }
+  return { project, references, hints, anchors };
 })();

@@ -619,7 +619,7 @@ async function importFile(raw) {
     separate.id = await fingerprint(record);
     separate.parents = [...record.parents, reference(record, 'alternative')];
     openRecord(library.get(separate.id) || separate);
-    notify('Independent edits found. Both versions are in the Loom.');
+    notify('Independent edits found. Open Compare handoffs to see both versions.');
   } else if (match === 'same' || match === 'older') {
     openRecord(existing);
     notify(match === 'older' ? 'Kept your newer local version.' : 'This version is already here.');
@@ -683,7 +683,7 @@ function initNavigation() {
     $('nav-studio').href = '#offline';
     for (const id of ['start-guide', 'open-workspace', 'enter-workspace']) $(id).href = workspaceOrigin + '/#idea';
   } else {
-    $('nav-studio').textContent = 'The Loom';
+    $('nav-studio').textContent = 'Drafts';
     $('nav-studio').href = '#studio';
     $('guide-entry-note').textContent = 'This workspace uses Cloudflare Workers AI.';
     $('first-note').textContent = 'This workspace uses Cloudflare Workers AI.';
@@ -717,7 +717,7 @@ function showDestination(view, id) {
     $('site-action').textContent = 'Sign in to contribute →';
     $('site-action').href = '#join' + (validRepo(id) ? '/' + id : '');
   } else {
-    $('browse-guest').href = '#living' + (/^#(?:join|focus)\//.test(currentView) && validRepo(id) ? '/' + id : '');
+    $('browse-guest').href = '#living' + (/^#join\//.test(currentView) && validRepo(id) ? '/' + id : '');
     const returning = /^#returns(?:\/|$)/.test(currentView);
     $('access-start').textContent = returning ? 'Pick up where ' : 'Sign in with ';
     $('access-end').textContent = returning ? 'you left off.' : 'GitHub.';
@@ -736,10 +736,8 @@ function showDestination(view, id) {
       'Use the same GitHub account to check for changes and try your version. Signing in won’t publish anything or use AI.' :
       currentView === '#idea' || !currentView ?
       'Tune anything · Bring an open-source app or start with an idea for your own.' :
-      /^#focus(?:\/|$)/.test(currentView) ?
-      'Explore public activity' + (validRepo(id) ? ' in ' + id : '') + '. You choose whether to ask the Guide for ideas.' :
       currentView.startsWith('#join/') && validRepo(id) ?
-      'Return to ' + id + ' after sign-in and choose a version to pin to your idea.' :
+      'Return to ' + id + ' to explore with AI or save a source. Signing in makes no model request.' :
       'Start an idea, bring in public work or continue a handoff. Choose what to publish later.';
   }
 }
@@ -757,6 +755,12 @@ function route() {
   const ready = workspaceOpen();
   const entry = pilotEnabled ? 'idea' : offlineWorkspace ? 'offline' : 'welcome';
   let requested = routeName === 'fork' ? 'branch' : (routeName || entry);
+  // Old community links and signed-in returns share the same public surface.
+  if (requested === 'focus') {
+    requested = 'living';
+    currentView = '#living' + (validRepo(id) ? '/' + id : '');
+    history.replaceState(null, '', currentView);
+  }
   // Legacy entry links must not start a second, unguided idea on the pilot.
   if (pilotEnabled && requested === 'studio' && (!id || id === 'new')) requested = 'idea';
   if (pilotEnabled && ['welcome', 'offline', 'about', 'learn'].includes(requested)) {
@@ -770,7 +774,7 @@ function route() {
     history.replaceState(null, '', currentView);
   }
   if (pilotEnabled && requested === 'try') requested = 'make';
-  if (!pilotEnabled && ['make', 'returns', 'focus'].includes(requested)) requested = 'welcome';
+  if (!pilotEnabled && ['make', 'returns'].includes(requested)) requested = 'welcome';
   const publicPage = pilotEnabled ? ['living', 'make'].includes(requested) :
     ['welcome', 'offline', 'studio', 'ideas', 'learn', 'about', 'try'].includes(requested);
   const page = ready || publicPage ? requested : 'signin';
@@ -783,12 +787,12 @@ function route() {
   const setup = page === 'idea' || page === 'seed' || page === 'branch';
   const view = ['make', 'returns', 'try'].includes(page) ? 'workshop' :
     active ? 'work' : page === 'welcome' ? 'start' :
-    ['offline', 'studio', 'living', 'focus', 'ideas', 'loom', 'learn', 'about', 'signin'].includes(page) ? page : setup ? 'setup' : 'home';
-  for (const name of ['workshop', 'start', 'offline', 'studio', 'living', 'focus', 'ideas', 'about', 'signin', 'work', 'loom', 'home', 'learn', 'setup']) $(name).hidden = name !== view;
+    ['offline', 'studio', 'living', 'ideas', 'loom', 'learn', 'about', 'signin'].includes(page) ? page : setup ? 'setup' : 'home';
+  for (const name of ['workshop', 'start', 'offline', 'studio', 'living', 'ideas', 'about', 'signin', 'work', 'loom', 'home', 'learn', 'setup']) $(name).hidden = name !== view;
   showFieldGuide(view, id);
   if (!ready) showDestination(view, id);
   // Put the first question ahead of secondary project links, including in tab order.
-  if (pilotEnabled && ready) (['setup', 'focus', 'work'].includes(view) ? $(view) : $('pilot')).after($('studio-bar'));
+  if (pilotEnabled && ready) (['setup', 'work'].includes(view) ? $(view) : $('pilot')).after($('studio-bar'));
   $('studio-bar').hidden = view === 'workshop' || !ready || (!pilotEnabled && ['start', 'offline', 'about', 'learn', 'studio'].includes(view));
   $('nav-live').ariaCurrent = view === 'living' ? 'page' : null;
   $('nav-welcome').ariaCurrent = view === 'start' ? 'page' : null;
@@ -797,7 +801,6 @@ function route() {
   $('nav-studio').ariaCurrent = studioTab ? 'page' : null;
   $('nav-ideas').ariaCurrent = view === 'ideas' ? 'page' : null;
   if (typeof journeyUI !== 'undefined') journeyUI.show(page, id);
-  if (typeof focusDesk !== 'undefined') focusDesk.route(view, id);
   if (view === 'living') liveSubscription = livingLoom.show(id);
   if (['offline', 'studio', 'ideas'].includes(view)) loomStudio.render(view, id);
   if (active) {

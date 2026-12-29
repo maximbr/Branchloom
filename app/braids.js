@@ -2,9 +2,9 @@
 
 // The pilot owns the GitHub and model connections. No prompt or credential in the URL.
 const focusDesk = (() => {
-  const kinds = {commit:'Commits', issue:'Issues', discussion:'Discussions', fork:'Forks'};
+  const kinds = {commit:'Commits', issue:'Issues', discussion:'Discussions', fork:'Forks', pull:'Pull requests'};
   const colors = ['#197b72','#ae5831','#785072','#36688a'];
-  let generation = 0, last, usageLoad = 0, poll;
+  let usageLoad = 0, poll;
   const compact = new Intl.NumberFormat(undefined, {notation:'compact', maximumSignificantDigits:3});
   function totals(data, short = false) {
     function count(value, missing) {
@@ -101,7 +101,7 @@ const focusDesk = (() => {
     $('ai-account').hidden = $('provider-usage').hidden = !user;
     $('pilot-user').hidden = !!user;
     $('ai-tokens').textContent = 'View usage';
-    if (!user) { last = null; clearTimeout(poll); return; }
+    if (!user) { clearTimeout(poll); return; }
     const img = $('ai-avatar');
     img.hidden = false;
     img.alt = '@'+user.login;
@@ -186,89 +186,131 @@ const focusDesk = (() => {
     }
   }
 
-  function route(view, id) {
-    generation++;
-    const target = view === 'living' ? (validRepo(id) ? id : project.origin) : last?.repo || project.origin;
-    $('focus-link').hidden = !pilotEnabled;
-    $('focus-link').href = $('ai-focus').href = '#focus/'+target;
-    $('ai-focus').ariaCurrent = view === 'focus' ? 'page' : null;
-    if (view !== 'focus' || !pilotEnabled || !pilotAccount) return;
-    const repo = validRepo(id)?id:last?.repo || project.origin;
-    $('focus-repo').value = repo;
-    $('focus-repo').oninput = () => {
-      $('focus-result').replaceChildren();
-      $('focus-status').textContent = 'Read public activity to review this repository.';
+  // The Loom owns the repository, selection and lifetime. Recheck a stored
+  // answer or prepare an explicit review. Neither path can call the model.
+  function attach(snapshot, cloth) {
+    const repo = snapshot.repo.toLowerCase(), head = snapshot.commits[0].sha;
+    const root = $('loom-discovery'), status = $('focus-status'), result = $('focus-result');
+    const choice = $('discovery-kind'), review = $('discovery-review'), join = $('discovery-join');
+    const user = pilotAccount;
+    const prompts = {
+      connections: 'Which changes share an outcome?',
+      gaps: 'What still needs attention?',
+      reuse: 'What could we build on?',
     };
-    $('focus-repo').disabled = $('focus-read').disabled = false;
-    $('focus-form').onsubmit = event => {
-      event.preventDefault();
-      const name = $('focus-repo').value.trim().replace(/^https:\/\/github\.com\//i,'').replace(/\/$/,'').replace(/\.git$/i,'');
-      if (!validRepo(name)) { $('focus-status').textContent = 'Enter owner/repository or a GitHub repository URL.'; return; }
-      readRepo(name);
+    const preference = 'branchloom:discovery:' + repo;
+    choice.value = 'connections';
+    try {
+      const saved = sessionStorage.getItem(preference);
+      if (Object.hasOwn(prompts, saved)) choice.value = saved;
+    } catch { /* The selected question is optional across sign-in. */ }
+    root.hidden = false;
+    join.hidden = !!user;
+    join.href = '#join/' + snapshot.repo;
+    join.onclick = () => {
+      try { sessionStorage.setItem('branchloom:resume-thread:' + repo, cloth.scope().name || ''); }
+      catch { /* Sign-in can still return to the project. */ }
     };
-    $('ai-focus').href = '#focus/'+repo;
-    $('focus-live').href = '#living/'+repo;
-    if (last?.repo === repo.toLowerCase() && last.themes) readRepo(repo);
-    else {
-      $('focus-result').replaceChildren();
-      $('focus-status').textContent = 'Start with public activity. Reading it uses no AI.';
+    review.hidden = !user;
+    let epoch = 0, pending, stopped = false;
+    const current = n => !stopped && epoch === n && user === pilotAccount;
+    const storeKey = () => JSON.stringify([repo, choice.value, cloth.scope().name || '']);
+    function busy(value) {
+      choice.disabled = review.disabled = value;
+      review.setAttribute('aria-expanded', String(!!result.childElementCount));
     }
-  }
-  async function readRepo(name) {
-    const version = ++generation, user = pilotAccount;
-    $('focus-result').replaceChildren();
-    $('focus-repo').disabled = $('focus-read').disabled = true;
-    $('focus-status').textContent = 'Reading public GitHub activity…';
-    try {
-      const cache = await device(user).read(name.toLowerCase());
-      if (generation !== version || user !== pilotAccount) return;
-      const data = await pilotPost('/api/focus/read',{repo:name,cache});
-      if (generation !== version || user !== pilotAccount) return;
-      last = data;
-      history.replaceState(null,'','#focus/'+data.repo);
-      currentView = location.hash;
-      $('ai-focus').href = '#focus/'+data.repo;
-      $('focus-live').href = '#living/'+data.repo;
-      $('focus-repo').value = data.repo;
-      render(data);
-      if (data.cached) refresh();
-    } catch (error) {
-      if (generation === version) $('focus-status').textContent = error.message;
-    } finally { if (generation === version) $('focus-repo').disabled = $('focus-read').disabled = false; }
-  }
-  async function generate(data) {
-    const version = ++generation, user = pilotAccount;
-    $('focus-repo').disabled = $('focus-read').disabled = true;
-    $('focus-result').replaceChildren();
-    $('focus-status').textContent = 'The Guide is looking for connections…';
-    track();
-    try {
-      const answer = await pilotPost('/api/focus/generate',{ticket:data.ticket,confirm:true});
-      if (answer.cache) await device(user).save(data.repo,answer.cache);
-      if (generation !== version || user !== pilotAccount) return;
-      last = {...data,...answer};
-      render(last);
-      if (document.activeElement === document.body)
-        $('focus-result').querySelector('.focus-tabs button').focus({preventScroll:true});
-    } catch (error) {
-      if (version === generation) $('focus-status').textContent = error.message+' Read the repo again to continue.';
-    } finally {
-      if (version === generation) $('focus-repo').disabled = $('focus-read').disabled = false;
-      refresh();
+    function clear() {
+      epoch++;
+      pending?.abort();
+      cloth.highlight([]);
+      result.replaceChildren();
+      review.textContent = 'Review sources';
+      busy(false);
+      status.textContent = '';
     }
+    function reset() {
+      clear();
+      const scope = cloth.scope();
+      if (scope.name) status.textContent = 'Exploring ' + scope.name + ' · Choose All threads for the whole project.';
+      if (user) read(true);
+    }
+    async function read(cachedOnly) {
+      const n = ++epoch, key = storeKey(), question = choice.value, scope = cloth.scope();
+      try {
+        const cache = await device(user).read(key);
+        if (!current(n) || (!cache && cachedOnly)) return;
+        busy(true);
+        if (scope.name && !scope.refs.length)
+          throw Error('No public matches for this thread. Choose All threads.');
+        status.textContent = 'Checking sources on GitHub…';
+        pending = new AbortController();
+        const data = await pilotPost('/api/focus/read',
+          {repo, head, cache, question, scope:scope.refs},
+          AbortSignal.any([pending.signal, AbortSignal.timeout(45000)]));
+        if (!current(n)) return;
+        if (data.repo !== repo || data.head !== head) throw Error('Project changed. Use Check now.');
+        render(data, cloth, () => generate(data, key), prompts[question], scope.name);
+        review.textContent = 'Hide';
+        if (data.cached) refresh();
+      } catch (error) {
+        if (current(n)) status.textContent = error.message;
+      } finally {
+        if (current(n)) busy(false);
+      }
+    }
+    async function generate(data, key) {
+      const n = ++epoch;
+      busy(true);
+      result.replaceChildren();
+      status.textContent = 'The Guide is reviewing the selected sources…';
+      track();
+      try {
+        const answer = await pilotPost('/api/focus/generate',{ticket:data.ticket,confirm:true});
+        if (answer.cache && user === pilotAccount) await device(user).save(key, answer.cache);
+        if (!current(n)) return;
+        render({...data,...answer}, cloth, null, '', cloth.scope().name);
+        result.querySelector('.focus-tabs button').focus({preventScroll:true});
+      } catch (error) {
+        if (current(n)) {
+          status.textContent = error.message + ' Review sources to try again.';
+          review.textContent = 'Review sources';
+        }
+      } finally {
+        if (current(n)) busy(false);
+        refresh();
+      }
+    }
+    review.onclick = () => result.childElementCount ? clear() : read(false);
+    choice.onchange = () => {
+      try { sessionStorage.setItem(preference, choice.value); } catch { /* Optional. */ }
+      reset();
+    };
+    cloth.watchThread(reset);
+    reset();
+    return {stop() {
+      stopped = true;
+      pending?.abort();
+      cloth.watchThread(null);
+      choice.onchange = review.onclick = join.onclick = null;
+      result.replaceChildren();
+      status.textContent = '';
+      root.hidden = true;
+    }};
   }
-  function sourceRow(data,item) {
+  function sourceRow(data,item,cloth) {
     const row = link(item.title || item.url,item.url);
     row.target = '_blank';
     row.rel = 'noopener noreferrer';
     row.className = 'focus-source';
-    const count = item.count+' '+(item.kind === 'fork' ? 'star' : 'comment')+(item.count === 1 ? '' : 's');
+    const count = item.count == null ? '' : item.count+' '+(item.kind === 'fork' ? 'star' : 'comment')+(item.count === 1 ? '' : 's');
     const tip = item.kind === 'fork' ? (item.tip ? (item.inMainSample ? 'shared tip' : 'tip checked') : 'listing only') : '';
     row.prepend(el('small',[item.credit, item.kind, (item.updated || '').slice(0,10), count, tip].filter(Boolean).join(' · ')));
     const box = el('div',undefined,'focus-item');
     const start = button('Start an idea',()=>draft(data,null,[item]));
     start.setAttribute('aria-label','Start an idea from '+item.title);
-    box.append(row,start);
+    box.append(row);
+    if (cloth.hasSource(item)) box.append(button('Locate', () => cloth.locateSource(item), 'link'));
+    box.append(start);
     return box;
   }
 
@@ -329,7 +371,7 @@ const focusDesk = (() => {
       credit:data.repo+' contributors'+(theme?' · Direction suggested by GitHub AI':'')});
     openRecord(validate(record));
   }
-  function render(data) {
+  function render(data, cloth, ask, question, scope) {
     const root = $('focus-result');
     const flow = el('div', undefined, 'focus-flow');
     const card = el('article', undefined, 'focus-card');
@@ -343,25 +385,25 @@ const focusDesk = (() => {
     const n = data.evidence.length;
     details.append(el('summary','Browse '+n+' source'+(n===1?'':'s')), counts,
       note('Start a private idea from any source. You can ask the Guide later.'),
-      ...data.evidence.map(item=>sourceRow(data,item)));
+      ...data.evidence.map(item=>sourceRow(data,item,cloth)));
     const revision = link(data.head.slice(0,8),'https://github.com/'+data.repo+'/tree/'+data.head);
     revision.setAttribute('aria-label','Open '+data.repo+' at '+data.head.slice(0,8)+' on GitHub');
     revision.target = '_blank';
     revision.rel = 'noopener noreferrer';
-    const status = data.cached ? 'Cached · no new tokens' : data.themes ? 'Choose an idea · GitHub AI' : 'Public activity · no AI used';
+    const status = (scope ? scope + ' · ' : '') +
+      (data.cached ? 'Cached AI suggestions · no new tokens' : data.themes ? 'GitHub AI suggestions' : 'No AI used');
     $('focus-status').replaceChildren(status+' · ',revision,temporary?' · tab only':'');
     root.replaceChildren(flow);
     if (!data.themes) {
       const preview = el('details');
       preview.append(el('summary','What the Guide will see'),
-        note('Public activity and matching ideas from this device. No file contents or private drafts.'),
+        note('Public activity, contributor notes and matching suggestions. No file contents or private drafts.'),
         el('pre',JSON.stringify(data.preview,null,2)));
-      const start = button(data.reuse?'Update ideas':'Ask for ideas',()=>generate(data),'primary guide-action');
+      const start = button(data.reuse?'Update suggestions':'Ask the Guide', ask, 'primary guide-action');
       actions.append(providerBadge(guideProviders.copilot,'Focus'),start);
-      const heading = el('h2','What could grow here?');
-      card.append(heading,el('p','Ask the Guide to find connections in this project, or choose a source below to start your own idea.'));
-      if (data.reuse) card.append(note('The Guide can build on '+data.reuse+' earlier idea'+(data.reuse===1?'':'s')+'.'));
-      flow.append(card, note('Uses your GitHub AI allowance.'),actions,details,preview);
+      card.append(el('h2', question), note(data.preview.evidence.length + ' public records · ' +
+        data.reuse + ' earlier suggestions · Uses your GitHub AI allowance.'));
+      flow.append(card, actions, preview, details);
       weaveGuide(flow,card,start);
       return;
     }
@@ -373,7 +415,9 @@ const focusDesk = (() => {
     actions.append(start);
     flow.classList.add('focus-suggestion');
     card.setAttribute('aria-live','polite');
-    flow.append(list,card,note('Private draft with source credit.'),actions,sources,details);
+    const locate = button('Show on Loom', () => cloth.showMatches(), 'link');
+    actions.prepend(locate);
+    flow.append(list,card,actions,sources,details);
     const choices = data.themes.map((theme,i)=>{
       const evidence = theme.refs.map(id=>data.evidence.find(x=>x.id===id));
       const tab = button('',()=>choose(i));
@@ -384,10 +428,13 @@ const focusDesk = (() => {
     function choose(index) {
       const {theme,evidence} = choices[index];
       for (const [i,choice] of choices.entries()) choice.tab.setAttribute('aria-pressed',String(index===i));
-      card.replaceChildren(el('h2',theme.direction),el('p',theme.test));
+      const linked = cloth.highlight(evidence, theme.name);
+      locate.hidden = !linked;
+      card.replaceChildren(el('h2',theme.direction),el('p',theme.test),
+        note(linked ? 'Violet marks show the cited work.' : 'Sources are outside this view.'));
       sources.replaceChildren(el('summary','Why this idea?'),el('p',theme.finding),
         note('Each knot is a source, oldest first. Larger knots mean more comments or fork stars.'),
-        ...evidence.map(item=>sourceRow(data,item)));
+        ...evidence.map(item=>sourceRow(data,item,cloth)));
       start.onclick = () => draft(data,theme,evidence);
     }
     choose(0);
@@ -399,5 +446,5 @@ const focusDesk = (() => {
     draft({repo,head},null,[{kind:'commit',id:'c'+sha,title:title || ref || sha.slice(0,8),
       url:'https://github.com/'+item.repo+'/commit/'+sha,credit:by || item.repo+' contributors'}]);
   }
-  return {route,account,refresh,track,historyPanel,startFromActivity};
+  return {attach,account,refresh,track,historyPanel,startFromActivity};
 })();

@@ -113,7 +113,7 @@ async function loadNetwork(address, automatic = false) {
     $('source-repo').textContent = $('scan-root').value = root;
     if (!automatic) projectForm(false);
     $('explore-status').textContent = result.errors.length
-      ? 'Partial results · ' + result.errors.length + ' gaps in The Loom'
+      ? 'Partial results · ' + result.errors.length + ' gaps in the handoff list'
       : automatic ? 'GitHub · project branches' : 'GitHub · including public forks';
     if (!automatic) chosen.clear();
     renderExplorer();

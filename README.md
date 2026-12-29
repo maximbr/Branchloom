@@ -70,11 +70,23 @@ Review your agent’s changes and test results before approving a push. Return t
 
 ## The Living Loom
 
-Open the [Living Loom](https://pilot.branchloom.org/#living) and enter any public GitHub repository. **Copy Loom link** gives everyone a view of the same project. No account, AI access, special branch name or Branchloom files are needed to see public changes.
+Open the [Living Loom](https://pilot.branchloom.org/#living) and enter a public GitHub URL or `owner/repository`. With just a name, pick a matching project. **Copy Loom link** gives everyone a view of the same project. No account, AI access, special branch name or Branchloom files are needed to see public changes.
 
-**Read the tapestry.** Each thread groups recurring labels, title words or commit scopes from this project. Choose a thread to emphasize it in place. Time runs left to right in event order, so equal distances can span different durations. Light marks a commit in the observed default-branch history or a pull request whose merge commit appears there. Copper diamonds show issues and cited ideas. Blue squares lead to cited work, including external projects. A connection records a reference. Check the source before assuming the project uses it.
+**Read the tapestry.** Each thread groups recurring thread names, labels, title words or commit scopes from this project. Choose a thread to emphasize it in place. Time runs left to right in event order, so equal distances can span different durations. Light marks a commit in the observed default-branch history or a pull request whose merge commit appears there. Copper diamonds show issues and cited ideas. Blue squares lead to cited work, including external projects. A connection records a reference. Check the source before assuming the project uses it.
 
 **Look closer.** Tap a stitch or use the list under the tapestry. Pinch, use the zoom buttons or hold Shift while scrolling. Drag the overview to move through time. **Inspect changes** loads the commits and files for one change. Select a file for a patch excerpt. **Keep source** collects references in this view. **Start a draft** lets you download an idea with those credits. No model runs or GitHub writes occur during these steps.
+
+**Explore with AI.** Choose all threads or emphasize one. Ask what connects changes, which needs may still be open or what existing work could help. After sign-in, **Review sources** shows the evidence. Only **Ask the Guide** or **Update suggestions** spends AI allowance. Violet rings and dashed lines mark the cited work in the same tapestry. Open **Why this idea?** to check the sources, or start a credited draft. [How discovery and reuse work](hosted/COPILOT.md#living-loom-discovery-and-github-ai-usage)
+
+**Leave a hint for the next reader.** Ordinary commit subjects and GitHub activity are enough. The Loom also reads short optional trailers in the last paragraph of a commit. Repeated `Thread` values help group related work. Open the stitch to see the contributor’s notes. A stated outcome or check still needs verification.
+
+```text
+Thread: First visit
+Intent: Let a newcomer try the guide after the film
+Outcome: The closed film leaves the guide visible
+Check: Close the film on a phone and open the guide
+Remaining: Try keyboard navigation
+```
 
 **Picking up a request?** Open [Branchloom’s Living Loom](https://pilot.branchloom.org/#living/maximbr/Branchloom) and select **Feedback commits**. Choose **Loom it in**, read the original commit and check the credit. **Start credited draft** keeps that revision with the idea. The coding task starts with commits for that contribution file. The agent can assess other changes separately and explain any it includes. **Open issues** covers requests made without the guide. [Maintainer instructions](CONTRIBUTING.md#pick-up-a-request)
 

@@ -5,6 +5,10 @@
 function livingTapestry(root, data, previous, review, isContribution) {
   const { events: ev, inputs, goals, history, total } = loomThreads.project(data);
   if (!ev.length) return;
+  const anchors = new Map();
+  for (const event of ev)
+    for (const url of loomThreads.anchors(event)) anchors.set(url.toLowerCase(), event);
+  let discovery = [], onThreadChange, lastThread;
   const all = [...ev, ...inputs],
     N = ev.length;
   const controller = new AbortController(),
@@ -147,6 +151,9 @@ function livingTapestry(root, data, previous, review, isContribution) {
   );
   const coverage = el('small', ev.length + ' of ' + total + ' records · Event order', 'tw-coverage');
   key.prepend(coverage);
+  const suggestion = el('span', '', 'tw-suggestion');
+  suggestion.hidden = true;
+  key.append(suggestion);
   const back = action('← Back', backward, 'tw-link');
   root.hidden = false;
   root.append(
@@ -669,7 +676,36 @@ function livingTapestry(root, data, previous, review, isContribution) {
       });
     }
   }
+  // Suggested relationships are drawn in their own layer. They do not
+  // alter the event list, layout, source graph, selection or merge status.
+  function suggestedPath() {
+    if (!discovery.length) return;
+    const violet = '#765384';
+    const points = discovery.map(e => [px(e.x), py(center(e))]);
+    c.save();
+    c.strokeStyle = violet;
+    c.lineWidth = 2.3;
+    c.setLineDash([4, 4]);
+    c.beginPath();
+    for (const [i, [x, y]] of points.entries()) {
+      if (!i) c.moveTo(x, y);
+      else {
+        const [a, b] = points[i - 1], mid = (a + x) / 2;
+        c.bezierCurveTo(mid, b - 28, mid, y - 28, x, y);
+      }
+    }
+    c.stroke();
+    c.setLineDash([]);
+    for (const [x, y] of points) {
+      c.beginPath();
+      c.arc(x, y, small ? 8 : 11, 0, 2 * pi);
+      c.stroke();
+    }
+    c.restore();
+  }
+
   function stitches(visible, fast) {
+    suggestedPath();
     const boxes = [],
       ordered = visible
         .slice()
@@ -684,7 +720,7 @@ function livingTapestry(root, data, previous, review, isContribution) {
     for (const e of visible) {
       const x = px(e.x),
         y = py(center(e)),
-        active = relates(e) || kept(e);
+        active = relates(e) || kept(e) || discovery.includes(e);
       c.save();
       c.globalAlpha = focus < 0 || focus === e.t || active ? 1 : 0.42;
       const size = clamp(pitch * 0.29, 2.1, active ? 7 : 5.2);
@@ -709,7 +745,7 @@ function livingTapestry(root, data, previous, review, isContribution) {
       c.restore();
     }
     for (const e of ordered) {
-      const active = relates(e) || kept(e);
+      const active = relates(e) || kept(e) || discovery.includes(e);
       if (
         !(
           active ||
@@ -770,6 +806,7 @@ function livingTapestry(root, data, previous, review, isContribution) {
     for (const e of ev) {
       const x = 9 + ww * e.x,
         y = 2 + 32 * center(e);
+      if (discovery.includes(e)) dot(x, y, 4, '#765384', 1, m);
       dot(x, y, relates(e) ? 3 : 2, e.lit ? shine.rim : e.open || e.idea ? gold : quiet, 1, m);
       dot(x, y, relates(e) ? 1.7 : 1, e.lit ? shine.high : bg, 1, m);
       const d = new Date(e.date);
@@ -1031,6 +1068,10 @@ function livingTapestry(root, data, previous, review, isContribution) {
     msg.textContent = 'Review the credit before reuse. No AI request or GitHub write.';
   }
   function report() {
+    if (focus !== lastThread) {
+      lastThread = focus;
+      onThreadChange?.();
+    }
     peek.hidden = true;
     const e = selected,
       source = e.kind !== 'p',
@@ -1097,6 +1138,17 @@ function livingTapestry(root, data, previous, review, isContribution) {
         'tw-primary',
       ),
     );
+    if (e.hints?.length) {
+      const claims = el('details', undefined, 'tw-claims');
+      claims.append(el('summary', 'Contributor notes · ' + e.hints.length));
+      for (const {key, value, sha} of e.hints) {
+        const line = el('p');
+        line.append(el('strong', key[0].toUpperCase() + key.slice(1) + ' · '), value + ' ',
+          sourceLink(sha.slice(0, 7), 'https://github.com/' + e.repo + '/commit/' + sha));
+        claims.append(line);
+      }
+      stage.append(claims);
+    }
     stage.append(related, actions);
     if (!source && e.error) stage.append(el('p', e.error, 'tw-note'));
     if (e.loaded) {
@@ -1306,6 +1358,36 @@ function livingTapestry(root, data, previous, review, isContribution) {
   }
   resize();
   return {
+    scope() {
+      const prefix = 'https://github.com/' + data.repo.toLowerCase() + '/';
+      const refs = ev.filter(e => e.t === focus).reverse().flatMap(loomThreads.anchors)
+        .map(url => url.toLowerCase()).filter(url => url.startsWith(prefix))
+        .map(url => url.slice(prefix.length));
+      return { name: goals[focus], refs: [...new Set(refs)].slice(0, 100) };
+    },
+    watchThread(callback) { onThreadChange = callback; },
+    highlight(rows, name) {
+      discovery = [...new Set(rows.map(row => anchors.get(row.url.toLowerCase())).filter(Boolean))]
+        .sort((a, b) => a.n - b.n);
+      suggestion.hidden = !name;
+      suggestion.textContent = name ? 'AI suggestion · ' + name + ' · ' + discovery.length + ' linked here' : '';
+      paint();
+      return discovery.length;
+    },
+    locateSource(row) {
+      const item = anchors.get(row.url.toLowerCase());
+      if (!item) return false;
+      go(item, true);
+      plane.scrollIntoView({ block: 'center' });
+      return true;
+    },
+    hasSource(row) { return anchors.has(row.url.toLowerCase()); },
+    showMatches() {
+      if (!discovery.length) return;
+      remember();
+      trace(discovery);
+      plane.scrollIntoView({ block: 'center' });
+    },
     state: () => ({
       ...snapshot(),
       keep,

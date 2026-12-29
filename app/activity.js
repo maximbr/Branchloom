@@ -259,6 +259,7 @@ const publicActivity = (() => {
         for (const c of data) {
           if (validSha(c?.sha)) commits.push({ kind: 'commit', repo, ref: primary, sha: c.sha,
             cites: citations(c.commit?.message), sources: loomThreads.references(c.commit?.message, repo),
+            hints: loomThreads.hints(c.commit?.message),
             parents: (c.parents || []).map(p => p.sha).filter(validSha), ...summary(c) });
         }
       } catch (error) {
@@ -318,7 +319,12 @@ const publicActivity = (() => {
     await Promise.all(details.map(async line => {
       try {
         const { data } = await get(path(line.repo) + '/commits?per_page=1&sha=' + line.sha);
-        if (data[0]?.sha === line.sha) Object.assign(line, summary(data[0]));
+        if (data[0]?.sha === line.sha) {
+          const message = data[0].commit?.message;
+          Object.assign(line, summary(data[0]), {
+            hints: loomThreads.hints(message), sources: loomThreads.references(message, line.repo),
+          });
+        }
       } catch (error) {
         if (signal.aborted) throw error;
         gaps.add('Some commit details unavailable');

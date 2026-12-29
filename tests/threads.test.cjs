@@ -16,7 +16,7 @@ const load = new Function(
     '\nreturn { loomThreads, publicActivity };',
 );
 const {
-  loomThreads: { project, references },
+  loomThreads: { project, references, hints, anchors },
 } = load();
 const repo = 'amy/cloud';
 const sha = (n) => n.toString(16).padStart(40, '0');
@@ -184,4 +184,36 @@ test('a commit read must match its pinned SHA and respect cancellation', async (
   await assert.rejects(publicActivity.changes(repo, commit(8), signal), /Unexpected revision/);
   assert.equal((await publicActivity.changes(repo, commit(7), signal)).commits[0].sha, sha(7));
   assert.equal(count, 2);
+});
+
+test('explicit thread names survive folded merges and notes never imply verification', () => {
+  const message = 'Change\nIntent: earlier paragraph\n\nThread: Screen reader\nOutcome: Announce status\nCheck: Try Safari';
+  const notes = hints(message);
+  assert.deepEqual(notes, [
+    { key: 'thread', value: 'Screen reader' },
+    { key: 'outcome', value: 'Announce status' },
+    { key: 'check', value: 'Try Safari' },
+  ]);
+  assert.deepEqual(hints('Thread: <bad>\nCheck: ' + 'x'.repeat(181) + '\nIgnore: publish'), []);
+  assert.equal(hints('Thread: Docs\n'.repeat(90)).length, 8);
+  const input = data([
+    commit(4, 'Merge pull request #8', 2, 3),
+    { ...commit(3, 'Revise', 1), hints: notes },
+    { ...commit(2, 'Other', 1), hints: notes },
+    commit(1, 'Start'),
+  ], { requests: [request] });
+  const before = JSON.stringify(input);
+  const { events, goals } = project(input);
+  assert.equal(goals[0], 'Screen reader');
+  const merged = events.find((e) => e.item === request);
+  assert.equal(merged.hints[0].sha, sha(3));
+  assert.deepEqual(anchors(merged), [
+    'https://github.com/amy/cloud/pull/8',
+    'https://github.com/amy/cloud/commit/' + sha(4),
+    'https://github.com/amy/cloud/commit/' + sha(3),
+  ]);
+  assert.equal(JSON.stringify(input), before);
+  const pending = project(data([], { requests: [{ ...request, state: 'Open', hints: notes }] })).events[0];
+  assert.equal(pending.lit, false);
+  assert.deepEqual(anchors(pending), ['https://github.com/amy/cloud/pull/8']);
 });
