@@ -279,3 +279,17 @@ body button:disabled { box-shadow: none; cursor: not-allowed; }
   a, button, summary { transition: filter .14s, box-shadow .14s, translate .1s; }
   body :is(button:enabled, a.button):active { translate: 0 1px; }
 }
+
+.ai-action { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .65rem; }
+.ai-action:has(#ask-again[hidden]) { display: none; }
+#guide-form #guide-provider { padding: .2rem .5rem; min-height: 32px; font-size: .78rem; box-shadow: none; }
+#guide-form #guide-provider::after { width: .35rem; height: .35rem; }
+.reply-action { display: grid; justify-items: center; gap: .2rem; flex: none; }
+.ai-action .provider-badge {
+  display: inline-flex; align-items: center; gap: .3rem; padding: .3rem .55rem;
+  color: var(--pine); font-size: .78rem; font-weight: 600; background: #e6f4ed;
+  border: 1px solid #afd0c5; border-radius: 2rem; box-shadow: none; min-height: 32px;
+}
+.ai-action .provider-badge { order: -1; }
+.provider-badge::after { content: 'ⓘ'; }
+#peek-panel > #guide-privacy { display: none; }

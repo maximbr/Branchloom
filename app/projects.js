@@ -34,14 +34,16 @@ function guideStart(route = '', projectForm = false) {
   const projectOnly = name === 'seed' || operations.has(name);
   const key = guideStarts.has(name) && extra === undefined && projectOnly === projectForm ? name : 'anything';
   const [topic, ...questions] = guideStarts.get(key);
-  const index = key === name ? guideModes.findIndex(label => label.toLowerCase() === mode) : -1;
+  const index = Math.max(0, guideModes.findIndex(label => key === name && label.toLowerCase() === mode));
   return { key, topic, questions, index, question: questions[index], loom: ['loom', 'about', 'how', 'improve'].includes(key) };
 }
 
 function showQuestions(start, fork = false) {
   const choices = $(fork ? 'fork-starters' : 'guide-starters');
   const input = $(fork ? 'change' : 'thought');
+  const direction = $(fork ? 'fork-direction' : 'guide-direction');
   choices.hidden = !start?.questions;
+  direction.hidden = choices.hidden || !guided;
   if (choices.hidden) return;
   choices.replaceChildren();
   const select = index => {
@@ -49,18 +51,18 @@ function showQuestions(start, fork = false) {
     start.question = start.questions[index];
     for (const [i, item] of Array.from(choices.children).entries())
       item.setAttribute('aria-pressed', String(i === index));
-    if (index >= 0) input.placeholder = start.question;
-    else if (fork) input.placeholder = operations.get(start.key).example;
-    else input.placeholder = 'Describe what you’d like to do.';
+    input.placeholder = start.question;
+    $(fork ? 'outcome' : 'thought-question').textContent = start.question;
+    direction.textContent = guideContract.directions.get(guideModes[index]);
   };
   guideModes.forEach((mode, index) => {
     const item = button('', () => {
-      select(start.index === index ? -1 : index);
+      select(index);
       if (guided) refreshPeek();
       input.focus();
     }, 'guide-choice');
     item.type = 'button';
-    item.append(el('strong', mode), el('span', start.questions[index]));
+    item.append(el('strong', mode));
     choices.append(item);
   });
   select(start.index);
@@ -126,7 +128,7 @@ function showSetup(page, repo) {
   $('first-impression').hidden = !tuning;
   showQuestions(opening);
   $('first-turn').hidden = !idea || !guided;
-  if (idea) $('start-seed').after($('idea-options'));
+  if (idea) $('seed-action').after($('idea-options'));
   $('seed-options').hidden = idea;
   $('repo-name').disabled = $('visibility').disabled = idea;
   if (page !== 'branch') {
@@ -152,18 +154,20 @@ function showSetup(page, repo) {
           $('seed-intro').textContent = 'Tune the Loom · What on Welcome helped you decide to try it or move on? Deciding quickly that it’s not for you counts too.';
           if (stage.id === 'imagine') $('thought').placeholder = 'I thought I could… Then I saw…';
         } else {
-          $('seed-intro').textContent = opening.key === 'anything' ?
-            'Tune anything · Pick a question or start in your own words.' :
-            opening.topic + ' · Pick a question or describe a different change.';
-          if (opening.question) $('thought').placeholder = opening.question;
+          $('seed-intro').textContent = '';
         }
         $('seed-title').textContent = tuning && stage.id === 'imagine' ?
-          'At first glance, what could Branchloom do for you?' : stage.question;
+          'At first glance, what could Branchloom do for you?' :
+          stage.id === 'imagine' ? (opening.key === 'anything' ? 'Tune anything' : opening.topic) : stage.question;
         $('thought-question').textContent = $('seed-title').textContent;
         $('idea-step').textContent = stage.name + ' · Change starting step';
         showStepHelp($('idea-help'), stage);
       }
-      $('thought-question').className = idea ? 'sr' : '';
+      if (opening?.question) {
+        $('thought').placeholder = opening.question;
+        $('thought-question').textContent = opening.question;
+      }
+      $('thought-question').className = idea || opening?.question ? 'sr' : '';
     };
     $('idea-stage').onchange = reflectStage;
     reflectStage();
@@ -330,6 +334,7 @@ function initProjects() {
   const operation = $('contribute').elements.operation;
   function describeChange() {
     const action = operations.get(operation.value);
+    $('outcome').className = guided ? 'sr' : '';
     $('outcome').textContent = action.question;
     $('change').placeholder = action.example;
     if (guided) {

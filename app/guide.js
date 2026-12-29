@@ -38,6 +38,28 @@ async function checkDevice() {
   $('start-seed').textContent = $('start-branch').textContent = 'Save draft for later';
 }
 
+function providerSettings() {
+  const provider = guideProviders[guideMode];
+  const setting = id => $(id).selectedOptions[0].textContent;
+  const model = provider.model || guideModel || 'No model selected';
+  const operation = guideRequest ? 'Waiting for a reply' : deviceUnavailable ? 'Unavailable' : 'Idle';
+  return [operation, 'Model: ' + model, setting('guide-style'), setting('guide-lens')].join(' · ');
+}
+
+function addProviderBadge(id, provider) {
+  const badge = el('button', provider.badge || provider.name, 'provider-badge');
+  badge.type = 'button';
+  badge.setAttribute('aria-haspopup', 'dialog');
+  badge.setAttribute('aria-label', badge.textContent + ' settings and activity');
+  badge.onclick = () => {
+    const body = modal(provider.name);
+    const privacy = $('guide-privacy').cloneNode(true);
+    privacy.removeAttribute('id');
+    body.append(el('p', providerSettings()), el('p', 'The Guide suggests wording. You decide what to publish.'), privacy);
+  };
+  $(id).after(badge);
+}
+
 function initGuide() {
   guideMode = selectGuideMode(offlineWorkspace, pilotEnabled ? 'copilot' : document.documentElement.dataset.guide, read('branchloom:ai'));
   guideModel = read('branchloom:guide-model');
@@ -55,7 +77,7 @@ function initGuide() {
   $('seed-options').open = false;
   $('repo-name').required = false;
   $('repo-name').placeholder = 'Suggested from your words';
-  $('start-seed').textContent = $('start-branch').textContent = 'Start with the guide';
+  $('start-seed').textContent = $('start-branch').textContent = 'Ask the guide →';
   $('setup-info').textContent = 'Saved on this device. You decide when to share or make changes on GitHub.';
   $('hint-help').append($('step-help'));
   $('guide-tools').append($('work-tools'));
@@ -67,12 +89,19 @@ function initGuide() {
   const provider = guideProviders[guideMode];
   $('guide-privacy').textContent = provider.disclosure;
   if (provider.help) $('guide-privacy').append(' ', $(provider.help).querySelector('a').cloneNode(true));
-  $('provider-label').textContent = provider.name;
-  $('guide-provider').setAttribute('aria-label', provider.name + ' · How your words are used');
+  $('provider-label').textContent = provider.badge || provider.name;
+  $('guide-provider').setAttribute('aria-label', provider.name + ' · Settings and activity');
   $('peek').ontoggle = () => { if (active) updateButtons(); };
   const mark = $('guide-provider').querySelector('svg');
   if (provider.mark) mark.querySelector('use').setAttribute('href', '#' + provider.mark);
   else mark.remove();
+  if (provider.status) {
+    const status = link('Provider status ↗', provider.status);
+    status.target = '_blank';
+    status.rel = 'noopener noreferrer';
+    $('guide-privacy').append(' · ', status);
+  }
+  for (const id of ['start-seed', 'start-branch', 'ask-again']) addProviderBadge(id, provider);
   if (guideMode === 'browser') checkDevice();
   $('guide-details').append($('details'), $('summary').parentElement);
   $('edit-words').append($('notes'));
@@ -160,7 +189,10 @@ function initGuideBranches() {
     if (event.key === 'Escape' && !$('guide-panel').hidden && !event.defaultPrevented) resumeGuide();
   };
   for (const [control, panel] of [['thread-progress', 'journey'], ['guide-provider', 'provider-details']]) {
-    $(control).onclick = () => disclosure(control, panel, $(panel).hidden);
+    $(control).onclick = () => {
+      if (control === 'guide-provider') $('provider-settings').textContent = providerSettings();
+      disclosure(control, panel, $(panel).hidden);
+    };
     $(control).onkeydown = $(panel).onkeydown = event => {
       if (event.key !== 'Escape' || $(panel).hidden) return;
       disclosure(control, panel, false);

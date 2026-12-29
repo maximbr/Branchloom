@@ -851,9 +851,9 @@ const journeyUI = (() => {
         suggestion,
         button('Try it here', () => $('modal').close(), 'primary'),
         el('strong', 'What would you try next?'),
-        box('guide-starters', ...guideModes.map((mode, index) => {
+        box('guide-starters', ...guideModes.map(mode => {
           const item = anchor('', workspaceOrigin + '/#idea/' + key + '/' + mode.toLowerCase(), 'guide-choice');
-          item.append(el('strong', mode), el('span', guideStarts.get(key)[index + 1]));
+          item.append(el('strong', mode));
           return item;
         })),
         anchor('Ask the GitHub AI guide →', workspaceOrigin + '/#idea/' + key),

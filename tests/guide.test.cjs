@@ -513,12 +513,17 @@ test('Tune the Loom keeps a separate note and carries its source through preview
       assert.equal(item['aria-pressed'], 'true');
       const input = inputOf(form.seedFromForm());
       assert.equal(input.notes, 'Only on weekends.');
-      assert.ok(JSON.parse(input.context).projectBackground.notes.includes(item.nodes[1].text));
+      assert.equal(item.nodes.length, 1);
+      assert.ok(JSON.parse(input.context).projectBackground.notes.endsWith(get('thought').placeholder));
+      const direction = contract.directions.get(item.nodes[0].text);
+      assert.equal(get('guide-direction').textContent, direction);
+      const system = contract.build(input)[0].content;
+      assert.deepEqual([...contract.directions.values()].filter(text => system.includes(text)), [direction]);
       assert.doesNotMatch(contract.build(input)[0].content, /not for them is a successful outcome/);
     }
   }
   form.showSetup('idea', 'garden/riff/private-text');
-  assert.ok(starters.children.every(item => item['aria-pressed'] === 'false'));
+  assert.deepEqual(starters.children.map(item => item['aria-pressed']), ['true', 'false', 'false']);
   assert.doesNotMatch(inputOf(form.seedFromForm()).context, /private-text|garden/i);
 });
 
