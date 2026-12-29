@@ -34,14 +34,16 @@ function guideStart(route = '', projectForm = false) {
   const projectOnly = name === 'seed' || operations.has(name);
   const key = guideStarts.has(name) && extra === undefined && projectOnly === projectForm ? name : 'anything';
   const [topic, ...questions] = guideStarts.get(key);
-  const index = key === name ? guideModes.findIndex(label => label.toLowerCase() === mode) : -1;
+  const index = Math.max(0, guideModes.findIndex(label => key === name && label.toLowerCase() === mode));
   return { key, topic, questions, index, question: questions[index], loom: ['loom', 'about', 'how', 'improve'].includes(key) };
 }
 
 function showQuestions(start, fork = false) {
   const choices = $(fork ? 'fork-starters' : 'guide-starters');
   const input = $(fork ? 'change' : 'thought');
+  const direction = $(fork ? 'fork-direction' : 'guide-direction');
   choices.hidden = !start?.questions;
+  direction.hidden = choices.hidden || !guided;
   if (choices.hidden) return;
   choices.replaceChildren();
   const select = index => {
@@ -49,18 +51,18 @@ function showQuestions(start, fork = false) {
     start.question = start.questions[index];
     for (const [i, item] of Array.from(choices.children).entries())
       item.setAttribute('aria-pressed', String(i === index));
-    if (index >= 0) input.placeholder = start.question;
-    else if (fork) input.placeholder = operations.get(start.key).example;
-    else input.placeholder = 'Describe what you’d like to do.';
+    input.placeholder = start.question;
+    $(fork ? 'outcome' : 'thought-question').textContent = start.question;
+    direction.textContent = guideContract.directions.get(guideModes[index]);
   };
   guideModes.forEach((mode, index) => {
     const item = button('', () => {
-      select(start.index === index ? -1 : index);
+      select(index);
       if (guided) refreshPeek();
       input.focus();
     }, 'guide-choice');
     item.type = 'button';
-    item.append(el('strong', mode), el('span', start.questions[index]));
+    item.append(el('strong', mode));
     choices.append(item);
   });
   select(start.index);
@@ -126,7 +128,7 @@ function showSetup(page, repo) {
   $('first-impression').hidden = !tuning;
   showQuestions(opening);
   $('first-turn').hidden = !idea || !guided;
-  if (idea) $('start-seed').after($('idea-options'));
+  if (idea) $('seed-action').after($('idea-options'));
   $('seed-options').hidden = idea;
   $('repo-name').disabled = $('visibility').disabled = idea;
   if (page !== 'branch') {
@@ -152,22 +154,24 @@ function showSetup(page, repo) {
           $('seed-intro').textContent = 'Tune the Loom · What on Welcome helped you decide to try it or move on? Deciding quickly that it’s not for you counts too.';
           if (stage.id === 'imagine') $('thought').placeholder = 'I thought I could… Then I saw…';
         } else {
-          $('seed-intro').textContent = opening.key === 'anything' ?
-            'Tune anything · Pick a question or start in your own words.' :
-            opening.topic + ' · Pick a question or describe a different change.';
-          if (opening.question) $('thought').placeholder = opening.question;
+          $('seed-intro').textContent = '';
         }
         $('seed-title').textContent = tuning && stage.id === 'imagine' ?
-          'At first glance, what could Branchloom do for you?' : stage.question;
+          'At first glance, what could Branchloom do for you?' :
+          stage.id === 'imagine' ? (opening.key === 'anything' ? 'Tune anything' : opening.topic) : stage.question;
         $('thought-question').textContent = $('seed-title').textContent;
-        $('idea-step').textContent = stage.name + ' · Change starting step';
+        $('idea-step').textContent = 'Starting step · ' + stage.name;
         showStepHelp($('idea-help'), stage);
       }
-      $('thought-question').className = idea ? 'sr' : '';
+      if (opening?.question) {
+        $('thought').placeholder = opening.question;
+        $('thought-question').textContent = opening.question;
+      }
+      $('thought-question').className = idea || opening?.question ? 'sr' : '';
     };
     $('idea-stage').onchange = reflectStage;
     reflectStage();
-    $('start-seed').textContent = guided ? (deviceUnavailable ? 'Save draft for later' : 'Ask the guide →') :
+    $('start-seed').textContent = guided ? (deviceUnavailable ? 'Save draft for later' : 'Ask the guide') :
       idea ? 'Save my idea' : 'Review seed';
     if (!idea) $('seed-options').open = true;
   }
@@ -330,6 +334,7 @@ function initProjects() {
   const operation = $('contribute').elements.operation;
   function describeChange() {
     const action = operations.get(operation.value);
+    $('outcome').className = guided ? 'sr' : '';
     $('outcome').textContent = action.question;
     $('change').placeholder = action.example;
     if (guided) {
@@ -690,4 +695,90 @@ function seedFromForm() {
 
 function branchFromForm() {
   return withQuestion(branchProject(selection, $('contribute').elements.operation.value, $('change').value.trim()), forkOpening);
+}
+
+// The two layers are decorative. Anchor them to the actual controls so text zoom,
+// a resized draft and open disclosures can all change the distance between them.
+function weaveGuide(form, input, submit) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const layers = ['back', 'front'].map(side => {
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('class', 'guide-weave ' + side);
+    svg.setAttribute('aria-hidden', 'true');
+    form.append(svg);
+    return svg;
+  });
+  const [back, front] = layers;
+  const gold = '#e19b30', pine = '#21887d', mint = '#6cb8a0';
+  function yarn(layer, d, color, width, opacity = 1) {
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute('d', d);
+    path.setAttribute('stroke', color);
+    path.setAttribute('stroke-width', width);
+    path.setAttribute('opacity', opacity);
+    layer.append(path);
+  }
+  function draw() {
+    const origin = form.getBoundingClientRect();
+    for (const svg of layers) svg.replaceChildren();
+    const choice = form.querySelector('.guide-choice[aria-pressed=true]');
+    if (!origin.width || !choice?.offsetWidth || deviceUnavailable) return;
+    const box = node => {
+      const r = node.getBoundingClientRect();
+      return { x: r.left - origin.left, y: r.top - origin.top, w: r.width, h: r.height };
+    };
+    const mode = box(choice), field = box(input), action = box(submit);
+    const x = mode.x + mode.w / 2, y = field.y, bottom = y + field.h;
+    const w = origin.width, end = action.y + action.h / 2;
+    // Teal runs underneath the badge. Gold emerges on the other side of the paper.
+    const start = mode.y + mode.h - 4;
+    const left = `M${x + 4} ${start} C${x - 10} ${y + 6} -4 ${y - 32} 7 ${y + 35}
+      C18 ${y + 91} -8 ${end - 65} 16 ${end - 20}
+      C40 ${end + 20} ${action.x - 85} ${end - 15} ${action.x} ${end}`;
+    const right = `M${x - 5} ${start} C${x + 15} ${y + 14} ${w + 3} ${y - 46} ${w - 8} ${y + 32}
+      S${w + 12} ${end - 53} ${w - 32} ${end - 9}`;
+    yarn(back, left, mint, 6, .52);
+    yarn(back, left, pine, 2.5, .66);
+    yarn(back, right, gold, 6, .74);
+    yarn(back, right, '#ffd180', 2);
+    yarn(front, `M${x - 5} ${start} q7 14 25 17`, gold, 3.5);
+    yarn(front, `M7 ${y + 25} c-9 27 22 35 1 70`, pine, 3.5, .82);
+    yarn(front, `M${w - 7} ${bottom - 58} c8 30 -23 43 1 76`, gold, 3.5);
+
+    // Each disclosure weaves into the same warp. Keep crossings in the space
+    // after its label, leaving all expanded fields and hit targets unobscured.
+    const details = form.querySelectorAll(':scope > details:not([hidden])');
+    let previous = end;
+    for (const section of details) {
+      const row = box(section.querySelector('summary'));
+      if (!row.w || row.y < end) continue;
+      const center = row.y + row.h / 2;
+      const count = section.open ? 8 : section === $('peek') ? 5 : 3;
+      const from = row.x + row.w + 10;
+      for (let j = 0; j < count; j++) {
+        const a = w - 12 - j * 7;
+        const color = [mint, gold, pine][j % 3];
+        const anchor = previous === end ? w - 44 - j * 3 : a;
+        yarn(back, `M${anchor} ${previous} C${a - 12} ${previous + 22} ${a + 3} ${center - 32} ${a} ${center}`, color, 3, .32);
+        yarn(front, `M${a} ${center - 14} q-5 13 0 ${26 + j % 3 * 3}`, color, 3, .68);
+      }
+      const rows = section.open ? 3 : 1;
+      for (let k = 0; k < rows; k++) {
+        const line = center + (k - (rows - 1) / 2) * 7;
+        const color = k === 1 ? gold : pine;
+        yarn(front, `M${from} ${line} C${from + 28} ${line + 7} ${w - 87} ${line - 6} ${w - 4} ${line}`, color, 1.5, .28);
+        for (let j = k % 2; j < count; j += 2)
+          yarn(front, `M${w - 18 - j * 7} ${line - 1} l7 .6`, color, 3, .78);
+      }
+      previous = center;
+    }
+  }
+  const resize = new ResizeObserver(draw);
+  const choices = form.querySelector('.guide-starters');
+  for (const node of [form, input, submit, choices]) resize.observe(node);
+  // A deep link can replace the selection without resizing anything.
+  new MutationObserver(draw).observe(choices, {
+    childList: true, subtree: true, attributeFilter: ['aria-pressed'],
+  });
+  form.addEventListener('toggle', draw, true);
 }

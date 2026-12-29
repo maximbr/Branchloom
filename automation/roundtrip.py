@@ -120,7 +120,7 @@ def exercise(browser, width, sites, routed_page, fork, feedback=False):
             options = page.locator('#modal .guide-choice')
             expect(options.locator('strong')).to_have_text(['Vibe', 'Riff', 'Masterwork'])
             expect(options.nth(1)).to_have_attribute('href', smoke.PILOT + '/#idea/create/riff')
-            expect(options.nth(1)).to_contain_text('cook for more')
+            expect(options.nth(1)).to_have_text('Riff')
             page.get_by_role('button', name='Try it here').click()
             expect(work).to_contain_text('240 g')
             work.get_by_text('← Welcome').click()

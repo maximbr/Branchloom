@@ -4,19 +4,19 @@
 // The trusted runtime selects the provider. Drafts and model output cannot supply artwork or links.
 const guideProviders = {
   copilot: {
-    name: 'GitHub AI', mark: 'github-mark', help: 'access-links',
+    name: 'GitHub AI', mark: 'github-mark', help: 'access-links', status: 'https://www.githubstatus.com/', model: 'Auto',
     disclosure: 'GitHub AI reads your draft and project context and uses your AI allowance. Leave out secrets.',
   },
   browser: {
-    name: 'Browser AI · on this device',
+    name: 'Browser AI · on this device', badge: 'Browser AI', model: 'Browser default',
     disclosure: 'Your browser’s AI reads this contribution on your device. A compatible browser and a model download may be needed.',
   },
   hosted: {
-    name: 'Cloudflare Workers AI',
+    name: 'Cloudflare Workers AI', badge: 'Workers AI', status: 'https://www.cloudflarestatus.com/', model: 'Set by the host',
     disclosure: 'Your replies and current contribution go to Cloudflare Workers AI when you ask or continue. Leave out private details.',
   },
   ollama: {
-    name: 'Ollama · on this computer',
+    name: 'Ollama · on this computer', badge: 'Ollama',
     disclosure: 'Your contribution goes to the selected Ollama model on this computer.',
   },
 };
@@ -90,9 +90,9 @@ const stagePurpose = {
 const guideModes = ['Vibe', 'Riff', 'Masterwork'];
 const guideStarts = new Map([
   ['anything', ['Your idea',
-    'What new tool would save you time today?',
-    'Which open-source app almost works for you? What would you change?',
-    'Which published project could use something you’ve made?']],
+    'What would you like to create?',
+    'Which app would you change, and how?',
+    'What could you bring to an existing project?']],
   ['seed', ['New project',
     'What should someone be able to do on day one?',
     'What part of an app you know would you adapt for this project?',

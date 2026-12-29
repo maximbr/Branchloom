@@ -372,24 +372,61 @@ body:has(.start-help[open]) { overflow: hidden; }
   #calendar-home { min-height: auto; }
 }
 
-/* Short questions share a layout on the example badge and in the guide. */
-.guide-starters:not([hidden]) { display: grid; gap: .4rem; margin-block: .65rem; }
+/* The active strand leads from the watercolor to the writing surface. */
+.guide-starters:not([hidden]) {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(.25rem, 1vw, .75rem); margin: 1rem 0 0;
+}
 .guide-starters .guide-choice {
-  display: grid; grid-template-columns: 6.45rem 1fr; align-items: baseline;
-  gap: .45rem; min-height: 44px; width: 100%; padding: .66rem .8rem;
-  color: var(--ink); background: #fffcf4cc; border: 1px solid var(--rule);
-  font: inherit; font-size: .95rem; line-height: 1.35; text-align: start;
-  border-radius: 12px; text-decoration: none; white-space: normal;
+  display: grid; justify-items: center; position: relative; min-width: 0;
+  background: #fffcf4aa; border: 1px solid transparent; border-radius: 24px 17px 23px 18px;
+  color: var(--pine); text-decoration: none; font-size: clamp(.76rem, 3.5vw, 1rem);
+  padding: .35rem 0 .65rem; line-height: 1.35; gap: .1rem; box-shadow: none;
 }
-.guide-choice strong { color: var(--pine); }
+.guide-starters .guide-choice::before {
+  content: ''; width: clamp(3.6rem, 16vw, 5.25rem); aspect-ratio: 1;
+  background: url(guide-modes.webp) 0 center / 300% auto no-repeat;
+}
+.guide-choice:nth-child(2)::before { background-position-x: 50%; }
+.guide-choice:nth-child(3)::before { background-position-x: 100%; }
 .guide-starters .guide-choice:is(:hover, :focus-visible, [aria-pressed=true]) {
-  border-color: var(--pine); background: #e4f2eb;
+  border-color: var(--pine); background-color: #e4f2eb;
 }
-.guide-starters .guide-choice[aria-pressed=true] { box-shadow: inset 4px 0 var(--pine); }
+.guide-starters:not(:has(~ .guide-weave)) .guide-choice[aria-pressed=true]::after {
+  content: ''; position: absolute; top: 100%; left: 50%; height: 1.1rem;
+  border-left: 3px solid #d79e30; border-radius: 50%; width: .55rem; transform: rotate(14deg);
+}
+#seed-intro:empty { display: none; }
+#seed:has(#guide-starters:not([hidden])) #seed-opening { background: none; padding: 0; }
+#seed:has(#guide-starters:not([hidden])) #seed-title { margin: .35rem 0; }
+#begin:has(#guide-starters:not([hidden])) #thought,
+#contribute:has(#fork-starters:not([hidden])) #change {
+  display: block; width: calc(100% - 1.4rem); margin: 2rem auto 0; resize: vertical;
+  border-radius: 24px 24px 6px 24px; padding: 1rem 1.15rem;
+  border-color: #76a69c; background: white; font-size: 1.06rem; line-height: 1.5;
+}
+#begin #thought::placeholder, #change::placeholder { color: #45665f; opacity: 1; }
+.mode-direction {
+  margin: .6rem 1.75rem 1.2rem; font-size: .92rem; line-height: 1.45; color: var(--muted);
+}
+.mode-direction::before { content: 'Guide · '; color: var(--pine); font-weight: 650; }
+/* Flowing paths sit behind the controls, with short crossings over the paper edges. */
+#begin, #contribute { position: relative; isolation: isolate; }
+.guide-weave {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  overflow: visible; pointer-events: none; fill: none; stroke-linecap: round;
+  z-index: -1;
+}
+.guide-weave.front { z-index: 1; }
+#begin > details:is(#idea-options,#peek) > summary {
+  width: fit-content; max-width: calc(100% - 4.5rem); line-height: 1.35;
+}
+#begin > details:is(#idea-options,#peek)[open] {
+  background: #fffdf6ed; padding: 0 1rem 1rem; border-radius: 18px; box-shadow: var(--quiet-shadow);
+}
+#begin > details:is(#idea-options,#peek)[open] > summary { margin-bottom: .6rem; }
+
 #first-impression { margin-block: .75rem; font-size: .93rem; }
-@media (max-width: 370px) {
-  .guide-starters .guide-choice { grid-template-columns: 1fr; gap: .1rem; }
-}
 
 /* When the player closes, the Tune choices take its place on wide screens. */
 @media (min-width: 821px) {

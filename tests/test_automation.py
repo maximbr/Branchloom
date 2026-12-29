@@ -62,7 +62,7 @@ class SmokeTests(unittest.TestCase):
                          '/app/projects.js', '/app/workspace.js', '/app/field-guide.css',
                          '/app/theme.css', '/app/studio.css', '/app/studio.js', '/app/design.js', '/app/designs.js',
                          '/app/examples.js', '/app/discovery.js', '/app/activity.js', '/app/living.js', '/app/learn.js',
-                         '/branchloom.svg', '/app/sprout.webp', '/app/woven-tree-header.webp', '/app/field-guide.webp',
+                         '/branchloom.svg', '/app/sprout.webp', '/app/guide-modes.webp', '/app/woven-tree-header.webp', '/app/field-guide.webp',
                          '/app/shore.webp', '/app/examples.webp',
                          '/app/continuation.js',
                          '/app/journey.css',
