@@ -1,5 +1,5 @@
 /* The account uses the same provider mark as the action that spent the tokens. */
-#ai-account, #ai-history, #ai-history strong, .focus-counts, #focus-form, .focus-intro {
+#ai-account, #ai-history, #ai-history strong, .focus-counts, .discovery-bar {
   display: flex; align-items: center; gap: .65rem;
 }
 #ai-account[hidden], #ai-avatar[hidden] { display: none; }
@@ -19,42 +19,43 @@ body.workspace #pilot-note.notice { display: block; }
 #ai-history strong { font: inherit; font-weight: 650; gap: .32rem; }
 #ai-history svg { flex: none; }
 #ai-tokens { display: block; text-wrap: balance; color: var(--muted); font-size: .86rem; font-variant-numeric: tabular-nums; }
-#ai-focus { flex: none; white-space: nowrap; font-size: .94rem; padding: .65rem .24rem; }
-#ai-focus[aria-current] { color: var(--pine); text-decoration-thickness: .17em; }
-#living #focus-link {
-  grid-column: 1 / -1; display: flex; align-items: center; width: fit-content;
-  padding: .42rem 0; gap: .5rem; min-height: 44px; font-size: .96rem;
+#loom-discovery {
+  border-block: 1px solid #cbdad1; padding: .38rem .2rem; min-width: 0; color: var(--ink);
 }
-#living #focus-link::before {
-  content: ''; width: 2.4rem; height: 2rem; flex: none;
-  background: url(tree-of-work.webp) center / cover; mix-blend-mode: multiply;
+#loom-discovery[hidden], #loom-discovery [hidden] { display: none; }
+.discovery-bar { flex-wrap: wrap; gap: .35rem .7rem; }
+.discovery-bar strong { font: 600 1.07rem var(--serif); color: var(--pine); }
+.discovery-bar select {
+  min-width: 0; width: auto; max-width: 100%; padding: .4rem 1.7rem .4rem .75rem;
+  min-height: 40px; color: #674478; font: 600 .9rem var(--body); background-color: #f8f4f8;
+  border: 1px solid #cebdcf; border-radius: 2rem; margin: 0;
 }
-
-/* Lead to one decision. Source detail stays below it on the same woven lines as the Guide. */
-#focus {
-  width: 100%; max-width: 42rem; margin: .75rem auto 2rem; gap: .65rem;
-  line-height: 1.45; overflow-wrap: anywhere;
+.discovery-bar :is(button,a) { margin-left: auto; font-size: .9rem; }
+#focus-result { max-width: 52rem; margin-inline: auto; }
+#focus-status:not(:empty) { margin: .35rem 0; overflow-wrap: anywhere; }
+#loom-discovery .focus-tabs { grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); margin-bottom: .4rem; }
+#loom-discovery .focus-tabs button { grid-template-columns: minmax(0, 26%) 1fr; font-size: .93rem; overflow-wrap: anywhere; gap: .3rem; }
+#loom-discovery .focus-card { padding: .65rem 1.05rem; }
+#loom-discovery .focus-card p { margin: .25rem 0 0; max-width: none; }
+#loom-discovery .ai-action { justify-content: center; flex-wrap: wrap; margin: .3rem auto; }
+#loom-discovery h2, .ai-panel h4 { font: 500 1.35rem/1.15 var(--serif); margin: 0; }
+@media(max-width: 540px) {
+  .discovery-bar strong { font-size: .97rem; }
+  .discovery-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem .5rem; }
+  .discovery-bar strong { grid-column: 1 / -1; }
+  #loom-discovery .discovery-bar select { width: 100%; font-size: .85rem; padding-inline: .5rem; }
+  .discovery-bar :is(button,a) { font-size: .83rem; padding: .48rem .62rem; }
+  #loom-discovery .focus-tabs { grid-template-columns: 1fr 1fr; margin-inline: .4rem; }
+  #loom-discovery .focus-tabs button { font-size: .86rem; padding: .3rem; }
+  #loom-discovery .focus-card { margin-inline: .5rem; }
+  #loom-discovery h2 { font-size: 1.2rem; }
 }
-#focus > * { min-width: 0; }
-.focus-intro { gap: clamp(.4rem, 2vw, 1rem); }
-.focus-intro img { flex: none; width: clamp(5rem, 22vw, 8.5rem); height: auto; mix-blend-mode: multiply; }
-#focus:has(.focus-flow) label {
-  position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden;
+@media(max-width: 380px) {
+  .discovery-bar strong { grid-column: 1; }
+  .discovery-bar :is(button,a) { grid-column: 2; grid-row: 1; }
+  .discovery-bar select { grid-column: 1 / -1; grid-row: 2; }
 }
-#focus:has(.focus-flow) .focus-intro img { width: clamp(4rem, 18vw, 6.4rem); }
-#focus:has(.focus-flow) { margin-top: .25rem; }
-.focus-intro a { font-size: .92rem; }
-#focus h1, #focus h2, .ai-panel h4 {
-  font: 400 clamp(1.74rem, 6.6vw, 2.65rem)/1.1 var(--serif);
-  letter-spacing: -.04em; margin: 0; text-wrap: balance;
-}
-#focus h1 { margin-top: .12rem; }
-#focus label { font-size: 1rem; color: var(--ink); margin: 0; }
-#focus-form { gap: .5rem; }
-#focus-repo { min-width: 0; flex: 1; width: auto; font-size: 1rem; min-height: 46px; margin: 0; }
-#focus-read { display: inline-flex; gap: .28em; border-radius: 2rem; font-size: .96rem; padding-inline: 1.1rem; min-height: 46px; }
-#focus-form:has(~ #focus-result:empty) #focus-read:enabled { background: var(--action); color: white; }
-#focus .small, #focus-status, .ai-panel .small, #provider-details .small {
+#loom-discovery .small, #focus-status, .ai-panel .small, #provider-details .small {
   font-size: .91rem; color: var(--muted); line-height: 1.45; margin: 0;
 }
 .focus-flow { position: relative; isolation: isolate; margin: .45rem auto 0; }
@@ -76,19 +77,19 @@ body.workspace #pilot-note.notice { display: block; }
   border: 1px solid #83aca1; border-radius: 24px 24px 6px 24px;
   background: #fffefa; box-shadow: var(--quiet-shadow);
 }
-#focus h2, .ai-panel h4 { font-size: clamp(1.45rem, 4vw, 1.95rem); line-height: 1.16; letter-spacing: -.025em; }
+.ai-panel h4 { font-size: clamp(1.45rem, 4vw, 1.95rem); line-height: 1.16; letter-spacing: -.025em; }
 .focus-card p { margin: .52rem 0 0; max-width: 55ch; font-size: 1rem; }
-#focus .focus-flow > .small { margin: .55rem 1.55rem .75rem; }
+#loom-discovery .focus-flow > .small { margin: .55rem 1.55rem .75rem; }
 .focus-flow > .ai-action { padding: 0 1.1rem .5rem; }
 .focus-flow > .ai-action .primary { min-height: 48px; font-size: 1rem; }
-#focus details { padding: 0 .7rem; margin: .2rem 0; border: 0; font-size: .96rem; }
-#focus summary { width: fit-content; max-width: calc(100% - 4.5rem); }
-#focus details[open] {
+#loom-discovery details { padding: 0 .7rem; margin: .2rem 0; border: 0; font-size: .96rem; }
+#loom-discovery summary { width: fit-content; max-width: calc(100% - 4.5rem); }
+#loom-discovery details[open] {
   background: #fffdf6f2; border-radius: 18px; box-shadow: var(--quiet-shadow); padding-bottom: .75rem;
 }
-#focus details[open] summary { margin-bottom: .5rem; }
-#focus details p { margin: .4rem 0 .7rem; }
-#focus details pre {
+#loom-discovery details[open] summary { margin-bottom: .5rem; }
+#loom-discovery details p { margin: .4rem 0 .7rem; }
+#loom-discovery details pre {
   white-space: pre-wrap; overflow-wrap: anywhere; font-size: .88rem; max-height: 19rem;
   overflow: auto; background: var(--wash); color: var(--ink); padding: .85rem; border-radius: var(--radius);
 }
@@ -127,10 +128,6 @@ body.workspace #pilot-note.notice { display: block; }
   #ai-history { padding-right: .6rem; }
   #ai-history > span { min-width: 0; overflow-wrap: anywhere; }
   body.workspace #pilot:has(#ai-account:not([hidden])) #pilot-login { min-height: 44px; font-size: .88rem; }
-  #focus { margin-top: .5rem; }
-  #focus-form { gap: .35rem; }
-  #focus-read { padding-inline: .75rem; font-size: .92rem; }
-  #focus-repo { padding-inline: .65rem; }
   .focus-tabs button { padding-right: .6rem; font-size: .96rem; gap: .4rem; }
   .focus-item { align-items: start; flex-direction: column; }
   .focus-card p { font-size: .98rem; }
@@ -142,8 +139,5 @@ body.workspace #pilot-note.notice { display: block; }
   #ai-history strong { gap: .2rem; }
   #ai-tokens { font-size: .83rem; }
   body.workspace #pilot:has(#ai-account:not([hidden])) #pilot-login { padding-inline: .5rem; }
-  #ai-focus { padding-inline: 0; font-size: .88rem; }
-  #focus h1 { font-size: 1.58rem; }
-  #focus-read span { display: none; }
-  .focus-intro img { width: 4rem; }
+
 }

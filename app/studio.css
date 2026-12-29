@@ -330,7 +330,7 @@ a.example-card:hover { border-color: var(--sea); text-decoration: none; transfor
 #site-mode a { min-height: 42px; display: inline-flex; align-items: center; }
 #site-mode .primary { padding: .62rem .94rem; }
 #studio-bar { border-bottom: 1px solid var(--rule); }
-:is(#setup, #focus, #work) + #studio-bar { max-width: 640px; margin: 1.5rem auto 0; border-top: 1px solid var(--rule); border-bottom: 0; }
+:is(#setup, #work) + #studio-bar { max-width: 640px; margin: 1.5rem auto 0; border-top: 1px solid var(--rule); border-bottom: 0; }
 @media (max-width: 620px) {
   #site-mode { padding: .75rem 1rem; gap: .35rem; }
   #site-mode .row { width: 100%; justify-content: space-between; gap: .3rem; }

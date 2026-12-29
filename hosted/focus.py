@@ -12,7 +12,12 @@ import hmac
 from threading import RLock
 import time
 
-VERSION = 'github-auto-focus-v1'
+VERSION = 'github-loom-discovery-v2'
+QUESTIONS = {
+    'connections': 'Find related efforts with a shared user outcome. Explain what connects them.',
+    'gaps': 'Identify needs that may still be unmet. Suggest a small change and a way to verify it.',
+    'reuse': 'Identify reusable existing work, including parallel efforts. Suggest how to adapt and test it.',
+}
 REPO = re.compile(r'[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9_.-]{1,100}')
 METER = ContextVar('ai_meter', default=None)
 
@@ -144,6 +149,47 @@ def clean(text):
     return ' '.join(str(text or '').split())[:145]
 
 
+def commit_hints(message):
+    """Only small, named claims and immutable source pointers may leave the reader."""
+    if len(message) > 64000:
+        return {}
+    footer = re.split(r'\r?\n[ \t]*\r?\n', message.rstrip())[-1]
+    hints = {}
+    for line in footer.splitlines():
+        match = re.fullmatch(r'(Thread|Intent|Outcome|Check|Remaining|Source):[ \t]+(.{1,180})', line, re.I)
+        if not match:
+            continue
+        name, value = match[1].lower(), clean(match[2])
+        if name == 'thread' and not re.fullmatch(r'[^\W_][\w. -]{0,39}', value):
+            continue
+        if name == 'source':
+            source = re.fullmatch(r'https://github\.com/([\w.-]+/[\w.-]+)/commit/([0-9a-f]{40})', value)
+            if not source or not REPO.fullmatch(source[1]):
+                continue
+            value = source[1] + '@' + source[2]
+        if value:
+            hints.setdefault(name, value)
+    return hints
+
+
+def discovery(snapshot, question, scope):
+    """Map the chosen thread to independent public evidence. No free-text prompts."""
+    if not isinstance(question, str) or question not in QUESTIONS:
+        raise ValueError()
+    if not isinstance(scope, list) or len(scope) > 100 or any(
+            not isinstance(v, str) or not re.fullmatch(r'commit/[0-9a-f]{40}|(?:issues|pull)/[1-9][0-9]{0,11}', v)
+            for v in scope):
+        raise ValueError()
+    prefix = 'https://github.com/' + snapshot['repo'] + '/'
+    urls = {prefix + v for v in scope}
+    anchors = [row['id'] for row in snapshot['evidence'] if row['url'].lower() in urls]
+    if scope and not anchors:
+        raise ValueError('empty scope')
+    context = digest([question, sorted(set(scope))])
+    return dict(snapshot, question=question, anchors=anchors, context=context,
+                fingerprint=digest([VERSION, snapshot['fingerprint'], context]))
+
+
 def collect(repo, get, public):
     """Only public projections. Never follow a user URL or ingest file contents or comment bodies."""
     name = repository(repo)
@@ -161,6 +207,8 @@ def collect(repo, get, public):
             # A busy PR queue can crowd all the issues off the mixed timeline.
             return public('search/issues?q=repo:'+name+'+is:issue+is:public&sort=updated&order=desc&per_page=12')['items']
         return rows
+    def pulls():
+        return public(path + '/pulls?state=all&sort=updated&direction=desc&per_page=12')
     def discussions():
         result = get('graphql', 'POST', dict(query=DISCUSSIONS, variables=dict(owner=owner, name=project)))
         source = result.get('data', {}).get('repository')
@@ -171,7 +219,7 @@ def collect(repo, get, public):
         recent = public(path + '/forks?sort=newest&per_page=30')
         return sorted((f for f in recent if f.get('private') is False and f.get('fork') is True),
                       key=lambda f: f.get('pushed_at') or '', reverse=True)[:10]
-    readers = dict(commit=commits, issue=issues, discussion=discussions, fork=forks)
+    readers = dict(commit=commits, issue=issues, discussion=discussions, fork=forks, pull=pulls)
     if not info.get('has_discussions'):
         readers.pop('discussion')
         status['discussion'] = 'disabled'
@@ -187,14 +235,25 @@ def collect(repo, get, public):
                     raise ValueError()
                 candidates = []
                 for x in raw:
+                    extra = {}
                     if kind == 'commit':
                         key = x['sha']
                         if not re.fullmatch('[a-f0-9]{40}', key):
                             continue
                         title = x['commit']['message'].split('\n')[0]
+                        hints = commit_hints(x['commit']['message'])
+                        if hints:
+                            extra['hints'] = hints
                         updated = x['commit']['committer']['date']
                         target = name + '/commit/' + key
                         activity = x['commit'].get('comment_count', 0)
+                    elif kind == 'pull':
+                        key = str(int(x['number']))
+                        target = name + '/pull/' + key
+                        title = ('merged' if x.get('merged_at') else x['state']) + ' ' + x['title']
+                        updated, activity = x['updated_at'], x.get('comments')
+                        if re.fullmatch('[a-f0-9]{40}', (x.get('head') or {}).get('sha') or ''):
+                            extra['tip'] = x['head']['sha']
                     elif kind == 'fork':
                         if x.get('private') is not False or x.get('fork') is not True:
                             continue
@@ -213,7 +272,8 @@ def collect(repo, get, public):
                     author = (x.get('user') or x.get('author') or x.get('owner') or {}).get('login')
                     credit = '@'+author if author else name+' contributors'
                     candidates.append(dict(credit=credit, id=kind[0]+digest([kind,key])[:11], kind=kind, title=clean(title),
-                                           updated=updated, count=int(activity), url='https://github.com/'+target))
+                                           updated=updated, count=int(activity) if activity is not None else None,
+                                           url='https://github.com/'+target, **extra))
                 rows.extend(candidates[:12] if kind == 'issue' else candidates)
                 status[kind] = 'read'
             except Exception:
@@ -237,6 +297,13 @@ def collect(repo, get, public):
             return
     with ThreadPoolExecutor(max_workers=2) as pool:
         list(pool.map(inspect, [r for r in rows if r['kind']=='fork'][:2]))
+    # A source trailer can refer to another commit in this exact public sample.
+    # Resolve those links locally. Never dereference a contributor-supplied URL.
+    commits_by_id = {name+'@'+row['url'].split('/')[-1]: row['id'] for row in rows if row['kind'] == 'commit'}
+    for row in rows:
+        source = row.get('hints', {}).get('source', '').lower()
+        if source in commits_by_id:
+            row['sourceRef'] = commits_by_id[source]
     snapshot = dict(repo=name, head=rows[0]['url'].split('/')[-1], evidence=rows, sources=status)
     snapshot['fingerprint'] = digest([VERSION, snapshot])
     return snapshot
@@ -252,8 +319,30 @@ def plan(snapshot, previous):
             if refs and len(refs) == len(t['refs']):
                 prior.append({**t, 'refs':refs})
                 used.update(refs)
-    fresh = [{k:v for k,v in x.items() if k not in ('url','credit')} for x in snapshot['evidence'] if x['id'] not in used]
-    return dict(previous=prior, evidence=fresh, repo=snapshot['repo'], sources=snapshot['sources'])
+    # A record previously considered but never cited has still been seen.
+    # Send changes, evidence from broken groups and a few contextual neighbors.
+    anchors = set(snapshot.get('anchors', []))
+    rows = snapshot['evidence']
+    if prior:
+        invalid = {ref for t in previous['themes'] if t not in prior for ref in t['refs']}
+        changed = {key for key in ids if previous['hashes'].get(key) != ids[key]}
+        needed = anchors | invalid | changed
+        neighbors = [row['id'] for row in rows if row['id'] not in (needed | used)][:3]
+        needed.update(neighbors)
+    elif anchors:
+        # Include recent context from each source class, including at least
+        # one commit even when only issues or PRs are selected.
+        needed = anchors.copy()
+        for kind in snapshot['sources']:
+            nearby = [row['id'] for row in rows if row['kind'] == kind and row['id'] not in anchors]
+            needed.update(nearby[:3])
+    else:
+        needed = set(ids)
+    related = {row['sourceRef'] for row in rows if row['id'] in needed and 'sourceRef' in row}
+    rows = [row for row in rows if row['id'] in needed or row['id'] in related]
+    fresh = [{k:v for k,v in x.items() if k not in ('url','credit')} for x in rows]
+    return dict(previous=prior, evidence=fresh, repo=snapshot['repo'], sources=snapshot['sources'],
+                question=snapshot.get('question', 'connections'), anchors=sorted(anchors))
 
 
 def prompt(plan):
@@ -270,18 +359,25 @@ characters), direction (one concrete improvement starting with a verb, under 100
 (one observable check, under 130 characters). Cite 1 to 6 supplied IDs in refs per theme, including a commit. Prefer
 independent signals. A fork listing or push alone proves neither independent work nor a merge.
 A fork tip inMainSample is shared. A tip absent from a short sample is inconclusive.
-Counts mean comments except for forks, where they mean stars. Avoid claims of consensus, approval,
+Counts, when available, mean comments except for forks, where they mean stars. Avoid claims of consensus, approval,
 or plans. Reconsider previous themes against new evidence, dropping unsupported ones. Plain text only."""
+    system += '\n' + QUESTIONS[plan['question']]
+    system += ' Hints are unverified contributor statements. A sourceRef identifies a cited commit. Cite only evidence IDs or retained refs.'
+    if plan['anchors']:
+        system += ' Each theme must cite at least one anchor from the selected thread.'
     return {'messages':[{'role':'system','content':system},{'role':'user','content':json.dumps(plan,ensure_ascii=False)}],
             'schema':schema}
 
 
-def validate(raw, snapshot):
+def validate(raw, snapshot, reviewed=None):
     result = json.loads(raw)
     themes = result['themes']
     if not isinstance(themes,list) or not 1 <= len(themes) <= 4:
         raise ValueError()
     hashes = {e['id']:digest(e) for e in snapshot['evidence']}
+    allowed = set(hashes)
+    if reviewed is not None:
+        allowed = {r['id'] for r in reviewed['evidence']} | {r for t in reviewed['previous'] for r in t['refs']}
     for t in themes:
         if not isinstance(t,dict) or set(t) != {'refs','name','finding','direction','test'}:
             raise ValueError()
@@ -290,6 +386,7 @@ def validate(raw, snapshot):
                 raise ValueError()
         refs = t['refs']
         if (not isinstance(refs,list) or not 1 <= len(refs) <= 6 or len(set(refs)) != len(refs)
-                or not all(r in hashes for r in refs) or not any(r.startswith('c') for r in refs)):
+                or any(r not in allowed for r in refs) or not any(r.startswith('c') for r in refs)
+                or (snapshot.get('anchors') and not set(refs).intersection(snapshot['anchors']))):
             raise ValueError()
-    return dict(themes=themes, hashes=hashes)
+    return dict(themes=themes, hashes=hashes, context=snapshot.get('context'))

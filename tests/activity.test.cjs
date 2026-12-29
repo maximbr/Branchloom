@@ -5,7 +5,7 @@ const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
 
 const scripts = ['.branchloom/manifest.js', '.branchloom/process.js', 'app/core.js',
-  'app/activity.js', 'app/living.js', 'app/examples.js', 'app/designs.js', 'app/studio.js'];
+  'app/threads.js', 'app/activity.js', 'app/living.js', 'app/examples.js', 'app/designs.js', 'app/studio.js'];
 const load = new Function('fetch', scripts.map(p => readFileSync(resolve(__dirname, '..', p), 'utf8')).join('\n') +
   '\nreturn { publicActivity, livingLoom, loomStudio, branchProject, project, stateOf, creditReport, planFromIdea, derive, validate, checkpoint };');
 const root = { full_name: 'sky/day', private: false, default_branch: 'stable' };

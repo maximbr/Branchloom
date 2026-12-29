@@ -230,10 +230,18 @@ class Pilot:
             snapshot = focus.collect(repo, github(session.token), github(None))
         except ValueError:
             raise Problem(422, 'Choose a public repository with readable commits. Check GitHub limits and retry.') from None
+        if data.get('head') is not None and data['head'] != snapshot['head']:
+            raise Problem(409, 'The project moved. Use Check now before asking the Guide.')
+        try:
+            snapshot = focus.discovery(snapshot, data.get('question', 'connections'), data.get('scope', []))
+        except ValueError:
+            raise Problem(422, 'No matching evidence in the recent sample. Select All threads and try again.') from None
         key = snapshot['fingerprint']
         previous = focus.restore(self.cache_key, uid, repo, data.get('cache'))
+        if previous and previous.get('context') != snapshot['context']:
+            previous = None
         if previous and previous['fingerprint'] == key:
-            with session.ledger.measure('Focus', repo, cached=True):
+            with session.ledger.measure('Loom · ' + snapshot['question'], repo, cached=True):
                 return dict(**snapshot, themes=previous['themes'], cached=True)
         plan = focus.plan(snapshot, previous)
         ticket = secrets.token_urlsafe(24)
@@ -257,9 +265,9 @@ class Pilot:
         try:
             self.limit(12, uid)
             try:
-                with session.ledger.measure('Update' if plan['previous'] else 'Focus', repo):
+                with session.ledger.measure('Loom · ' + plan['question'], repo):
                     raw = copilot_guide.complete(session.token, focus.prompt(plan))
-                    result = focus.validate(raw, snapshot)
+                    result = focus.validate(raw, snapshot, plan)
                     result['fingerprint'] = key
                     tag = focus.receipt(self.cache_key, uid, repo, result)
                 return dict(themes=result['themes'], cached=False, cache=dict(result=result, tag=tag))

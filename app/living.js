@@ -308,8 +308,23 @@ const livingLoom = (() => {
     const query = $('living-query');
     const controls = $('living-controls');
     const label = $('living-project');
-    let snapshot, subscription, limit = 12;
+    const signals = $('living-counts');
+    const matches = $('living-matches');
+    let snapshot, subscription, tapestry, discovery, search, limit = 12;
+    const weave = $('living-weave');
+    function clearWeave() {
+      discovery?.stop();
+      discovery = null;
+      tapestry?.stop();
+      tapestry = null;
+      weave.replaceChildren();
+      weave.hidden = true;
+    }
+    clearWeave();
+    signals.replaceChildren();
+    matches.replaceChildren();
     repoInput.value = root;
+    if (validRepo(root)) $('nav-live').href = address(root);
     $('switch-project').open = !validRepo(root);
     filter.value = 'active';
     query.value = '';
@@ -319,21 +334,44 @@ const livingLoom = (() => {
     label.replaceChildren();
     status.textContent = '';
     panel.querySelector('.copy-status')?.remove();
-    $('living-form').onsubmit = event => {
+    function resetSearch() {
+      search?.abort();
+      matches.replaceChildren();
+      repoInput.setCustomValidity('');
+    }
+    $('living-form').onsubmit = async event => {
       event.preventDefault();
+      resetSearch();
+      const name = repoInput.value.trim();
       let next;
-      try { next = parseAddress(repoInput.value); } catch { /* Show the same hint for every invalid path. */ }
-      if (!validRepo(next)) {
-        repoInput.setCustomValidity('Enter owner/repository or a GitHub repository URL.');
+      try { next = parseAddress(name); } catch { /* A bare project name can also include dots. */ }
+      if (validRepo(next)) {
+        if (root === next && subscription) {
+          $('switch-project').open = false;
+          subscription.refresh();
+        } else location.hash = address(next);
+      } else if (/^[a-z0-9][a-z0-9._-]{0,99}$/i.test(name)) {
+        const pending = search = new AbortController();
+        matches.textContent = 'Looking for public projects…';
+        try {
+          const found = await publicActivity.search(name + ' in:name', pending.signal);
+          if (pending.signal.aborted) return;
+          matches.replaceChildren(...found.items.map(item => link(item.repo, address(item.repo))));
+          if (!found.items.length) matches.textContent = 'No public matches. Try owner/repository.';
+        } catch {
+          if (!pending.signal.aborted) matches.textContent = 'Search unavailable. Try owner/repository.';
+        }
+      } else {
+        repoInput.setCustomValidity('Enter a project name, owner/repository or GitHub URL.');
         repoInput.reportValidity();
-      } else if (root === next && subscription) subscription.refresh();
-      else location.hash = address(next);
+      }
     };
-    repoInput.setCustomValidity('');
-    repoInput.oninput = () => repoInput.setCustomValidity('');
+    resetSearch();
+    repoInput.oninput = resetSearch;
     if (!validRepo(root)) {
-      status.textContent = 'Enter a public repository as owner/repository.';
-      return;
+      status.textContent = 'Choose a public repository.';
+      if (/^[a-z0-9][a-z0-9._-]{0,99}$/i.test(root)) $('living-form').requestSubmit();
+      return {stop: resetSearch};
     }
     function draw() {
       if (!snapshot) return;
@@ -341,6 +379,7 @@ const livingLoom = (() => {
       const term = query.value.trim().toLowerCase();
       const matches = item => [item.merge, ...(item.cites || []).flatMap(r => [r.repo, r.sha]),
         item.title, item.ref, item.target, item.by, item.repo, item.sha, item.state,
+        ...(item.hints || []).map(hint => hint.value),
         item.number && '#' + item.number, item.kind === 'issue' ? issueURL(item) : ''].join(' ').toLowerCase().includes(term);
       const parallel = parallelWork(snapshot);
       const feedback = parallel.filter(item => feedbackId(item, repo));
@@ -388,7 +427,7 @@ const livingLoom = (() => {
       else if (total > limit) parts.push(button('Show more', () => { limit += 12; draw(); }));
       parts.push(group('row', link('All branches', githubURL(repo) + '/branches'),
         link('Issues', githubURL(repo) + '/issues'), link('Pull requests', githubURL(repo) + '/pulls'), link('Forks', githubURL(repo) + '/forks')));
-      for (const choice of label.querySelectorAll('[data-filter]'))
+      for (const choice of signals.querySelectorAll('[data-filter]'))
         choice.setAttribute('aria-pressed', String(choice.dataset.filter === filter.value));
       result.replaceChildren(...parts);
     }
@@ -404,9 +443,10 @@ const livingLoom = (() => {
       if (!data) {
         status.textContent = message;
         snapshot = null;
+        clearWeave();
         $('switch-project').open = true;
         controls.hidden = true;
-        for (const node of [label, result, related]) node.replaceChildren();
+        for (const node of [label, signals, result, related]) node.replaceChildren();
         return;
       }
       const { repo, gaps, projects, upstream } = data;
@@ -415,6 +455,22 @@ const livingLoom = (() => {
         (gaps.length ? ' Partial results · ' + gaps.join(' · ') : '');
       if (JSON.stringify(data) === JSON.stringify(snapshot)) return;
       snapshot = data;
+      let previous = tapestry?.state();
+      if (!previous && pilotEnabled && pilotAccount) {
+        const key = 'branchloom:resume-thread:' + data.repo.toLowerCase();
+        try {
+          const goal = sessionStorage.getItem(key);
+          sessionStorage.removeItem(key);
+          if (goal) previous = {goal, details: new Map()};
+        } catch { /* A disabled session store leaves all threads visible. */ }
+      }
+      clearWeave();
+      tapestry = livingTapestry(weave, data, previous, (item) => {
+        if (item.kind === 'issue') reviewIssue(item, data.commits[0]?.sha);
+        else reviewContribution(item, data);
+      }, item => !!contributionId(item));
+      if (pilotEnabled && tapestry && validSha(data.commits[0]?.sha))
+        discovery = focusDesk.attach(data, tapestry);
       const tools = group('row between', link(repo, githubURL(repo)),
         button('Copy Loom link', () => copyText(share(repo), tools), 'link'));
       if (upstream) tools.append(link('From ' + upstream + ' →', address(upstream)));
@@ -433,7 +489,7 @@ const livingLoom = (() => {
         choice.append(el('strong', String(count)), el('span', name));
         counts.append(choice);
       }
-      label.append(counts);
+      signals.replaceChildren(counts);
       filter.querySelector('[value="landed"]').textContent = 'On ' + data.primary;
       controls.hidden = false;
       filter.querySelector('[value="forks"]').textContent = 'Forks (' + data.forks.length + ')';
@@ -448,7 +504,7 @@ const livingLoom = (() => {
         group('row', ...projects.map(name => link(name + ' →', address(name)))));
       draw();
     });
-    return subscription;
+    return { stop() { resetSearch(); subscription.stop(); clearWeave(); } };
   }
 
   function preview(pin, pins = [pin]) {

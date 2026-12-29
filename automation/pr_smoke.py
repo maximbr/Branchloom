@@ -433,7 +433,7 @@ def try_focus(page, revision):
     item = dict(id='c123', kind='commit', url=source, title='Shared calendar',
                 credit='@visitor', count=2, updated='2026-12-22T12:00:00Z')
     sample = dict(repo=REPO.lower(), head=revision, fingerprint=revision, evidence=[item],
-                  sources=dict(commit='read', issue='read', discussion='disabled', fork='read'))
+                  sources=dict(commit='read', issue='read', discussion='disabled', fork='read', pull='read'))
 
     def answer(token, prompt):
         meter(133, 41)
@@ -446,10 +446,14 @@ def try_focus(page, revision):
 
     with (patch.object(pilot.focus, 'collect', return_value=sample),
           patch.object(pilot.copilot_guide, 'complete', side_effect=answer) as model):
-        page.locator('#ai-account a').click()
-        page.locator('#focus-read').click()
+        page.locator('#nav-live').click()
+        expect(page.locator('#living-weave')).to_be_visible()
+        expect(page.locator('#focus')).to_have_count(0)
+        expect(page.locator('#focus-result')).to_be_empty()
+        model.assert_not_called()
+        page.locator('#discovery-review').click()
         generate = page.locator('#focus-result button.primary')
-        expect(generate).to_have_text('Ask for ideas')
+        expect(generate).to_have_text('Ask the Guide')
         expect(generate).to_have_class(re.compile('guide-action'))
         badge = page.locator('#focus-result .provider-badge')
         expect(badge.locator('use')).to_have_attribute('href', '#github-mark')
@@ -460,12 +464,12 @@ def try_focus(page, revision):
         page.keyboard.press('Escape')
         # Opening a source directly preserves its credit and makes no AI request.
         page.locator('.focus-all summary').click()
-        page.locator('.focus-all .focus-item button').click()
+        page.locator('.focus-all .focus-item').get_by_text('Start an idea').click()
         expect(page.locator('#work')).to_be_visible()
         expect(page.locator('#lineage')).to_contain_text('@visitor')
         expect(page.locator('#source')).to_have_value(re.compile(re.escape(source)))
-        page.locator('#ai-focus').click()
-        page.locator('#focus-read').click()
+        page.locator('#nav-live').click()
+        page.locator('#discovery-review').click()
         expect(generate).to_be_visible()
         model.assert_not_called()
         generate.click()
@@ -476,6 +480,11 @@ def try_focus(page, revision):
         expect(second).to_be_focused()
         expect(second).to_have_attribute('aria-pressed', 'true')
         expect(page.locator('.focus-card')).to_contain_text('Try Monday')
+        expect(page.locator('.tw-suggestion')).to_contain_text('Availability · 1 linked here')
+        expect(page.locator('#living-weave')).to_be_visible()
+        page.get_by_text('Show on Loom', exact=True).click()
+        page.clock.fast_forward(600)
+        expect(page.locator('.tw-zoom')).not_to_contain_text('1× Fit')
         strands = page.locator('.focus-flow .guide-weave.front path')
         expect(strands.first).to_be_attached()
         closed = strands.count()
@@ -488,10 +497,25 @@ def try_focus(page, revision):
         page.locator('#pilot-login').click()
         expect(page.locator('#pilot-login')).to_contain_text('Sign in')
         page.goto(smoke.PILOT + '/#focus/' + REPO)
+        expect(page).to_have_url(smoke.PILOT + '/#living/' + REPO)
+        expect(page.locator('#living-weave')).to_be_visible()
+        page.locator('#discovery-join').click()
         page.locator('#pilot-login').click()
-        expect(page.locator('#focus-read')).to_be_visible()
+        expect(page.locator('#discovery-review')).to_be_visible()
         expect(page.locator('#ai-tokens')).to_contain_text('133 in')
-        page.locator('#focus-read').click()
+        expect(page.locator('#focus-status')).to_contain_text('Cached')
+        expect(page.locator('.tw-suggestion')).to_contain_text('Calendar')
+        thread = page.get_by_label('Emphasize a thread')
+        thread.select_option('0')
+        expect(page.locator('.tw-suggestion')).to_be_hidden()
+        expect(page.locator('#focus-status')).to_contain_text('Exploring')
+        thread.select_option('-1')
+        expect(page.locator('#focus-status')).to_contain_text('Cached')
+        page.locator('#discovery-kind').select_option('reuse')
+        expect(page.locator('.tw-suggestion')).to_be_hidden()
+        page.locator('#discovery-review').click()
+        expect(page.locator('#focus-result')).to_contain_text('What could we build on?')
+        page.locator('#discovery-kind').select_option('connections')
         expect(page.locator('#focus-status')).to_contain_text('Cached')
         page.locator('#ai-history').click()
         expect(page.locator('.ai-log')).to_contain_text('133 in · 41 out')
@@ -540,7 +564,7 @@ def try_living(browser, width, sites, revision):
         assert not {'cookie', 'authorization', 'referer'} & request.all_headers().keys()
         reads.append(url.path)
         if url.path == '/search/repositories':
-            assert 'in:readme' in parse_qs(url.query)['q'][0]
+            assert any(term in parse_qs(url.query)['q'][0] for term in ('in:readme', 'calendar in:name'))
             return route.fulfill(json={'items': [project, other]})
         if url.path.endswith('/commits') and parse_qs(url.query)['per_page'] == ['1']:
             sha = parse_qs(url.query)['sha'][0]
@@ -572,6 +596,10 @@ def try_living(browser, width, sites, revision):
                                           root['full_name'] + '/commit/' + 'a' * 40,
                                           committer=dict(date='2026-06-01T12:00:00Z')))],
         }
+        if suffix == '/commits/' + revision:
+            return route.fulfill(json=dict(**data['/commits'][0], files=[
+                dict(filename='garden plots.js', status='modified', additions=1, deletions=0,
+                     patch='+<img src=x onerror="window.unsafe=true">')]))
         if suffix not in data:
             errors.append(request.url)
             return route.abort()
@@ -616,6 +644,24 @@ def try_living(browser, width, sites, revision):
         expect(page.locator('#nav-welcome')).to_have_attribute('href', smoke.PAGES + '/#welcome')
         result = page.locator('#living-result')
         expect(result).to_contain_text('Share a garden calendar')
+        weave = page.locator('#living-weave')
+        expect(weave.locator('.tw-head')).to_contain_text('trunk')
+        assert not any(path.endswith('/commits/' + revision) for path in reads)
+        weave.locator('.tw-head').click()
+        weave.get_by_text('Inspect changes', exact=True).click()
+        weave.get_by_label('Inspect a file').select_option('0')
+        expect(weave.locator('pre')).to_contain_text('<img src=x')
+        expect(weave.locator('pre img')).to_have_count(0)
+        weave.get_by_text('Keep source', exact=True).click()
+        weave.get_by_text('Start a draft', exact=True).click()
+        with page.expect_download() as handoff:
+            page.locator('#modal').get_by_text('Download handoff').click()
+        parent = json.loads(handoff.value.path().read_text())['parents'][0]
+        assert parent['revision'] == revision and '@sam' in parent['credit']
+        assert parent['location'].endswith('/blob/' + revision + '/garden%20plots.js')
+        page.keyboard.press('Escape')
+        weave.get_by_text('Remove source', exact=True).click()
+        weave.locator('.tw-zoom').get_by_text('Fit').click()
         expect(result).to_contain_text(sentence)
         expect(result.locator('.thread-proof')).to_contain_text('Cited on trunk')
         page.locator('[data-filter=landed]').click()
@@ -733,6 +779,9 @@ def try_living(browser, width, sites, revision):
         page.locator('#living-refresh').click()
         expect(page.locator('#living-status')).to_contain_text('No public repository')
         expect(page.locator('#living-result')).to_be_empty()
+        page.locator('#living-repo').fill('calendar')
+        page.locator('#living-form button').click()
+        expect(page.locator('#living-matches a').last).to_have_attribute('href', '#living/sam/calendar')
         page.locator('#living-repo').fill('https://github.com/sam/calendar.git')
         page.locator('#living-form button').click()
         expect(page.locator('#living-result')).to_contain_text('Latest on stable')
