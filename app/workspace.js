@@ -717,7 +717,7 @@ function showDestination(view, id) {
     $('site-action').textContent = 'Sign in to contribute →';
     $('site-action').href = '#join' + (validRepo(id) ? '/' + id : '');
   } else {
-    $('browse-guest').href = '#living' + (currentView.startsWith('#join/') && validRepo(id) ? '/' + id : '');
+    $('browse-guest').href = '#living' + (/^#(?:join|focus)\//.test(currentView) && validRepo(id) ? '/' + id : '');
     const returning = /^#returns(?:\/|$)/.test(currentView);
     $('access-start').textContent = returning ? 'Pick up where ' : 'Sign in with ';
     $('access-end').textContent = returning ? 'you left off.' : 'GitHub.';
@@ -736,6 +736,8 @@ function showDestination(view, id) {
       'Use the same GitHub account to check for changes and try your version. Signing in won’t publish anything or use AI.' :
       currentView === '#idea' || !currentView ?
       'Tune anything · Bring an open-source app or start with an idea for your own.' :
+      /^#focus(?:\/|$)/.test(currentView) ?
+      'Explore public activity' + (validRepo(id) ? ' in ' + id : '') + '. You choose whether to ask the Guide for ideas.' :
       currentView.startsWith('#join/') && validRepo(id) ?
       'Return to ' + id + ' after sign-in and choose a version to pin to your idea.' :
       'Start an idea, bring in public work or continue a handoff. Choose what to publish later.';
@@ -786,7 +788,7 @@ function route() {
   showFieldGuide(view, id);
   if (!ready) showDestination(view, id);
   // Put the first question ahead of secondary project links, including in tab order.
-  if (pilotEnabled && ready) (setup ? $('setup') : $('pilot')).after($('studio-bar'));
+  if (pilotEnabled && ready) (['setup', 'focus', 'work'].includes(view) ? $(view) : $('pilot')).after($('studio-bar'));
   $('studio-bar').hidden = view === 'workshop' || !ready || (!pilotEnabled && ['start', 'offline', 'about', 'learn', 'studio'].includes(view));
   $('nav-live').ariaCurrent = view === 'living' ? 'page' : null;
   $('nav-welcome').ariaCurrent = view === 'start' ? 'page' : null;

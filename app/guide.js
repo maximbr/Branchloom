@@ -47,7 +47,18 @@ function providerSettings() {
   return [operation, 'Model: ' + model, setting('guide-style'), setting('guide-lens')].join(' · ');
 }
 
-function addProviderBadge(id, provider) {
+function providerDisclosure(node, provider, text = provider.disclosure) {
+  node.textContent = text;
+  if (provider.help) node.append(' ', $(provider.help).querySelector('a').cloneNode(true));
+  if (provider.status) {
+    const status = link('Provider status ↗', provider.status);
+    status.target = '_blank';
+    status.rel = 'noopener noreferrer';
+    node.append(' · ', status);
+  }
+}
+
+function providerBadge(provider, context = 'Guide') {
   const badge = el('button', provider.badge || provider.name, 'provider-badge');
   badge.type = 'button';
   badge.setAttribute('aria-haspopup', 'dialog');
@@ -58,12 +69,14 @@ function addProviderBadge(id, provider) {
     badge.replaceChildren($('guide-provider').querySelector('svg').cloneNode(true));
   }
   badge.onclick = () => {
+    if (provider === guideProviders.copilot && pilotEnabled && pilotAccount)
+      return focusDesk.historyPanel(context);
     const body = modal(provider.name);
     const privacy = $('guide-privacy').cloneNode(true);
     privacy.removeAttribute('id');
     body.append(el('p', providerSettings()), el('p', 'The Guide suggests wording. You decide what to publish.'), privacy);
   };
-  $(id).after(badge);
+  return badge;
 }
 
 function initGuide() {
@@ -94,8 +107,7 @@ function initGuide() {
   $('guide-notes').append($('work-status'));
   initGuideBranches();
   const provider = guideProviders[guideMode];
-  $('guide-privacy').textContent = provider.disclosure;
-  if (provider.help) $('guide-privacy').append(' ', $(provider.help).querySelector('a').cloneNode(true));
+  providerDisclosure($('guide-privacy'), provider);
   $('provider-label').textContent = provider.badge || provider.name;
   $('guide-provider').setAttribute('aria-label', provider.name + ' · Settings and activity');
   $('peek').ontoggle = () => { if (active) updateButtons(); };
@@ -107,13 +119,7 @@ function initGuide() {
     $('provider-label').className = 'sr';
   }
   else mark.remove();
-  if (provider.status) {
-    const status = link('Provider status ↗', provider.status);
-    status.target = '_blank';
-    status.rel = 'noopener noreferrer';
-    $('guide-privacy').append(' · ', status);
-  }
-  for (const id of ['start-seed', 'start-branch', 'ask-again']) addProviderBadge(id, provider);
+  for (const id of ['start-seed', 'start-branch', 'ask-again']) $(id).after(providerBadge(provider));
   if (guideMode === 'browser') checkDevice();
   $('guide-details').append($('details'), $('summary').parentElement);
   $('edit-words').append($('notes'));
@@ -298,7 +304,12 @@ function suggestionKey() {
 function placePeek(page) {
   $(page + '-peek').append($('peek-panel'));
   $('peek-panel').append($('peek'));
-  if (page === 'seed' && !$('idea-options').hidden) $('idea-options').after($('peek'));
+  if (page === 'seed') {
+    const options = $('idea-options').hidden ? $('seed-options') : $('idea-options');
+    $('seed-action').after(options);
+    options.after($('peek'));
+  }
+  if (page === 'branch') $('branch-action').after($('peek'));
   if (page === 'work') $('provider-details').append($('guide-privacy'));
   else $('peek-panel').prepend($('guide-privacy'));
   $('peek-panel').hidden = false;
@@ -690,6 +701,7 @@ async function guideResponse(mode, input, messages, signal) {
     : { input, digest: await guideContract.digest(messages) };
   signal?.throwIfAborted();
   if (mode === 'copilot') {
+    if (typeof focusDesk !== 'undefined') focusDesk.track();
     try { return await pilotPost('/api/guide', body, signal); }
     finally { if (typeof focusDesk !== 'undefined') focusDesk.refresh(); }
   }

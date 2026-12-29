@@ -5,9 +5,15 @@ const focusDesk = (() => {
   const kinds = {commit:'Commits', issue:'Issues', discussion:'Discussions', fork:'Forks'};
   const colors = ['#197b72','#ae5831','#785072','#36688a'];
   let generation = 0, last, usageLoad = 0, poll;
-  const number = n => n == null ? '—' : n.toLocaleString();
-  const totals = data => number(data.incoming)+(data.missingIn?'*':'')+' in · '+
-    number(data.outgoing)+(data.missingOut?'*':'')+' out';
+  const compact = new Intl.NumberFormat(undefined, {notation:'compact', maximumSignificantDigits:3});
+  function totals(data, short = false) {
+    function count(value, missing) {
+      if (value == null || (missing && missing === data.entries.length)) return '—';
+      const label = short && value >= 10000 ? compact.format(value) : value.toLocaleString();
+      return label + (missing ? '*' : '');
+    }
+    return count(data.incoming,data.missingIn)+' in · '+count(data.outgoing,data.missingOut)+' out';
+  }
   const note = text => el('p',text,'small');
   // Keep receipts and the last signed result on this device. No source bodies,
   // prompts, session handles or GitHub credentials go into this database.
@@ -92,64 +98,100 @@ const focusDesk = (() => {
     return result;
   }
   function account(user) {
-    $('ai-account').hidden = !user;
+    $('ai-account').hidden = $('provider-usage').hidden = !user;
     $('pilot-user').hidden = !!user;
+    $('ai-tokens').textContent = 'View usage';
     if (!user) { last = null; clearTimeout(poll); return; }
     const img = $('ai-avatar');
     img.hidden = false;
     img.alt = '@'+user.login;
     img.onerror = () => { img.hidden = true; };
     img.src = 'https://avatars.githubusercontent.com/u/'+user.userId+'?s=80';
-    $('ai-history').title = '@'+user.login+' · AI usage history';
-    $('ai-history').onclick = historyPanel;
+    $('ai-history').title = '@'+user.login+' · GitHub AI settings and usage';
+    $('ai-history').onclick = () => historyPanel();
+    $('provider-usage').onclick = () => historyPanel('Guide');
     refresh();
   }
+  // Long turns can be inspected while they run. Finish with the settled receipt
+  // even if the user left the view or closed the details in the meantime.
+  function track() {
+    clearTimeout(poll);
+    poll = setTimeout(refresh, 900);
+  }
+  let updatePanel;
   async function refresh() {
     clearTimeout(poll);
     const user = pilotAccount, request = ++usageLoad;
     if (!user) return;
-    try {
-      const result = await historyFor(user);
-      if (user !== pilotAccount || request !== usageLoad) return;
-      $('ai-tokens').textContent = totals(result)+(temporary?' · tab only':result.offline?' · offline':'');
-      if (result.entries.some(e => e.state === 'running')) poll = setTimeout(refresh,5000);
-    } catch {
-      if (user === pilotAccount && request === usageLoad) $('ai-tokens').textContent = 'View history';
-    }
+    const result = await historyFor(user).catch(() => null);
+    if (user !== pilotAccount || request !== usageLoad) return;
+    const label = !result ? 'View usage' : result.offline ? 'Offline · usage' :
+      temporary ? 'Tab usage' : totals(result, true);
+    $('ai-tokens').textContent = label;
+    $('ai-tokens').title = result ? totals(result)+' tokens' : label;
+    $('provider-usage').textContent = result ? 'Usage · '+totals(result,true) : label;
+    updatePanel?.(result);
+    if (result?.entries.some(e => e.state === 'running')) poll = setTimeout(refresh,5000);
   }
-  async function historyPanel() {
+  function historyPanel(context) {
     const user = pilotAccount;
-    const root = modal('GitHub AI · @'+user.login);
-    const summary = el('strong','Loading usage…'), list = el('div',undefined,'ai-log');
-    const status = note('This browser only · Branchloom requests. * means partial totals. A dash means GitHub AI supplied no count.');
-    root.append(summary,status,list);
-    const result = await historyFor(user).catch(()=>null);
-    if (user !== pilotAccount || !list.isConnected) return;
-    if (!result) { summary.textContent='History unavailable'; return; }
-    if (temporary) status.append(' Storage unavailable. New entries may disappear when you leave.');
-    if (result.offline) status.append(' Unable to check the latest requests.');
-    summary.textContent = totals(result);
-    if (!result.entries.length && !result.offline) list.append(note('No AI requests recorded on this device.'));
-    let offset = 0;
-    const more = button('More history', nextPage, 'link');
-    root.append(more);
-    function nextPage() {
-      for (const row of result.entries.slice(offset,offset+50)) {
+    if (!user) return;
+    const provider = guideProviders.copilot;
+    const root = modal(provider.name);
+    $('heading').prepend($('guide-provider').querySelector('svg').cloneNode(true));
+    const panel = el('div', undefined, 'ai-panel');
+    const settings = context === 'Guide' ? providerSettings() : 'Model: '+provider.model;
+    const privacy = note('');
+    providerDisclosure(privacy, provider, context === 'Focus' ? provider.focus :
+      context === 'Guide' ? provider.disclosure : provider.usage);
+    const summary = el('strong','Loading usage…','ai-total');
+    const stamp = new Intl.DateTimeFormat(undefined, {dateStyle:'medium',timeStyle:'short'});
+    const status = note(''), list = el('div',undefined,'ai-log');
+    const more = button('More history', () => nextPage(), 'link');
+    more.hidden = true;
+    panel.append(el('strong','@'+user.login+' · '+settings), privacy,
+      el('h4', 'Tokens on this device'), summary, status, list, more);
+    root.append(panel);
+    let entries = [], offset = 0;
+    updatePanel = result => {
+      if (user !== pilotAccount || !panel.isConnected) return;
+      if (!result) { summary.textContent = 'History unavailable'; return; }
+      summary.textContent = totals(result);
+      status.textContent = [
+        temporary ? 'Storage unavailable. New entries may disappear when you leave.' : 'Branchloom requests in this browser.',
+        result.offline ? 'Showing saved history. Latest requests unavailable.' : '',
+        result.missingIn || result.missingOut ? 'A dash means unreported. An asterisk marks a partial count.' : '',
+      ].filter(Boolean).join(' ');
+      entries = result.entries;
+      const visible = Math.max(offset, 50);
+      offset = 0;
+      list.replaceChildren();
+      if (!entries.length && !result.offline) list.append(note('No requests yet.'));
+      nextPage(visible);
+    };
+    $('modal').addEventListener('close', () => { updatePanel = null; }, {once:true});
+    refresh();
+    function nextPage(size = 50) {
+      const limit = offset + size;
+      for (const row of entries.slice(offset,limit)) {
         const box = el('div');
+        box.dataset.state = row.state;
         box.append(el('strong',row.action+(row.repo?' · '+row.repo:'')),
-          el('span',totals(row)),note(new Date(row.started*1000).toLocaleString()+' · '+row.state+
+          el('span',totals(row)),note(stamp.format(row.started*1000)+' · '+row.state+
           (row.models?' · '+row.models:'')+(row.calls>1?' · '+row.calls+' calls':'')));
         list.append(box);
       }
-      offset+=50;
-      more.hidden=offset>=result.entries.length;
+      offset = limit;
+      more.hidden = offset >= entries.length;
     }
-    nextPage();
   }
 
   function route(view, id) {
     generation++;
-    $('focus-link').href = '#focus/'+(validRepo(id)?id:project.origin);
+    const target = view === 'living' ? (validRepo(id) ? id : project.origin) : last?.repo || project.origin;
+    $('focus-link').hidden = !pilotEnabled;
+    $('focus-link').href = $('ai-focus').href = '#focus/'+target;
+    $('ai-focus').ariaCurrent = view === 'focus' ? 'page' : null;
     if (view !== 'focus' || !pilotEnabled || !pilotAccount) return;
     const repo = validRepo(id)?id:last?.repo || project.origin;
     $('focus-repo').value = repo;
@@ -164,11 +206,12 @@ const focusDesk = (() => {
       if (!validRepo(name)) { $('focus-status').textContent = 'Enter owner/repository or a GitHub repository URL.'; return; }
       readRepo(name);
     };
+    $('ai-focus').href = '#focus/'+repo;
     $('focus-live').href = '#living/'+repo;
-    if (last?.repo === repo && last.themes) readRepo(repo);
+    if (last?.repo === repo.toLowerCase() && last.themes) readRepo(repo);
     else {
       $('focus-result').replaceChildren();
-      $('focus-status').textContent = 'Read public activity first. You decide whether to use GitHub AI.';
+      $('focus-status').textContent = 'Start with public activity. Reading it uses no AI.';
     }
   }
   async function readRepo(name) {
@@ -184,6 +227,7 @@ const focusDesk = (() => {
       last = data;
       history.replaceState(null,'','#focus/'+data.repo);
       currentView = location.hash;
+      $('ai-focus').href = '#focus/'+data.repo;
       $('focus-live').href = '#living/'+data.repo;
       $('focus-repo').value = data.repo;
       render(data);
@@ -196,13 +240,16 @@ const focusDesk = (() => {
     const version = ++generation, user = pilotAccount;
     $('focus-repo').disabled = $('focus-read').disabled = true;
     $('focus-result').replaceChildren();
-    $('focus-status').textContent = 'GitHub AI is comparing the selected evidence…';
+    $('focus-status').textContent = 'The Guide is looking for connections…';
+    track();
     try {
       const answer = await pilotPost('/api/focus/generate',{ticket:data.ticket,confirm:true});
       if (answer.cache) await device(user).save(data.repo,answer.cache);
       if (generation !== version || user !== pilotAccount) return;
       last = {...data,...answer};
       render(last);
+      if (document.activeElement === document.body)
+        $('focus-result').querySelector('.focus-tabs button').focus({preventScroll:true});
     } catch (error) {
       if (version === generation) $('focus-status').textContent = error.message+' Read the repo again to continue.';
     } finally {
@@ -215,71 +262,55 @@ const focusDesk = (() => {
     row.target = '_blank';
     row.rel = 'noopener noreferrer';
     row.className = 'focus-source';
-    row.prepend(el('small',(item.credit?item.credit+' · ':'')+kinds[item.kind]+' · '+(item.updated || '').slice(0,10)+' · '+item.count+
-      (item.kind==='fork'?' stars · '+(item.tip?(item.inMainSample?'shared tip':'tip checked'):'listing only'):' comments')));
+    const count = item.count+' '+(item.kind === 'fork' ? 'star' : 'comment')+(item.count === 1 ? '' : 's');
+    const tip = item.kind === 'fork' ? (item.tip ? (item.inMainSample ? 'shared tip' : 'tip checked') : 'listing only') : '';
+    row.prepend(el('small',[item.credit, item.kind, (item.updated || '').slice(0,10), count, tip].filter(Boolean).join(' · ')));
     const box = el('div',undefined,'focus-item');
-    const start = button('Loom →',()=>draft(data,null,[item]));
-    start.setAttribute('aria-label','Start Looming from '+item.title);
+    const start = button('Start an idea',()=>draft(data,null,[item]));
+    start.setAttribute('aria-label','Start an idea from '+item.title);
     box.append(row,start);
     return box;
   }
-  // Each ply is one cited item. Time positions the knots. These curves express
-  // thematic affinity only, never ancestry, a merge, or a verified return.
-  function fabric(data, selected, select) {
-    const box = el('div',undefined,'focus-fabric');
-    const items = data.evidence.slice().sort((a,b)=>(a.updated||'').localeCompare(b.updated||''));
+
+  // Each source joins its braid in date order. The whole labeled row is one
+  // touch and keyboard target. These are suggested connections, not ancestry.
+  function braid(evidence, index) {
     const svg = (name,attrs,parent) => {
       const n = document.createElementNS('http://www.w3.org/2000/svg',name);
       for (const [key,val] of Object.entries(attrs)) n.setAttribute(key,val);
-      parent.append(n);
+      parent?.append(n);
       return n;
     };
-    const scene = svg('svg',{viewBox:'0 0 360 175','aria-label':'Related activity, oldest to newest',role:'group'},box);
-    svg('desc',{},scene).textContent='Each braid runs from its oldest source to its newest. Larger knots show more comments or fork stars.';
-    const point = (x,y) => x.toFixed(1)+','+y.toFixed(1);
-    const order = data.themes.map((t,i)=>i).sort((i,j)=>Number(i===selected)-Number(j===selected));
-    for (const i of order) {
-      const t = data.themes[i], main = i===selected, y = 88+(i-(order.length-1)/2)*42;
-      const dye = colors[i], strand = svg('g',{opacity:main?1:.45,role:'button',tabindex:0,
-        'aria-label':t.name,'aria-pressed':main},scene);
-      strand.onclick = () => select(i);
-      strand.onkeydown = e => {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(i,true); }
-      };
-      const curve = x => y+Math.sin(x/42+i)*10+Math.cos(x/23-i)*3;
-      const path = (a,b,fn,stroke,width,opacity) => {
-        const d=Array.from({length:85},(_,j)=>{
-          const u=j/84,x=a+(b-a)*u;
-          return (j?'L':'M')+point(x,fn(x,u));
+    const scene = svg('svg',{viewBox:'0 0 184 46','aria-hidden':true});
+    const items = evidence.slice().sort((a,b)=>(a.updated||'').localeCompare(b.updated||''));
+    const dye = colors[index];
+    const curve = x => 23+Math.sin(x/28+index)*4;
+    const time = row => Date.parse(row.updated) || 0;
+    const span = time(items.at(-1))-time(items[0]);
+    items.forEach((item,k)=>{
+      const order = k/Math.max(1,items.length-1);
+      const age = span ? (time(item)-time(items[0]))/span : order;
+      const x0 = 9+104*(age*.5+order*.5), start = curve(x0)+(k%2 ? 11 : -11);
+      const col = {fork:'#738993',discussion:'#ba8037',issue:'#ce7042'}[item.kind] || dye;
+      for (let f=-2; f<=2; f++) {
+        const d = Array.from({length:48},(_,j)=>{
+          const u = j/47, x = x0+(156-x0)*u;
+          const a = Math.min(1,u*3.5), mix = a*a*(3-2*a);
+          const wave = Math.sin(x/10+k*2.4+f*.16)*(4+f*.65);
+          const y = start*(1-mix)+(curve(x)+(wave+f*.9)*Math.min(1,(1-u)*6))*mix;
+          return (j?'L':'M')+x.toFixed(1)+','+y.toFixed(1);
         }).join('');
-        svg('path',{d,stroke,'stroke-width':width,'stroke-linecap':'round',opacity,fill:'none'},strand);
-      };
-      path(12,341,curve,dye,17,.065);
-      path(12,341,curve,'transparent',36,1);
-      const refs=items.filter(item=>t.refs.includes(item.id));
-      refs.forEach((item,k)=>{
-        const time=row=>Date.parse(row.updated) || 0;
-        const span=time(refs.at(-1))-time(refs[0]);
-        const age=span?(time(item)-time(refs[0]))/span:k/Math.max(1,refs.length-1);
-        const x0=14+246*(age*.65+.35*k/Math.max(1,refs.length-1));
-        const direction=k%2?1:-1, start=curve(x0)+direction*17;
-        const col=item.kind==='fork'?'#748187':item.kind==='discussion'?'#b97c37':item.kind==='issue'?'#cf7640':dye;
-        for(let f=-2;f<=2;f++){
-          const wave=x=>Math.sin(x/14+k*2.4+f*.14)*(5+f*.7);
-          path(x0,334+f*2,(x,u)=>{
-            const a=Math.min(1,u*3.3),mix=a*a*(3-2*a);
-            return start*(1-mix)+(curve(x)+wave(x)+f*.85+Math.sin(x/6+f)*.54)*mix+
-              f*3.7*Math.max(0,(u-.88)/.12)**2;
-          },f===1?'#fffcdf':col,f===0?3:1,f===0?.83:.74);
-        }
-        const knot=svg('circle',{cx:x0,cy:start,r:3.4+Math.min(2.4,Math.log2(item.count+1)*.5),fill:'#fffdf6',stroke:col,'stroke-width':2},strand);
-        svg('title',{},knot).textContent=item.title;
-      });
-      const end=curve(338);
-      svg('circle',{cx:339,cy:end,r:12,fill:main?dye:'#fffdfa',stroke:dye},strand);
-      svg('text',{x:339,y:end+4,'text-anchor':'middle',fill:main?'white':dye,'font-size':12},strand).textContent=i+1;
-    }
-    return box;
+        svg('path',{d,stroke:f===1?'#fffcdf':col,'stroke-width':f===0?3:1,
+          'stroke-linecap':'round',opacity:f===0?.9:.65,fill:'none'},scene);
+      }
+      const knot=svg('circle',{cx:x0,cy:start,r:3+Math.min(2.2,Math.log2(item.count+1)*.5),
+        fill:'#fffdf6',stroke:col,'stroke-width':2},scene);
+      svg('title',{},knot).textContent=item.title;
+    });
+    const tip = 'M155 '+curve(156);
+    svg('path',{d:tip+'q1 -14 20 -16 q-2 14 -20 16',fill:dye,opacity:.88},scene);
+    svg('path',{d:tip+'q14 -4 23 8 q-13 5 -23 -8',fill:'#e79932'},scene);
+    return scene;
   }
   function draft(data, theme, evidence) {
     const item=evidence[0];
@@ -298,45 +329,69 @@ const focusDesk = (() => {
       credit:data.repo+' contributors'+(theme?' · Direction suggested by GitHub AI':'')});
     openRecord(validate(record));
   }
-  function render(data,index=0,keyboard=false) {
-    const root=$('focus-result');
-    const counts=el('div',undefined,'focus-counts');
+  function render(data) {
+    const root = $('focus-result');
+    const flow = el('div', undefined, 'focus-flow');
+    const card = el('article', undefined, 'focus-card');
+    const actions = el('div', undefined, 'ai-action');
+    const details = el('details', undefined, 'focus-all');
+    const counts = el('p',undefined,'focus-counts');
     for (const [kind,label] of Object.entries(kinds)) {
-      const value=data.sources[kind]==='read'?String(data.evidence.filter(x=>x.kind===kind).length):data.sources[kind];
+      const value = data.sources[kind] === 'read' ? data.evidence.filter(x=>x.kind===kind).length : data.sources[kind];
       counts.append(el('span',label+' · '+value));
     }
-    root.replaceChildren(counts);
-    const prefix=data.repo+' · '+data.head.slice(0,8)+' · ';
-    const details=el('details');
-    details.append(el('summary','Browse sources · Loom without AI'),...data.evidence.map(item=>sourceRow(data,item)));
+    const n = data.evidence.length;
+    details.append(el('summary','Browse '+n+' source'+(n===1?'':'s')), counts,
+      note('Start a private idea from any source. You can ask the Guide later.'),
+      ...data.evidence.map(item=>sourceRow(data,item)));
+    const revision = link(data.head.slice(0,8),'https://github.com/'+data.repo+'/tree/'+data.head);
+    revision.setAttribute('aria-label','Open '+data.repo+' at '+data.head.slice(0,8)+' on GitHub');
+    revision.target = '_blank';
+    revision.rel = 'noopener noreferrer';
+    const status = data.cached ? 'Cached · no new tokens' : data.themes ? 'Choose an idea · GitHub AI' : 'Public activity · no AI used';
+    $('focus-status').replaceChildren(status+' · ',revision,temporary?' · tab only':'');
+    root.replaceChildren(flow);
     if (!data.themes) {
-      $('focus-status').textContent=prefix+'No AI used'+(temporary?' · Storage unavailable':'');
-      const preview=el('details');
-      preview.append(el('summary','Data sent to GitHub AI'),el('pre',JSON.stringify(data.preview,null,2)));
-      root.append(note('Public activity and earlier themes only. No files or private drafts. Results stay on this device.'),details,preview);
-      if(data.reuse)root.append(note('Reusing '+data.reuse+' earlier themes with matching evidence.'));
-      root.append(button(data.reuse?'Update with GitHub AI →':'Generate with GitHub AI →',()=>generate(data),'primary'),
-        note('Uses your GitHub AI allowance. Reading an unchanged sample reopens it for free.'));
+      const preview = el('details');
+      preview.append(el('summary','What the Guide will see'),
+        note('Public activity and matching ideas from this device. No file contents or private drafts.'),
+        el('pre',JSON.stringify(data.preview,null,2)));
+      const start = button(data.reuse?'Update ideas':'Ask for ideas',()=>generate(data),'primary guide-action');
+      actions.append(providerBadge(guideProviders.copilot,'Focus'),start);
+      const heading = el('h2','What could grow here?');
+      card.append(heading,el('p','Ask the Guide to find connections in this project, or choose a source below to start your own idea.'));
+      if (data.reuse) card.append(note('The Guide can build on '+data.reuse+' earlier idea'+(data.reuse===1?'':'s')+'.'));
+      flow.append(card, note('Uses your GitHub AI allowance.'),actions,details,preview);
+      weaveGuide(flow,card,start);
       return;
     }
-    $('focus-status').textContent=prefix+(data.cached?'Cached on device · no new tokens':'GitHub AI · suggested themes');
-    const list=el('div',undefined,'focus-tabs'), select=(i,key=false)=>render(data,i,key);
-    data.themes.forEach((t,i)=>{
-      const tab=button((i+1)+' · '+t.name,()=>select(i,true));
-      tab.setAttribute('aria-pressed',String(index===i));
+    const list = el('div',undefined,'focus-tabs');
+    list.setAttribute('role','group');
+    list.setAttribute('aria-label','Choose a direction');
+    const sources = el('details', undefined, 'focus-cited');
+    const start = button('Start an idea →',null,'primary');
+    actions.append(start);
+    flow.classList.add('focus-suggestion');
+    card.setAttribute('aria-live','polite');
+    flow.append(list,card,note('Private draft with source credit.'),actions,sources,details);
+    const choices = data.themes.map((theme,i)=>{
+      const evidence = theme.refs.map(id=>data.evidence.find(x=>x.id===id));
+      const tab = button('',()=>choose(i));
+      tab.append(braid(evidence,i),el('span',theme.name));
       list.append(tab);
+      return {tab,theme,evidence};
     });
-    const t=data.themes[index], evidence=t.refs.map(id=>data.evidence.find(x=>x.id===id));
-    const evidenceBox=el('details');
-    evidenceBox.append(el('summary','View '+evidence.length+' sources'),...evidence.map(item=>sourceRow(data,item)));
-    const card=el('article',undefined,'focus-suggestion');
-    card.append(el('small','Possible direction'),el('h2',t.direction),el('p',t.finding),
-      button('Start Looming →',()=>draft(data,t,evidence),'primary'),note(t.test),evidenceBox,
-      note('Opens a private, editable idea with sources. You choose when to ask the Guide or publish.'));
-    root.append(fabric(data,index,select),list,card,details);
-    if (location.hash.startsWith('#focus') && card.getBoundingClientRect().bottom>innerHeight)
-      card.querySelector('button.primary').scrollIntoView({block:'nearest'});
-    if(keyboard) list.children[index].focus({preventScroll:true});
+    function choose(index) {
+      const {theme,evidence} = choices[index];
+      for (const [i,choice] of choices.entries()) choice.tab.setAttribute('aria-pressed',String(index===i));
+      card.replaceChildren(el('h2',theme.direction),el('p',theme.test));
+      sources.replaceChildren(el('summary','Why this idea?'),el('p',theme.finding),
+        note('Each knot is a source, oldest first. Larger knots mean more comments or fork stars.'),
+        ...evidence.map(item=>sourceRow(data,item)));
+      start.onclick = () => draft(data,theme,evidence);
+    }
+    choose(0);
+    weaveGuide(flow,card,start);
   }
   function startFromActivity(item,repo,head) {
     const {sha, title, ref, by} = item;
@@ -344,5 +399,5 @@ const focusDesk = (() => {
     draft({repo,head},null,[{kind:'commit',id:'c'+sha,title:title || ref || sha.slice(0,8),
       url:'https://github.com/'+item.repo+'/commit/'+sha,credit:by || item.repo+' contributors'}]);
   }
-  return {route,account,refresh,startFromActivity};
+  return {route,account,refresh,track,historyPanel,startFromActivity};
 })();

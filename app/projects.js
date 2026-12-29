@@ -132,10 +132,10 @@ function showSetup(page, repo) {
   $('seed-options').hidden = idea;
   $('repo-name').disabled = $('visibility').disabled = idea;
   if (page !== 'branch') {
-    if (!idea) $('seed-title').textContent = 'Start an independent project';
+    if (!idea) $('seed-title').textContent = 'Start a new project';
     $('seed-intro').textContent = idea ?
       'Start with one sentence. No project needed.' :
-      'A Seed starts a new project. Check its name and visibility below. No repository is created yet.';
+      'Choose a name and who can see it in Project settings. Nothing is published yet.';
     const reflectStage = () => {
       const stage = stages.get($('idea-stage').value);
       $('thought-question').textContent = idea ? stage.question : 'What should someone be able to do?';
@@ -173,7 +173,7 @@ function showSetup(page, repo) {
     reflectStage();
     $('start-seed').textContent = guided ? (deviceUnavailable ? 'Save draft for later' : 'Ask the guide') :
       idea ? 'Save my idea' : 'Review seed';
-    if (!idea) $('seed-options').open = true;
+    if (!idea) $('seed-options').open = !guided;
   }
   if (guided) placePeek(idea ? 'seed' : page);
   for (const anchor of $('setup').querySelectorAll('nav a')) {
@@ -304,6 +304,9 @@ function submitProject(record) {
 }
 
 function showForkQuestions() {
+  // The picker can first open before an operation has changed. Keep the
+  // accessible label, with the visible question inside the writing bubble.
+  $('outcome').className = 'sr';
   forkOpening = guideStart($('contribute').elements.operation.value, true);
   showQuestions(forkOpening, true);
 }
@@ -334,7 +337,6 @@ function initProjects() {
   const operation = $('contribute').elements.operation;
   function describeChange() {
     const action = operations.get(operation.value);
-    $('outcome').className = guided ? 'sr' : '';
     $('outcome').textContent = action.question;
     $('change').placeholder = action.example;
     if (guided) {
@@ -357,6 +359,10 @@ function initProjects() {
     return false;
   }
   $('repo-name').oninvalid = () => { $('seed-options').open = true; };
+  $('visibility').onchange = () => {
+    $('seed-visibility').textContent = $('visibility').value === 'private' ? 'Private' : 'Public';
+    if (guided) refreshPeek();
+  };
   $('begin').onsubmit = (event) => {
     event.preventDefault();
     if (!filled($('thought'))) return;
@@ -365,6 +371,7 @@ function initProjects() {
     $('idea-stage').value = steps[0].id;
     $('thought').value = $('repo-name').value = '';
     $('visibility').value = 'private';
+    $('seed-visibility').textContent = 'Private';
     write(thoughtKey, '');
   };
   $('contribute').onsubmit = (event) => {
@@ -700,6 +707,8 @@ function branchFromForm() {
 // The two layers are decorative. Anchor them to the actual controls so text zoom,
 // a resized draft and open disclosures can all change the distance between them.
 function weaveGuide(form, input, submit) {
+  const focus = form.classList.contains('focus-flow');
+  const choices = form.querySelector('.guide-starters, .focus-tabs');
   const ns = 'http://www.w3.org/2000/svg';
   const layers = ['back', 'front'].map(side => {
     const svg = document.createElementNS(ns, 'svg');
@@ -721,27 +730,32 @@ function weaveGuide(form, input, submit) {
   function draw() {
     const origin = form.getBoundingClientRect();
     for (const svg of layers) svg.replaceChildren();
-    const choice = form.querySelector('.guide-choice[aria-pressed=true]');
-    if (!origin.width || !choice?.offsetWidth || deviceUnavailable) return;
+    const choice = choices?.querySelector('[aria-pressed=true]');
+    if (!origin.width || (!focus && (!choice?.offsetWidth || deviceUnavailable))) return;
     const box = node => {
       const r = node.getBoundingClientRect();
       return { x: r.left - origin.left, y: r.top - origin.top, w: r.width, h: r.height };
     };
-    const mode = box(choice), field = box(input), action = box(submit);
+    const field = box(input), action = box(submit);
+    const mode = choice ? box(choice) : field;
     const x = mode.x + mode.w / 2, y = field.y, bottom = y + field.h;
     const w = origin.width, end = action.y + action.h / 2;
     // Teal runs underneath the badge. Gold emerges on the other side of the paper.
-    const start = mode.y + mode.h - 4;
-    const left = `M${x + 4} ${start} C${x - 10} ${y + 6} -4 ${y - 32} 7 ${y + 35}
+    const start = focus ? (choice ? mode.y + mode.h / 2 : y + 18) : mode.y + mode.h - 4;
+    // A braid enters from the sides of its row, clear of the other labels.
+    const lead = focus ? `M${mode.x + 7} ${start} C-4 ${start + 3} 4 ${y - 7} 7 ${y + 35}` :
+      `M${x + 4} ${start} C${x - 10} ${y + 6} -4 ${y - 32} 7 ${y + 35}`;
+    const left = `${lead}
       C18 ${y + 91} -8 ${end - 65} 16 ${end - 20}
       C40 ${end + 20} ${action.x - 85} ${end - 15} ${action.x} ${end}`;
-    const right = `M${x - 5} ${start} C${x + 15} ${y + 14} ${w + 3} ${y - 46} ${w - 8} ${y + 32}
-      S${w + 12} ${end - 53} ${w - 32} ${end - 9}`;
+    const trail = focus ? `M${mode.x + mode.w - 7} ${start} C${w + 3} ${start + 6} ${w - 10} ${y - 3}` :
+      `M${x - 5} ${start} C${x + 15} ${y + 14} ${w + 3} ${y - 46}`;
+    const right = `${trail} ${w - 8} ${y + 32} S${w + 12} ${end - 53} ${w - 32} ${end - 9}`;
     yarn(back, left, mint, 6, .52);
     yarn(back, left, pine, 2.5, .66);
     yarn(back, right, gold, 6, .74);
     yarn(back, right, '#ffd180', 2);
-    yarn(front, `M${x - 5} ${start} q7 14 25 17`, gold, 3.5);
+    if (!focus) yarn(front, `M${x - 5} ${start} q7 14 25 17`, gold, 3.5);
     yarn(front, `M7 ${y + 25} c-9 27 22 35 1 70`, pine, 3.5, .82);
     yarn(front, `M${w - 7} ${bottom - 58} c8 30 -23 43 1 76`, gold, 3.5);
 
@@ -774,10 +788,9 @@ function weaveGuide(form, input, submit) {
     }
   }
   const resize = new ResizeObserver(draw);
-  const choices = form.querySelector('.guide-starters');
-  for (const node of [form, input, submit, choices]) resize.observe(node);
+  for (const node of [form, input, submit, choices]) if (node) resize.observe(node);
   // A deep link can replace the selection without resizing anything.
-  new MutationObserver(draw).observe(choices, {
+  if (choices) new MutationObserver(draw).observe(choices, {
     childList: true, subtree: true, attributeFilter: ['aria-pressed'],
   });
   form.addEventListener('toggle', draw, true);

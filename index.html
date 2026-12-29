@@ -413,15 +413,19 @@
         </div>
       </section>
       <section id="focus" class="stack" hidden aria-label="Community focus">
-        <div class="row between">
-          <h1>Community focus</h1>
-          <a class="text-link" id="focus-live" href="#living">Living Loom →</a>
+        <div class="focus-intro">
+          <img src="app/tree-of-work.webp" alt="" width="140" height="94" />
+          <div>
+            <a class="text-link" id="focus-live" href="#living">← Living Loom</a>
+            <h1>Community focus</h1>
+          </div>
         </div>
+        <label for="focus-repo">Which project would you like to improve?</label>
         <form id="focus-form">
           <input id="focus-repo" aria-label="Public GitHub repository" placeholder="owner/repository or GitHub URL" dir="ltr" required />
-          <button id="focus-read">Read repo</button>
+          <button id="focus-read" aria-label="Read activity">Read<span>activity</span></button>
         </form>
-        <p class="small" id="focus-status" role="status"></p>
+        <p id="focus-status" role="status"></p>
         <div id="focus-result"></div>
       </section>
       <section id="living" class="stack" hidden aria-labelledby="living-title">
@@ -481,7 +485,7 @@
               <span><strong><svg viewBox="0 0 16 16" aria-hidden="true" width="14" height="14" fill="currentColor"><use href="#github-mark"/></svg> GitHub AI</strong>
               <span id="ai-tokens">View usage</span></span>
             </button>
-            <a href="#focus" class="text-link">Focus</a>
+            <a id="ai-focus" href="#focus" class="text-link">Focus</a>
           </div>
           <p class="small" id="pilot-note" role="status"></p>
         </div>
@@ -960,7 +964,7 @@
               <details id="idea-help" class="step-help"></details>
             </details>
             <details id="seed-options" open>
-              <summary>Project settings</summary>
+              <summary>Project settings · <span id="seed-visibility">Private</span></summary>
               <label for="repo-name">New repository name</label>
               <input id="repo-name" required maxlength="100" pattern="[a-zA-Z0-9][a-zA-Z0-9._\-]{0,99}"
                 placeholder="garden-map" autocapitalize="none" spellcheck="false"
@@ -970,7 +974,7 @@
                 <option value="private">Private · invited people only</option>
                 <option value="public">Public · anyone</option>
               </select>
-              <p class="small">We’ll prepare a README, the project intent, and the Branchloom files others need to contribute.</p>
+              <p class="small">Your project will include a README, its purpose and the files others need to contribute.</p>
             </details>
             <div id="seed-peek"></div>
             <div class="ai-action" id="seed-action"><button class="primary" id="start-seed">Review seed</button></div>
@@ -978,7 +982,7 @@
         </div>
         <div id="branch" hidden>
           <h2>Fork a project</h2>
-          <p>Choose a project and a change. When you publish, your branch starts at the selected commit in your GitHub fork. If you own the project, the branch goes there directly.</p>
+          <p>Start from a specific version. When you publish, your branch goes to your fork or to the project you own.</p>
           <div id="picker">
             <form id="lookup">
               <label for="address">GitHub repository or account</label>
@@ -1018,7 +1022,7 @@
             <label id="outcome" for="change"></label>
             <textarea aria-describedby="fork-direction" id="change" rows="3" required maxlength="12000"></textarea>
             <p class="mode-direction" id="fork-direction" aria-live="polite" hidden></p>
-            <p class="small">Your suggestion stays separate until someone reviews it. The original project stays intact.</p>
+            <p class="small">Your idea stays private until you share it.</p>
             <div id="branch-peek"></div>
             <div class="ai-action" id="branch-action"><button class="primary" id="start-branch">Review fork</button></div>
           </form>
@@ -1171,17 +1175,17 @@
                   <div class="reply-composer">
                     <textarea rows="2" id="answer" dir="auto" aria-describedby="guide-reply" maxlength="6000" placeholder="Reply in your own words"></textarea>
                     <div class="reply-action">
-                      <button id="send-guide" class="primary">
-                        <span id="send-label">Ask the guide</span>
-                        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12m-6-6 6 6-6 6"/></svg>
-                      </button>
                       <button type="button" class="link" id="guide-provider" aria-controls="provider-details" aria-expanded="false">
                         <svg viewBox="0 0 16 16" aria-hidden="true" width="15" height="15" fill="currentColor"><use/></svg>
                         <span id="provider-label"></span>
                       </button>
+                      <button id="send-guide" class="primary guide-action"><span id="send-label">Ask the guide</span></button>
                     </div>
                   </div>
-                  <div id="provider-details" hidden><p class="small" id="provider-settings"></p></div>
+                  <div id="provider-details" hidden>
+                    <p class="small" id="provider-settings"></p>
+                    <button type="button" class="link" id="provider-usage" aria-haspopup="dialog" hidden>View usage</button>
+                  </div>
                   <details id="guide-coverage" hidden>
                     <summary id="coverage-summary"></summary>
                     <p>Check what changed or was left out.</p>
@@ -1219,7 +1223,7 @@
                   <p id="hint-line"></p>
                   <div id="hint-help"></div>
                   <div id="work-peek"></div>
-                  <div class="ai-action"><button type="button" id="ask-again" hidden>Ask again</button></div>
+                  <div class="ai-action"><button type="button" class="guide-action" id="ask-again" hidden>Ask again</button></div>
                 </div>
                 <div id="guide-explore" hidden>
                   <div id="guide-tools"></div>
