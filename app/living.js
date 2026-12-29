@@ -308,7 +308,16 @@ const livingLoom = (() => {
     const query = $('living-query');
     const controls = $('living-controls');
     const label = $('living-project');
-    let snapshot, subscription, limit = 12;
+    const signals = $('living-counts');
+    let snapshot, subscription, tapestry, limit = 12;
+    const weave = $('living-weave');
+    function clearWeave() {
+      tapestry?.stop();
+      tapestry = null;
+      weave.replaceChildren();
+      weave.hidden = true;
+    }
+    clearWeave();
     repoInput.value = root;
     $('switch-project').open = !validRepo(root);
     filter.value = 'active';
@@ -388,7 +397,7 @@ const livingLoom = (() => {
       else if (total > limit) parts.push(button('Show more', () => { limit += 12; draw(); }));
       parts.push(group('row', link('All branches', githubURL(repo) + '/branches'),
         link('Issues', githubURL(repo) + '/issues'), link('Pull requests', githubURL(repo) + '/pulls'), link('Forks', githubURL(repo) + '/forks')));
-      for (const choice of label.querySelectorAll('[data-filter]'))
+      for (const choice of signals.querySelectorAll('[data-filter]'))
         choice.setAttribute('aria-pressed', String(choice.dataset.filter === filter.value));
       result.replaceChildren(...parts);
     }
@@ -404,9 +413,10 @@ const livingLoom = (() => {
       if (!data) {
         status.textContent = message;
         snapshot = null;
+        clearWeave();
         $('switch-project').open = true;
         controls.hidden = true;
-        for (const node of [label, result, related]) node.replaceChildren();
+        for (const node of [label, signals, result, related]) node.replaceChildren();
         return;
       }
       const { repo, gaps, projects, upstream } = data;
@@ -415,6 +425,12 @@ const livingLoom = (() => {
         (gaps.length ? ' Partial results · ' + gaps.join(' · ') : '');
       if (JSON.stringify(data) === JSON.stringify(snapshot)) return;
       snapshot = data;
+      const previous = tapestry?.state();
+      clearWeave();
+      tapestry = livingTapestry(weave, data, previous, (item) => {
+        if (item.kind === 'issue') reviewIssue(item, data.commits[0]?.sha);
+        else reviewContribution(item, data);
+      }, item => !!contributionId(item));
       const tools = group('row between', link(repo, githubURL(repo)),
         button('Copy Loom link', () => copyText(share(repo), tools), 'link'));
       if (upstream) tools.append(link('From ' + upstream + ' →', address(upstream)));
@@ -433,7 +449,7 @@ const livingLoom = (() => {
         choice.append(el('strong', String(count)), el('span', name));
         counts.append(choice);
       }
-      label.append(counts);
+      signals.replaceChildren(counts);
       filter.querySelector('[value="landed"]').textContent = 'On ' + data.primary;
       controls.hidden = false;
       filter.querySelector('[value="forks"]').textContent = 'Forks (' + data.forks.length + ')';
@@ -448,7 +464,7 @@ const livingLoom = (() => {
         group('row', ...projects.map(name => link(name + ' →', address(name)))));
       draw();
     });
-    return subscription;
+    return { stop() { subscription.stop(); clearWeave(); } };
   }
 
   function preview(pin, pins = [pin]) {

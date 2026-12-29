@@ -572,6 +572,10 @@ def try_living(browser, width, sites, revision):
                                           root['full_name'] + '/commit/' + 'a' * 40,
                                           committer=dict(date='2026-06-01T12:00:00Z')))],
         }
+        if suffix == '/commits/' + revision:
+            return route.fulfill(json=dict(**data['/commits'][0], files=[
+                dict(filename='garden plots.js', status='modified', additions=1, deletions=0,
+                     patch='+<img src=x onerror="window.unsafe=true">')]))
         if suffix not in data:
             errors.append(request.url)
             return route.abort()
@@ -616,6 +620,24 @@ def try_living(browser, width, sites, revision):
         expect(page.locator('#nav-welcome')).to_have_attribute('href', smoke.PAGES + '/#welcome')
         result = page.locator('#living-result')
         expect(result).to_contain_text('Share a garden calendar')
+        weave = page.locator('#living-weave')
+        expect(weave.locator('.tw-head')).to_contain_text('trunk')
+        assert not any(path.endswith('/commits/' + revision) for path in reads)
+        weave.locator('.tw-head').click()
+        weave.get_by_text('Inspect changes', exact=True).click()
+        weave.get_by_label('Inspect a file').select_option('0')
+        expect(weave.locator('pre')).to_contain_text('<img src=x')
+        expect(weave.locator('pre img')).to_have_count(0)
+        weave.get_by_text('Keep source', exact=True).click()
+        weave.get_by_text('Start a draft', exact=True).click()
+        with page.expect_download() as handoff:
+            page.locator('#modal').get_by_text('Download handoff').click()
+        parent = json.loads(handoff.value.path().read_text())['parents'][0]
+        assert parent['revision'] == revision and '@sam' in parent['credit']
+        assert parent['location'].endswith('/blob/' + revision + '/garden%20plots.js')
+        page.keyboard.press('Escape')
+        weave.get_by_text('Remove source', exact=True).click()
+        weave.locator('.tw-zoom').get_by_text('Fit').click()
         expect(result).to_contain_text(sentence)
         expect(result.locator('.thread-proof')).to_contain_text('Cited on trunk')
         page.locator('[data-filter=landed]').click()

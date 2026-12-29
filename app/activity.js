@@ -132,6 +132,40 @@ const publicActivity = (() => {
     return data.sha;
   }
 
+  const labels = item => (item.labels || []).slice(0, 8).map(l => text(l.name)).filter(Boolean);
+
+  // Read file lists only on demand. A PR branch may move during the read.
+  // Recheck both tips and derive the URLs from validated identifiers.
+  async function changes(repo, item, signal) {
+    if (!validRepo(repo)) throw Error('Invalid project.');
+    const path = 'repos/' + repo;
+    let files, commits, partial;
+    if (item.kind === 'request') {
+      if (!Number.isSafeInteger(item.number) || item.number < 1 || !validSha(item.headSha) || !validSha(item.baseSha))
+        throw Error('This request has no readable comparison. Open it on GitHub.');
+      const endpoint = path + '/pulls/' + item.number;
+      const result = await readPublic(endpoint + '/files?per_page=100', signal);
+      const revisions = await readPublic(endpoint + '/commits?per_page=100', signal);
+      const { data: current } = await readPublic(endpoint, signal);
+      if (current.head?.sha !== item.headSha || current.base?.sha !== item.baseSha)
+        throw Error('This comparison changed. Check the project again.');
+      files = result.data;
+      commits = revisions.data;
+      partial = result.more || revisions.more || current.changed_files !== files.length || current.commits !== commits.length;
+    } else {
+      if (!validSha(item.sha) || !validRepo(item.repo)) throw Error('No readable revision.');
+      const result = await readPublic('repos/' + item.repo + '/commits/' + item.sha + '?per_page=100', signal);
+      if (result.data.sha !== item.sha) throw Error('Unexpected revision.');
+      files = result.data.files;
+      commits = [result.data];
+      partial = result.more;
+    }
+    return { partial, files: files.slice(0, 100).map(f => ({
+      name: isText(f.filename) ? f.filename : '', added: f.additions, removed: f.deletions, status: text(f.status),
+      patch: typeof f.patch === 'string' ? f.patch.slice(0, 4096) : '',
+    })), commits: commits.filter(c => validSha(c.sha)).slice(0, 100).map(c => ({ sha: c.sha, ...summary(c) })) };
+  }
+
   async function scan(root, signal, discover = false, previous) {
     if (!validRepo(root)) throw Error('Enter a public GitHub repository as owner/repository.');
     const gaps = new Set();
@@ -186,7 +220,7 @@ const publicActivity = (() => {
         continue;
       }
       const by = validOwner(user?.login) && user.login !== 'ghost' ? author(user) : '';
-      issues.push({ kind: 'issue', repo, number, id, by, date, title });
+      issues.push({ kind: 'issue', repo, number, id, by, date, title, labels: labels(item) });
     }
     const main = refs.find(b => b.name === primary);
     const projects = [];
@@ -220,10 +254,12 @@ const publicActivity = (() => {
       if (!validSha(main?.commit?.sha) && !refs.length && meta.size === 0) return;
       try {
         const sha = validSha(main?.commit?.sha) ? '&sha=' + main.commit.sha : '';
-        const { data } = await get(path(repo) + '/commits?per_page=100' + sha);
+        const { data, more } = await get(path(repo) + '/commits?per_page=100' + sha);
+        if (more) gaps.add('Latest 100 default-branch commits only');
         for (const c of data) {
           if (validSha(c?.sha)) commits.push({ kind: 'commit', repo, ref: primary, sha: c.sha,
-            cites: citations(c.commit?.message), ...summary(c) });
+            cites: citations(c.commit?.message), sources: loomThreads.references(c.commit?.message, repo),
+            parents: (c.parents || []).map(p => p.sha).filter(validSha), ...summary(c) });
         }
       } catch (error) {
         if (signal.aborted) throw error;
@@ -242,6 +278,9 @@ const publicActivity = (() => {
       if (source && (pr.state === 'open' || (pr.merged_at && pr.base?.ref === primary)))
         represented.add(key(source, head.ref, head.sha));
       requests.push({ kind: 'request', number: pr.number, state, title: text(pr.title),
+        sources: loomThreads.references([text(pr.title), pr.body].join(' '), repo),
+        labels: labels(pr),
+        mergedAt: text(pr.merged_at), baseSha: text(pr.base?.sha), headSha: text(head?.sha),
         merge: pr.merged_at && validSha(pr.merge_commit_sha) ? pr.merge_commit_sha : '',
         cites: pr.merged_at && pr.base?.ref === primary ? citations(pr.body) : [],
         repo: source, sha: source ? head.sha : '', ref: source ? text(head.ref) : '',
@@ -343,5 +382,5 @@ const publicActivity = (() => {
     refresh();
     return { refresh, stop() { controller.abort(); clearTimeout(timer); } };
   }
-  return { scan, watch, search, pinHead, contributionHistory, feedbackThreads };
+  return { scan, changes, watch, search, pinHead, contributionHistory, feedbackThreads };
 })();

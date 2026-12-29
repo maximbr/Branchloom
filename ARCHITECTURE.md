@@ -58,6 +58,10 @@ The public Living Loom uses different evidence.
 | Structured contribution | Explorer scans committed `.branchloom/contributions/<id>.json` records on the default branch and `branchloom/` branches. Explicit scans also check reachable forks. | The recorded intent, evidence, parent checkpoints and credits. Assertions still need review. |
 | Private or unpushed change | Only its owner or an authorized collaborator can supply it through an appropriate channel. | No public update. A local file or AI chat is never a public feed. |
 
+The [tapestry](app/tapestry.js) projects that same response in the browser. The [thread finder](app/threads.js) folds a merged PR at its exact merge SHA and folds a linear side history only if the common ancestor is visible. It reserves room for 65 default-branch records, 20 open issues, 20 open PRs, 12 parallel tips and 12 other PRs. Repeated scopes, labels and title phrases suggest up to four topics with remaining records together. They are interpretations. Only explicit references connect an idea or source to a record. No model or extra scan is needed.
+
+File and commit inspection runs on demand. A changed PR base or head invalidates the comparison. A selected PR file refers to its head revision and an inspected commit to its own SHA. The view forgets its selections on navigation. Downloading an idea records the selected references and credits as parents for review.
+
 The reader checks on opening, reconnecting, returning after a minute away and periodically while visible. The interval varies with request volume. [Polling limits and coverage](README.md#the-living-loom) apply. A saved pin stays at its exact SHA. New pushes update the live view. There is no background crawler, universal index or guaranteed delivery. Share the direct project link for unrelated copies.
 
 ## Storage and trust boundaries

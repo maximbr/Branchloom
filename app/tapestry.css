@@ -1,0 +1,106 @@
+/* The textile is a coordinate system. Saturated sea glass is reserved for
+   default-branch evidence. Active filters change emphasis, never membership. */
+#living { max-width: 1100px; }
+#living .living-intro { grid-template-columns: 1fr auto auto; padding-block: .6rem; align-items: center; gap: .1rem 1.25rem; }
+#living #living-title { grid-column: auto; }
+#living #focus-link { grid-column: auto; justify-self: start; }
+#living-counts:empty { display: none; }
+#living { gap: .55rem; }
+#living .living-intro .step-help:not([open]) { grid-column: auto; order: 0; display: block; }
+#living #living-weave { min-width: 0; position: relative; isolation: isolate; container-type: inline-size;
+  background: #fffdf7; border: 1px solid #c5d5c8; border-radius: 18px; overflow: hidden;
+  color: var(--ink); --stitch: #0b6860; --edge: #c2d7ce; }
+#living-weave :is(button,select) {
+  box-sizing: border-box; min-width: 0; max-width: 100%; min-height: 38px;
+  font: 600 .85rem/1.24 var(--body); color: var(--stitch); background: #fffdf7;
+  border: 1px solid var(--edge); border-radius: 24px; padding: .48rem .82rem;
+  box-shadow: none; margin: 0; letter-spacing: normal; text-align: left;
+}
+#living-weave button:enabled:hover { background: #e0f2eb; }
+#living-weave :is(.tw-bar,.tw-key,.tw-info,.tw-zoom,.tw-related,.tw-actions,.tw-basket,.tw-details) {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .5rem;
+}
+#living-weave :is(.tw-bar,.tw-key,.tw-panel) { padding: .75rem 2%; }
+#living-weave .tw-bar { gap: .7rem; border-bottom: 1px solid var(--edge); }
+#living-weave .tw-bar .tw-head { margin-right: auto; border-color: transparent; font: 500 .85rem ui-monospace, monospace; padding-left: .4rem; overflow-wrap: anywhere; }
+#living-weave .tw-head::before, #living-weave .tw-mark::before {
+  content: ''; display: inline-block; width: 9px; height: 9px; margin-inline: .16rem .5rem;
+  background: #a85a20; transform: rotate(45deg); border-radius: 1px; vertical-align: middle;
+}
+#living-weave .tw-mark.external::before, #living-weave .tw-mark.reference::before { background: #325f8d; transform: none; }
+#living-weave .tw-mark.side::before, #living-weave .tw-mark.open::before, #living-weave .tw-head:disabled::before {
+  border-radius: 50%; background: transparent; border: 1.5px solid #466560; transform: none;
+}
+#living-weave .tw-mark.open::before { border: 2px dashed #a75a19; }
+#living-weave .tw-head:enabled::before, #living-weave .tw-mark.lit::before {
+  background: #1cc793; border: 1px solid #0c645b; border-radius: 50%; transform: none;
+  box-shadow: inset 0 0 0 1.5px #caffef, 0 0 7px 2px #1bd99a92;
+}
+#living-weave .tw-bar select { background-color: #e6f4ec; width: auto; max-width: min(38%, 16rem); text-overflow: ellipsis; }
+#living-weave .tw-zoom { border: 1px solid var(--edge); border-radius: 25px; gap: 0; flex-wrap: nowrap; }
+#living-weave .tw-zoom button { border: 0; min-width: 42px; padding-inline: .42rem; font: 600 1.2rem var(--body); text-align: center; }
+#living-weave .tw-zoom button:nth-child(2) { font-size: .78rem; min-width: 68px; }
+#living-weave .tw-plane { position: relative; height: clamp(300px, calc(105px + var(--lanes) * 84px), 490px); background: #faf8f0; }
+#living-weave canvas { display:block; width:100%; height:100%; cursor: grab; touch-action:none; user-select: none; }
+#living-weave canvas:active { cursor: grabbing; }
+#living-weave .tw-peek {
+  position: absolute; left: 50%; transform: translateX(-50%); min-height: 42px;
+  background: #fffdf7; border-color: var(--stitch); width: max-content; max-width: 92%;
+  white-space: nowrap; text-overflow: ellipsis; overflow: hidden; box-shadow: 0 2px 8px #234a4120;
+}
+#living-weave .tw-map { height: 55px; background: #faf8f0; border-block: 1px solid var(--edge); }
+#living-weave .tw-edges button, #living-weave .tw-lanes button {
+  display: block; position: absolute; padding: 5px 7px; font: 600 12px/1.3 system-ui, sans-serif;
+  min-height: 28px; color: #97501a; border-radius: 6px; transform: translate(-50%,-50%);
+  box-shadow: 0 1px 6px #1e3e3720; text-overflow: ellipsis; white-space: nowrap; overflow: hidden;
+}
+#living-weave .tw-edges button::before { content: '◆'; margin-right: 6px; font-size: 11px; }
+#living-weave .tw-edges button.tw-source { color: #205d82; }
+#living-weave .tw-edges button.tw-source::before { content: '■'; }
+#living-weave .tw-edges button[aria-pressed=true] { border-color: currentColor; }
+#living-weave .tw-lanes button {
+  left: 0; padding: 6px 10px; font: 500 1.02rem/1.16 var(--serif); transform: translateY(-50%);
+  border-radius: 0 20px 20px 0; border-left: 4px solid #8d9284; color: var(--ink);
+}
+#living-weave :is(.tw-lanes button[aria-pressed=true],button.tw-primary) { background: var(--stitch); color: white; }
+#living-weave button.tw-primary:hover { background: #144843; }
+#living-weave .tw-key, #living-weave .tw-meta, #living-weave small { font: 500 .79rem/1.45 var(--body); color: #43605d; }
+#living-weave .tw-key { gap: .45rem 1rem; border-bottom: 1px solid var(--edge); padding-block: .52rem; }
+#living-weave .tw-coverage { margin-right:auto; }
+#living-weave .tw-info { justify-content: space-between; }
+#living-weave .tw-panel > select { font: 500 1.3rem/1.3 var(--serif); padding: 0 .25rem 0 0; border: 0; border-radius: 0; color: var(--ink); width: auto; max-width: 100%; text-overflow: ellipsis; }
+#living-weave .tw-link { border: 0; min-height: 28px; }
+#living-weave .tw-actions { margin-top: .65rem; gap: .4rem .6rem; font-size: .9rem; }
+#living-weave .tw-actions a { padding: .5rem .3rem; }
+#living-weave .tw-primary { margin-left:auto; }
+#living-weave .tw-related:not(:empty) { margin-top: .35rem; }
+#living-weave .tw-related button,#living-weave .tw-basket button:not(.tw-primary) { border-radius: 8px; font-size: .78rem; padding: .3rem .55rem; min-height: 31px; }
+#living-weave :is(.tw-details,.tw-basket) { border-top: 1px solid var(--edge); margin-top: .75rem; padding-top: .75rem; }
+#living-weave .tw-details :is(small,pre,strong), #living-weave .tw-basket .tw-related { width: 100%; }
+#living-weave .tw-details :is(strong,p) { overflow-wrap: anywhere; }
+#living-weave .tw-details select { border-radius: 8px; flex: 1 1 18rem; text-overflow: ellipsis; }
+#living-weave .tw-details pre { min-width: 0; margin: 0; padding: .75rem; background: #f6f4ec; font-size: .81rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media(max-width:780px) {
+  #living .living-intro { grid-template-columns: 1fr auto; gap: .25rem .5rem; }
+  #living .living-intro .step-help:not([open]) { grid-column: 1/-1; order: 2; }
+  #living .living-intro h1 { font-size: clamp(1.3rem, 5.5vw, 1.85rem); }
+  #living .living-intro { padding: .35rem .65rem; }
+  #living-project > .row { gap: .2rem .5rem; font-size: .99rem; }
+}
+@container (max-width:620px) {
+  #living-weave .tw-bar { gap: .25rem; justify-content: space-between; padding-block: .35rem; }
+  #living-weave .tw-bar .tw-head { min-height: 31px; padding-block: .25rem; flex-basis:100%; }
+  #living-weave .tw-bar select { max-width: calc(100% - 165px); padding-inline: .4rem; }
+  #living-weave .tw-plane { height: clamp(288px, calc(100px + var(--lanes) * 65px), 425px); }
+  #living-weave .tw-lanes button { font: 600 .73rem/1.15 var(--body); padding: .45rem .3rem; white-space: normal; max-height: 44px; overflow-wrap: anywhere; }
+  #living-weave .tw-key { gap: .4rem .6rem; font-size: .73rem; }
+  #living-weave .tw-coverage { width: 100%; }
+  #living-weave .tw-panel > select { font-size: 1.1rem; }
+  #living-weave .tw-info { gap: .3rem; }
+  #living-weave .tw-panel { padding: .65rem; }
+  #living-weave .tw-actions button { padding-inline: .55rem; }
+  #living-weave .tw-primary { margin-left: 0; }
+}
+@media(pointer: coarse) {
+  #living-weave :is(button,select), #living-weave .tw-related button, #living-weave .tw-edges button { min-height: 42px; }
+}

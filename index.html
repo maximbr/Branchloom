@@ -48,7 +48,9 @@
     <script defer src=".branchloom/process.js"></script>
     <script defer src="app/core.js"></script>
     <script defer src="app/discovery.js"></script>
+    <script defer src="app/threads.js"></script>
     <script defer src="app/activity.js"></script>
+    <script defer src="app/tapestry.js"></script>
     <script defer src="app/living.js"></script>
     <script defer src="app/workspace.js"></script>
     <script defer src="app/agent.js"></script>
@@ -77,6 +79,7 @@
     <script defer src="app/welcome-status.js"></script>
     <script defer src="app/welcome-film.js"></script>
     <link rel="stylesheet" href="app/braids.css" />
+    <link rel="stylesheet" href="app/tapestry.css" />
     <script defer src="app/braids.js"></script>
   </head>
   <body>
@@ -431,9 +434,10 @@
       <section id="living" class="stack" hidden aria-labelledby="living-title">
         <div class="living-intro paper stack">
           <h1 id="living-title">The Living Loom</h1>
-          <a id="focus-link" class="text-link" href="#focus">Explore community focus →</a>
           <details class="step-help">
             <summary>How to follow a thread</summary>
+            <p>Each lane groups repeated labels, scopes or title words in recent public activity. Choose a lane to bring it forward. Positions follow event order. Bright stitches mark commits observed on the default branch. Copper diamonds show ideas, blue squares show cited work or external sources.</p>
+            <p>Pinch or use + to zoom, drag to move and select a stitch to inspect its changes. Each file count comes from GitHub when you open the change. Keep sources together to find shared changes or start a credited draft.</p>
             <p>Browse and copy links freely. Pinning a version requires sign-in and GitHub AI access. <strong>Loom it in</strong> keeps the source and credit.</p>
             <p>Counts cover recent GitHub results. A merge reached the default branch. A citation credits a source, while a fork can be a starting copy. Check the result before relying on it.</p>
             <p><strong>Copy Loom link</strong> shares this project’s changing public activity. The page checks for updates while open. A missing update may be outside the latest results.</p>
@@ -449,10 +453,13 @@
           </details>
         </div>
         <div id="living-project"></div>
+        <div id="living-weave" hidden></div>
         <div class="row between">
           <p id="living-status" role="status" class="small"></p>
           <button id="living-refresh" class="link">Check now</button>
         </div>
+        <div id="living-counts"></div>
+          <a id="focus-link" class="text-link" href="#focus">Explore community focus →</a>
         <div id="living-controls" class="row" hidden>
           <select id="living-filter" aria-label="Show public work">
             <option value="active">Overview</option>
