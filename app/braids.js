@@ -133,7 +133,7 @@ const focusDesk = (() => {
     updatePanel?.(result);
     if (result?.entries.some(e => e.state === 'running')) poll = setTimeout(refresh,5000);
   }
-  function historyPanel(context) {
+  function historyPanel(context, preview) {
     const user = pilotAccount;
     if (!user) return;
     const provider = guideProviders.copilot;
@@ -150,6 +150,7 @@ const focusDesk = (() => {
     const more = button('More history', () => nextPage(), 'link');
     more.hidden = true;
     panel.append(el('strong','@'+user.login+' · '+settings), privacy,
+      ...(context === 'Guide' || preview ? [guideRequestDetails(preview)] : []),
       el('h4', 'Tokens on this device'), summary, status, list, more);
     root.append(panel);
     let entries = [], offset = 0;
@@ -212,6 +213,8 @@ const focusDesk = (() => {
       catch { /* Sign-in can still return to the project. */ }
     };
     review.hidden = !user;
+    githubActions.beside(review, user ? 'sources' : null,
+      () => ({ target: repo, revision: head, question: prompts[choice.value], scope: cloth.scope().name }));
     let epoch = 0, pending, stopped = false;
     const current = n => !stopped && epoch === n && user === pilotAccount;
     const storeKey = () => JSON.stringify([repo, choice.value, cloth.scope().name || '']);
@@ -400,7 +403,7 @@ const focusDesk = (() => {
         note('Public activity, contributor notes and matching suggestions. No file contents or private drafts.'),
         el('pre',JSON.stringify(data.preview,null,2)));
       const start = button(data.reuse?'Update suggestions':'Ask the Guide', ask, 'primary guide-action');
-      actions.append(providerBadge(guideProviders.copilot,'Focus'),start);
+      actions.append(providerBadge(guideProviders.copilot,'Focus',data.preview),start);
       card.append(el('h2', question), note(data.preview.evidence.length + ' public records · ' +
         data.reuse + ' earlier suggestions · Uses your GitHub AI allowance.'));
       flow.append(card, actions, preview, details);

@@ -164,6 +164,34 @@ class PilotTests(unittest.TestCase):
         self.post('/github/return', data, 409)
         self.assertFalse(self.github.writes)
 
+    def test_all_repositories_app_identity_and_private_seed(self):
+        row = dict(self.personal, repository_selection='all', app_slug='renamed')
+        self.installations = [row]
+        self.assertEqual(self.post('/github/plan', dict(record=record()), 403)['code'], 'installation_mismatch')
+        row.update(app_slug=pilot.APP_SLUG, client_id='different')
+        self.assertEqual(self.post('/github/list', status=403)['code'], 'installation_mismatch')
+        row.update(app_slug='renamed', client_id='client')
+        self.assertEqual(self.post('/github/connect')['installation'], 82)
+        plan = self.post('/github/plan', dict(record=record()))
+        self.assertFalse(self.github.writes)
+        self.assertEqual(plan['create'], 'seed')
+        self.post('/github/publish', dict(record=record(), plan=plan, confirmed=True))
+        self.assertEqual(self.github.writes[0][0], 'user/repos')
+
+    def test_review_shows_only_relevant_grants_and_rechecks_them(self):
+        self.personal.update(repository_selection='all', permissions={
+            'contents': 'write', 'metadata': 'read', 'administration': 'write', 'unrelated': 'read'})
+        request = dict(record=record(), confirmed=True)
+        plan = self.post('/github/plan', request)
+        self.assertEqual(plan['access'], dict(slug='branchloom-pilot', selection='all',
+                                              contents='write', metadata='read', administration='write'))
+        plan['access']['contents'] = 'read'
+        self.post('/github/publish', {**request, 'plan': plan}, 409)
+        plan = self.post('/github/plan', request)
+        self.personal['permissions']['contents'] = 'read'
+        self.post('/github/publish', {**request, 'plan': plan}, 409)
+        self.assertFalse(self.github.writes)
+
     def test_denied_update_mismatched_account_suspension_and_timeout(self):
         for installation in [dict(self.personal, account=dict(type='User', id=999)),
                              dict(self.personal, account=dict(type='Organization', id=OWNER)),

@@ -590,3 +590,13 @@ test('the working title follows confirmed outcomes across stages and respects ma
     assert.equal(contract.check({ ...answer('Saturday'), title }, 'Saturday').title, '');
   }
 });
+
+test('a Seed destination enters Guide context only for a matching saved repository', () => {
+  const draft = seed();
+  const context = repo => JSON.parse(api.guideInput(draft, preferences, '', '', '', repo).context);
+  assert.equal(context().repository, undefined);
+  assert.equal(context('green/other').repository, undefined);
+  assert.equal(context('green/garden/extra').repository, undefined);
+  assert.equal(context('green/Garden').repository, 'green/Garden');
+  assert.equal(JSON.stringify(draft).includes('green/Garden'), false);
+});

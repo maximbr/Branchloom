@@ -59,6 +59,12 @@ Use the existing service or [deploy main to Render](https://render.com/deploy?re
 
 To retire a preview, remove its callback from GitHub **before** releasing the Render address. Delete its client secret from GitHub, revoke the test grant, and remove the service. Keep the public site settings empty unless separately releasing a Pages integration.
 
+## Check repository access
+
+Sign-in and installation are separate. If repository selection already covers all repositories, check that the installation belongs to the signed-in personal account. Compare the App registration used by Render with the installation URL. The pilot checks the server client ID when GitHub returns it and otherwise checks the configured slug. A mismatch stops the review before a write.
+
+The write badge reports the installation scope and relevant grants when GitHub supplies them. These describe the installation. Branch protection and the signed-in user's rights can still limit a write. Check the [create repository permissions](https://docs.github.com/en/rest/repos/repos#create-a-repository-for-the-authenticated-user) and [branch permissions](https://docs.github.com/en/rest/git/refs#create-a-reference). Request the narrower Repository creation grant and Contents write access. A change to reported grants or scope invalidates the reviewed plan.
+
 ## Sign-in and eligibility
 
 The server always verifies GitHub identity. For guide sign-in it checks Copilot SDK authentication and model availability before issuing a session. For personal-agent sign-in this check waits until the first guide request. This does not generate a completion. Policy, remaining quota or service availability can still affect a later guide request. Validation failures leave the public pages and local download available. No personal provider keys are collected.

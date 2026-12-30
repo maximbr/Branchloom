@@ -65,7 +65,7 @@ def check(revision, read, fetch=get):
         normalized, count = re.subn(rb'data-github-client="[^"]+"', b'data-github-client=""', page)
         if count != 1 or normalized != expected:
             raise ValueError(f'{name} HTML or sign-in configuration differs from {revision[:12]}')
-    for path in ('app/explorer.js', 'app/pilot.js', 'app/projects.js', 'app/workspace.js', 'app/style.css',
+    for path in ('app/explorer.js', 'app/pilot.js', 'app/github-actions.js', 'app/projects.js', 'app/workspace.js', 'app/style.css',
                  'app/paths.js', 'app/core.js', 'app/guide.js', 'app/guide-contract.js', 'app/field-guide.js',
                  'app/field-guide.css', 'app/theme.css', 'app/studio.css', 'app/studio.js', 'app/design.js',
                  'app/designs.js', 'app/examples.js', 'app/discovery.js', 'app/threads.js', 'app/activity.js',

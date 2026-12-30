@@ -49,6 +49,8 @@ function showAccount(message) {
   $('login-label').textContent = user ? 'Sign out' : 'Sign in with GitHub';
   $('pilot-login').classList.toggle('primary', !user);
   $('pilot-login').hidden = false;
+  githubActions.beside($('pilot-login'), user ? null : 'login',
+    () => ({ personal: /^#(make|returns)(\/|$)/.test(location.hash) }));
   $('pilot-login').disabled = false;
   $('mine').hidden = !user;
 }
@@ -160,13 +162,13 @@ async function resumeLogin() {
 // cannot supply a destination, a draft, a review ticket or an action to run.
 async function beginAccess(intent) {
   commitEdit();
-  if (temporary || (intent.draft && (!guideCanShare() || active.id !== intent.draft)))
+  if (temporary || (intent.draft && (active?.id !== intent.draft || (!intent.lookup && !guideCanShare()))))
     throw Error('Save your draft or download the handoff before leaving this page.');
   const account = pilotAccount;
   const route = location.hash;
   const grant = await pilotPost('/github/connect', {});
   if (account !== pilotAccount || route !== location.hash ||
-      (intent.draft && (!$('modal').open || active?.id !== intent.draft || !guideCanShare())))
+      (intent.draft && (active?.id !== intent.draft || (!intent.lookup && (!$('modal').open || !guideCanShare())))))
     throw Error('The workspace changed. Try again from the current project.');
   if (!/^[a-z0-9-]+$/.test(grant.app) || !/^[a-zA-Z0-9_-]{43}$/.test(grant.state) ||
       (grant.installation !== null && !(Number.isSafeInteger(grant.installation) && grant.installation > 0)))
@@ -211,7 +213,7 @@ async function finishAccess(params) {
     history.replaceState(null, '', '/' + target);
     const result = await pilotPost('/github/return', { state: pending.state, installation: Number(id) });
     if (!result.connected) throw Error(expired);
-    accessResult = journey ? { journey: true } : { draft, repo, address };
+    accessResult = journey ? { journey: true } : { draft, repo, address, lookup: pending.intent.lookup };
   } catch (error) {
     accessResult = { error: error.message || 'Could not verify repository access. Try again.' };
   }
@@ -219,10 +221,11 @@ async function finishAccess(params) {
 
 function resumeAccess() {
   if (!accessResult) return;
-  const { error, draft, repo, address, journey } = accessResult;
+  const { error, draft, repo, address, journey, lookup } = accessResult;
   accessResult = null;
   if (error) return notify(error);
   if (journey) return notify('Connected. Review your destination again before saving.');
+  if (lookup) return notify('Connected. Use Check GitHub in your draft to verify the repository.');
   if (draft) {
     if (active?.id === draft && guideCanShare()) return reviewProject(active);
     return notify('GitHub connected. Open your saved draft and review it again before publishing.');
@@ -271,6 +274,7 @@ async function initRecovery() {
   for (const anchor of document.querySelectorAll('header a[href^="#"]'))
     anchor.href = 'https://www.branchloom.org/' + anchor.hash;
   const login = $('recover-drafts');
+  githubActions.beside(login, 'login', { recovery: true });
   const note = $('recovery-note');
   const hide = () => {
     $('old-drafts').replaceChildren();

@@ -98,7 +98,7 @@ async function loadNetwork(address, automatic = false) {
   const status = (message) => {
     $('explore-status').textContent = $('coverage').textContent = message;
   };
-  const controls = [$('scan'), $('reload-project'), ...$('explore-project').querySelectorAll('button')];
+  const controls = [$('scan'), $('reload-project'), ...$('explore-project').querySelectorAll('button:not(.gh-badge)')];
   for (const control of controls) control.disabled = true;
   try {
     const root = parseAddress(address);
@@ -144,6 +144,11 @@ function initExplorer() {
     renderExplorer();
   };
   $('choose-repo').onclick = () => projectForm($('explore-project').hidden);
+  githubActions.beside($('reload-project'), 'scan', () => ({ public: true, target: $('source-repo').textContent }));
+  githubActions.beside($('scan'), 'scan', () => ({ public: true, target: $('scan-root').value }));
+  githubActions.beside($('explore-project').querySelector('button'), 'scan',
+    () => ({ public: true, target: $('explore-repo').value }));
+  githubActions.beside($('explore-default'), 'scan', { public: true, target: project.origin });
   $('reload-project').onclick = () => loadNetwork($('source-repo').textContent);
   $('explore-project').onsubmit = (event) => {
     event.preventDefault();

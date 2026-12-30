@@ -1121,10 +1121,17 @@ function livingTapestry(root, data, previous, review, isContribution) {
         action(pending === e ? 'Reading…' : e.loaded ? 'Locate' : 'Inspect changes', () => inspect(e)),
       );
       actions.lastChild.disabled = pending === e;
+      if (!e.loaded) actions.append(githubActions.badge('changes', {
+        public: true, target: data.repo, revision: revisionOf(e) || '#' + e.item.number,
+      }));
     }
     const issue = e.issue || e;
-    if ((issue.idea && issue.item.by) || (!source && isContribution(e.item)))
+    if ((issue.idea && issue.item.by) || (!source && isContribution(e.item))) {
       actions.append(action('Loom it in', () => review(issue.item)));
+      if (!issue.idea) actions.append(githubActions.badge('history', {
+        public: true, target: issue.item.repo, revision: issue.item.sha,
+      }));
+    }
     actions.append(sourceLink('View source ↗', point.url));
     actions.append(
       action(
