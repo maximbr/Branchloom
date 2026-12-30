@@ -18,7 +18,7 @@ from . import copilot_guide, returns, focus
 from .preview import Preview, RENDER_ORIGIN, WORKSPACE_ORIGIN
 
 SITE = 'https://www.branchloom.org'
-APP_SLUG = os.getenv('GITHUB_APP_SLUG', 'branchloom-pilot')
+APP_SLUG = os.getenv('GITHUB_APP_SLUG', 'branchloom-pilot').strip().lower()
 GITHUB = 'https://api.github.com/'
 TOKEN_URL = 'https://github.com/login/oauth/access_token'
 ROUTES = {'/api/usage', '/api/focus/read', '/api/focus/generate', '/auth/login', '/auth/logout', '/auth/session', '/api/guide', '/github/list', '/github/project',
@@ -84,29 +84,52 @@ class Session:
     preview: tuple | None = field(default=None, repr=False)
     review: tuple | None = None
     pending: tuple | None = field(default=None, repr=False)
+    app_client: str | None = None
 
 
-def personal_installation(session, required=False):
+def personal_installation(session, required=False, *, details=False):
     """Ask GitHub with the signed-in user's token. Ignore organization grants."""
     send = github(session.token)
+    mismatch = False
     for page in range(1, 11):
         result = send(f'user/installations?per_page=100&page={page}')
         for row in result['installations']:
             account = row.get('account') or {}
-            if (row.get('app_slug') != APP_SLUG or account.get('type') != 'User'
-                    or account.get('id') != session.user_id):
+            if account.get('type') != 'User' or account.get('id') != session.user_id:
+                continue
+            # Compare GitHub's stable client ID with the server's OAuth client
+            # when available. Older responses identify the app by slug only.
+            client = row.get('client_id')
+            matches = (bool(session.app_client) and client == session.app_client
+                       if client is not None else bool(APP_SLUG) and row.get('app_slug') == APP_SLUG)
+            if not matches:
+                mismatch = True
                 continue
             if row.get('suspended_at'):
                 raise Problem(403, 'GitHub has suspended this installation. Your draft is safe. Contact the app owner or run locally.')
             if type(row['id']) is not int or row['id'] <= 0:
                 raise Problem(502, 'GitHub did not confirm repository access. Try again.')
+            if details:
+                # Allowlist only the fields displayed in the review. Never forward
+                # a raw installation object or an authentication credential.
+                permissions = row.get('permissions') or {}
+                access = {'slug': row.get('app_slug'), 'selection': row.get('repository_selection')}
+                for key in ('contents', 'administration', 'repository_creation', 'metadata'):
+                    if permissions.get(key) in ('read', 'write', 'admin', 'none'):
+                        access[key] = permissions[key]
+                return row['id'], access
             return row['id']
         if page * 100 >= result['total_count']:
             break
     else:
         raise Problem(502, 'Could not verify all GitHub installations. Try again or run locally.')
+    if mismatch:
+        raise Problem(403, 'GitHub found a personal installation, but the app identity does not match. '
+                      'Ask the pilot owner to check GITHUB_APP_SLUG and GITHUB_CLIENT_ID for the same GitHub App.',
+                      'installation_mismatch')
     if required:
-        raise Problem(403, 'Connect your personal GitHub account to choose repositories. You’ll review any changes separately.',
+        raise Problem(403, f'GitHub did not return a personal installation of {APP_SLUG} for @{session.login}. '
+                      'Check the app and account. If already installed, sign out and back in.',
                       'installation_required')
     return None
 
@@ -194,7 +217,8 @@ class Pilot:
         ttl = min(3600, int(token_deadline - time.monotonic()))
         if ttl <= 0:
             raise Problem(401, 'Sign in again with GitHub.')
-        session = Session(token, user['id'], user['login'], time.monotonic() + ttl, auto_only=access == 'auto', personal=personal)
+        session = Session(token, user['id'], user['login'], time.monotonic() + ttl,
+                          auto_only=access == 'auto', personal=personal, app_client=self.client)
         with self.lock:
             self.sessions[key] = session
         return {**self.identity(session), 'session': key, 'ttl': ttl}
@@ -340,7 +364,7 @@ class Pilot:
             raise Problem(400, 'Confirm your goal and checks first.' if personal else
                           'Confirm the current outcome with the guide first.')
         if path == '/github/plan':
-            installation = personal_installation(session, required=True)
+            installation = personal_installation(session, required=True, details=True)
             plan = publish.plan(record)
             if plan['user'].lower() != session.login.lower():
                 raise Problem(401, 'GitHub account changed. Sign in again.')
@@ -348,14 +372,15 @@ class Pilot:
             with self.lock:
                 session.review = (time.monotonic() + 300, ticket, plan, installation, personal)
                 session.pending = None
-            return {**plan, 'ticket': ticket}
+            return {**plan, 'ticket': ticket, 'access': installation[1]}
         if path != '/github/publish' or data.get('confirmed') is not True:
             raise Problem(400, 'Review and confirm the GitHub change.')
         with self.lock:
             review, session.review = session.review, None
-        if not review or review[4] != personal or review[0] <= time.monotonic() or data.get('plan') != {**review[2], 'ticket': review[1]}:
+        if (not review or review[4] != personal or review[0] <= time.monotonic() or
+                data.get('plan') != {**review[2], 'ticket': review[1], 'access': review[3][1]}):
             raise Problem(409, 'Check the destination again, then confirm the new review.')
-        if personal_installation(session, required=True) != review[3]:
+        if personal_installation(session, required=True, details=True) != review[3]:
             raise Problem(409, 'GitHub access changed. Review the destination again.')
         # execute recalculates the plan, including author, destination, visibility and record digest.
         return publish.execute(record, review[2])

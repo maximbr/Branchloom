@@ -282,7 +282,8 @@ const livingLoom = (() => {
       const pin = reference(item, data.repo);
       // Landing the handoff does not establish that anyone implemented it.
       if (contributionId(item))
-        actions.append(button('Loom it in', () => reviewContribution(item, data), 'primary'));
+        actions.append(button('Loom it in', () => reviewContribution(item, data), 'primary'),
+          githubActions.badge('history', { public: true, target: item.repo, revision: item.sha }));
       else if (typeof focusDesk !== 'undefined' && pilotEnabled && workspaceOpen() && validSha(data.commits[0]?.sha))
         actions.append(button('Start Looming', () => focusDesk.startFromActivity(item,data.repo,data.commits[0].sha)));
       actions.append(link('View ' + sha.slice(0, 8), githubURL(repo) + '/commit/' + sha));
@@ -324,6 +325,8 @@ const livingLoom = (() => {
     signals.replaceChildren();
     matches.replaceChildren();
     repoInput.value = root;
+    githubActions.beside($('living-form'), 'search', () => ({ public: true, target: repoInput.value }));
+    githubActions.beside(check, validRepo(root) ? 'live' : null, { public: true, target: root });
     if (validRepo(root)) $('nav-live').href = address(root);
     $('switch-project').open = !validRepo(root);
     filter.value = 'active';
@@ -510,11 +513,12 @@ const livingLoom = (() => {
   function preview(pin, pins = [pin]) {
     const node = group('stack hint');
     const title = link(pin.follow + ' · Living Loom →', address(pin.follow));
+    const badge = githubActions.badge('live', { public: true, target: pin.follow });
     const subscription = publicActivity.watch(pin.follow, false, ({ data, message, busy }) => {
-      if (!data) return node.replaceChildren(title, note(busy ? 'Checking public work…' : message));
+      if (!data) return node.replaceChildren(title, badge, note(busy ? 'Checking public work…' : message));
       const parallel = parallelWork(data);
       const latest = data.commits[0];
-      node.replaceChildren(title);
+      node.replaceChildren(title, badge);
       if (data.gaps.length) node.append(note('Partial results. Check the project for full history.'));
       for (const ref of pins) {
         const current = [latest, ...data.lines, ...data.requests.filter(open)].find(item => item?.repo === ref.repo && item.ref === ref.branch);

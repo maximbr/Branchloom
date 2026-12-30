@@ -224,6 +224,10 @@ def exercise(browser, width, sites, routed_page, fork, feedback=False):
         work.get_by_label('This describes').check()
         click('Review GitHub destination →')
         expect(work).to_contain_text('Ready to save?')
+        work.locator('[data-action=write]').click()
+        expect(page.locator('dialog.gh-details')).to_contain_text(gh.target)
+        expect(page.locator('dialog.gh-details')).to_contain_text('New fork' if fork else 'Default branch files')
+        page.keyboard.press('Escape')
         assert not gh.writes
         fits()
         click('Create fork and branch' if fork else 'Create repository and branch')
@@ -403,6 +407,10 @@ def check_feedback(page, gh, access, width):
         expect(page.locator('#guide-wording')).to_be_empty()
         assert guide.call_count == 1 and guide.call_args.args[2] == thought
         assert 'leave focused feedback' in guide.call_args.args[1]['messages'][0]['content']
+        page.locator('#keep-guide + [data-action=review]').click()
+        expect(page.locator('dialog.gh-details')).to_contain_text('public threads')
+        page.keyboard.press('Escape')
+        assert guide.call_count == 1 and not gh.writes
         page.locator('#keep-guide').click()
         dialog = page.locator('#modal')
         expect(dialog).to_contain_text('@ada proposed this change')

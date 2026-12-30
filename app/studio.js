@@ -636,7 +636,7 @@ const loomStudio = (() => {
         live.hidden = !validRepo(repo);
         if (!live.hidden) live.href = '#living/' + repo;
       }), live,
-      scan, status, field('Search these records', '', value => { term = value; draw(); }), result);
+      scan, githubActions.badge('scan', () => ({ public: true, target: root })), status, field('Search these records', '', value => { term = value; draw(); }), result);
     draw();
   }
 
@@ -694,7 +694,8 @@ const loomStudio = (() => {
       });
       const live = link('See live work →', workspaceLink('#living/' + (validRepo(ref.follow) ? ref.follow : ref.repo)));
       if (workspaceOpen()) {
-        row.append(status, group('row', check, licenseLink, live));
+        row.append(status, group('row', check, githubActions.badge('project',
+          { public: true, target: ref.repo, revision: ref.revision }), licenseLink, live));
         if (isIdea(library.get(d.record))) row.append(reviewSource);
       } else row.append(note('Local reference. Sign in to the workspace to check compatibility.'),
         group('row', live, link('Check in workspace →', workspaceLink('#fork/' + ref.repo))));

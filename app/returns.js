@@ -108,6 +108,7 @@ const returnDesk = (() => {
         field('GitHub file permalink', url),
         field('Repository visibility', visibility),
         recover,
+        githubActions.badge('restore', () => ({ target: url.value, visibility: visibility.value })),
         message,
       );
       restore.open = Boolean(id);
@@ -143,7 +144,7 @@ const returnDesk = (() => {
       'stack',
       overview ? el('span', 'Last opened', 'eyebrow') : anchor('← All my work', '#returns', 'text-link'),
       heading,
-      hint(saved.repository + ' · ' + saved.visibility),
+      box('row', repositoryLink(saved.repository), hint(saved.visibility)),
       detail,
     );
     // A restored permalink alone cannot opt a project into anonymous lookups.
@@ -166,7 +167,7 @@ const returnDesk = (() => {
           panel.append(watch.node);
         };
         signal.addEventListener('abort', () => watch?.stop(), { once: true });
-        intro.append(threads);
+        intro.append(threads, githubActions.badge('live', { target: follow, public: true }));
       }
     }
     const pane = box('stack preview-pane'),
@@ -179,18 +180,22 @@ const returnDesk = (() => {
     branches.onchange = () => {
       choice.value = branches.value;
     };
+    const metadata = { target: saved.repository, visibility: saved.visibility, revision: saved.commit };
     const other = discover(
       'Did your agent use another branch?',
       hint('Choose a branch or enter a commit from this same repository.'),
       field('Other branches', branches),
       field('Result to check', choice),
+      githubActions.badge('result', () => ({ ...metadata, branch: choice.value.trim() })),
       button('Check this result', () => check(choice.value.trim())),
+      githubActions.badge('result', { ...metadata, branch: saved.branch }),
       button('Use the original branch', () => check(saved.branch)),
     );
     const refresh = button('Check for changes', () => check(ref));
     const revision = hint('');
     detail.append(revision);
-    const group = box('stack panel return-panel', status, announcement, box('tight stack', refresh, other));
+    const readBadge = githubActions.badge('result', () => ({ ...metadata, branch: ref }));
+    const group = box('stack panel return-panel', status, announcement, box('tight stack', box('row', refresh, readBadge), other));
     target.append(box('spread', intro, group), pane);
 
     let ref = read(folder + ':ref') || saved.branch,
@@ -376,6 +381,7 @@ const returnDesk = (() => {
           hint('Open only code you trust. Use sample data and keep passwords out of the preview.'),
           view,
           trigger,
+          githubActions.badge('preview', { ...metadata, branch: c.ref, revision: c.head }),
           discover('Ask for another change', followUp(c)),
         );
       } catch (error) {

@@ -712,6 +712,7 @@ const journeyUI = (() => {
               el('pre', plan.summary),
               el('pre', JSON.stringify(record, null, 2)),
             ),
+            githubActions.badge('write', { record, plan }),
             publish,
             offerDownload(record),
           );
@@ -736,7 +737,9 @@ const journeyUI = (() => {
     );
     if (pilotAccount) details.append(confirm.label);
     else details.append(hint('Sign in to choose where to save. Nothing is published until you approve.'));
-    details.append(next, message, status);
+    details.append(pilotAccount ? githubActions.badge('review', () => ({
+      target: destination.value.trim(), visibility: fork ? 'public' : visibility.value, seed: !fork,
+    })) : githubActions.badge('login', { personal: true }), next, message, status);
     const intro = box(
       'stack',
       el('p', fork ? 'Improve an open-source app' : 'Make a new app', 'eyebrow'),
@@ -831,8 +834,11 @@ const journeyUI = (() => {
       $('request-review').disabled = !field.value.trim();
     };
     field.oninput();
-    $('request-form').onformdata = event => event.formData.set('title',
-      (example ? example + ' · ' : '') + field.value.trim().replace(/\s+/g, ' '));
+    const issueTitle = () => (example ? example + ' · ' : '') + field.value.trim().replace(/\s+/g, ' ');
+    githubActions.beside($('request-review'), 'issue', () => ({
+      target: project.origin, text: issueTitle() + '\n' + $('request-source').value,
+    }));
+    $('request-form').onformdata = event => event.formData.set('title', issueTitle());
   }
 
   function guideBadge(key) {

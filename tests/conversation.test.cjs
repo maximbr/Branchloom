@@ -4,7 +4,7 @@ const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
 const read = file => readFileSync(resolve(__dirname, '..', file), 'utf8');
 const scripts = ['.branchloom/manifest.js', '.branchloom/process.js', 'app/core.js',
-  'app/projects.js', 'app/workspace.js', 'app/intent.js', 'app/guide-contract.js', 'app/guide.js', 'app/design.js'];
+  'app/github-actions.js', 'app/projects.js', 'app/workspace.js', 'app/intent.js', 'app/guide-contract.js', 'app/guide.js', 'app/design.js'];
 const notes = 'I can only volunteer on Saturdays.';
 const reply = { proposal: 'Show open Saturday shifts.', question: 'Should full shifts be hidden?',
   action: 'Try a full shift.', gap: 'What should be hidden?', quote1: 'volunteer', quote2: '' };

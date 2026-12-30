@@ -20,6 +20,7 @@
   "app/workspace.js",
   "app/agent.js",
   "app/pilot.js",
+  "app/github-actions.js",
   "app/braids.js",
   "app/braids.css",
   "app/continuation.js",

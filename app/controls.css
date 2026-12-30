@@ -322,3 +322,47 @@ body button:disabled { box-shadow: none; cursor: not-allowed; }
 .provider-mark svg { width: 22px; height: 22px; }
 #guide-form #guide-provider.provider-mark[aria-expanded=true] { background: var(--pine); color: white; }
 #peek-panel > #guide-privacy { display: none; }
+
+/* A separate control keeps an inspection click out of the approval path. */
+button.gh-badge, .row button.gh-badge, #picker button.gh-badge, #living button.gh-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 38px;
+  padding: .38rem .68rem;
+  border-radius: 1.3rem;
+  font: 650 .83rem/1.2 var(--body);
+  color: var(--pine);
+  background: #e3f2eb;
+  border: 1px solid #87b7ab;
+  box-shadow: none;
+  vertical-align: middle;
+  white-space: nowrap;
+  flex: none;
+  justify-self: start;
+}
+button.gh-badge[data-action=write] {
+  background: #fff1db;
+  color: #754017;
+  border-color: #c38b50;
+}
+.gh-badge svg { width: 1rem; height: 1rem; flex: none; }
+button.gh-badge:hover, button.gh-badge:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.gh-details { width: min(94vw, 29rem); max-height: 86dvh; overflow: auto; padding: 0 1.25rem 1.25rem; overflow-wrap: anywhere; }
+.gh-details > .row { position: sticky; top: 0; background: #fffdf6; justify-content: space-between; padding-block: .55rem; margin: 0; }
+.gh-details h2 { margin: .5rem 0; font-size: 1.4rem; }
+.gh-details dt { margin-top: .78rem; color: var(--pine); font-weight: bold; }
+.gh-details dd { margin: .12rem 0; white-space: pre-wrap; }
+.gh-details pre { white-space: pre-wrap; font-size: .82rem; }
+.stage-destination .gh-badge, .feedback-review .gh-badge { margin-block: .45rem; }
+.gh-plan { display: flex; gap: .6rem; align-items: start; flex-wrap: wrap; padding: .8rem; background: #f9f3e7; border-radius: 1rem; }
+.gh-plan > p { flex: 1 1 12rem; margin: 0; overflow-wrap: anywhere; }
+.gh-plan :is(span, strong) { display: block; }
+.gh-plan p span { margin-top: .3rem; }
+.gh-plan > .gh-badge { margin: 0; }
+.stage-destination .primary { margin-bottom: .55rem; }
+.gh-plan + .primary { margin-top: .6rem; }
+.gh-prompt pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 33dvh; overflow: auto; }

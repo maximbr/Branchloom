@@ -392,6 +392,8 @@ function share() {
       reviewProject(active);
     }, 'primary');
     body.prepend(review);
+    if (guided && isFeedback(active) && githubConnected())
+      githubActions.beside(review, 'review', { record: active, feedback: true });
   } else {
     body.append(el('p', 'You can hand off a draft now. To set up GitHub, confirm a step with the guide first.', 'small'));
   }

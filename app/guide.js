@@ -58,7 +58,7 @@ function providerDisclosure(node, provider, text = provider.disclosure) {
   }
 }
 
-function providerBadge(provider, context = 'Guide') {
+function providerBadge(provider, context = 'Guide', preview) {
   const badge = el('button', provider.badge || provider.name, 'provider-badge');
   badge.type = 'button';
   badge.setAttribute('aria-haspopup', 'dialog');
@@ -70,7 +70,7 @@ function providerBadge(provider, context = 'Guide') {
   }
   badge.onclick = () => {
     if (provider === guideProviders.copilot && pilotEnabled && pilotAccount)
-      return focusDesk.historyPanel(context);
+      return focusDesk.historyPanel(context, preview);
     const body = modal(provider.name);
     const privacy = $('guide-privacy').cloneNode(true);
     privacy.removeAttribute('id');
@@ -208,7 +208,14 @@ function initGuideBranches() {
   };
   for (const [control, panel] of [['thread-progress', 'journey'], ['guide-provider', 'provider-details']]) {
     $(control).onclick = () => {
-      if (control === 'guide-provider') $('provider-settings').textContent = providerSettings();
+      if (control === 'guide-provider') {
+        const settings = $('provider-settings');
+        settings.textContent = providerSettings();
+        if (guideMode === 'copilot') {
+          $('provider-details').querySelector('.gh-prompt')?.remove();
+          settings.after(guideRequestDetails());
+        }
+      }
       disclosure(control, panel, $(panel).hidden);
     };
     $(control).onkeydown = $(panel).onkeydown = event => {
@@ -264,13 +271,14 @@ function offlineOptions() {
 
 // Project text stays in the user message. Only current notes are eligible evidence.
 // A previous suggestion can help the conversation but cannot substantiate the next step.
-function guideInput(record, settings, answer = '', previousQuestion = '', previousSuggestion = '') {
+function guideInput(record, settings, answer = '', previousQuestion = '', previousSuggestion = '', repository) {
   const state = stateOf(record);
   const data = agentRecord(record);
   const { current, parents, flow, context: inherited, ...facts } = data;
   const notes = [current.notes, answer.trim()].filter(Boolean).join('\n\n');
   const background = {
     ...facts,
+    repository: seedRepository(record, repository),
     originalGoal: state.intent || state.entries.get('imagine')?.notes?.split('\n\n')[0] || '',
     projectBackground: {
       notes: inherited,
@@ -331,7 +339,16 @@ function nextInput() {
   const answer = $('answer').value;
   const question = guideTurn?.reply.question || (answer.trim() ? $('guide-question').textContent : saved.guideQuestion);
   const suggestion = guideTurn?.reply.proposal ?? (!answer.trim() ? saved.guideSuggestion : undefined);
-  return guideInput(active, guideSettings(), answer, question, suggestion);
+  return guideInput(active, guideSettings(), answer, question, suggestion,
+    read('branchloom:published:' + active.id));
+}
+
+function guideRequestDetails(preview) {
+  const details = el('details', undefined, 'gh-prompt');
+  const payload = el('pre', preview ? JSON.stringify(preview, null, 2) : $('next-prompt').textContent);
+  details.append(el('summary', 'What goes to GitHub AI'),
+    el('p', 'Uses your AI allowance as @' + pilotAccount.login + '. No repository changes.'), payload);
+  return details;
 }
 
 function refreshPeek() {
@@ -341,6 +358,8 @@ function refreshPeek() {
   } catch (error) {
     $('next-prompt').textContent = error.message;
   }
+  const preview = $('provider-details').querySelector('.gh-prompt pre');
+  if (preview) preview.textContent = $('next-prompt').textContent;
 }
 
 function tweakGuide() {
@@ -411,6 +430,8 @@ function updateButtons() {
   const feedback = isFeedback(active) && stage === 'imagine';
   $('keep-guide').textContent = feedback ? 'Confirm and review commit' :
     'Confirm ' + stages.get(stage).name + (next ? ' → ' + next.name : ' and review');
+  githubActions.beside($('keep-guide'), ready && feedback ? 'review' : null,
+    { record: active, feedback: true, confirming: true });
   $('confirm-tip').hidden = !ready;
   $('confirm-tip').textContent = feedback ? 'Review sends all revisions to the publisher. You choose when to publish.' :
     'Saved here until you publish.';
@@ -421,6 +442,11 @@ function updateButtons() {
     const restricted = active.flow?.visibility && active.flow.visibility !== 'public';
     $('stage-saved').textContent = '✓ ' + stages.get(completed).name + (saved ?
       (restricted ? ' saved on GitHub' : ' published') : ' confirmed');
+    if (saved) {
+      githubActions.beside($('stage-publish'), 'result', {
+        target: read('branchloom:published:' + active.id), branch: branchName(active), visibility: active.flow?.visibility,
+      });
+    } else githubActions.beside($('stage-publish'), isFeedback(active) ? 'review' : null, { record: active, feedback: true });
     $('stage-publish').textContent = saved ? 'Open My work' : isIdea(active) ?
       'Choose where to publish' : restricted ? 'Review private save' : 'Review & publish';
   }

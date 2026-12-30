@@ -50,7 +50,7 @@ function searchProjects() {
   $('modal').addEventListener('close', () => controller.abort(), { once: true });
   const live = () => form.isConnected && $('modal').open && !signal.aborted;
   const explain = el('p', 'Only your search words go to GitHub. Adding a version saves its link and reopens earlier checks.', 'small');
-  form.append(label, explain, submit, status, results);
+  form.append(label, explain, submit, githubActions.badge('search', () => ({ public: true, target: input.value })), status, results);
   body.append(form);
   offerGuideReturn(body);
   input.focus();
@@ -93,7 +93,7 @@ function searchProjects() {
       }
     });
     pin.type = 'button';
-    actions.append(pin, link('See public activity →', '#living/' + repo));
+    actions.append(pin, githubActions.badge('pin', { public: true, target: repo }), link('See public activity →', '#living/' + repo));
     panel.append(link(repo + ' ↗', 'https://github.com/' + repo), el('p', description || 'No description'),
       el('small', facts), actions);
     return panel;
@@ -161,7 +161,8 @@ function choosePath(record, publishing = false) {
       const copy = planFromIdea(record, target);
       loomStudio.copyNotes(record, copy);
       openRecord(copy);
-      notify('Project copy saved. Review the new destination and confirm a step before publishing.');
+      notify(target.kind === 'seed' ? 'Seed draft saved here. Confirm a step, then review GitHub setup to create the repository.' :
+        'Project copy saved. Review the new destination and confirm a step before publishing.');
     } catch (error) { message.textContent = error.message; }
   }
   const sourceList = () => {
@@ -223,7 +224,10 @@ function choosePath(record, publishing = false) {
           ' You can keep it as a reference or work in your own editor.';
       }
     });
-    details.append(address, el('small', 'Check sends the project and version to GitHub to look for Branchloom’s project and workflow files. You can still use other projects as references.'), check, result);
+    details.append(address, el('small', 'Check sends the project and version to GitHub to look for Branchloom’s project and workflow files. You can still use other projects as references.'),
+      check, githubActions.badge('project', () => ({
+        public: true, target: pins[source.selectedIndex]?.repo || repo.value, revision: pins[source.selectedIndex]?.revision,
+      })), result);
   });
   choice('Start a new project', 'The idea needs its own home. Prepare an independent Seed, private by default.', () => {
     const name = el('input');
@@ -233,6 +237,7 @@ function choosePath(record, publishing = false) {
     visibility.add(new Option('Private · invited people only', 'private'));
     visibility.add(new Option('Public · anyone can see the work', 'public'));
     details.append(field('New repository name', name), field('Who should see it?', visibility),
+      el('p', 'This saves a draft on this device. Creating the repository needs your approval in GitHub setup.', 'small'),
       button('Prepare Seed', () => {
         if (!validName(name.value.trim())) {
           message.textContent = 'Use letters or numbers first, then letters, numbers, dots, dashes or underscores.';

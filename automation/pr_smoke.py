@@ -1324,8 +1324,24 @@ def exercise(browser, width, sites, revision, copilot):
         expect(page).to_have_url(smoke.PILOT + '/#work/garden')
         view('work')
         assert actions[7:] == ['/github/plan', '/github/connect', '/github/return'] * 2, actions
+        # Inspect the handoff before planning and the actual GitHub plan before publishing.
+        before = list(actions)
+        page.locator('#modal [data-action=review]').click()
+        details = page.locator('dialog.gh-details')
+        expect(details).to_contain_text('Read only')
+        expect(details).to_contain_text('garden-demo/garden')
+        page.keyboard.press('Escape')
+        expect(check).to_be_visible()
+        assert actions == before
         check.click()
         expect(page.get_by_role('button', name='Create repository and branch')).to_be_visible()
+        page.locator('#modal [data-action=write]').click()
+        expect(details).to_contain_text('branchloom/garden')
+        expect(details).to_contain_text('.branchloom/contributions/garden.json')
+        expect(details).to_contain_text('.branchloom/manifest.js')
+        expect(details).to_contain_text('private')
+        assert details.evaluate('node => node.scrollWidth <= node.clientWidth')
+        details.get_by_role('button', name='Close').click()
         expect(page.locator('#modal')).to_contain_text('garden-demo/garden')
         assert actions[-1] == '/github/plan' and '/github/publish' not in actions and '/api/guide' not in actions
 
@@ -1338,6 +1354,10 @@ def exercise(browser, width, sites, revision, copilot):
         page.route(smoke.PILOT + '/github/publish', fake_save)
         page.get_by_role('button', name='Create repository and branch').click()
         expect(page.locator('.published-stage')).to_contain_text('restricted access')
+        expect(page.locator('.published-stage a')).to_have_attribute('href', 'https://github.com/garden-demo/garden')
+        page.locator('.published-stage [data-action=saved]').click()
+        expect(details).to_contain_text('a' * 40)
+        page.keyboard.press('Escape')
         expect(page.locator('#modal')).not_to_contain_text('public record')
         expect(page.locator('.growing-tree')).to_have_count(0)
         page.get_by_role('button', name='Continue Looming with your Coding Agent').click()

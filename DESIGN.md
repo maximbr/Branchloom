@@ -56,6 +56,10 @@ Preview the Guide’s working title alongside each reply. Store it with the conf
 
 [The publication dialog](app/projects.js) uses the watercolor tree and [woven controls](app/watercolor.css) to show a branch joining the public project. Only animate a newly published public branch. Show the settled illustration for reduced motion and on return from the agent screen. Keep the two illustrated paths usable by touch and keyboard. Preview agent instructions on demand and disclose URL history before opening a desktop shortcut.
 
+Use the [GitHub action badges](app/github-actions.js) alongside sign-in, repository access, reads, reviews, writes and save receipts. The badge opens its own dialog and preserves the current form and approval. It must work without sending a request. Keep the AI provider mark on model actions with the request preview and usage. Ordinary links to existing GitHub pages can remain links.
+
+A Seed name and visibility describe a local draft. Show a repository link after a successful save or a matching project check. Only a confirmed save maps the next Guide request to that repository. A write badge and its confirmation must use the same reviewed handoff, destination and GitHub plan.
+
 ### Explain one step at a time
 
 Use the expandable **What to include and why** on setup, in the guide and in the manual editor. It should work by touch, click or keyboard. Keep the question visible while help is closed. [design.js](app/design.js) supplies the reason for each step. [learn.js](app/learn.js) reuses the Garden Shifts examples and reads both checks from the [installed process](.branchloom/process.js). Keep explanations and examples out of the contributor's notes, guide requests and exported history.

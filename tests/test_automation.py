@@ -57,7 +57,7 @@ class SmokeTests(unittest.TestCase):
         self.site = preview.Preview(Pilot('public-id', 'secret', '*', SITE))
         self.responses = {}
         with patch.dict('os.environ', RENDER_GIT_COMMIT=SHA):
-            for path in ('/live', '/health', '/', '/app/style.css', '/app/explorer.js', '/app/pilot.js',
+            for path in ('/live', '/health', '/', '/app/style.css', '/app/explorer.js', '/app/pilot.js', '/app/github-actions.js',
                          '/app/paths.js', '/app/core.js', '/app/guide.js', '/app/guide-contract.js', '/app/field-guide.js',
                          '/app/projects.js', '/app/workspace.js', '/app/field-guide.css',
                          '/app/theme.css', '/app/studio.css', '/app/studio.js', '/app/design.js', '/app/designs.js',

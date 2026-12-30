@@ -7,16 +7,76 @@ let selection;
 let awaitingReview;
 let lookupVersion = 0;
 
+// Only a successful publish binds a local Seed to an owner. A name is just a preference.
+function seedRepository(record, repo) {
+  return record.flow?.kind === 'seed' && validRepo(repo) &&
+    repo.split('/')[1].toLowerCase() === record.flow.name.toLowerCase() ? repo : undefined;
+}
+
+function repositoryLink(repo) {
+  const anchor = link(repo, 'https://github.com/' + repo);
+  anchor.target = '_blank';
+  anchor.rel = 'noopener noreferrer';
+  anchor.style.overflowWrap = 'anywhere';
+  return anchor;
+}
+
 function renderProjectInfo(record) {
   const panel = $('project-info');
   panel.textContent = flowLabel(record);
   const savedRepo = read('branchloom:published:' + record.id);
+  if (record.flow?.kind === 'seed') {
+    const repo = seedRepository(record, savedRepo);
+    if (!repo) {
+      panel.prepend('Draft · ');
+      const status = el('div', 'No GitHub save confirmed for this draft.');
+      status.setAttribute('role', 'status');
+      panel.append(status);
+      if (pilotEnabled && pilotAccount) {
+        const candidate = pilotAccount.login + '/' + record.flow.name;
+        const check = button('Check GitHub', async () => {
+          check.disabled = true;
+          status.textContent = 'Checking ' + candidate + '…';
+          try {
+            const data = await post('/github/project', { repo: candidate });
+            if (data.project !== record.project || data.visibility !== record.flow.visibility) {
+              status.textContent = 'The project or visibility differs. This draft remains separate.';
+              return;
+            }
+            status.replaceChildren('Repository found · ', repositoryLink(candidate),
+              ' · This draft’s branch is still unconfirmed.');
+          } catch (error) {
+            status.textContent = 'Could not verify ' + candidate + '. Check the name and GitHub access.';
+            offerAccess(error, status, { draft: record.id, lookup: true });
+          } finally {
+            check.disabled = false;
+          }
+        }, 'link');
+        panel.append(check, githubActions.badge('project', { target: candidate, visibility: record.flow.visibility }));
+      }
+      if (githubConnected()) {
+        if (guided && !confirmedForSetup(record)) {
+          panel.append(el('div', 'Confirm a step in this Seed first. Then review and approve creation.'));
+        } else {
+          panel.append(button('Review GitHub setup', () => {
+            if (active !== record || guideRequest) return;
+            if (guided && !guideCanShare()) return share();
+            reviewProject(record);
+          }, 'link'));
+        }
+      }
+      return;
+    }
+    const saved = read('branchloom:published-stage:' + record.id) === latest(record).id;
+    panel.replaceChildren('Seed · ' + record.flow.visibility + ' · ', repositoryLink(repo),
+      saved ? ' · Saved on GitHub' : ' · Current draft not confirmed on GitHub');
+  }
   if (record.flow?.visibility === 'public') {
     const root = record.flow.kind === 'branch' ? record.flow.repo : savedRepo;
     if (validRepo(root)) panel.append(' · ', link('Living Loom →', '#living/' + root));
   }
   if (validRepo(savedRepo)) {
-    panel.append(' · ', link('View on GitHub', 'https://github.com/' + savedRepo + '/tree/' + branchName(record)));
+    panel.append(' · ', link(record.flow?.kind === 'seed' ? 'View branch' : 'View on GitHub', 'https://github.com/' + savedRepo + '/tree/' + branchName(record)));
   }
 }
 
@@ -123,6 +183,7 @@ function showSetup(page, repo) {
   if (feedback) {
     $('idea-stage').value = steps[0].id;
     $('feedback-change').value = 'add';
+    githubActions.beside($('feedback-status'), 'project', { target: project.origin });
     prepareFeedback(opening);
   }
   $('first-impression').hidden = !tuning;
@@ -204,17 +265,20 @@ function accessButton(panel, intent) {
       connect.disabled = false;
     }
   });
-  return connect;
+  const row = el('div', undefined, 'row');
+  row.append(connect, githubActions.badge('access'));
+  return row;
 }
 
 function offerAccess(error, panel, intent) {
   if (!pilotEnabled || !pilotAccount || !['installation_required', 'repository_access'].includes(error.code)) return;
-  panel.append(el('p', 'On GitHub, choose @' + pilotAccount.login +
-    ' and only the repositories you need. Return here to review before publishing.', 'small'), accessButton(panel, intent));
+  panel.append(el('p', 'Check the Branchloom installation for @' + pilotAccount.login +
+    '. If all repositories are already selected, check the app and account before retrying.', 'small'),
+    accessButton(panel, intent));
 }
 
 function setBusy(busy) {
-  for (const target of $('picker').querySelectorAll('button')) target.disabled = busy;
+  for (const target of $('picker').querySelectorAll('button:not(.gh-badge)')) target.disabled = busy;
 }
 
 async function selectProject(repo, signedIn) {
@@ -277,7 +341,7 @@ async function findProjects(signedIn = false) {
           const meta = projectManifest(row.manifest);
           const result = button(row.repo + ' · ' + row.visibility, () => selectProject(row.repo, signedIn));
           result.append(el('small', meta.intent.slice(0, 160)));
-          $('matches').append(result);
+          $('matches').append(result, githubActions.badge('project', { target: row.repo, public: !signedIn, visibility: row.visibility }));
           count++;
         } catch {
           gaps++;
@@ -313,6 +377,14 @@ function showForkQuestions() {
 
 function initProjects() {
   $('mine').hidden = !githubConnected();
+  if (githubConnected()) githubActions.beside($('mine'), 'list');
+  githubActions.beside($('example'), 'project', { target: project.origin, public: !githubConnected() });
+  githubActions.beside($('find'), 'lookup', () => {
+    const target = $('address').value.trim();
+    let single = false;
+    try { single = validRepo(parseAddress(target)); } catch { /* Incomplete address. */ }
+    return { target, single, public: !single || !githubConnected() };
+  });
   $('setup-info').textContent = 'Review saves a draft here. ' + (companion || pilotEnabled
     ? 'You’ll confirm the GitHub account and destination before any changes.'
     : 'For GitHub changes, use a connected coding agent or the local Branchloom app.');
@@ -414,7 +486,8 @@ function reviewProject(record) {
       'Checking the destination sends all revisions for review, including deleted text. You approve publication separately.', 'small'),
     setup, resume);
   if (githubConnected()) {
-    setup.append(button('Check GitHub destination', () => previewGitHub(record, setup), 'primary'));
+    setup.append(githubActions.badge('review', { record }),
+      button('Check GitHub destination', () => previewGitHub(record, setup), 'primary'));
   } else if (pilotEnabled) {
     setup.append(el('p', 'Sign in with GitHub at the top of the page to review the destination.'));
   } else {
@@ -569,11 +642,19 @@ function showPublication(record, plan, result, saved, replay = false) {
   const title = el('h2', titleOf(state));
   title.dir = 'auto';
   banner.append(title, el('p', publicRecord ? 'Thanks! Now others can Loom along.' : 'Saved with restricted access.'));
+  const seed = seedRepository(record, plan.repo);
+  if (seed) {
+    const status = plan.create === 'seed' ? 'GitHub created the repository and saved your branch.' :
+      unchanged ? 'GitHub branch is up to date.' : 'GitHub saved your branch.';
+    banner.append(el('p', status), 'Review on GitHub · ', repositoryLink(seed));
+  }
+  banner.append(githubActions.badge('saved', { record, plan, result }));
   body.append(banner);
   const choices = el('div', undefined, 'loom-choices');
   function choice(kind, label, run) {
     const pick = button('', run, 'loom-choice ' + kind);
-    pick.append(loomArt('art-loom-' + kind), el('span', kind === 'guide' ? 'Continue Looming with the' : 'Continue Looming with your'), el('strong', label));
+    const intro = kind === 'guide' ? 'Continue Looming with the' : 'Continue Looming with your';
+    pick.append(loomArt('art-loom-' + kind), el('span', intro), el('strong', label));
     choices.append(pick);
     return pick;
   }
@@ -606,8 +687,11 @@ function showPublication(record, plan, result, saved, replay = false) {
     navigation.append(button('Copy commit link', () => copyText(url, navigation), 'link'), link('View branch', result.url));
     if (pilotEnabled) navigation.append(link('My work', '#returns/' + record.id));
   } else body.append(link('View branch', result.url));
-  if (result.review) navigation.append(link('Review pull request on GitHub', result.review));
-  if (result.repository) navigation.append(link('Open repository', result.repository));
+  if (result.review) navigation.append(link('Review pull request on GitHub', result.review),
+    githubActions.badge('compare', () => ({
+      target: plan.origin, text: decodeURIComponent(result.review.replaceAll('+', ' ')),
+    })));
+  if (!seed && result.repository) navigation.append(link('Open repository', result.repository));
   if (publicRecord) {
     const startUrl = 'https://pilot.branchloom.org/#fork/' + plan.origin;
     navigation.append(link('See public work →', '#living/' + plan.origin),
@@ -622,20 +706,36 @@ async function previewGitHub(record, panel) {
   const snapshot = structuredClone(record);
   const status = el('p', 'Checking your account and repository…', 'small');
   status.setAttribute('role', 'status');
-  panel.replaceChildren(status);
+  const review = githubActions.badge('review', { record: snapshot, feedback: isFeedback(snapshot) });
+  panel.replaceChildren(status, review);
   try {
     const plan = await post('/github/plan', { record: snapshot });
+    if (snapshot.flow?.kind === 'seed' && (!seedRepository(snapshot, plan.repo) ||
+        plan.visibility !== snapshot.flow.visibility || plan.branch !== branchName(snapshot)))
+      throw Error('GitHub returned a different Seed destination. Review the draft again.');
+    const prior = seedRepository(snapshot, read('branchloom:published:' + snapshot.id));
+    if (prior && (plan.create || prior.toLowerCase() !== plan.repo.toLowerCase()))
+      throw Error('This Seed was saved to ' + prior + '. Check your GitHub account and repository access.');
     const feedback = isFeedback(snapshot) && guided;
-    if (!feedback) status.textContent = plan.summary;
+    if (!feedback) {
+      status.replaceChildren(el('strong', plan.repo + ' · ' + plan.visibility),
+        el('span', 'As @' + plan.user + ' · ' + snapshot.events.length + ' checkpoints, including deleted text.'),
+        el('span', plan.create === 'seed' ? 'Set up the default branch and save your handoff on a separate branch.' :
+          plan.create === 'fork' ? 'Fork ' + plan.origin + ' and save your handoff on a separate branch.' :
+          'Save the handoff on your contribution branch. The default branch stays unchanged.'));
+    }
     const confirm = button(plan.action, async () => {
+      if (confirm.disabled) return;
       confirm.disabled = true;
-      status.textContent = 'Working on GitHub…';
+      status.textContent = plan.create === 'seed' ? 'Creating ' + plan.repo + ' and saving your branch on GitHub…' :
+        'Working on GitHub…';
       try {
         if (compareHistory(record, snapshot) !== 'same' || active !== record)
           throw Error('The draft changed. Check it again before publishing.');
         const result = await post('/github/publish', { record: snapshot, plan, confirmed: true });
+        if (snapshot.flow?.kind === 'seed' && !validSha(result.commit))
+          throw Error('GitHub save could not be confirmed.');
         write('branchloom:published:' + record.id, plan.repo);
-        if (active === record) renderProjectInfo(record);
         let saved;
         try {
           saved = Continuation.receipt({
@@ -645,6 +745,7 @@ async function previewGitHub(record, panel) {
           if (pilotEnabled) returnDesk.keep(saved);
           write('branchloom:published-stage:' + snapshot.id, latest(snapshot).id);
         } catch { /* Older publishers may omit the exact revision. */ }
+        if (active === record) renderProjectInfo(record);
         if (active === record && panel.isConnected && $('modal').open) {
           showPublication(snapshot, plan, result, saved);
           if (guided) updateButtons();
@@ -653,10 +754,15 @@ async function previewGitHub(record, panel) {
         failed(error, true);
       }
     }, 'primary');
-    if (feedback) feedbackReview.prepare(snapshot, plan, panel, status, confirm);
-    else {
-      panel.append(confirm);
-      if (panel.isConnected) confirm.focus();
+    const badge = githubActions.badge('write', { record: snapshot, plan });
+    if (feedback) {
+      feedbackReview.prepare(snapshot, plan, panel, status, confirm);
+      confirm.before(badge);
+    } else {
+      const target = el('div', undefined, 'gh-plan');
+      target.append(status, badge);
+      panel.replaceChildren(target, confirm);
+      if (panel.isConnected) badge.focus();
     }
   } catch (error) {
     failed(error);
@@ -667,7 +773,7 @@ async function previewGitHub(record, panel) {
       return;
     }
     panel.replaceChildren(el('p', (attempted ? 'Check the destination on GitHub before retrying. ' : '') +
-      error.message, 'small'), button('Check again', () => previewGitHub(record, panel)));
+      error.message, 'small'), review, button('Check again', () => previewGitHub(record, panel)));
     offerAccess(error, panel, { draft: record.id });
   }
 }
